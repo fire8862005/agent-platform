@@ -1,52 +1,49 @@
 package com.example.agentplatform.demo;
 
 import com.example.agentplatform.core.*;
-import com.example.agentplatform.sample.local.LocalCustomerTool;
 import com.example.agentplatform.sample.local.LocalToolCatalog;
-import com.example.agentplatform.sample.remote.RemoteCustomerClient;
 import com.example.agentplatform.sample.remote.RemoteToolCatalog;
-import java.util.Map;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.beans.factory.annotation.Qualifier;
+import com.example.agentplatform.springai.EvidenceToolCallback;
+import org.springframework.ai.tool.ToolCallbackProvider;
+import org.springframework.ai.tool.resolution.StaticToolCallbackResolver;
+import java.util.List;
+import java.util.Arrays;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @RestController
 @RequestMapping("/api/tools")
 public class ToolDemoController {
 
-    private final ToolExecutionGateway gateway;
+    private final StaticToolCallbackResolver resolver;
 
-    private final LocalCustomerTool local;
+    private final ObjectMapper json;
 
-    private final RemoteCustomerClient remote;
-
-    private final ToolDefinition localDefinition;
-
-    private final ToolDefinition remoteDefinition;
-
-    public ToolDemoController(ToolExecutionGateway gateway, LocalCustomerTool local, RemoteCustomerClient remote,
-            @Qualifier("localCustomerDefinition") ToolDefinition localDefinition,
-            @Qualifier("remoteCustomerDefinition") ToolDefinition remoteDefinition) {
-        this.gateway = gateway;
-        this.local = local;
-        this.remote = remote;
-        this.localDefinition = localDefinition;
-        this.remoteDefinition = remoteDefinition;
+    public ToolDemoController(List<ToolCallbackProvider> providers, ObjectMapper json) {
+        this.resolver = new StaticToolCallbackResolver(
+                providers.stream().flatMap(provider -> Arrays.stream(provider.getToolCallbacks())).toList());
+        this.json = json;
     }
 
     @GetMapping("/local-customer/{id}")
     public ToolEvidence local(@PathVariable String id) {
-        var trace = new EvidenceTrace();
-        return gateway.execute(localDefinition,
-                (args, ctx) -> local.queryCustomer(LocalToolCatalog.CUSTOMER_ID.required(args)),
-                Map.of(LocalToolCatalog.CUSTOMER_ID.name(), id), DemoIdentity.CONTEXT, trace);
+        return execute(LocalToolCatalog.CUSTOMER_QUERY, id);
     }
 
     @GetMapping("/remote-customer/{id}")
     public ToolEvidence remote(@PathVariable String id) {
+        return execute(RemoteToolCatalog.CUSTOMER_QUERY, id);
+    }
+
+    private ToolEvidence execute(String name, String customerId) {
+        var tool = java.util.Objects.requireNonNull(resolver.resolve(name), "工具未注册");
         var trace = new EvidenceTrace();
-        return gateway.execute(remoteDefinition,
-                (args, ctx) -> remote.query(RemoteToolCatalog.CUSTOMER_ID.required(args)),
-                Map.of(RemoteToolCatalog.CUSTOMER_ID.name(), id), DemoIdentity.CONTEXT, trace);
+        var callback = new EvidenceToolCallback(tool, trace, json);
+        callback.call(json.valueToTree(new CustomerQuery(customerId)).toString());
+        return trace.snapshot().getFirst();
+    }
+
+    private record CustomerQuery(String customerId) {
     }
 
 }

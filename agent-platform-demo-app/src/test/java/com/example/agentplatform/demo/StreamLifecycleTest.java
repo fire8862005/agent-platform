@@ -1,9 +1,8 @@
 package com.example.agentplatform.demo;
 
-import com.example.agentplatform.core.DefaultToolExecutionPolicy;
-import com.example.agentplatform.core.ToolExecutionGateway;
-import com.example.agentplatform.core.ToolInvocationContext;
 import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.EvidencePolicy;
+import com.example.agentplatform.springai.config.AgentProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;
 import java.util.List;
@@ -27,17 +26,20 @@ class StreamLifecycleTest {
         when(client.prompt()).thenReturn(request);
         when(request.stream()).thenReturn(response);
         when(response.content()).thenReturn(content);
-        return new AgentChatService(client, new ToolExecutionGateway(new DefaultToolExecutionPolicy()),
-                List.of(), new ObjectMapper(), timeout);
+        return new AgentChatService(client, List.of(), new ObjectMapper(), new AgentProperties(2000, timeout, "测试提示词"), new EvidencePolicy(), io.micrometer.observation.ObservationRegistry.NOOP);
     }
 
     @Test
     void cancelReachesUpstreamWithoutCompletingOrSubscribingTwice() {
         var cancelled = new AtomicBoolean();
         var agent = service(Flux.<String>never().doOnCancel(() -> cancelled.set(true)), Duration.ofSeconds(30));
-        var stream = agent.answerStream("查询客户", new ToolInvocationContext("U1", "T1", false));
+        var stream = agent.answerStream("查询客户", java.util.Map.of());
         verifyNoInteractions(client);
-        StepVerifier.create(stream).thenAwait(Duration.ofMillis(100)).thenCancel().verify(Duration.ofSeconds(5));
+        StepVerifier.create(stream)
+            .expectNextCount(1)
+            .thenAwait(Duration.ofMillis(100))
+            .thenCancel()
+            .verify(Duration.ofSeconds(5));
         assertThat(cancelled.get()).isTrue();
         verify(client, times(1)).prompt();
     }
@@ -46,8 +48,11 @@ class StreamLifecycleTest {
     void stalledModelTimesOutAndCancelsUpstream() {
         var cancelled = new AtomicBoolean();
         var agent = service(Flux.<String>never().doOnCancel(() -> cancelled.set(true)), Duration.ofMillis(100));
-        StepVerifier.create(agent.answerStream("查询客户", new ToolInvocationContext("U1", "T1", false)))
-            .expectError(java.util.concurrent.TimeoutException.class)
+        StepVerifier.create(agent.answerStream("查询客户", java.util.Map.of()))
+            .expectNextCount(1)
+            .expectErrorSatisfies(error -> assertThat(error)
+                .isInstanceOf(com.example.agentplatform.springai.AgentExecutionException.class)
+                .hasCauseInstanceOf(java.util.concurrent.TimeoutException.class))
             .verify(Duration.ofSeconds(5));
         assertThat(cancelled.get()).isTrue();
     }

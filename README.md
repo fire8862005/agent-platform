@@ -1,11 +1,11 @@
-# Agent Platform
+# Agent 开发脚手架
 
-与 `lingclaw` 同级的多模块 Agent 学习项目，使用 Spring Boot 3.5.16、Spring AI 1.1.8、Java 21+。当前跑通本地 Java Tool 和远程 HTTP Tool 的统一执行与证据返回。
+与 `lingclaw` 同级的多模块 Agent 开发脚手架，使用 Spring Boot 3.5.16、Spring AI 1.1.8、Java 21+。目标是为新项目提供符合 Spring 范式的默认装配、工具接入、问答交付和可观测性；按需配置或覆盖 Bean，不建设独立运营平台。仓库和模块仍沿用 `agent-platform` 命名。
 
 模块职责：
 
-- `agent-platform-core`：工具契约、调用上下文、风险确认、证据记录和统一执行网关，不依赖 Spring AI。
-- `agent-platform-spring-ai`：Spring AI ChatClient、ToolCallback 适配层及回答策略。
+- `agent-platform-core`：纯 Java 的执行证据与请求内轨迹，不依赖 Spring AI 或业务权限模型。
+- `agent-platform-spring-ai`：Spring AI ChatClient、原生回调的证据装饰器及回答策略。
 - `agent-platform-tool-local-sample`：本地 Java Bean 工具。
 - `agent-platform-tool-remote-sample`：既有系统 HTTP 工具。
 - `agent-platform-demo-app`：组合模块的 Spring Boot 入口，提供直接工具调用和 Agent 问答接口。
@@ -17,8 +17,8 @@ POST /api/agent
   -> AgentChatService（本次请求独立的 EvidenceTrace 和工具回调）
   -> ChatClient（向模型发送问题与工具描述）
   -> 模型可能返回工具调用请求
-  -> GatewayToolCallback（解析参数，绑定服务端身份）
-  -> ToolExecutionGateway（权限、参数基础检查、高风险确认）
+  -> EvidenceToolCallback（只记录实际执行，原样透传 ToolContext）
+  -> 原生 ToolCallback（Spring AI 参数绑定、方法调用及结果转换）
   -> 本地业务方法 / 远程 HTTP 客户端
   -> 记录 ToolEvidence，把结果回传模型
   -> Spring AI 自动继续模型调用，取得摘要
@@ -27,7 +27,7 @@ POST /api/agent
 
 模型决定是否调用工具；程序不假设模型一定会调用。没有成功工具证据时，严格策略替换模型正文并返回 `BLOCKED`。有成功记录时返回 `TOOL_RESULT_AVAILABLE`，表示取得了工具结果，**不表示模型的每句话都经过事实校验**。调用失败后立即结束本次问答并保留记录；已经完成的写操作不会自动回滚。
 
-`tools` 由网关根据实际执行生成，不采信模型自称“已查询”。记录包含工具名、来源类型、参数、结果、状态、取数时间和耗时。工具级状态目前实际使用 `SUCCEEDED / FAILED / BLOCKED`；`EXPIRED` 仅为预留枚举。
+`tools` 根据实际回调执行生成，不采信模型自称“已查询”。记录包含工具名、执行渠道、参数、结果、状态、记录时间和耗时。工具级状态为 `SUCCEEDED / FAILED`；回答级 `BLOCKED` 表示回答被拦截，不代表平台做了业务权限判断。`source=TOOL_CALLBACK` 只标明记录来自回调，不能证明下游数据来自 MCP、数据库或实时系统；具体来源应由业务工具在结果中提供。
 
 在本项目目录运行，先在另一个终端启动远程样例：
 
@@ -64,7 +64,7 @@ $body = @{message = '使用既有系统工具查询客户 C1001'} | ConvertTo-Js
 Invoke-RestMethod http://127.0.0.1:18180/api/agent -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body))
 ```
 
-两个 GET 接口用于直接学习网关执行，不经过模型；POST 才经过 Spring AI 工具循环。小模型可能直接回答，此时应看到 `BLOCKED`；提示词不能保证必调工具。
+两个 GET 接口用于直接学习带证据记录的工具执行，不经过模型；POST 才经过 Spring AI 工具循环。小模型可能直接回答，此时应看到 `BLOCKED`；提示词不能保证必调工具。
 
 流式接口使用 Spring AI `.stream().content()`，通过 Spring MVC 异步响应发送 SSE，保留同步接口。可使用 PowerShell 的 `curl.exe` 测试，按 `Ctrl+C` 停止接收：
 
@@ -76,10 +76,10 @@ SSE 协议：
 
 | event | data 字段 | 客户端处理 |
 | --- | --- | --- |
-| `start` | `notice` | 标记任务开始，提示摘要未逐项校验 |
-| `delta` | `text` | 追加正文；仅在本次请求已有成功工具证据后发送 |
-| `complete` | `result` | 使用最终的 `answer / evidenceStatus / notice / tools` 更新展示 |
-| `error` | `notice` | 模型调用在取得工具记录前失败或超时；结束等待，不视为成功 |
+| `start` | `notice / executionId` | 标记任务开始，保留执行 ID 便于检索日志 |
+| `delta` | `text / executionId` | 追加正文；仅在本次请求已有成功工具证据后发送 |
+| `complete` | `result / executionId` | 使用最终的 `answer / evidenceStatus / notice / tools / executionId` 更新展示 |
+| `error` | `notice / executionId` | 模型调用在取得工具记录前失败或超时；结束等待，不视为成功 |
 
 未取得工具证据的前置文本会被丢弃，不会先流出再撤回。没有成功工具时，直接在 `complete` 返回拦截说明。已有工具记录但后续失败时，`complete` 返回 `BLOCKED` 和实际工具记录；此前已经发送的摘要片段只能作为过程展示，客户端应使用最终结果替换。有任意工具成功仍不证明模型摘要里的每个事实正确，`delta` 也不例外。
 
@@ -87,19 +87,50 @@ SSE 协议：
 
 `agent.stream-idle-timeout` 默认 `60s`，限制模型内容流相邻信号间的等待，包含工具选择、执行和后续生成阶段；不是总运行时长。心跳不会延长该模型等待超时。`spring.mvc.async.request-timeout=-1` 让容器不以默认超时提前关闭 SSE，业务流仍受上述超时控制。
 
-当前边界：
+职责边界：
 
-- 权限集合由服务端传入，网关按工具要求检查。演示接口固定使用 `demo-user / demo-tenant / CUSTOMER_READ`，尚未接企业认证。
-- 租户标识已进入执行上下文，但样例没有租户数据库隔离或下游授权，不能当作多租户安全实现。
-- 输入 Schema 用于向模型描述参数；目前仅有 JSON 对象解析、非空参数及样例业务检查，**尚无完整 JSON Schema 输入/输出校验**。
-- 脱敏策略接口已预留，默认原样返回；生产工具的字段脱敏、证据参数脱敏尚未实现。
-- 高风险检查只演示服务端 `confirmed` 拦截。没有确认单、请求绑定、幂等和审计持久化，HTTP 接口也不提供确认入口。
-- TTL 与输出 Schema 仅是元数据，未实现结果过期策略；证据只在本次请求内保存，无会话记忆或持久化。
-- **远程 HTTP 不等于 MCP**。当前未实现 MCP Client 或动态工具发现；后续接入仍须经过统一网关。
+| 归属 | 负责内容 |
+| --- | --- |
+| Spring AI | `@Tool`、Schema 生成、参数绑定、原生回调、工具执行循环；MCP 接入使用官方 Client |
+| 平台 | 请求内执行证据、无证据回答拦截、明确摘要来源状态、同步与 SSE 交付、等待超时与取消传播 |
+| 应用入口 | 使用已有 Spring Security / Sa-Token 等认证体系；决定向本次请求暴露哪些能力，以及从可信主体提供什么上下文 |
+| 业务系统及其适配器 | 租户与数据权限、字段脱敏、业务参数约束、业务成功语义、高风险操作确认与幂等；下游始终保留最终授权校验 |
+
+平台不定义权限码、角色、租户字段、风险等级或统一确认布尔值，也不根据工具要求自动授予权限。应用可以按既有授权规则提供允许调用的工具，但这不能替代下游的数据权限检查；当前示例把所有样例工具交给模型，不演示按用户过滤。
+
+输入 Schema 由 Spring AI 根据注解和签名生成，这不等于完整 JSON Schema 输入/输出校验。业务工具需要自行判断字段约束和返回值中的错误标记。回调正常结束只代表 `SUCCEEDED`，不证明业务操作成功或模型摘要真实。当前严格策略只检查本次请求是否有成功回调，不做逐句事实核验或问题与证据的语义匹配。
+
+样例没有接入认证或租户系统，也没有通用脱敏、确认单、证据持久化、结果过期策略和会话记忆。工具参数与返回值会进入响应，接入真实系统前应在应用或业务适配器中定义允许公开的字段；通用基座无法替业务系统猜测敏感字段。异常记录只返回通用错误，不公开原始异常细节。
+
+**远程 HTTP 不等于 MCP**。当前只实现本地 Java 和既有 HTTP 系统样例，尚未配置或联调真实 MCP 服务。后续使用 Spring AI MCP Client 提供的 `ToolCallbackProvider`，不另写 MCP 协议、Schema 转换或工具循环。MCP 服务端自身仍负责业务授权；原生 ToolContext 的透传不等于自动将身份凭据发送给远端。
 
 链路测试使用本地随机端口的 Ollama 协议替身与远程 HTTP 替身，覆盖真实 Spring AI 自动工具循环、成功证据、无工具回答拦截、失败证据和请求隔离；它验证程序行为，不衡量真实模型调用工具的准确率。
 
 流式测试还覆盖 SSE 增量到达（模型结束前收到 delta）、无证据文本不泄露、失败证据保留、取消传播及等待超时。
+
+默认可观测性：
+
+- demo 引入 `spring-boot-starter-actuator`，复用 Boot 的 ObservationRegistry 与 MeterRegistry。核心模块不强制引入 Actuator；没有注册表时退化为 NOOP 观测，仍保留执行 ID 和应用日志。
+- ChatClient、模型和工具使用 Spring AI 原生观测，不通过自定义 Advisor 重复计时。模型耗时指标为 `gen_ai.client.operation`，工具耗时为 `spring.ai.tool`；Token 指标取决于模型是否返回用量。
+- `AgentChatService` 额外记录一次问答的 `agent.execution` 计时，低基数标签为 `mode=sync/stream`、`outcome=succeeded/blocked/failed/timed_out/cancelled`。执行 ID 只用于日志与高基数观测字段，不作为指标标签。
+- `executionId` 由脚手架生成。同步 Answer、执行失败的 ProblemDetail、SSE 的 start/delta/complete/error 均携带该 ID。流式每次实际订阅独立生成 ID 和观测状态，未订阅不算开始。输入校验失败发生在执行前，仍返回 400，不生成执行 ID。
+- 生命周期日志为 `agent.execution.start/end`，工具记录为 `agent.tool.end`。结束日志包含状态、耗时、工具数量；失败还包含异常类型、根因类型和代码位置。工具记录与本次问答共用执行 ID，不记录业务身份或权限字段。
+- 默认日志不打印问题、Prompt、生成内容、工具参数、工具结果或原始异常消息；完整工具证据仍在回答响应中，不会自动入日志或数据库。该约定针对脚手架新增日志，第三方框架自己的异常堆栈仍可能包含下游响应，适配真实业务时应在异常产生边界控制敏感正文，不能把它当作全局脱敏。
+- `spring.reactor.context-propagation=auto` 配合 Micrometer 上下文传播，让模型、工具观测在流式切换线程后仍关联本次执行；不手工复制 MDC 或依赖 ThreadLocal 传递业务身份。
+
+启动 demo 后可以访问：
+
+```text
+GET http://127.0.0.1:18180/actuator/health
+GET http://127.0.0.1:18180/actuator/metrics
+GET http://127.0.0.1:18180/actuator/metrics/agent.execution
+GET http://127.0.0.1:18180/actuator/metrics/gen_ai.client.operation
+GET http://127.0.0.1:18180/actuator/metrics/spring.ai.tool
+```
+
+指标在实际调用后出现。`succeeded` 表示本次生成流程完成且有成功回调，不代表业务写操作成功或摘要通过事实核验；已有工具记录的失败仍可能返回回答级 `BLOCKED`，运行指标则正确记录为 `failed`。问答观测在生成流程终止时结束，不代表全部 SSE 字节已送达浏览器。用户取消不会记作成功，也不能保证撤销下游业务操作。
+
+默认只开放 health/info/metrics，健康检查不显示明细；接入项目通过既有安全配置控制管理端点访问。当前为进程内指标与控制台日志，没有持久化审计、日志存储或外部追踪后端。需要 Prometheus、OpenTelemetry 或日志文件时，按 Boot 的依赖、配置及部署设施接入；`executionId` 不等于分布式 traceId，后者需要追踪桥接与后端。业务自定义 Client 时继续使用 Boot 注入的 Builder，可保留框架原生观测配置。
 
 Java 代码采用四空格缩进，方法体展开书写，控制分支使用大括号。统一格式命令如下（配置见 `.springjavaformatconfig`）：
 
@@ -135,8 +166,77 @@ python scripts/verify-format-guards.py
 - `AnswerEvidenceStatus`：回答级来源状态枚举，JSON 仍使用 `TOOL_RESULT_AVAILABLE / BLOCKED`。
 - `AgentStreamEvent`：SSE 事件枚举，明确映射到现有的 `start / delta / complete / error` 协议名。
 - `AgentApiPaths`：路由公共前缀与流式路径，供 Controller 和断连处理共用。
-- 各工具的 `ToolCatalog`：工具名、权限名、参数键与 TTL。`ToolArgument<T>` 借鉴 framework `AttributeKey<T>` 将键名和类型绑定，用 `CUSTOMER_ID.required(arguments)` 替代散落的字符串读取与强转；缺失或类型错误时记录为 `BLOCKED`。它不等于完整 JSON Schema 校验，也不做全局键注册。
-- `DemoIdentity`：演示身份集中定义，避免同步、流式和直接调用接口的授权漂移；正式认证接入必须替换这份演示身份，不能根据工具要求自动授予真实用户权限。
-- 超时、心跳、长度限制在所属组件中使用具名常量，纳秒到毫秒转换使用 `TimeUnit`。可配置的模型等待超时仍通过 `agent.stream-idle-timeout` 覆盖。
+- 各工具的 `ToolCatalog`：只保留工具名常量；描述、Schema、参数绑定与返回值转换交给 Spring AI。
+- 超时、心跳、长度限制通过配置属性管理，耗时转换使用 `TimeUnit`。
 
-当前固定身份使用 record，不需要改成属性 Map；也未为键名复用引入 framework 的整体依赖。JSON Schema 的标准词汇、一次性的说明文案及测试中的对外协议断言保留字面量，便于阅读和验证兼容性。
+Spring Boot 装配与注册约定：
+
+| 位置 | 职责 |
+| --- | --- |
+| `AgentPlatformApplication` | 根包默认组件扫描，不逐模块 `@Import` |
+| `DemoConfiguration` | 启用 Web 配置属性，无固定身份或默认授权 |
+| `AgentAutoConfiguration` | 自动提供默认 ChatClient、回答策略和 AgentChatService，应用提供同类型 Bean 时退让 |
+| `AgentToolExecutionAutoConfiguration` | 在 Spring AI 工具自动配置之前提供异常传播默认值，允许应用替换 |
+| `LocalToolConfiguration` | 装配本地业务 Bean，通过 `ToolCallbacks.from(bean)` 暴露原生 `ToolCallbackProvider` |
+| `RemoteToolConfiguration` | 通过 Boot 的 `RestClient.Builder` 装配 HTTP 适配器，再暴露原生 provider |
+
+不再设置平台自己的工具注册中心。Service 注入 `List<ToolCallbackProvider>`，每次请求读取原生回调并装饰证据记录；样例直接调用接口使用 Spring AI 的 `StaticToolCallbackResolver` 按名定位。新增工具只需在扫描范围内配置原生 provider，无需修改问答编排；工具名必须全局唯一。不需要的样例模块从应用依赖中移除。
+
+平台使用 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 注册自动配置，不要求接入应用扫描平台包，也不需要逐模块 `@Import`。demo 和 sample 的配置类仍由演示应用的根包扫描发现；接入方自己的业务配置由自己的应用管理。
+
+默认使用方式：应用引入 `agent-platform-spring-ai`、所选模型的 Spring AI starter 和 Web 所需依赖，配置模型地址与名称，即可注入 `AgentChatService`。模型 starter 由应用选择；本项目只有 demo 引入 Ollama starter，平台不绑定模型供应商。默认服务还需要容器中的 Jackson `ObjectMapper`，通常由 Web starter 自动提供；无 ChatClient 或 ObjectMapper 时不会创建不可用的默认问答服务。
+
+应用需要定制时，声明普通 Spring Bean 即可，不需要开启 `spring.main.allow-bean-definition-overriding`：
+
+```java
+@Configuration(proxyBeanMethods = false)
+public class BusinessAgentConfiguration {
+
+    @Bean
+    ChatClient businessChatClient(ChatClient.Builder builder) {
+        return builder.defaultSystem("你是企业客户服务助手").build();
+    }
+}
+```
+
+平台默认 Client 使用 `agent.system-prompt`；应用自定义 Client 后，该属性不再控制其系统 Prompt，由应用自己决定。请求链路只设置用户问题、本次工具回调和 ToolContext，不覆盖 Client 的默认 Prompt、Advisor 或模型选项。存在多个 ChatClient 时，应由应用使用 `@Primary` 明确平台注入哪一个；当前没有另建多 Agent 路由机制。
+
+`EvidencePolicy`、`AgentChatService` 和 `ToolExecutionExceptionProcessor` 也采用缺失时装配。通常只需定制 Client 和提供工具；替换服务或异常处理器意味着接管相应行为，应自行维持所需的证据与失败处理契约。原生默认工具或会新增工具的 Advisor 不会自动被当前请求的证据装饰器包装；业务工具统一通过 provider 接入。
+
+同步与流式复用同一服务、Client、工具和最终结果契约，业务工具不需要识别交付方式；HTTP JSON 与 SSE 仍保留两个薄入口。平台没有自动暴露业务 HTTP Controller，路由、认证主体提取和响应协议入口由应用负责，demo 提供参考实现。
+
+配置按职责分组，使用 `@ConfigurationProperties` 构造绑定，默认值在属性类中定义；非法长度、超时或远程地址会在启动时失败：
+
+| 属性类 | 配置项 | 默认值 |
+| --- | --- | --- |
+| `AgentProperties` | `agent.max-message-length` | `2000` |
+| `AgentProperties` | `agent.stream-idle-timeout` | `60s` |
+| `AgentProperties` | `agent.system-prompt` | 要求业务事实通过工具查询的系统提示 |
+| `DemoWebProperties` | `agent.web.heartbeat-interval` | `2s` |
+| `RemoteToolProperties` | `sample.remote-base-url` | `http://127.0.0.1:19090` |
+| `RemoteToolProperties` | `sample.connect-timeout` | `3s` |
+| `RemoteToolProperties` | `sample.read-timeout` | `10s` |
+
+可以通过 YAML、环境变量或启动参数覆盖这些属性。系统提示在默认 Client 构建时生效；严格证据策略仍独立执行，修改 Prompt 或替换 Client 不会自动关闭无证据回答拦截。
+
+`EvidencePolicy` 由容器注入；`EvidenceTrace`、正文缓冲和 `EvidenceToolCallback` 是请求级执行状态，每次执行创建，不能作为共享单例。
+
+工具接入直接复用 Spring AI：
+
+```java
+@Tool(name = LocalToolCatalog.CUSTOMER_QUERY, description = "查询本地客户摘要，只返回演示字段")
+public CustomerSummary queryCustomer(@ToolParam(description = "客户编号") String customerId) {
+    // 通过业务服务执行，并由业务服务校验授权、数据范围等规则
+}
+
+@Bean
+ToolCallbackProvider customerTools(LocalCustomerTool tool) {
+    return ToolCallbackProvider.from(ToolCallbacks.from(tool));
+}
+```
+
+`AgentChatService.answer(message, context)` 和 `answerStream(message, context)` 接受原生工具上下文 Map，传给 ChatClient 的 `.toolContext(context)`。应用从可信认证主体构造上下文，本例传空 Map；不要直接接受请求体或模型自报的身份。工具可声明 `ToolContext` 参数由 Spring AI 注入，平台不规定字段，也不覆盖上游内容。不要把同一业务能力额外注册成不带证据的默认工具回调来绕过当前证据链路。
+
+`EvidenceToolCallback` 原样委托定义、metadata、参数、上下文和返回字符串，保持 `returnDirect` 等原生行为。JSON 解析仅为证据展示，不替代原生绑定或增加第二套 Schema 校验。`DefaultToolExecutionExceptionProcessor(true)` 让工具异常终止问答，避免默认将异常转成模型输入后继续生成。
+
+现有系统不必引入 Spring AI：本例 HTTP 适配器运行在 Agent 端，原业务系统只提供普通接口。sample 是接入示例，demo 是启动并展示这些接入的应用，它们都不属于通用平台核心。

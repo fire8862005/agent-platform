@@ -1,5 +1,5 @@
-# Core
+# 执行证据核心
 
-这里不放 Spring AI、MCP SDK 或 Web Controller。它定义稳定的企业工具边界：`ToolDefinition` 描述契约，`ToolHandler` 描述执行，`ToolExecutionGateway` 统一做执行前后策略，`EvidenceTrace` 记录程序事实。
+只包含 `ToolEvidence` 和 `EvidenceTrace`，不依赖 Spring AI，也不定义用户、权限、租户或工具注册协议。
 
-真正的权限、租户、Schema、脱敏实现通过 `ToolExecutionPolicy` 注入；默认策略只是学习样例，不代表企业安全实现。
+轨迹按请求创建，线程安全地收集回调执行记录。`SUCCEEDED` 仅代表回调正常结束，不能替代业务成功判断、来源真实性或模型事实核验。

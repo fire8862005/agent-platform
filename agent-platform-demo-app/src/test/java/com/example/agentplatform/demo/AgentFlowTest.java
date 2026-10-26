@@ -52,6 +52,12 @@ class AgentFlowTest {
     @Autowired
     TestRestTemplate http;
 
+    @Autowired
+    io.micrometer.core.instrument.MeterRegistry meters;
+
+    @Autowired
+    io.micrometer.observation.ObservationRegistry observations;
+
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("spring.ai.ollama.base-url", AgentFlowTest::baseUrl);
@@ -82,6 +88,7 @@ class AgentFlowTest {
         RESPONSES.add(answer("客户查询完成"));
         var result = ask();
         assertThat(result.path("evidenceStatus").asText()).isEqualTo("TOOL_RESULT_AVAILABLE");
+        assertThat(result.path("executionId").asText()).isNotBlank();
         assertThat(result.path("notice").asText()).contains("尚未逐项校验");
         assertThat(result.path("tools").size()).isEqualTo(1);
         assertThat(result.path("tools").get(0).path("status").asText()).isEqualTo("SUCCEEDED");
@@ -90,6 +97,76 @@ class AgentFlowTest {
         assertThat(REQUESTS.get(0).path("tools").toString()).contains("crm.customer.query", "legacy.customer.query");
         assertThat(REQUESTS.get(1).path("messages").toString()).contains("tool", "C1001");
         assertThat(REMOTE_CALLS.get()).isEqualTo(tool.startsWith("legacy") ? 1 : 0);
+        assertThat(meters.find("agent.execution").tag("mode", "sync").tag("outcome", "succeeded").timer()).isNotNull();
+        assertThat(meters.find("gen_ai.client.operation").timers()).isNotEmpty();
+        assertThat(meters.find("spring.ai.tool").timers()).isNotEmpty();
+    }
+
+    @Test
+    void actuatorExposesMetadataMetricsWithoutBusinessContent() {
+        var health = http.getForEntity("/actuator/health", JsonNode.class);
+        assertThat(health.getStatusCode().value()).isEqualTo(200);
+        assertThat(health.getBody().path("status").asText()).isEqualTo("UP");
+        assertThat(http.getForEntity("/actuator/metrics", JsonNode.class).getStatusCode().value()).isEqualTo(200);
+    }
+
+    @Test
+    void syncFailureBeforeToolExecutionReturnsSearchableExecutionId() throws Exception {
+        RESPONSES.add(toolCall("unregistered.tool", "C1001"));
+        var result = http.postForEntity("/api/agent", Map.of("message", "查询客户"), JsonNode.class);
+        assertThat(result.getStatusCode().value()).isEqualTo(500);
+        assertThat(result.getBody().path("executionId").asText()).isNotBlank();
+        assertThat(result.getBody().toString()).doesNotContain("unregistered.tool");
+    }
+
+    @Test
+    void streamingNativeObservationsRemainChildrenOfTheAgentExecution() throws Exception {
+        var completed = new CopyOnWriteArrayList<io.micrometer.observation.Observation.Context>();
+        observations.observationConfig()
+            .observationHandler(
+                    new io.micrometer.observation.ObservationHandler<io.micrometer.observation.Observation.Context>() {
+                        @Override
+                        public boolean supportsContext(io.micrometer.observation.Observation.Context context) {
+                            return true;
+                        }
+
+                        @Override
+                        public void onStop(io.micrometer.observation.Observation.Context context) {
+                            completed.add(context);
+                        }
+                    });
+        RESPONSES.add(toolCall("crm.customer.query", "C1001"));
+        RESPONSES.add(answer("查询完成"));
+        var response = http.postForEntity("/api/agent/stream", Map.of("message", "查询客户 C1001"), String.class);
+        assertThat(response.getBody()).contains("TOOL_RESULT_AVAILABLE");
+        var execution = completed.stream()
+            .filter(ctx -> ctx.getName().equals("agent.execution"))
+            .findFirst()
+            .orElseThrow();
+        var nativeCalls = completed.stream()
+            .filter(ctx -> ctx.getName().equals("gen_ai.client.operation") || ctx.getName().equals("spring.ai.tool"))
+            .toList();
+        assertThat(nativeCalls).isNotEmpty();
+        for (var context : nativeCalls) {
+            var parent = context.getParentObservation();
+            while (parent != null && !parent.getContextView().getName().equals("agent.execution")) {
+                parent = parent.getContextView().getParentObservation();
+            }
+            assertThat(parent).as("%s 应关联问答执行", context.getName()).isNotNull();
+            assertThat(parent.getContextView()).isSameAs(execution);
+        }
+    }
+
+    @Test
+    void directEndpointsUseTheRegisteredTools() {
+        var local = http.getForObject("/api/tools/local-customer/C1001", JsonNode.class);
+        var remote = http.getForObject("/api/tools/remote-customer/C1001", JsonNode.class);
+        assertThat(local.path("tool").asText()).isEqualTo("crm.customer.query");
+        assertThat(remote.path("tool").asText()).isEqualTo("legacy.customer.query");
+        assertThat(local.path("status").asText()).isEqualTo("SUCCEEDED");
+        assertThat(remote.path("status").asText()).isEqualTo("SUCCEEDED");
+        assertThat(REMOTE_CALLS.get()).isEqualTo(1);
+        assertThat(REQUESTS).isEmpty();
     }
 
     @Test
@@ -119,17 +196,16 @@ class AgentFlowTest {
         RESPONSES.add(toolCall("crm.customer.query", "unknown"));
         var result = ask();
         assertThat(result.path("evidenceStatus").asText()).isEqualTo("BLOCKED");
-        assertThat(result.path("tools").get(0).path("status").asText()).isEqualTo("BLOCKED");
+        assertThat(result.path("tools").get(0).path("status").asText()).isEqualTo("FAILED");
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "crm.customer.query", "legacy.customer.query" })
-    void argumentTypeMismatchIsBlockedBeforeBusinessCall(String tool) throws Exception {
-        RESPONSES.add(toolCall(tool, 1001));
+    void blankCustomerIdIsRejectedByBusinessToolBeforeRemoteCall(String tool) throws Exception {
+        RESPONSES.add(toolCall(tool, ""));
         var result = ask();
         assertThat(result.path("evidenceStatus").asText()).isEqualTo("BLOCKED");
-        assertThat(result.path("tools").get(0).path("status").asText()).isEqualTo("BLOCKED");
-        assertThat(result.path("tools").get(0).path("result").path("error").asText()).contains("customerId", "String");
+        assertThat(result.path("tools").get(0).path("status").asText()).isEqualTo("FAILED");
         assertThat(REMOTE_CALLS.get()).isZero();
     }
 
@@ -157,6 +233,16 @@ class AgentFlowTest {
         var result = http.postForEntity("/api/agent/stream", Map.of("message", "查询客户"), String.class);
         assertThat(result.getBody()).contains("event:start", "event:error")
             .doesNotContain("event:delta", "event:complete", "unregistered.tool");
+        var events = result.getBody().lines().filter(line -> line.startsWith("data:")).map(line -> {
+            try {
+                return JSON.readTree(line.substring(5));
+            }
+            catch (Exception error) {
+                throw new AssertionError(error);
+            }
+        }).toList();
+        assertThat(events.getFirst().path("executionId").asText()).isNotBlank()
+            .isEqualTo(events.getLast().path("executionId").asText());
     }
 
     @Test

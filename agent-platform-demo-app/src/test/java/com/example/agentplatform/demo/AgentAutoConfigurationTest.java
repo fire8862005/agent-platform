@@ -1,0 +1,140 @@
+package com.example.agentplatform.demo;
+
+import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.EvidencePolicy;
+import com.example.agentplatform.springai.config.AgentAutoConfiguration;
+import com.example.agentplatform.springai.config.AgentToolExecutionAutoConfiguration;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.model.chat.client.autoconfigure.ChatClientAutoConfiguration;
+import org.springframework.ai.model.tool.autoconfigure.ToolCallingAutoConfiguration;
+import org.springframework.ai.tool.execution.ToolExecutionExceptionProcessor;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
+import org.springframework.boot.context.annotation.ImportCandidates;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import reactor.core.publisher.Flux;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+class AgentAutoConfigurationTest {
+
+    private final ApplicationContextRunner context = new ApplicationContextRunner()
+        .withConfiguration(AutoConfigurations.of(AgentAutoConfiguration.class,
+                AgentToolExecutionAutoConfiguration.class, ChatClientAutoConfiguration.class,
+                ToolCallingAutoConfiguration.class, JacksonAutoConfiguration.class))
+        .withBean(ChatModel.class, () -> mock(ChatModel.class));
+
+    @Test
+    void platformIsDiscoverableWithoutComponentScanning() {
+        var candidates = ImportCandidates.load(AutoConfiguration.class, getClass().getClassLoader()).getCandidates();
+        assertThat(candidates).contains(AgentAutoConfiguration.class.getName(),
+                AgentToolExecutionAutoConfiguration.class.getName());
+        context.withPropertyValues("agent.system-prompt=platform-default").run(application -> {
+            assertThat(application).hasSingleBean(ChatClient.class)
+                .hasSingleBean(AgentChatService.class)
+                .hasSingleBean(ToolExecutionExceptionProcessor.class);
+            ChatModel model = application.getBean(ChatModel.class);
+            when(model.call(any(Prompt.class))).thenReturn(response());
+            application.getBean(AgentChatService.class).answer("查询", Map.of());
+            var prompt = ArgumentCaptor.forClass(Prompt.class);
+            verify(model).call(prompt.capture());
+            assertThat(prompt.getValue().getSystemMessage().getText()).isEqualTo("platform-default");
+        });
+    }
+
+    @Test
+    void applicationClientOverridesDefaultsForSyncAndStreamingWithoutBypassingEvidence() {
+        context.withUserConfiguration(BusinessClientConfiguration.class)
+            .withPropertyValues("agent.system-prompt=must-not-overwrite-business")
+            .run(application -> {
+                assertThat(application).hasSingleBean(ChatClient.class).doesNotHaveBean("agentChatClient");
+                ChatModel model = application.getBean(ChatModel.class);
+                when(model.call(any(Prompt.class))).thenReturn(response());
+                when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response()));
+                AgentChatService agent = application.getBean(AgentChatService.class);
+                assertThat(agent.answer("查询", Map.of()).evidenceStatus().name()).isEqualTo("BLOCKED");
+                var chunks = agent.answerStream("查询", Map.of()).collectList().block();
+                assertThat(chunks).hasSize(2);
+                assertThat(chunks.getFirst().executionId()).isEqualTo(chunks.getLast().result().executionId());
+                assertThat(chunks.getLast()).satisfies(chunk -> {
+                    assertThat(chunk.text()).isNull();
+                    assertThat(chunk.result().evidenceStatus().name()).isEqualTo("BLOCKED");
+                });
+                var sync = ArgumentCaptor.forClass(Prompt.class);
+                var stream = ArgumentCaptor.forClass(Prompt.class);
+                verify(model).call(sync.capture());
+                verify(model).stream(stream.capture());
+                assertThat(sync.getValue().getSystemMessage().getText()).isEqualTo("business-system");
+                assertThat(stream.getValue().getSystemMessage().getText()).isEqualTo("business-system");
+            });
+    }
+
+    @Test
+    void applicationServiceAndExceptionProcessorTakePrecedence() {
+        context.withUserConfiguration(BusinessServiceConfiguration.class).run(application -> {
+            assertThat(application).hasSingleBean(AgentChatService.class)
+                .doesNotHaveBean("agentChatService")
+                .hasSingleBean(ToolExecutionExceptionProcessor.class)
+                .doesNotHaveBean("toolExecutionExceptionProcessor");
+            assertThat(application.getBean(AgentChatService.class))
+                .isSameAs(application.getBean("businessAgentService"));
+        });
+    }
+
+    @Test
+    void missingModelDoesNotCreateAnUnusableChatService() {
+        new ApplicationContextRunner()
+            .withConfiguration(AutoConfigurations.of(AgentAutoConfiguration.class, JacksonAutoConfiguration.class))
+            .run(application -> assertThat(application).hasNotFailed()
+                .doesNotHaveBean(ChatClient.class)
+                .doesNotHaveBean(AgentChatService.class));
+    }
+
+    private static ChatResponse response() {
+        return new ChatResponse(List.of(new Generation(new AssistantMessage("未经工具查询的模型文本"))));
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    static class BusinessClientConfiguration {
+
+        @Bean
+        ChatClient businessClient(ChatClient.Builder builder) {
+            return builder.defaultSystem("business-system").build();
+        }
+
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    static class BusinessServiceConfiguration {
+
+        @Bean
+        AgentChatService businessAgentService() {
+            return mock(AgentChatService.class);
+        }
+
+        @Bean
+        ToolExecutionExceptionProcessor businessExceptionProcessor() {
+            return mock(ToolExecutionExceptionProcessor.class);
+        }
+
+        @Bean
+        EvidencePolicy businessEvidencePolicy() {
+            return new EvidencePolicy();
+        }
+
+    }
+
+}

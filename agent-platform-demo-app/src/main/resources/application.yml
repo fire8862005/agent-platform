@@ -1,6 +1,8 @@
 server:
   port: 18180
 spring:
+  reactor:
+    context-propagation: auto
   mvc:
     async:
       # SSE 生命周期由流式等待超时和客户端取消控制，避免容器默认超时提前关闭连接。
@@ -15,3 +17,11 @@ spring:
           model: ${OLLAMA_MODEL:qwen3:1.7b}
 agent:
   stream-idle-timeout: 60s
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: never

@@ -8,9 +8,11 @@ public record ToolEvidence(String tool, String source, Map<String, Object> argum
 
     public static final String ERROR_FIELD = "error";
 
+    public static final String CALLBACK_SOURCE = "TOOL_CALLBACK";
+
     public enum Status {
 
-        SUCCEEDED, FAILED, BLOCKED, EXPIRED
+        SUCCEEDED, FAILED
 
     }
 }

@@ -5,115 +5,132 @@ import org.springframework.ai.tool.ToolCallback;
 import com.example.agentplatform.core.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
-import java.time.Duration;
+import java.util.Map;
+import org.springframework.ai.tool.ToolCallbackProvider;
+import com.example.agentplatform.springai.config.AgentProperties;
 import reactor.core.publisher.Flux;
 import reactor.core.scheduler.Schedulers;
+import io.micrometer.observation.ObservationRegistry;
+import io.micrometer.observation.contextpropagation.ObservationThreadLocalAccessor;
 
 public final class AgentChatService {
 
-    public static final int MAX_MESSAGE_LENGTH = 2000;
-
-    public static final String DEFAULT_STREAM_IDLE_TIMEOUT = "60s";
-
-    private static final String SYSTEM_PROMPT = "你是企业工具助手。查询业务事实必须使用工具。工具失败时明确说明，不能编造结果或冒充系统来源。";
-
     private final ChatClient client;
 
-    private final ToolExecutionGateway gateway;
-
-    private final List<RegisteredTool> tools;
+    private final List<ToolCallbackProvider> providers;
 
     private final ObjectMapper json;
 
-    private final Duration streamIdleTimeout;
+    private final AgentProperties properties;
 
-    public AgentChatService(ChatClient client, ToolExecutionGateway gateway, List<RegisteredTool> tools,
-            ObjectMapper json) {
-        this(client, gateway, tools, json,
-                org.springframework.boot.convert.DurationStyle.detectAndParse(DEFAULT_STREAM_IDLE_TIMEOUT));
-    }
+    private final EvidencePolicy evidencePolicy;
 
-    public AgentChatService(ChatClient client, ToolExecutionGateway gateway, List<RegisteredTool> tools,
-            ObjectMapper json, Duration streamIdleTimeout) {
+    private final ObservationRegistry observationRegistry;
+
+    public AgentChatService(ChatClient client, List<ToolCallbackProvider> providers, ObjectMapper json,
+            AgentProperties properties, EvidencePolicy evidencePolicy, ObservationRegistry observationRegistry) {
         this.client = client;
-        this.gateway = gateway;
-        this.tools = List.copyOf(tools);
+        this.providers = List.copyOf(providers);
         this.json = json;
-        if (streamIdleTimeout.isZero() || streamIdleTimeout.isNegative()) {
-            throw new IllegalArgumentException("流式等待超时必须大于零");
-        }
-        this.streamIdleTimeout = streamIdleTimeout;
+        this.properties = properties;
+        this.evidencePolicy = evidencePolicy;
+        this.observationRegistry = observationRegistry;
     }
 
-    public Answer answer(String message, ToolInvocationContext context) {
+    public Answer answer(String message, Map<String, Object> context) {
         validateMessage(message);
         var trace = new EvidenceTrace();
-        try {
-            String answer = prompt(message, context, trace).call().content();
-            return finish(answer, trace);
+        var execution = new AgentExecution("sync", observationRegistry, observationRegistry.getCurrentObservation());
+        try (var scope = execution.observation().openScope()) {
+            String answer = prompt(message, context, trace, execution.id()).call().content();
+            Answer result = finish(answer, trace, execution.id());
+            execution.completed(result, trace);
+            return result;
         }
         catch (RuntimeException error) {
+            execution.failed(error, trace);
             if (trace.snapshot().isEmpty()) {
-                throw error;
+                throw new AgentExecutionException(execution.id(), error);
             }
-            return failed(trace);
+            return failed(trace, execution.id());
         }
     }
 
-    public Flux<StreamChunk> answerStream(String message, ToolInvocationContext context) {
+    public Flux<StreamChunk> answerStream(String message, Map<String, Object> context) {
         validateMessage(message);
         // defer 确保每次订阅都有独立的轨迹与正文，取消直接向上游传播。
-        return Flux.defer(() -> {
+        return Flux.deferContextual(contextView -> {
             var trace = new EvidenceTrace();
             var answer = new StringBuilder();
-            return Flux.defer(() -> prompt(message, context, trace).stream().content())
-                .timeout(streamIdleTimeout)
+            var execution = new AgentExecution("stream", observationRegistry, contextView
+                .getOrDefault(ObservationThreadLocalAccessor.KEY, observationRegistry.getCurrentObservation()));
+            var content = Flux.defer(() -> {
+                try (var scope = execution.observation().openScope()) {
+                    return prompt(message, context, trace, execution.id()).stream().content();
+                }
+            })
+                .timeout(properties.streamIdleTimeout())
                 // 未取得证据的前置正文直接丢弃，不能在最终 complete 时才补做拦截。
                 .filter(text -> trace.hasSuccessfulEvidence())
                 .map(text -> {
                     answer.append(text);
-                    return new StreamChunk(text, null);
+                    return new StreamChunk(execution.id(), text, null);
                 })
-                .concatWith(Flux.defer(() -> Flux.just(new StreamChunk(null, finish(answer.toString(), trace)))))
-                .onErrorResume(error -> trace.snapshot().isEmpty() ? Flux.error(error)
-                        : Flux.just(new StreamChunk(null, failed(trace))));
+                .concatWith(Flux.defer(() -> {
+                    Answer result = finish(answer.toString(), trace, execution.id());
+                    execution.completed(result, trace);
+                    return Flux.just(new StreamChunk(execution.id(), null, result));
+                }))
+                .onErrorResume(error -> {
+                    execution.failed(error, trace);
+                    return trace.snapshot().isEmpty() ? Flux.error(new AgentExecutionException(execution.id(), error))
+                            : Flux.just(new StreamChunk(execution.id(), null, failed(trace, execution.id())));
+                });
+            // 首条只携带执行 ID，供应用发送 start；取消不会伪造 complete。
+            return Flux.just(new StreamChunk(execution.id(), null, null)).concatWith(content).doFinally(signal -> {
+                if (signal == reactor.core.publisher.SignalType.CANCEL) {
+                    execution.cancelled(trace);
+                }
+            }).contextWrite(ctx -> ctx.put(ObservationThreadLocalAccessor.KEY, execution.observation()));
             // 工具含阻塞 HTTP 调用；Flux 本身不代表阻塞操作已被隔离。
         }).subscribeOn(Schedulers.boundedElastic());
     }
 
-    private ChatClient.ChatClientRequestSpec prompt(String message, ToolInvocationContext context,
-            EvidenceTrace trace) {
-        ToolCallback[] callbacks = tools.stream()
-            .map(tool -> new GatewayToolCallback(tool, gateway, context, trace, json))
+    private ChatClient.ChatClientRequestSpec prompt(String message, Map<String, Object> context, EvidenceTrace trace,
+            String executionId) {
+        ToolCallback[] callbacks = providers.stream()
+            .flatMap(provider -> java.util.Arrays.stream(provider.getToolCallbacks()))
+            .map(tool -> new EvidenceToolCallback(tool, trace, json, executionId))
             .toArray(ToolCallback[]::new);
-        return client.prompt().system(SYSTEM_PROMPT).user(message).toolCallbacks(callbacks);
+        return client.prompt().user(message).toolCallbacks(callbacks).toolContext(context);
     }
 
-    private Answer finish(String answer, EvidenceTrace trace) {
+    private Answer finish(String answer, EvidenceTrace trace, String executionId) {
         // 有工具调用也不能证明生成文本逐句正确，因此明确标注为待核对摘要。
         if (trace.hasSuccessfulEvidence()) {
             return new Answer(answer, AnswerEvidenceStatus.TOOL_RESULT_AVAILABLE, "有工具结果；模型摘要尚未逐项校验，请核对工具记录。",
-                    trace.snapshot());
+                    trace.snapshot(), executionId);
         }
-        return new Answer(new EvidencePolicy().answerOrBlock(answer, trace, true), AnswerEvidenceStatus.BLOCKED,
-                "没有成功工具证据，原始模型回答已拦截。", trace.snapshot());
+        return new Answer(evidencePolicy.answerOrBlock(answer, trace, true), AnswerEvidenceStatus.BLOCKED,
+                "没有成功工具证据，原始模型回答已拦截。", trace.snapshot(), executionId);
     }
 
-    private Answer failed(EvidenceTrace trace) {
+    private Answer failed(EvidenceTrace trace, String executionId) {
         return new Answer("执行未完成，无法确认业务结论。", AnswerEvidenceStatus.BLOCKED, "请核对工具执行状态；已完成的操作不会因后续失败而撤销。",
-                trace.snapshot());
+                trace.snapshot(), executionId);
     }
 
     private void validateMessage(String message) {
-        if (message == null || message.isBlank() || message.length() > MAX_MESSAGE_LENGTH) {
-            throw new IllegalArgumentException("问题长度必须为 1–" + MAX_MESSAGE_LENGTH + " 字符");
+        if (message == null || message.isBlank() || message.length() > properties.maxMessageLength()) {
+            throw new IllegalArgumentException("问题长度必须为 1–" + properties.maxMessageLength() + " 字符");
         }
     }
 
-    public record StreamChunk(String text, Answer result) {
+    public record StreamChunk(String executionId, String text, Answer result) {
     }
 
-    public record Answer(String answer, AnswerEvidenceStatus evidenceStatus, String notice, List<ToolEvidence> tools) {
+    public record Answer(String answer, AnswerEvidenceStatus evidenceStatus, String notice, List<ToolEvidence> tools,
+            String executionId) {
     }
 
 }

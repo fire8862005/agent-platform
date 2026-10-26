@@ -1,9 +1,19 @@
-# Spring AI Adapter
+# Spring AI 集成
 
-这一层只负责把 ChatClient 接入平台。不要把权限、MCP 协议、数据库和业务规则放进 ChatClient 调用代码；它们属于 core 的执行策略或具体 Tool Adapter。
+这是 Agent 开发脚手架的通用模块，提供默认实现供项目直接使用或通过 Spring Bean 定制，不是独立的运营与审计平台。
 
-`AgentChatService` 每次请求创建证据轨迹，再用 `GatewayToolCallback` 把 `RegisteredTool` 转成 Spring AI 回调。通过 `.toolCallbacks(...)` 显式注册，确保执行都经过网关；不要另用 `.tools(bean)` 注册同一业务能力来绕过网关。
+`AgentAutoConfiguration` 通过 Boot 的 `AutoConfiguration.imports` 自动发现，不依赖接入方扫描平台包。默认装配 ChatClient、回答策略与问答服务；应用提供同类型 Bean 时自动退让，无需开启 Bean 覆盖开关。默认服务注入原生 `ToolCallbackProvider` 集合，不维护第二套工具注册中心。
 
-Spring AI 负责发送工具描述、执行模型请求的回调、将结果回传模型。平台负责授权、执行证据和回答拦截。`TOOL_RESULT_AVAILABLE` 只说明取得结果，不证明模型摘要逐句可信。
+默认 Client 将 `AgentProperties.systemPrompt` 设置为 `defaultSystem`。应用可声明自己的 ChatClient 来配置 Prompt、Advisor 与模型选项；请求阶段不会再用平台 Prompt 覆盖它。多个 Client 使用 `@Primary` 选定，模型 starter 由接入应用选择，平台不传递 Ollama 依赖。
 
-`answer` 为同步调用，`answerStream` 返回惰性的 `Flux<StreamChunk>`；两者复用工具注册和最终回答策略。流式只放行取得工具证据后的正文，并以含完整 `Answer` 的最后一条 chunk 表示完成。取消直接传向上游，失败不会被转成成功结果。
+`AgentChatService` 按请求创建轨迹和 `EvidenceToolCallback`。装饰器只记录执行结果，原样传递原生定义、metadata、参数、ToolContext 和返回字符串，不解释身份、权限或业务错误码。框架负责 Schema、参数绑定和自动工具循环。
+
+同步和 SSE 共用严格证据策略：无成功回调拦截正文，有工具结果仍明确标记摘要未逐项校验。流式支持等待超时与取消传播。原生异常处理器配置为传播异常，失败执行保留证据并终止问答。
+
+每次实际执行创建 `AgentExecution`，提供执行 ID、开始与结束日志、Micrometer `agent.execution` 计时。同步结果和流式 chunk 携带 executionId；首个 chunk 仅携带 ID，供应用发送 start，后续为文本或最终结果。无工具记录的异常用 `AgentExecutionException` 保留 ID，由应用映射成 ProblemDetail 或 SSE error。流式订阅取消单独结束观测，不生成成功结果。
+
+注入 Boot 的 ObservationRegistry；未接入时使用 NOOP。模型与工具观测复用 Spring AI，流式通过 Reactor Context 传播执行观测；应用启用 `spring.reactor.context-propagation=auto`。脚手架日志不记录业务正文或异常消息，第三方日志不属于其脱敏保证范围。指标导出、日志落盘和外部追踪由项目依赖与部署配置决定，demo 提供 Actuator 接入样例。
+
+`AgentToolExecutionAutoConfiguration` 在 Spring AI 工具自动配置之前提供默认异常处理器，应用可自行替换并承担相应失败语义。业务工具应通过 provider 接入，直接添加到 Client 默认工具或 Advisor 中的额外工具不会自动获得平台证据记录。HTTP Controller 保留在应用层。
+
+认证、租户、数据权限、脱敏、业务校验和操作确认由应用与下游业务系统负责；原生上下文透传不代表自动传递下游凭据。当前没有真实 MCP 联调。

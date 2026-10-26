@@ -1,5 +1,7 @@
-# Remote Tool Sample
+# 既有 HTTP 系统接入样例
 
-`RemoteCustomerClient` 模拟既有系统 HTTP 客户端。真实 MCP 接入时，可以在这一层增加 MCP Client Adapter，把远程工具的 input/output schema 转换成 core 的 `ToolDefinition` 和 `ToolHandler`。
+`RemoteCustomerClient` 是 Agent 端的 `@Tool` HTTP 适配器，复用 Spring AI 原生回调与 provider；原业务系统不需要 Spring AI 或 MCP。
 
-从项目根目录执行 `python scripts/legacy-server.py` 启动独立 HTTP 样例。只支持 `C1001`，返回数据明确标记为演示数据。客户端设置连接和读取超时，并拒绝空响应或客户编号不匹配的结果。该样例不是 MCP Server。
+`RemoteToolConfiguration` 使用 Boot 的 RestClient.Builder 和 `RemoteToolProperties` 装配连接、读取超时及地址。适配器检查空客户编号与响应客户标识；这只是业务响应校验样例，不是通用 Schema 校验。
+
+先运行 `python scripts/legacy-server.py`，默认地址为 http://127.0.0.1:19090，只提供 C1001 演示数据。真实下游凭据、租户隔离、权限及脱敏由应用和业务系统落实；此样例不是 MCP 服务。

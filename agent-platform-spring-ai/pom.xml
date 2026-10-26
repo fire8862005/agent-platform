@@ -1,1 +1,13 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><parent><groupId>com.example.agentplatform</groupId><artifactId>agent-platform</artifactId><version>0.1.0-SNAPSHOT</version></parent><artifactId>agent-platform-spring-ai</artifactId><dependencies><dependency><groupId>com.example.agentplatform</groupId><artifactId>agent-platform-core</artifactId><version>0.1.0-SNAPSHOT</version></dependency><dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-client-chat</artifactId><version>1.1.8</version></dependency><dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-starter-model-ollama</artifactId><version>1.1.8</version></dependency></dependencies></project>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>com.example.agentplatform</groupId><artifactId>agent-platform</artifactId><version>0.1.0-SNAPSHOT</version></parent>
+  <artifactId>agent-platform-spring-ai</artifactId>
+  <dependencies>
+    <dependency><groupId>io.micrometer</groupId><artifactId>micrometer-observation</artifactId></dependency>
+    <dependency><groupId>io.micrometer</groupId><artifactId>context-propagation</artifactId></dependency>
+    <dependency><groupId>com.example.agentplatform</groupId><artifactId>agent-platform-core</artifactId><version>0.1.0-SNAPSHOT</version></dependency>
+    <dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-client-chat</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-autoconfigure</artifactId></dependency>
+    <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId></dependency>
+  </dependencies>
+</project>

@@ -1,0 +1,45 @@
+package com.example.agentplatform.springai.config;
+
+import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.EvidencePolicy;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.tool.ToolCallbackProvider;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import io.micrometer.observation.ObservationRegistry;
+import org.springframework.beans.factory.ObjectProvider;
+
+/** 提供默认问答装配，应用声明同类型 Bean 时自动退让。 */
+@AutoConfiguration(afterName = { "org.springframework.ai.model.chat.client.autoconfigure.ChatClientAutoConfiguration",
+        "org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration" })
+@EnableConfigurationProperties(AgentProperties.class)
+public class AgentAutoConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean
+    EvidencePolicy evidencePolicy() {
+        return new EvidencePolicy();
+    }
+
+    @Bean
+    @ConditionalOnBean(ChatClient.Builder.class)
+    @ConditionalOnMissingBean(ChatClient.class)
+    ChatClient agentChatClient(ChatClient.Builder builder, AgentProperties properties) {
+        return builder.defaultSystem(properties.systemPrompt()).build();
+    }
+
+    @Bean
+    @ConditionalOnBean({ ChatClient.class, ObjectMapper.class })
+    @ConditionalOnMissingBean
+    AgentChatService agentChatService(ChatClient client, List<ToolCallbackProvider> providers, ObjectMapper json,
+            AgentProperties properties, EvidencePolicy evidencePolicy, ObjectProvider<ObservationRegistry> registries) {
+        return new AgentChatService(client, providers, json, properties, evidencePolicy,
+                registries.getIfAvailable(() -> ObservationRegistry.NOOP));
+    }
+
+}
