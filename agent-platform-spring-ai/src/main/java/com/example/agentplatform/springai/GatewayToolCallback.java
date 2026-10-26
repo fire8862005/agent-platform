@@ -51,7 +51,8 @@ public final class GatewayToolCallback implements ToolCallback {
         }
         catch (Exception error) {
             trace.add(new ToolEvidence(tool.definition().name(), tool.definition().kind().name(), Map.of(),
-                    Map.of("error", "工具参数必须是 JSON 对象"), ToolEvidence.Status.BLOCKED, java.time.Instant.now(), 0));
+                    Map.of(ToolEvidence.ERROR_FIELD, "工具参数必须是 JSON 对象"), ToolEvidence.Status.BLOCKED,
+                    java.time.Instant.now(), 0));
             throw new ToolRejectedException("工具参数必须是 JSON 对象");
         }
         var evidence = gateway.execute(tool.definition(), tool.handler(), arguments, context, trace);

@@ -11,6 +11,15 @@ import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -35,6 +44,11 @@ class AgentFlowTest {
 
     private static final HttpServer PROVIDER = startProvider();
 
+    private static volatile CountDownLatch STREAM_TAIL_GATE;
+
+    @LocalServerPort
+    int port;
+
     @Autowired
     TestRestTemplate http;
 
@@ -53,6 +67,7 @@ class AgentFlowTest {
         RESPONSES.clear();
         REQUESTS.clear();
         REMOTE_CALLS.set(0);
+        STREAM_TAIL_GATE = null;
     }
 
     @AfterAll
@@ -107,29 +122,137 @@ class AgentFlowTest {
         assertThat(result.path("tools").get(0).path("status").asText()).isEqualTo("BLOCKED");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "crm.customer.query", "legacy.customer.query" })
+    void argumentTypeMismatchIsBlockedBeforeBusinessCall(String tool) throws Exception {
+        RESPONSES.add(toolCall(tool, 1001));
+        var result = ask();
+        assertThat(result.path("evidenceStatus").asText()).isEqualTo("BLOCKED");
+        assertThat(result.path("tools").get(0).path("status").asText()).isEqualTo("BLOCKED");
+        assertThat(result.path("tools").get(0).path("result").path("error").asText()).contains("customerId", "String");
+        assertThat(REMOTE_CALLS.get()).isZero();
+    }
+
+    @Test
+    void streamingWithoutEvidenceDoesNotLeakAnyModelText() throws Exception {
+        RESPONSES.add(answer("企业系统显示客户资产 100 万"));
+        var result = http.postForEntity("/api/agent/stream", Map.of("message", "查询客户 C1001"), String.class);
+        assertThat(result.getStatusCode().value()).isEqualTo(200);
+        assertThat(result.getHeaders().getContentType().toString()).startsWith("text/event-stream");
+        assertThat(result.getBody()).contains("event:start", "event:complete", "BLOCKED")
+            .doesNotContain("event:delta", "100 万");
+    }
+
+    @Test
+    void streamingToolFailureRetainsEvidenceAndDoesNotExposeUpstreamError() throws Exception {
+        RESPONSES.add(toolCall("legacy.customer.query", "missing"));
+        var result = http.postForEntity("/api/agent/stream", Map.of("message", "查询客户"), String.class);
+        assertThat(result.getBody()).contains("event:complete", "BLOCKED", "FAILED")
+            .doesNotContain("event:delta", "secret-database-password");
+    }
+
+    @Test
+    void streamingFailureBeforeToolExecutionEndsWithErrorEvent() throws Exception {
+        RESPONSES.add(toolCall("unregistered.tool", "C1001"));
+        var result = http.postForEntity("/api/agent/stream", Map.of("message", "查询客户"), String.class);
+        assertThat(result.getBody()).contains("event:start", "event:error")
+            .doesNotContain("event:delta", "event:complete", "unregistered.tool");
+    }
+
+    @Test
+    void streamingInvalidInputIsRejectedBeforeOpeningModelStream() {
+        var result = http.postForEntity("/api/agent/stream", Map.of("message", "  "), String.class);
+        assertThat(result.getStatusCode().value()).isEqualTo(400);
+        assertThat(REQUESTS).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "crm.customer.query", "legacy.customer.query" })
+    void streamingEmitsDeltaBeforeModelFinishesAndCompletesWithEvidence(String tool) throws Exception {
+        RESPONSES.add(toolCall(tool, "C1001"));
+        RESPONSES.add(JSON.writeValueAsString(
+                Map.of("model", "qwen3:1.7b", "done", false, "message", Map.of("role", "assistant", "content", "客户")))
+                + "\n" + answer("查询完成"));
+        var gate = new CountDownLatch(1);
+        STREAM_TAIL_GATE = gate;
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/agent/stream"))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString("{\"message\":\"查询客户 C1001\"}"))
+            .timeout(java.time.Duration.ofSeconds(15))
+            .build();
+        try (var client = HttpClient.newHttpClient();
+                var response = client.send(request, HttpResponse.BodyHandlers.ofInputStream()).body();
+                var reader = new BufferedReader(new InputStreamReader(response, StandardCharsets.UTF_8))) {
+            var body = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                body.append(line).append('\n');
+                if (line.startsWith("data:") && body.toString().contains("event:delta")) {
+                    assertThat(gate.getCount()).isEqualTo(1);
+                    assertThat(body.toString()).contains("客户").doesNotContain("event:complete");
+                    gate.countDown();
+                    break;
+                }
+            }
+            assertThat(gate.getCount()).isZero();
+            while ((line = reader.readLine()) != null) {
+                body.append(line).append('\n');
+            }
+            assertThat(body.toString()).contains("event:complete", "TOOL_RESULT_AVAILABLE", "C1001", "SUCCEEDED");
+            assertThat(REQUESTS).hasSize(2);
+        }
+        finally {
+            gate.countDown();
+        }
+    }
+
     private JsonNode ask() {
         var response = http.postForEntity("/api/agent", Map.of("message", "查询客户 C1001"), JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         return response.getBody();
     }
 
-    private static String toolCall(String tool, String id) throws Exception {
-        return JSON.writeValueAsString(Map.of("model", "qwen3:1.7b", "done", true, "message",
+    private static String toolCall(String tool, Object id) throws Exception {
+        return JSON.writeValueAsString(Map.of("model", "qwen3:1.7b", "done", true, "done_reason", "stop", "message",
                 Map.of("role", "assistant", "content", "", "tool_calls",
                         List.of(Map.of("function", Map.of("name", tool, "arguments", Map.of("customerId", id)))))));
     }
 
     private static String answer(String text) throws Exception {
-        return JSON.writeValueAsString(
-                Map.of("model", "qwen3:1.7b", "done", true, "message", Map.of("role", "assistant", "content", text)));
+        return JSON.writeValueAsString(Map.of("model", "qwen3:1.7b", "done", true, "done_reason", "stop", "message",
+                Map.of("role", "assistant", "content", text)));
     }
 
     private static HttpServer startProvider() {
         try {
             var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/api/chat", exchange -> {
-                REQUESTS.add(JSON.readTree(exchange.getRequestBody()));
+                var request = JSON.readTree(exchange.getRequestBody());
+                REQUESTS.add(request);
                 String body = RESPONSES.poll();
+                if (request.path("stream").asBoolean() && body != null) {
+                    exchange.getResponseHeaders().set("Content-Type", "application/x-ndjson");
+                    exchange.sendResponseHeaders(200, 0);
+                    try {
+                        String[] lines = body.split("\n");
+                        for (int index = 0; index < lines.length; index++) {
+                            exchange.getResponseBody().write((lines[index] + "\n").getBytes(StandardCharsets.UTF_8));
+                            exchange.getResponseBody().flush();
+                            if (index == 0 && lines.length > 1 && STREAM_TAIL_GATE != null) {
+                                if (!STREAM_TAIL_GATE.await(10, TimeUnit.SECONDS)) {
+                                    throw new java.io.IOException("测试未在模型完成前收到 delta");
+                                }
+                            }
+                        }
+                    }
+                    catch (InterruptedException error) {
+                        Thread.currentThread().interrupt();
+                    }
+                    finally {
+                        exchange.close();
+                    }
+                    return;
+                }
                 byte[] bytes = (body == null ? "{}" : body).getBytes(StandardCharsets.UTF_8);
                 exchange.getResponseHeaders().set("Content-Type", "application/json");
                 exchange.sendResponseHeaders(body == null ? 500 : 200, bytes.length);

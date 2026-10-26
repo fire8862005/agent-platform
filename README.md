@@ -51,6 +51,7 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run
 GET http://127.0.0.1:18180/api/tools/local-customer/C1001
 GET http://127.0.0.1:18180/api/tools/remote-customer/C1001
 POST http://127.0.0.1:18180/api/agent
+POST http://127.0.0.1:18180/api/agent/stream
 {"message":"查询客户 C1001"}
 ```
 
@@ -65,6 +66,27 @@ Invoke-RestMethod http://127.0.0.1:18180/api/agent -Method Post -ContentType 'ap
 
 两个 GET 接口用于直接学习网关执行，不经过模型；POST 才经过 Spring AI 工具循环。小模型可能直接回答，此时应看到 `BLOCKED`；提示词不能保证必调工具。
 
+流式接口使用 Spring AI `.stream().content()`，通过 Spring MVC 异步响应发送 SSE，保留同步接口。可使用 PowerShell 的 `curl.exe` 测试，按 `Ctrl+C` 停止接收：
+
+```powershell
+curl.exe -N http://127.0.0.1:18180/api/agent/stream -H 'Content-Type: application/json' --data-raw '{"message":"C1001"}'
+```
+
+SSE 协议：
+
+| event | data 字段 | 客户端处理 |
+| --- | --- | --- |
+| `start` | `notice` | 标记任务开始，提示摘要未逐项校验 |
+| `delta` | `text` | 追加正文；仅在本次请求已有成功工具证据后发送 |
+| `complete` | `result` | 使用最终的 `answer / evidenceStatus / notice / tools` 更新展示 |
+| `error` | `notice` | 模型调用在取得工具记录前失败或超时；结束等待，不视为成功 |
+
+未取得工具证据的前置文本会被丢弃，不会先流出再撤回。没有成功工具时，直接在 `complete` 返回拦截说明。已有工具记录但后续失败时，`complete` 返回 `BLOCKED` 和实际工具记录；此前已经发送的摘要片段只能作为过程展示，客户端应使用最终结果替换。有任意工具成功仍不证明模型摘要里的每个事实正确，`delta` 也不例外。
+
+浏览器调用该 POST 接口时使用 `fetch` 读取响应流（原生 `EventSource` 不支持 POST），停止按钮用 `AbortController.abort()`。网络断开会取消上游订阅；每 2 秒的 SSE 注释心跳帮助检测等待中的断连。取消无法保证终止模型服务器已经开始的计算或撤销已执行的业务操作，也不会生成成功的 `complete`；当前没有持久化任务记录供断线后恢复。
+
+`agent.stream-idle-timeout` 默认 `60s`，限制模型内容流相邻信号间的等待，包含工具选择、执行和后续生成阶段；不是总运行时长。心跳不会延长该模型等待超时。`spring.mvc.async.request-timeout=-1` 让容器不以默认超时提前关闭 SSE，业务流仍受上述超时控制。
+
 当前边界：
 
 - 权限集合由服务端传入，网关按工具要求检查。演示接口固定使用 `demo-user / demo-tenant / CUSTOMER_READ`，尚未接企业认证。
@@ -72,10 +94,12 @@ Invoke-RestMethod http://127.0.0.1:18180/api/agent -Method Post -ContentType 'ap
 - 输入 Schema 用于向模型描述参数；目前仅有 JSON 对象解析、非空参数及样例业务检查，**尚无完整 JSON Schema 输入/输出校验**。
 - 脱敏策略接口已预留，默认原样返回；生产工具的字段脱敏、证据参数脱敏尚未实现。
 - 高风险检查只演示服务端 `confirmed` 拦截。没有确认单、请求绑定、幂等和审计持久化，HTTP 接口也不提供确认入口。
-- TTL 与输出 Schema 仅是元数据，未实现结果过期策略；证据只在本次请求内保存，无会话记忆、持久化、流式输出。
+- TTL 与输出 Schema 仅是元数据，未实现结果过期策略；证据只在本次请求内保存，无会话记忆或持久化。
 - **远程 HTTP 不等于 MCP**。当前未实现 MCP Client 或动态工具发现；后续接入仍须经过统一网关。
 
 链路测试使用本地随机端口的 Ollama 协议替身与远程 HTTP 替身，覆盖真实 Spring AI 自动工具循环、成功证据、无工具回答拦截、失败证据和请求隔离；它验证程序行为，不衡量真实模型调用工具的准确率。
+
+流式测试还覆盖 SSE 增量到达（模型结束前收到 delta）、无证据文本不泄露、失败证据保留、取消传播及等待超时。
 
 Java 代码采用四空格缩进，方法体展开书写，控制分支使用大括号。统一格式命令如下（配置见 `.springjavaformatconfig`）：
 
@@ -105,3 +129,14 @@ python scripts/verify-format-guards.py
 ```
 
 格式化工具不强制给无括号的分支补大括号，这条仍为代码编写约定；当前两层门禁检查的是 Spring Java Format 支持的格式规则。
+
+代码中的协议与常量按归属管理：
+
+- `AnswerEvidenceStatus`：回答级来源状态枚举，JSON 仍使用 `TOOL_RESULT_AVAILABLE / BLOCKED`。
+- `AgentStreamEvent`：SSE 事件枚举，明确映射到现有的 `start / delta / complete / error` 协议名。
+- `AgentApiPaths`：路由公共前缀与流式路径，供 Controller 和断连处理共用。
+- 各工具的 `ToolCatalog`：工具名、权限名、参数键与 TTL。`ToolArgument<T>` 借鉴 framework `AttributeKey<T>` 将键名和类型绑定，用 `CUSTOMER_ID.required(arguments)` 替代散落的字符串读取与强转；缺失或类型错误时记录为 `BLOCKED`。它不等于完整 JSON Schema 校验，也不做全局键注册。
+- `DemoIdentity`：演示身份集中定义，避免同步、流式和直接调用接口的授权漂移；正式认证接入必须替换这份演示身份，不能根据工具要求自动授予真实用户权限。
+- 超时、心跳、长度限制在所属组件中使用具名常量，纳秒到毫秒转换使用 `TimeUnit`。可配置的模型等待超时仍通过 `agent.stream-idle-timeout` 覆盖。
+
+当前固定身份使用 record，不需要改成属性 Map；也未为键名复用引入 framework 的整体依赖。JSON Schema 的标准词汇、一次性的说明文案及测试中的对外协议断言保留字面量，便于阅读和验证兼容性。

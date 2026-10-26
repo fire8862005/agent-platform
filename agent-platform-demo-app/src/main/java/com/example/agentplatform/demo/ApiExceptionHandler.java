@@ -1,0 +1,31 @@
+package com.example.agentplatform.demo;
+
+import jakarta.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
+import org.springframework.web.util.DisconnectedClientHelper;
+
+@RestControllerAdvice
+public class ApiExceptionHandler {
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ProblemDetail invalidRequest(IllegalArgumentException error) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, error.getMessage());
+    }
+
+    @ExceptionHandler(IOException.class)
+    public void streamDisconnected(IOException error, HttpServletRequest request) throws IOException {
+        if (DisconnectedClientHelper.isClientDisconnectedException(error)
+                || (request.getRequestURI().equals(AgentApiPaths.STREAM_PATH)
+                        && error instanceof AsyncRequestNotUsableException)) {
+            // 响应已经不可写，不能再尝试返回 JSON 错误或把主动停止视为 Agent 执行失败。
+            return;
+        }
+        throw error;
+    }
+
+}

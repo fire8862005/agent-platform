@@ -49,19 +49,20 @@ public class AgentPlatformApplication {
     @Bean
     RegisteredTool localRegisteredTool(LocalCustomerTool local) {
         return new RegisteredTool(LocalToolCatalog.customerQuery(),
-                (args, ctx) -> local.queryCustomer((String) args.get("customerId")));
+                (args, ctx) -> local.queryCustomer(LocalToolCatalog.CUSTOMER_ID.required(args)));
     }
 
     @Bean
     RegisteredTool remoteRegisteredTool(RemoteCustomerClient remote) {
         return new RegisteredTool(RemoteToolCatalog.customerQuery(),
-                (args, ctx) -> remote.query((String) args.get("customerId")));
+                (args, ctx) -> remote.query(RemoteToolCatalog.CUSTOMER_ID.required(args)));
     }
 
     @Bean
     AgentChatService agentChatService(ChatClient.Builder builder, ToolExecutionGateway gateway,
-            List<RegisteredTool> tools, ObjectMapper json) {
-        return new AgentChatService(builder.build(), gateway, tools, json);
+            List<RegisteredTool> tools, ObjectMapper json, @Value("${agent.stream-idle-timeout:"
+                    + AgentChatService.DEFAULT_STREAM_IDLE_TIMEOUT + "}") java.time.Duration streamIdleTimeout) {
+        return new AgentChatService(builder.build(), gateway, tools, json, streamIdleTimeout);
     }
 
 }
