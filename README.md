@@ -221,6 +221,10 @@ public class BusinessAgentConfiguration {
 
 `EvidencePolicy` 由容器注入；`EvidenceTrace`、正文缓冲和 `EvidenceToolCallback` 是请求级执行状态，每次执行创建，不能作为共享单例。
 
+应用可声明 `EvidencePolicy` 子类 Bean 并覆盖 `evaluate(answer, trace, executionId)`，统一决定正常结束时的正文、证据状态和提示；同步与流式最终结果都经过该方法，有成功工具证据也不会绕过业务策略。默认仍执行严格证据规则。定制策略应保留实际工具记录和执行 ID；执行异常仍走服务的失败分支，不能由正常回答策略伪装成成功。流式 delta 的无证据过滤独立执行，策略在最终汇总时运行；需要逐片段审核的业务不能仅依赖这个最终策略，客户端应以 complete 替换过程内容。
+
+失败与超时会通过 `Observation.error(...)` 标记标准错误状态，Micrometer 的 `error` 标签不再为 `none`，追踪处理器也能识别失败。提交给观测后端的是只含原异常类型名的脱敏异常，不保留原始消息、cause 或堆栈；原始类型仍在 `error.type` 中，正常拦截和取消不标记为异常。
+
 工具接入直接复用 Spring AI：
 
 ```java

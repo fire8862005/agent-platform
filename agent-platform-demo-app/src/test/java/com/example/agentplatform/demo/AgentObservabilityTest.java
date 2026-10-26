@@ -117,6 +117,13 @@ class AgentObservabilityTest {
             .verify(Duration.ofSeconds(5));
         assertThat(stopped).hasSize(1);
         assertThat(meters.get("agent.execution").tag("outcome", "failed").timer().count()).isEqualTo(1);
+        assertThat(meters.get("agent.execution").tag("outcome", "failed").timer().getId().getTag("error"))
+            .isNotEqualTo("none")
+            .isNotNull();
+        assertThat(stopped.getFirst().getError()).isNotNull()
+            .hasMessage("java.lang.IllegalStateException")
+            .hasNoCause();
+        assertThat(stopped.getFirst().getError().getStackTrace()).isEmpty();
         assertThat(output.getOut()).contains("outcome=failed", "java.lang.IllegalStateException")
             .doesNotContain("secret-downstream-body");
     }
@@ -131,6 +138,9 @@ class AgentObservabilityTest {
             .verify(Duration.ofSeconds(5));
         assertThat(stopped).hasSize(1);
         assertThat(meters.get("agent.execution").tag("outcome", "timed_out").timer().count()).isEqualTo(1);
+        assertThat(stopped.getFirst().getError()).isNotNull()
+            .hasMessage("java.util.concurrent.TimeoutException")
+            .hasNoCause();
     }
 
     @Test
@@ -143,6 +153,7 @@ class AgentObservabilityTest {
             .verify(Duration.ofSeconds(5));
         assertThat(stopped).hasSize(1);
         assertThat(meters.get("agent.execution").tag("outcome", "cancelled").timer().count()).isEqualTo(1);
+        assertThat(stopped.getFirst().getError()).isNull();
     }
 
 }

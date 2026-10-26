@@ -62,6 +62,7 @@ final class AgentExecution {
             Throwable cause = org.springframework.core.NestedExceptionUtils.getMostSpecificCause(error);
             // 观测后端也只接收异常类型，避免异常消息携带下游响应正文。
             observation.lowCardinalityKeyValue("error.type", error.getClass().getName());
+            observation.error(new SanitizedExecutionFailure(error.getClass().getName()));
             log.warn(
                     "agent.execution.end executionId={} outcome={} durationMs={} toolCount={} errorType={} causeType={} errorAt={}",
                     id, outcome, elapsedMs(), trace.snapshot().size(), error.getClass().getName(),
@@ -77,6 +78,15 @@ final class AgentExecution {
 
     private long elapsedMs() {
         return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
+    }
+
+    /** 不保留原始 cause、堆栈或 message，防止观测处理器导出下游敏感正文。 */
+    private static final class SanitizedExecutionFailure extends RuntimeException {
+
+        SanitizedExecutionFailure(String errorType) {
+            super(errorType, null, false, false);
+        }
+
     }
 
 }

@@ -106,13 +106,7 @@ public final class AgentChatService {
     }
 
     private Answer finish(String answer, EvidenceTrace trace, String executionId) {
-        // 有工具调用也不能证明生成文本逐句正确，因此明确标注为待核对摘要。
-        if (trace.hasSuccessfulEvidence()) {
-            return new Answer(answer, AnswerEvidenceStatus.TOOL_RESULT_AVAILABLE, "有工具结果；模型摘要尚未逐项校验，请核对工具记录。",
-                    trace.snapshot(), executionId);
-        }
-        return new Answer(evidencePolicy.answerOrBlock(answer, trace, true), AnswerEvidenceStatus.BLOCKED,
-                "没有成功工具证据，原始模型回答已拦截。", trace.snapshot(), executionId);
+        return evidencePolicy.evaluate(answer, trace, executionId);
     }
 
     private Answer failed(EvidenceTrace trace, String executionId) {

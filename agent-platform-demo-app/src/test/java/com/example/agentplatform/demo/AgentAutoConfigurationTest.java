@@ -95,6 +95,26 @@ class AgentAutoConfigurationTest {
     }
 
     @Test
+    void applicationEvidencePolicyReplacesDefaultAndControlsBothDeliveryModes() {
+        context.withUserConfiguration(BusinessEvidenceConfiguration.class).run(application -> {
+            assertThat(application).hasSingleBean(EvidencePolicy.class).doesNotHaveBean("evidencePolicy");
+            ChatModel model = application.getBean(ChatModel.class);
+            when(model.call(any(Prompt.class))).thenReturn(response());
+            when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response()));
+            var agent = application.getBean(AgentChatService.class);
+            var sync = agent.answer("查询", Map.of());
+            var stream = agent.answerStream("查询", Map.of()).collectList().block().getLast().result();
+            for (var result : List.of(sync, stream)) {
+                assertThat(result.answer()).isEqualTo("业务审核未通过");
+                assertThat(result.notice()).isEqualTo("自定义审核策略");
+                assertThat(result.evidenceStatus())
+                    .isEqualTo(com.example.agentplatform.springai.AnswerEvidenceStatus.BLOCKED);
+                assertThat(result.executionId()).isNotBlank();
+            }
+        });
+    }
+
+    @Test
     void missingModelDoesNotCreateAnUnusableChatService() {
         new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(AgentAutoConfiguration.class, JacksonAutoConfiguration.class))
@@ -113,6 +133,24 @@ class AgentAutoConfigurationTest {
         @Bean
         ChatClient businessClient(ChatClient.Builder builder) {
             return builder.defaultSystem("business-system").build();
+        }
+
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    static class BusinessEvidenceConfiguration {
+
+        @Bean
+        EvidencePolicy businessEvidencePolicy() {
+            return new EvidencePolicy() {
+                @Override
+                public AgentChatService.Answer evaluate(String answer,
+                        com.example.agentplatform.core.EvidenceTrace trace, String executionId) {
+                    return new AgentChatService.Answer("业务审核未通过",
+                            com.example.agentplatform.springai.AnswerEvidenceStatus.BLOCKED, "自定义审核策略",
+                            trace.snapshot(), executionId);
+                }
+            };
         }
 
     }

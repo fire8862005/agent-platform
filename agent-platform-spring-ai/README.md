@@ -10,7 +10,11 @@
 
 同步和 SSE 共用严格证据策略：无成功回调拦截正文，有工具结果仍明确标记摘要未逐项校验。流式支持等待超时与取消传播。原生异常处理器配置为传播异常，失败执行保留证据并终止问答。
 
+应用可通过 `EvidencePolicy` 子类 Bean 覆盖 `evaluate(answer, trace, executionId)`，统一定制正常结束的最终 Answer；服务不预先决定成功或拦截分支。执行异常仍保留独立失败处理，流式前置过滤仍不放行无证据正文；最终策略不负责已流出的文本片段。
+
 每次实际执行创建 `AgentExecution`，提供执行 ID、开始与结束日志、Micrometer `agent.execution` 计时。同步结果和流式 chunk 携带 executionId；首个 chunk 仅携带 ID，供应用发送 start，后续为文本或最终结果。无工具记录的异常用 `AgentExecutionException` 保留 ID，由应用映射成 ProblemDetail 或 SSE error。流式订阅取消单独结束观测，不生成成功结果。
+
+失败和超时调用标准 `Observation.error(...)`，提交的异常只包含原异常类型名，不携带原始消息、cause 或堆栈。标准指标与追踪可识别失败，`error.type` 仍保存原始类型；正常拦截、取消不标记为异常。
 
 注入 Boot 的 ObservationRegistry；未接入时使用 NOOP。模型与工具观测复用 Spring AI，流式通过 Reactor Context 传播执行观测；应用启用 `spring.reactor.context-propagation=auto`。脚手架日志不记录业务正文或异常消息，第三方日志不属于其脱敏保证范围。指标导出、日志落盘和外部追踪由项目依赖与部署配置决定，demo 提供 Actuator 接入样例。
 
