@@ -26,7 +26,7 @@ class StreamLifecycleTest {
         when(client.prompt()).thenReturn(request);
         when(request.stream()).thenReturn(response);
         when(response.content()).thenReturn(content);
-        return new AgentChatService(client, List.of(), new ObjectMapper(), new AgentProperties(2000, timeout, "测试提示词"), new EvidencePolicy(), io.micrometer.observation.ObservationRegistry.NOOP);
+        return new AgentChatService(client, List.of(), new ObjectMapper(), new AgentProperties(2000, timeout, Duration.ofMinutes(3), 32000, "测试提示词"), new EvidencePolicy(), io.micrometer.observation.ObservationRegistry.NOOP);
     }
 
     @Test

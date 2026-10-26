@@ -60,7 +60,8 @@ class AgentObservabilityTest {
         when(stream.content()).thenReturn(content);
         when(request.call()).thenReturn(call);
         return new AgentChatService(client, List.of(), new ObjectMapper(),
-                new AgentProperties(2000, timeout, "secret-system"), new EvidencePolicy(), observations);
+                new AgentProperties(2000, timeout, Duration.ofMinutes(3), 32000, "secret-system"), new EvidencePolicy(),
+                observations);
     }
 
     @Test

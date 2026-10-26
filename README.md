@@ -2,6 +2,8 @@
 
 与 `lingclaw` 同级的多模块 Agent 开发脚手架，使用 Spring Boot 3.5.16、Spring AI 1.1.8、Java 21+。目标是为新项目提供符合 Spring 范式的默认装配、工具接入、问答交付和可观测性；按需配置或覆盖 Bean，不建设独立运营平台。仓库和模块仍沿用 `agent-platform` 命名。
 
+构建前运行 `mvn -version`，确认 Maven 实际使用 JDK 21 或以上；IDEA 的项目 SDK 与 Maven Runner JRE 可能不同。父 POM 在 `validate` 阶段用 Maven Enforcer 检查版本，JDK 17 会直接给出配置提示。Boot 父 POM 已提供 UTF-8 编码与 Java release 配置，无需重复设置 source/target；终端日志乱码也不等于源码编码错误。
+
 模块职责：
 
 - `agent-platform-core`：纯 Java 的执行证据与请求内轨迹，不依赖 Spring AI 或业务权限模型。
@@ -85,7 +87,11 @@ SSE 协议：
 
 浏览器调用该 POST 接口时使用 `fetch` 读取响应流（原生 `EventSource` 不支持 POST），停止按钮用 `AbortController.abort()`。网络断开会取消上游订阅；每 2 秒的 SSE 注释心跳帮助检测等待中的断连。取消无法保证终止模型服务器已经开始的计算或撤销已执行的业务操作，也不会生成成功的 `complete`；当前没有持久化任务记录供断线后恢复。
 
-`agent.stream-idle-timeout` 默认 `60s`，限制模型内容流相邻信号间的等待，包含工具选择、执行和后续生成阶段；不是总运行时长。心跳不会延长该模型等待超时。`spring.mvc.async.request-timeout=-1` 让容器不以默认超时提前关闭 SSE，业务流仍受上述超时控制。
+`agent.stream-idle-timeout` 默认 `60s`，限制模型内容流相邻信号间的等待，包含工具选择、执行和后续生成阶段；不是总运行时长。`agent.stream-max-duration` 默认 `3m`，限制一次流式模型内容生成的总时长，持续输出也不会延长它。心跳不影响这两个时钟。`spring.mvc.async.request-timeout=-1` 让容器不以默认超时提前关闭 SSE，生成流仍受上述限制控制；生成结束后的网络交付不受该生成总时长限制。
+
+`agent.max-output-length` 默认 `32000`，按 Java `String.length()` 的 UTF-16 code unit 计数，不是 Token 数。流式计算全部模型正文片段（包括因无证据而丢弃的文本），在追加 StringBuilder 和发送 delta 前检查累计长度。超限会取消上游，保留已有工具记录并返回失败，不能将截断内容当作成功摘要；总时长超限记为 `timed_out`，长度超限记为 `failed`。已发送片段需以最终结果替换。
+
+同步调用只在模型返回后检查正文长度，无法预防 SDK 在返回前的分配，也没有额外创建后台线程强行实现同步总超时；同步网络超时和模型 Token 上限使用所选模型客户端的原生配置。流式限制也不等于总进程内存限制：单个上游片段、框架内部缓冲、工具参数/结果与证据记录不受正文长度限制。取消不保证停止远端计算或不可中断的业务操作。
 
 职责边界：
 
@@ -207,10 +213,14 @@ public class BusinessAgentConfiguration {
 
 配置按职责分组，使用 `@ConfigurationProperties` 构造绑定，默认值在属性类中定义；非法长度、超时或远程地址会在启动时失败：
 
+声明属性的三个模块已配置可选依赖 `spring-boot-configuration-processor`，版本由 Boot 管理，不传递给接入项目。编译时生成 `META-INF/spring-configuration-metadata.json` 并随模块打包，供 IDEA 等 IDE 在 YAML/properties 中补全属性名、类型和默认值；它不替代运行时绑定或校验。导入 Maven 变更并编译后即可读取元数据，新增属性应修改 Java 属性类，不手工维护生成文件。
+
 | 属性类 | 配置项 | 默认值 |
 | --- | --- | --- |
 | `AgentProperties` | `agent.max-message-length` | `2000` |
 | `AgentProperties` | `agent.stream-idle-timeout` | `60s` |
+| `AgentProperties` | `agent.stream-max-duration` | `3m` |
+| `AgentProperties` | `agent.max-output-length` | `32000` |
 | `AgentProperties` | `agent.system-prompt` | 要求业务事实通过工具查询的系统提示 |
 | `DemoWebProperties` | `agent.web.heartbeat-interval` | `2s` |
 | `RemoteToolProperties` | `sample.remote-base-url` | `http://127.0.0.1:19090` |

@@ -58,7 +58,8 @@ class EvidencePolicyTest {
             }
         };
         var agent = new AgentChatService(client, List.of(ToolCallbackProvider.from(tool)), new ObjectMapper(),
-                new AgentProperties(2000, Duration.ofSeconds(5), "测试"), policy, ObservationRegistry.NOOP);
+                new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "测试"), policy,
+                ObservationRegistry.NOOP);
         var sync = agent.answer("查询", Map.of());
         var chunks = agent.answerStream("查询", Map.of()).collectList().block(Duration.ofSeconds(5));
         for (var answer : List.of(sync, chunks.getLast().result())) {

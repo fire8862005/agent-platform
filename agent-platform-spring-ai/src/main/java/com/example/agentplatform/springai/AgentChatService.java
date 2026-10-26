@@ -9,6 +9,7 @@ import java.util.Map;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import com.example.agentplatform.springai.config.AgentProperties;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 import io.micrometer.observation.ObservationRegistry;
 import io.micrometer.observation.contextpropagation.ObservationThreadLocalAccessor;
@@ -43,6 +44,7 @@ public final class AgentChatService {
         var execution = new AgentExecution("sync", observationRegistry, observationRegistry.getCurrentObservation());
         try (var scope = execution.observation().openScope()) {
             String answer = prompt(message, context, trace, execution.id()).call().content();
+            validateOutputLength(answer == null ? 0 : answer.length());
             Answer result = finish(answer, trace, execution.id());
             execution.completed(result, trace);
             return result;
@@ -62,6 +64,8 @@ public final class AgentChatService {
         return Flux.deferContextual(contextView -> {
             var trace = new EvidenceTrace();
             var answer = new StringBuilder();
+            var outputLength = new java.util.concurrent.atomic.AtomicLong();
+            long generationStarted = System.nanoTime();
             var execution = new AgentExecution("stream", observationRegistry, contextView
                 .getOrDefault(ObservationThreadLocalAccessor.KEY, observationRegistry.getCurrentObservation()));
             var content = Flux.defer(() -> {
@@ -70,6 +74,11 @@ public final class AgentChatService {
                 }
             })
                 .timeout(properties.streamIdleTimeout())
+                // 总时长不被 token 或心跳刷新；超限以失败结束并取消上游，不能截断后标记成功。
+                .timeout(Mono.delay(properties.streamMaxDuration()),
+                        text -> Mono.delay(java.time.Duration.ofNanos(Math.max(0,
+                                properties.streamMaxDuration().toNanos() - (System.nanoTime() - generationStarted)))))
+                .doOnNext(text -> validateOutputLength(outputLength.addAndGet(text.length())))
                 // 未取得证据的前置正文直接丢弃，不能在最终 complete 时才补做拦截。
                 .filter(text -> trace.hasSuccessfulEvidence())
                 .map(text -> {
@@ -117,6 +126,12 @@ public final class AgentChatService {
     private void validateMessage(String message) {
         if (message == null || message.isBlank() || message.length() > properties.maxMessageLength()) {
             throw new IllegalArgumentException("问题长度必须为 1–" + properties.maxMessageLength() + " 字符");
+        }
+    }
+
+    private void validateOutputLength(long length) {
+        if (length > properties.maxOutputLength()) {
+            throw new IllegalStateException("模型输出超过长度限制");
         }
     }
 

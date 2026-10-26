@@ -10,6 +10,8 @@
 
 同步和 SSE 共用严格证据策略：无成功回调拦截正文，有工具结果仍明确标记摘要未逐项校验。流式支持等待超时与取消传播。原生异常处理器配置为传播异常，失败执行保留证据并终止问答。
 
+流式默认限制相邻内容信号空闲 `60s`、内容生成总时长 `3m`、累计正文 `32000` UTF-16 code unit，分别由 `agent.stream-idle-timeout`、`agent.stream-max-duration`、`agent.max-output-length` 配置。总时长不被持续输出刷新；全部正文（含无证据丢弃的片段）在缓冲与发送之前计数。超限取消上游并按失败处理，有证据则保留证据返回 BLOCKED，无证据则抛出携带执行 ID 的异常。同步只在返回后校验正文长度，底层超时与 Token 限制仍用模型客户端配置；正文限制不能约束单片段分配、工具结果或证据总大小。
+
 应用可通过 `EvidencePolicy` 子类 Bean 覆盖 `evaluate(answer, trace, executionId)`，统一定制正常结束的最终 Answer；服务不预先决定成功或拦截分支。执行异常仍保留独立失败处理，流式前置过滤仍不放行无证据正文；最终策略不负责已流出的文本片段。
 
 每次实际执行创建 `AgentExecution`，提供执行 ID、开始与结束日志、Micrometer `agent.execution` 计时。同步结果和流式 chunk 携带 executionId；首个 chunk 仅携带 ID，供应用发送 start，后续为文本或最终结果。无工具记录的异常用 `AgentExecutionException` 保留 ID，由应用映射成 ProblemDetail 或 SSE error。流式订阅取消单独结束观测，不生成成功结果。
