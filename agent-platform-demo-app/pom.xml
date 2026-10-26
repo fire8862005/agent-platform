@@ -1,0 +1,13 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>com.example.agentplatform</groupId><artifactId>agent-platform</artifactId><version>0.1.0-SNAPSHOT</version></parent>
+  <artifactId>agent-platform-demo-app</artifactId>
+  <dependencies>
+    <dependency><groupId>com.example.agentplatform</groupId><artifactId>agent-platform-spring-ai</artifactId><version>0.1.0-SNAPSHOT</version></dependency>
+    <dependency><groupId>com.example.agentplatform</groupId><artifactId>agent-platform-tool-local-sample</artifactId><version>0.1.0-SNAPSHOT</version></dependency>
+    <dependency><groupId>com.example.agentplatform</groupId><artifactId>agent-platform-tool-remote-sample</artifactId><version>0.1.0-SNAPSHOT</version></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
+  </dependencies>
+  <build><plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin></plugins></build>
+</project>

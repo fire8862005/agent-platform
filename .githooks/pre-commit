@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -eu
+
+repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root"
+
+# 项目钩子覆盖 core.hooksPath 后，仍保留本机已安装的全局编码检查。
+codex_config_dir=${CODEX_HOME:-"$HOME/.codex"}
+encoding_hook="$codex_config_dir/githooks/pre-commit"
+if [ -f "$encoding_hook" ]; then
+    python "$encoding_hook"
+fi
+
+bash "$repo_root/.githooks/format-java-staged.sh"

@@ -1,0 +1,11 @@
+server:
+  port: 18180
+spring:
+  application:
+    name: agent-platform-demo
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://127.0.0.1:11434}
+      chat:
+        options:
+          model: ${OLLAMA_MODEL:qwen3:1.7b}

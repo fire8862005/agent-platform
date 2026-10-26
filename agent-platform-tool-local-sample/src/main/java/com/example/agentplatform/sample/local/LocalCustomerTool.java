@@ -1,0 +1,19 @@
+package com.example.agentplatform.sample.local;
+
+import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.ai.tool.annotation.ToolParam;
+
+public final class LocalCustomerTool {
+
+    @Tool(description = "查询本地客户摘要，只返回演示字段")
+    public CustomerSummary queryCustomer(@ToolParam(description = "客户编号") String customerId) {
+        if (!"C1001".equals(customerId)) {
+            throw new com.example.agentplatform.core.ToolRejectedException("演示库中不存在该客户，仅支持 C1001");
+        }
+        return new CustomerSummary(customerId, "ACTIVE", "张三（本地演示数据）");
+    }
+
+    public record CustomerSummary(String customerId, String status, String name) {
+    }
+
+}
