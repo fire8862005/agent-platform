@@ -28,10 +28,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** 用确定性的 Ollama 协议替身验证真实 Spring AI 自动工具循环，不依赖模型随机决策。 */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@org.junit.jupiter.api.extension.ExtendWith(OutputCaptureExtension.class)
 class AgentFlowTest {
 
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -170,6 +173,15 @@ class AgentFlowTest {
     }
 
     @Test
+    void directEndpointsReturnFailedEvidenceForBusinessErrors() {
+        var local = http.getForObject("/api/tools/local-customer/unknown", JsonNode.class);
+        var remote = http.getForObject("/api/tools/remote-customer/missing", JsonNode.class);
+        assertThat(local.path("status").asText()).isEqualTo("FAILED");
+        assertThat(remote.path("status").asText()).isEqualTo("FAILED");
+        assertThat(remote.toString()).doesNotContain("secret-database-password");
+    }
+
+    @Test
     void modelClaimsWithoutToolAreBlockedAndTraceDoesNotLeakBetweenRequests() throws Exception {
         RESPONSES.add(toolCall("crm.customer.query", "C1001"));
         RESPONSES.add(answer("第一次查询完成"));
@@ -182,12 +194,13 @@ class AgentFlowTest {
     }
 
     @Test
-    void remoteFailureIsRecordedWithoutLeakingUpstreamBody() throws Exception {
+    void remoteFailureIsRecordedWithoutLeakingUpstreamBody(CapturedOutput output) throws Exception {
         RESPONSES.add(toolCall("legacy.customer.query", "missing"));
         var result = ask();
         assertThat(result.path("evidenceStatus").asText()).isEqualTo("BLOCKED");
         assertThat(result.path("tools").get(0).path("status").asText()).isEqualTo("FAILED");
         assertThat(result.toString()).doesNotContain("secret-database-password");
+        assertThat(output.getOut()).doesNotContain("secret-database-password");
         assertThat(REMOTE_CALLS.get()).isEqualTo(1);
     }
 

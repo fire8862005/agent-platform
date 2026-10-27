@@ -68,6 +68,8 @@ Invoke-RestMethod http://127.0.0.1:18180/api/agent -Method Post -ContentType 'ap
 
 两个 GET 接口用于直接学习带证据记录的工具执行，不经过模型；POST 才经过 Spring AI 工具循环。小模型可能直接回答，此时应看到 `BLOCKED`；提示词不能保证必调工具。
 
+GET 工具样例在业务异常时仍返回 HTTP 200 和 `FAILED` 的 `ToolEvidence`，便于直接观察失败证据；它是 demo 学习接口，不代表生产 API 的错误协议。该直接调用会生成独立的工具日志执行 ID，不与 Agent 问答生命周期 ID 建立父子关系；正式入口应通过 `AgentChatService` 获取完整 Agent executionId。
+
 流式接口使用 Spring AI `.stream().content()`，通过 Spring MVC 异步响应发送 SSE，保留同步接口。可使用 PowerShell 的 `curl.exe` 测试，按 `Ctrl+C` 停止接收：
 
 ```powershell
@@ -87,7 +89,7 @@ SSE 协议：
 
 浏览器调用该 POST 接口时使用 `fetch` 读取响应流（原生 `EventSource` 不支持 POST），停止按钮用 `AbortController.abort()`。网络断开会取消上游订阅；每 2 秒的 SSE 注释心跳帮助检测等待中的断连。取消无法保证终止模型服务器已经开始的计算或撤销已执行的业务操作，也不会生成成功的 `complete`；当前没有持久化任务记录供断线后恢复。
 
-`agent.stream-idle-timeout` 默认 `60s`，限制模型内容流相邻信号间的等待，包含工具选择、执行和后续生成阶段；不是总运行时长。`agent.stream-max-duration` 默认 `3m`，限制一次流式模型内容生成的总时长，持续输出也不会延长它。心跳不影响这两个时钟。`spring.mvc.async.request-timeout=-1` 让容器不以默认超时提前关闭 SSE，生成流仍受上述限制控制；生成结束后的网络交付不受该生成总时长限制。
+`agent.stream-idle-timeout` 默认 `60s`，限制模型内容流相邻信号间的等待，包含工具选择、执行和后续生成阶段；不是总运行时长。`agent.stream-max-duration` 默认 `3m`，限制一次 Agent 流程的总时长，包含模型工具选择、工具执行和后续内容生成，持续输出也不会延长它。心跳不影响这两个时钟。`spring.mvc.async.request-timeout=-1` 让容器不以默认超时提前关闭 SSE，生成流仍受上述限制控制；生成结束后的网络交付不受该生成总时长限制。
 
 `agent.max-output-length` 默认 `32000`，按 Java `String.length()` 的 UTF-16 code unit 计数，不是 Token 数。流式计算全部模型正文片段（包括因无证据而丢弃的文本），在追加 StringBuilder 和发送 delta 前检查累计长度。超限会取消上游，保留已有工具记录并返回失败，不能将截断内容当作成功摘要；总时长超限记为 `timed_out`，长度超限记为 `failed`。已发送片段需以最终结果替换。
 
@@ -119,6 +121,7 @@ SSE 协议：
 - demo 引入 `spring-boot-starter-actuator`，复用 Boot 的 ObservationRegistry 与 MeterRegistry。核心模块不强制引入 Actuator；没有注册表时退化为 NOOP 观测，仍保留执行 ID 和应用日志。
 - ChatClient、模型和工具使用 Spring AI 原生观测，不通过自定义 Advisor 重复计时。模型耗时指标为 `gen_ai.client.operation`，工具耗时为 `spring.ai.tool`；Token 指标取决于模型是否返回用量。
 - `AgentChatService` 额外记录一次问答的 `agent.execution` 计时，低基数标签为 `mode=sync/stream`、`outcome=succeeded/blocked/failed/timed_out/cancelled`。执行 ID 只用于日志与高基数观测字段，不作为指标标签。
+- `agent.execution` 的低基数标签集合在所有终态保持一致，`error.type=none` 表示没有执行异常；失败时仍通过标准 Observation error 标记失败，具体异常类型保存在 `error.type`。这样接入 Prometheus 时不会因标签键集合变化而丢失某一类指标。
 - `executionId` 由脚手架生成。同步 Answer、执行失败的 ProblemDetail、SSE 的 start/delta/complete/error 均携带该 ID。流式每次实际订阅独立生成 ID 和观测状态，未订阅不算开始。输入校验失败发生在执行前，仍返回 400，不生成执行 ID。
 - 生命周期日志为 `agent.execution.start/end`，工具记录为 `agent.tool.end`。结束日志包含状态、耗时、工具数量；失败还包含异常类型、根因类型和代码位置。工具记录与本次问答共用执行 ID，不记录业务身份或权限字段。
 - 默认日志不打印问题、Prompt、生成内容、工具参数、工具结果或原始异常消息；完整工具证据仍在回答响应中，不会自动入日志或数据库。该约定针对脚手架新增日志，第三方框架自己的异常堆栈仍可能包含下游响应，适配真实业务时应在异常产生边界控制敏感正文，不能把它当作全局脱敏。

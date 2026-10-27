@@ -125,7 +125,7 @@ public final class AgentChatService {
 
     private void validateMessage(String message) {
         if (message == null || message.isBlank() || message.length() > properties.maxMessageLength()) {
-            throw new IllegalArgumentException("问题长度必须为 1–" + properties.maxMessageLength() + " 字符");
+            throw new AgentRequestValidationException("问题长度必须为 1–" + properties.maxMessageLength() + " 字符");
         }
     }
 

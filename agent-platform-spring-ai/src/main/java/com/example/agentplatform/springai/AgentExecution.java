@@ -58,10 +58,10 @@ final class AgentExecution {
             return;
         }
         observation.lowCardinalityKeyValue("outcome", outcome);
+        observation.lowCardinalityKeyValue("error.type", error == null ? "none" : error.getClass().getName());
         if (error != null) {
             Throwable cause = org.springframework.core.NestedExceptionUtils.getMostSpecificCause(error);
             // 观测后端也只接收异常类型，避免异常消息携带下游响应正文。
-            observation.lowCardinalityKeyValue("error.type", error.getClass().getName());
             observation.error(new SanitizedExecutionFailure(error.getClass().getName()));
             log.warn(
                     "agent.execution.end executionId={} outcome={} durationMs={} toolCount={} errorType={} causeType={} errorAt={}",

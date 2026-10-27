@@ -1,6 +1,7 @@
 package com.example.agentplatform.sample.remote;
 
 import java.util.Map;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.web.client.RestClient;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -23,6 +24,9 @@ public final class RemoteCustomerClient {
         var result = client.get()
             .uri(uri -> uri.path(CUSTOMER_PATH).build(customerId))
             .retrieve()
+            .onStatus(HttpStatusCode::isError, (request, response) -> {
+                throw new IllegalStateException("远程客户系统返回 HTTP " + response.getStatusCode().value());
+            })
             .body(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() {
             });
         if (result == null || !customerId.equals(result.get("customerId"))) {

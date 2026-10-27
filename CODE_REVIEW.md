@@ -76,3 +76,99 @@
 - 自定义配置元数据已通过 configuration-processor 生成；继续随属性类编译更新，不手工重复维护。
 - 接入真实工具后，根据结果体量与并发证据确定大小或次数限制，不先设计没有场景支撑的通用治理系统。
 - 管理端点、认证、限流、业务凭据与敏感字段遵循接入项目既有安全规范。
+
+## 第二轮复核（2026-10-27）
+
+基线：`6c564ce`。上文“本轮修复”所述改动已包含在该提交中，上文基线 `5719bf5` 仅对应首轮核实。本轮只审查与核对，不修改代码。
+
+### 执行验证
+
+| 项目 | 方式 | 结果 |
+| --- | --- | --- |
+| JDK 版本门禁 | 默认 JDK 17 执行 `mvn -N validate` | Enforcer 按预期拒绝，提示文本与 README 一致 |
+| 全量构建 | JDK 22 执行 `mvn verify` | 通过；共 43 项测试（含格式检查），与上文数字一致 |
+| 配置元数据 | 检查编译产物 | spring-ai、remote-sample、demo-app 均生成 `spring-configuration-metadata.json` |
+| 配置默认值与非法值 | 对照 `AgentProperties`、`DemoWebProperties`、`RemoteToolProperties` 与 README 配置表 | 默认值一致；非正值和非 HTTP(S) 地址在启动时失败 |
+| 生成限制语义 | 对照 `AgentChatService.answerStream` 与 `GenerationLimitsTest` | 总时长超限为 TimeoutException（`timed_out`），长度超限为 `failed`；丢弃文本也计数；与 README 一致 |
+
+注意：单独执行 `mvn -pl agent-platform-demo-app test`（不带 `-am`）会使用本地仓库中旧版兄弟模块，出现 `NoClassDefFoundError: AgentChatService$Answer`。这是构建用法问题，不是源码缺陷；README 的命令已带 `-am`。
+
+### 新发现的问题
+
+#### 1. 中：`agent.execution` 标签键不一致，接入 Prometheus 后部分结果会被静默丢弃
+
+位置：`agent-platform-spring-ai/src/main/java/com/example/agentplatform/springai/AgentExecution.java:64`
+
+`error.type` 只在失败与超时时作为低基数标签添加，成功、拦截和取消没有该键。于是同名计时器存在两组标签键：`[error, mode, outcome]` 与 `[error, error.type, mode, outcome]`。
+
+复现（仓库外临时程序，Micrometer 1.15.12 + `micrometer-registry-prometheus` 1.15.12，与 Boot 解析版本一致）：先记录一次成功、再记录一次失败。注册失败的那组只输出一条 WARN，之后降级为 DEBUG：
+
+```text
+The meter (... error.type=java.lang.IllegalStateException ... outcome=failed) registration has failed:
+Prometheus requires that all meters with the same name have the same set of tag keys.
+agent_execution_seconds_count{error="none",mode="sync",outcome="succeeded"} 1
+```
+
+影响：若进程内先出现成功，之后所有 `failed/timed_out` 都不会进入 Prometheus；若先出现失败，则丢失的是成功、拦截和取消。README 的“默认可观测性”和“需要 Prometheus 时按 Boot 依赖接入”与此行为冲突。现有测试使用 `SimpleMeterRegistry`，它接受不一致的标签键，所以测试无法发现这个问题。
+
+建议：所有结束分支都设置 `error.type`（例如无异常时为 `none`），或者改为高基数字段，只保留在追踪和日志中。再补一条基于 Prometheus 注册表、先成功后失败的测试。
+
+补充：`DefaultMeterObservationHandler` 生成的标准 `error` 标签取 `Observation.error` 传入异常的简单类名，所以失败时该值始终是 `SanitizedExecutionFailure`。README 中“`error` 标签不再为 `none`”的说法属实，但应说明它只区分有无失败，具体类型看 `error.type`。
+
+#### 2. 中：远程样例异常携带下游响应体，流式失败时被 Spring AI 以 ERROR 级别完整打印
+
+位置：`agent-platform-tool-remote-sample/src/main/java/com/example/agentplatform/sample/remote/RemoteCustomerClient.java:23-26`
+
+`RestClient.retrieve()` 默认状态处理器生成的异常消息中包含响应体，`MethodToolCallback` 把它包装成 `ToolExecutionException`。在流式路径上，Spring AI 的 `MessageAggregator` 会以 ERROR 级别记录该异常和完整堆栈。重跑 `AgentFlowTest` 时，日志中 3 次出现：
+
+```text
+ERROR ... o.s.ai.chat.model.MessageAggregator : Aggregation Error
+org.springframework.ai.tool.execution.ToolExecutionException: 500 Internal Server Error: "secret-database-password"
+```
+
+同步路径本次未观察到这条日志；响应体与脚手架自身日志也未泄露，现有断言成立。README 已声明第三方日志不在脱敏保证范围内，并要求“在异常产生边界控制敏感正文”。但样例本身就是这个产生边界，却没有遵守该约定，接入方很可能照搬这一写法。
+
+建议：在样例的 `RestClient` 上用 `onStatus` 或 `defaultStatusHandler` 抛出只含状态码的异常。在 `AgentFlowTest` 的失败用例中用 `OutputCaptureExtension` 断言日志不含下游正文，与 `AgentObservabilityTest` 的做法保持一致。
+
+#### 3. 低：直接工具接口在失败时不返回证据，其日志执行 ID 也无法被调用方关联
+
+位置：`agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/ToolDemoController.java:39-45`
+
+- `callback.call(...)` 抛出异常后，FAILED 记录已写入 trace，但没有返回给调用方，请求以默认 500 结束（例如 `/api/tools/local-customer/unknown`）。README 第 69 行称其用于学习“带证据记录的工具执行”，实际只有成功路径能看到证据；测试也只覆盖成功。
+- 这里使用三参数构造器，`EvidenceToolCallback` 自行生成随机 executionId（`EvidenceToolCallback.java:29`）。`agent.tool.end` 日志带有一个没有对应 `agent.execution.start` 的 ID，而 `ToolEvidence` 不含执行 ID，调用方无从关联。README 第 123 行“工具记录与本次问答共用执行 ID”只适用于问答链路，建议注明直接接口的情况，或者在失败时返回 FAILED 证据。
+
+#### 4. 低：全局 `IllegalArgumentException` 处理器直接返回原始消息
+
+位置：`agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/ApiExceptionHandler.java:24-27`
+
+目前能到达这里的只有 `validateMessage` 的固定提示：工具抛出的 `IllegalArgumentException` 已被 `MethodToolCallback` 包装为 `ToolExecutionException`，本轮堆栈也印证了这一点。所以现在没有泄露。但该处理器对整个应用生效，以后新增的任何代码抛出 `IllegalArgumentException`，其消息都会原样以 400 返回，与 README 第 109 行“只返回通用错误”的约定存在潜在冲突。建议改用专门的输入校验异常类型。
+
+#### 5. 文档：总时长限制的计时范围
+
+README 第 90 行和 spring-ai README 第 13 行把 `agent.stream-max-duration` 描述为“模型内容生成的总时长”。按实现，被计时的内容流包含 Spring AI 工具循环，工具执行时间同样计入。空闲超时的描述已明确写出“包含工具选择、执行”，总时长也应写明同样的范围，以免接入方据此为慢工具单独估算时间。
+
+### 与文档核对一致的部分
+
+- 自动配置注册、缺失时装配与退让，`ToolExecutionExceptionProcessor(true)` 的失败传播。
+- 每次请求重新读取 `ToolCallbackProvider`；直接接口使用 `StaticToolCallbackResolver` 的启动时快照，与 README 描述一致。
+- 输入校验在执行前完成并返回 400，不生成执行 ID；无证据异常通过 `AgentExecutionException` 携带 ID，映射为 ProblemDetail 和 SSE error。
+- 有证据时失败返回 BLOCKED 并保留记录，无证据时抛出异常；`EvidencePolicy` 同时作用于同步与流式的正常结束。
+- 脚手架自身日志（`agent.execution.*`、`agent.tool.end`）在本轮运行中不含问题、参数、结果或异常消息。
+
+### 优先级建议
+
+1. 问题 1：影响默认可观测性在常见指标后端下的正确性，修复成本低。
+2. 问题 2：样例代码会被照搬，建议与日志断言一起补上。
+3. 问题 3、4、5：文档澄清或小幅调整即可。
+
+## 第三轮处理（2026-10-27）
+
+针对第二轮新增问题已完成修复：
+
+- `AgentExecution` 在所有终态都设置 `error.type`，无异常为 `none`；新增 Prometheus 注册表测试，验证成功、失败和取消共享同一组标签键。
+- 远程 HTTP sample 使用 `RestClient.ResponseSpec.onStatus` 在读取响应体前抛出只含状态码的异常；集成测试通过 `OutputCaptureExtension` 验证下游错误正文不会进入测试日志。
+- demo 的直接工具接口捕获工具异常并返回 `FAILED` 证据，新增本地和远程失败路径测试。该接口仍是学习用途，不与 Agent 问答生命周期共享执行 ID，文档已说明。
+- `AgentChatService` 使用专用 `AgentRequestValidationException`，应用全局异常处理器只对该类型返回详细输入提示；其他 `IllegalArgumentException` 返回通用 400 文案。
+- `agent.stream-max-duration` 的文档改为 Agent 流程总时长，明确包含工具选择和工具执行。
+
+验证：JDK 22 执行 `mvn clean verify` 通过，共 45 项测试；JDK 17 的 `mvn validate` 仍在版本门禁处拒绝。未重复引入工具 Observation、MDC 或 ToolContext 白名单。

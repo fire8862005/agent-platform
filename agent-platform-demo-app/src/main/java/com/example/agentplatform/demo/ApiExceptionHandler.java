@@ -1,6 +1,7 @@
 package com.example.agentplatform.demo;
 
 import com.example.agentplatform.springai.AgentExecutionException;
+import com.example.agentplatform.springai.AgentRequestValidationException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
@@ -21,9 +22,14 @@ public class ApiExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
+    @ExceptionHandler(AgentRequestValidationException.class)
     public ProblemDetail invalidRequest(IllegalArgumentException error) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, error.getMessage());
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ProblemDetail invalidApplicationRequest() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "请求参数不合法。");
     }
 
     @ExceptionHandler(IOException.class)

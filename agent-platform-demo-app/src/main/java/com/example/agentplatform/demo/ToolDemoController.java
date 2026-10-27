@@ -39,7 +39,13 @@ public class ToolDemoController {
         var tool = java.util.Objects.requireNonNull(resolver.resolve(name), "工具未注册");
         var trace = new EvidenceTrace();
         var callback = new EvidenceToolCallback(tool, trace, json);
-        callback.call(json.valueToTree(new CustomerQuery(customerId)).toString());
+        try {
+            callback.call(json.valueToTree(new CustomerQuery(customerId)).toString());
+        }
+        catch (RuntimeException error) {
+            // 学习接口直接展示失败证据；Agent 问答接口仍由 AgentExecutionException 负责 HTTP 错误交付。
+            return trace.snapshot().getFirst();
+        }
         return trace.snapshot().getFirst();
     }
 
