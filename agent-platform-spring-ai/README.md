@@ -4,6 +4,26 @@
 
 `AgentAutoConfiguration` 通过 Boot 的 `AutoConfiguration.imports` 自动发现，不依赖接入方扫描平台包。默认装配 ChatClient、回答策略与问答服务；应用提供同类型 Bean 时自动退让，无需开启 Bean 覆盖开关。默认服务注入原生 `ToolCallbackProvider` 集合，不维护第二套工具注册中心。
 
+工具选择由 `AgentToolResolver` 负责。默认的 `DefaultAgentToolResolver` 保持兼容行为，将所有 provider 的回调交给每次请求；少量工具可以继续使用默认行为，业务应用也可以声明自己的 resolver。工具较多时，框架提供 `AgentToolGroupRegistry` 和 `AgentToolGroupResolver`，业务只需注册工具组并提供一个轻量组选择函数，不必维护长篇 `if/else`。resolver 只负责选择，不负责执行工具、记录证据或替代下游授权；`AgentChatService` 负责把选中的回调统一包装为 `EvidenceToolCallback`，因此动态工具集仍使用同一条证据链路。
+
+```java
+@Bean
+AgentToolResolver agentToolResolver() {
+    var groups = AgentToolGroupRegistry.builder()
+    .group("customer", customerTools)
+    .group("order", orderTools)
+        .build();
+    return new AgentToolGroupResolver(groups,
+        request -> request.context().get("domain").toString());
+}
+```
+
+如果领域已经由入口根据认证主体或业务流程确定，也可以直接使用 `AgentToolGroupResolver.byContext(groups, "domain")`；provider 形式的工具可用 `providerGroup(name, provider)` 注册。
+
+领域识别仍属于应用职责；可以从可信上下文读取已确定的场景，也可以组合规则或分类器。未匹配的组返回空工具集合，最终权限校验仍由应用和下游业务系统负责。
+
+`AgentChatService` 会在调用模型前校验 resolver 的最终工具集合，拒绝 null、空工具名和重复工具名。resolver 可以在业务侧同时完成领域选择和权限过滤；权限语义仍由应用和下游业务系统负责。
+
 默认 Client 将 `AgentProperties.systemPrompt` 设置为 `defaultSystem`。应用可声明自己的 ChatClient 来配置 Prompt、Advisor 与模型选项；请求阶段不会再用平台 Prompt 覆盖它。多个 Client 使用 `@Primary` 选定，模型 starter 由接入应用选择，平台不传递 Ollama 依赖。
 
 `AgentChatService` 按请求创建轨迹和 `EvidenceToolCallback`。装饰器只记录执行结果，原样传递原生定义、metadata、参数、ToolContext 和返回字符串，不解释身份、权限或业务错误码。框架负责 Schema、参数绑定和自动工具循环。

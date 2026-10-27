@@ -189,7 +189,7 @@ Spring Boot 装配与注册约定：
 | `LocalToolConfiguration` | 装配本地业务 Bean，通过 `ToolCallbacks.from(bean)` 暴露原生 `ToolCallbackProvider` |
 | `RemoteToolConfiguration` | 通过 Boot 的 `RestClient.Builder` 装配 HTTP 适配器，再暴露原生 provider |
 
-不再设置平台自己的工具注册中心。Service 注入 `List<ToolCallbackProvider>`，每次请求读取原生回调并装饰证据记录；样例直接调用接口使用 Spring AI 的 `StaticToolCallbackResolver` 按名定位。新增工具只需在扫描范围内配置原生 provider，无需修改问答编排；工具名必须全局唯一。不需要的样例模块从应用依赖中移除。
+不再设置平台自己的工具注册中心。默认 `AgentToolResolver` 注入 `List<ToolCallbackProvider>`，每次请求读取原生回调并装饰证据记录；少量工具可以零配置使用默认全量集合，工具较多时可用 `AgentToolGroupRegistry` 注册工具组，再用 `AgentToolGroupResolver` 按场景选择集合。应用也可以声明自己的 resolver，按问题和可信上下文选择本次要暴露的工具。选择器只负责工具集合，`AgentChatService` 负责请求编排和证据包装，工具自身及下游负责业务校验与最终授权。样例直接调用接口使用 Spring AI 的 `StaticToolCallbackResolver` 按名定位。新增工具只需在扫描范围内配置原生 provider，无需修改问答编排；工具名必须全局唯一。不需要的样例模块从应用依赖中移除。
 
 平台使用 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 注册自动配置，不要求接入应用扫描平台包，也不需要逐模块 `@Import`。demo 和 sample 的配置类仍由演示应用的根包扫描发现；接入方自己的业务配置由自己的应用管理。
 
@@ -253,6 +253,25 @@ ToolCallbackProvider customerTools(LocalCustomerTool tool) {
 ```
 
 `AgentChatService.answer(message, context)` 和 `answerStream(message, context)` 接受原生工具上下文 Map，传给 ChatClient 的 `.toolContext(context)`。应用从可信认证主体构造上下文，本例传空 Map；不要直接接受请求体或模型自报的身份。工具可声明 `ToolContext` 参数由 Spring AI 注入，平台不规定字段，也不覆盖上游内容。不要把同一业务能力额外注册成不带证据的默认工具回调来绕过当前证据链路。
+
+需要按问题选择工具时，实现 `AgentToolResolver` 并声明为 Spring Bean。它接收 `AgentToolRequest`（问题和可信上下文），返回本次允许交给模型的 `ToolCallback` 列表；返回空列表表示本次不提供工具。resolver 可以在业务侧同时完成领域选择和权限过滤。平台仍会为返回的每个回调创建 `EvidenceToolCallback`，不会因为动态选择而绕过执行证据，并会在调用模型前拒绝 null、空工具名和重复工具名。业务服务和下游系统仍必须执行最终授权。
+
+工具较多但领域规则仍简单时，使用 `AgentToolGroupRegistry` 和 `AgentToolGroupResolver` 管理组映射；工具较少时无需引入它们。框架只提供组目录和选择组合，不内置客户、订单等业务领域，也不把组选择结果当作授权结果。
+
+
+```java
+@Bean
+AgentToolResolver agentToolResolver(List<ToolCallbackProvider> providers) {
+    Map<String, ToolCallback> tools = providers.stream()
+        .flatMap(provider -> Arrays.stream(provider.getToolCallbacks()))
+        .collect(Collectors.toUnmodifiableMap(callback -> callback.getToolDefinition().name(), callback -> callback));
+    return request -> request.message().contains("订单")
+        ? List.of(tools.get("oms.order.query"))
+        : List.of(tools.get("crm.customer.query"));
+}
+```
+
+示例中的问题判断只用于演示；生产应用应使用明确的场景路由、可信主体和权限结果，避免把模型自报身份或未经校验的请求字段当作授权依据。
 
 `EvidenceToolCallback` 原样委托定义、metadata、参数、上下文和返回字符串，保持 `returnDirect` 等原生行为。JSON 解析仅为证据展示，不替代原生绑定或增加第二套 Schema 校验。`DefaultToolExecutionExceptionProcessor(true)` 让工具异常终止问答，避免默认将异常转成模型输入后继续生成。
 

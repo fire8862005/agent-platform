@@ -1,13 +1,14 @@
 package com.example.agentplatform.springai;
 
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.tool.ToolCallback;
 import com.example.agentplatform.core.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import org.springframework.ai.tool.ToolCallbackProvider;
 import com.example.agentplatform.springai.config.AgentProperties;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.ToolCallbackProvider;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
@@ -18,7 +19,7 @@ public final class AgentChatService {
 
     private final ChatClient client;
 
-    private final List<ToolCallbackProvider> providers;
+    private final AgentToolResolver toolResolver;
 
     private final ObjectMapper json;
 
@@ -30,8 +31,13 @@ public final class AgentChatService {
 
     public AgentChatService(ChatClient client, List<ToolCallbackProvider> providers, ObjectMapper json,
             AgentProperties properties, EvidencePolicy evidencePolicy, ObservationRegistry observationRegistry) {
+        this(client, new DefaultAgentToolResolver(providers), json, properties, evidencePolicy, observationRegistry);
+    }
+
+    public AgentChatService(ChatClient client, AgentToolResolver toolResolver, ObjectMapper json,
+            AgentProperties properties, EvidencePolicy evidencePolicy, ObservationRegistry observationRegistry) {
         this.client = client;
-        this.providers = List.copyOf(providers);
+        this.toolResolver = java.util.Objects.requireNonNull(toolResolver, "toolResolver");
         this.json = json;
         this.properties = properties;
         this.evidencePolicy = evidencePolicy;
@@ -107,11 +113,32 @@ public final class AgentChatService {
 
     private ChatClient.ChatClientRequestSpec prompt(String message, Map<String, Object> context, EvidenceTrace trace,
             String executionId) {
-        ToolCallback[] callbacks = providers.stream()
-            .flatMap(provider -> java.util.Arrays.stream(provider.getToolCallbacks()))
+        var request = new AgentToolRequest(message, context);
+        List<ToolCallback> selectedTools = validateTools(toolResolver.resolve(request), "toolResolver");
+        ToolCallback[] callbacks = selectedTools.stream()
             .map(tool -> new EvidenceToolCallback(tool, trace, json, executionId))
             .toArray(ToolCallback[]::new);
         return client.prompt().user(message).toolCallbacks(callbacks).toolContext(context);
+    }
+
+    private List<ToolCallback> validateTools(List<ToolCallback> tools, String source) {
+        var unique = new LinkedHashMap<String, ToolCallback>();
+        if (tools == null) {
+            throw new IllegalArgumentException(source + " 返回了 null");
+        }
+        for (ToolCallback tool : tools) {
+            if (tool == null || tool.getToolDefinition() == null) {
+                throw new IllegalArgumentException(source + " 返回了无效工具");
+            }
+            String name = tool.getToolDefinition().name();
+            if (name == null || name.isBlank()) {
+                throw new IllegalArgumentException(source + " 返回了无名称工具");
+            }
+            if (unique.putIfAbsent(name, tool) != null) {
+                throw new IllegalArgumentException(source + " 返回了重复工具: " + name);
+            }
+        }
+        return List.copyOf(unique.values());
     }
 
     private Answer finish(String answer, EvidenceTrace trace, String executionId) {

@@ -1,6 +1,8 @@
 package com.example.agentplatform.springai.config;
 
 import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentToolResolver;
+import com.example.agentplatform.springai.DefaultAgentToolResolver;
 import com.example.agentplatform.springai.EvidencePolicy;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
@@ -27,6 +29,12 @@ public class AgentAutoConfiguration {
     }
 
     @Bean
+    @ConditionalOnMissingBean
+    AgentToolResolver agentToolResolver(List<ToolCallbackProvider> providers) {
+        return new DefaultAgentToolResolver(providers);
+    }
+
+    @Bean
     @ConditionalOnBean(ChatClient.Builder.class)
     @ConditionalOnMissingBean(ChatClient.class)
     ChatClient agentChatClient(ChatClient.Builder builder, AgentProperties properties) {
@@ -36,9 +44,9 @@ public class AgentAutoConfiguration {
     @Bean
     @ConditionalOnBean({ ChatClient.class, ObjectMapper.class })
     @ConditionalOnMissingBean
-    AgentChatService agentChatService(ChatClient client, List<ToolCallbackProvider> providers, ObjectMapper json,
+    AgentChatService agentChatService(ChatClient client, AgentToolResolver toolResolver, ObjectMapper json,
             AgentProperties properties, EvidencePolicy evidencePolicy, ObjectProvider<ObservationRegistry> registries) {
-        return new AgentChatService(client, providers, json, properties, evidencePolicy,
+        return new AgentChatService(client, toolResolver, json, properties, evidencePolicy,
                 registries.getIfAvailable(() -> ObservationRegistry.NOOP));
     }
 

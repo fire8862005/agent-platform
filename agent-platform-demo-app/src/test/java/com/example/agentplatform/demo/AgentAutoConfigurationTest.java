@@ -1,6 +1,7 @@
 package com.example.agentplatform.demo;
 
 import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentToolResolver;
 import com.example.agentplatform.springai.EvidencePolicy;
 import com.example.agentplatform.springai.config.AgentAutoConfiguration;
 import com.example.agentplatform.springai.config.AgentToolExecutionAutoConfiguration;
@@ -95,6 +96,15 @@ class AgentAutoConfigurationTest {
     }
 
     @Test
+    void applicationToolResolverTakesPrecedence() {
+        context.withUserConfiguration(BusinessToolResolverConfiguration.class).run(application -> {
+            assertThat(application).hasSingleBean(AgentToolResolver.class).doesNotHaveBean("agentToolResolver");
+            assertThat(application.getBean(AgentToolResolver.class))
+                .isSameAs(application.getBean("businessToolResolver"));
+        });
+    }
+
+    @Test
     void applicationEvidencePolicyReplacesDefaultAndControlsBothDeliveryModes() {
         context.withUserConfiguration(BusinessEvidenceConfiguration.class).run(application -> {
             assertThat(application).hasSingleBean(EvidencePolicy.class).doesNotHaveBean("evidencePolicy");
@@ -171,6 +181,16 @@ class AgentAutoConfigurationTest {
         @Bean
         EvidencePolicy businessEvidencePolicy() {
             return new EvidencePolicy();
+        }
+
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    static class BusinessToolResolverConfiguration {
+
+        @Bean
+        AgentToolResolver businessToolResolver() {
+            return request -> List.of();
         }
 
     }
