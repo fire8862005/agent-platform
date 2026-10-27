@@ -205,14 +205,33 @@ public class BusinessAgentConfiguration {
     ChatClient agentChatClient(ChatClient.Builder builder) {
         return builder
             .defaultSystem("你是企业客户服务助手")
-            .defaultAdvisors(customerServiceAdvisor())
-            .defaultOptions(chatOptions())
+            .defaultOptions(ChatOptions.builder().temperature(0.2).build())
             .build();
     }
 }
 ```
 
-这里的 `ChatClient` 就是 Agent 使用的 Client，不需要再区分普通 Client 和 Agent Client。没有自定义 Bean 时，平台自动创建默认 Client，并使用 `agent.system-prompt`；声明该 Bean 后，应用自己负责 system prompt、Advisor 和模型选项。请求链路只由框架设置本次用户问题、选中的工具回调和业务传入的 ToolContext，不覆盖这些默认配置。
+这里的 `ChatClient` 就是 Agent 使用的 Client。没有自定义 Bean 时，平台自动创建默认 Client，并使用 `agent.system-prompt`；声明该 Bean 后，应用自己负责 system prompt、Advisor 和模型选项，`agent.system-prompt` 不再自动生效。共享配置使用 Builder 的 `defaultSystem`、`defaultOptions`、`defaultAdvisors`，不需要为每次请求重新构建 Client。
+
+单次请求需要不同配置时，使用 `answer(message, context, configure)` 或 `answerStream(message, context, configure)`。第三个参数是 `Consumer<AgentPromptSpec>`，使用接近 Spring AI 的请求级写法：
+
+```java
+var answer = agent.answer(message, context, prompt -> prompt
+    .system(system -> system.text("你是{domain}助手").param("domain", "订单"))
+    .options(ChatOptions.builder().temperature(0.1).maxTokens(512).build())
+    .advisors(spec -> spec.param("conversationId", conversationId)));
+
+var stream = agent.answerStream(message, context, prompt -> prompt
+    .system("你是企业客户服务助手")
+    .templateRenderer(templateRenderer)
+    .advisors(spec -> spec.param("conversationId", conversationId)));
+```
+
+`ChatOptions` 来自 `org.springframework.ai.chat.prompt`；也支持供应商的原生模型选项。示例中的 `conversationId` 由业务生成，供已注册且读取该参数的 Advisor 使用，不会自动启用会话记忆。请求级 `advisors` 还支持传入 Advisor 实例或列表；默认 Advisor 与请求级 Advisor 按 Spring AI 规则组合。
+
+不调用对应配置方法时沿用 Client 默认配置；请求级 system 和 options 按 Spring AI 语义应用于当前请求，不修改共享 Client。仍可使用原来的两个参数调用，不要求业务提供配置函数。流式配置函数在每次订阅时执行，不应保留 `AgentPromptSpec` 或修改共享状态。
+
+`AgentPromptSpec` 只开放 system、options、advisors 和 template renderer，不暴露原生 RequestSpec、工具注册、用户问题、ToolContext 或 `call/stream` 执行入口。框架在配置后统一设置本次用户问题、证据包装后的工具和业务上下文，并继续执行原有证据策略、超时和输出限制。请求级 options 如果携带工具 callbacks、工具名称、ToolContext 或关闭内部工具执行，会在调用模型前失败；这类配置应分别通过 `AgentToolResolver` 和 context 参数提供。这个入口不限制任意 Advisor 的内部实现，Advisor 不应另加未经包装的工具或绕过框架执行契约。
 
 业务上下文由业务入口根据可信认证主体构造，再传给 Agent：
 
@@ -238,7 +257,7 @@ class AgentController {
 }
 ```
 
-`message`、本次 `selectedCallbacks` 和 `context` 是框架控制的最小请求字段；其中工具集合可以为空，context 也可以传空 Map。业务不需要，也不应该通过 `ChatClient` 的默认配置替代它们。不要在 Agent Client 上配置 `defaultTools` 或 `defaultToolCallbacks`：Spring AI 会把它们与请求级工具合并，默认工具不会自动经过平台的工具选择和证据包装。工具统一通过 `ToolCallbackProvider` 接入，由 `AgentToolResolver` 选择。
+`message` 由业务提供，工具集合由框架选择和封装，context 的字段及其业务语义由业务负责。框架负责把这些输入写入请求；工具集合可为空列表，context 可为空 Map 或 null（按空 Map 处理）。入口会对 context 做浅层只读快照，resolver 与工具请求使用同一份字段快照；嵌套值仍应由业务保证稳定。不通过 `ChatClient` 默认配置替代这些输入。不要在 Client 上配置 `defaultTools`、`defaultToolCallbacks` 或模型选项中的默认工具：Spring AI 可能将它们与请求级工具合并，额外工具不会自动经过平台的工具选择和证据包装。工具统一通过 `ToolCallbackProvider` 接入，由 `AgentToolResolver` 选择；平台目前不会反查和校验自定义 Client 的全部内部默认配置。
 
 如果应用中声明多个 `ChatClient`，应使用 `@Primary` 明确哪个 Client 供 `AgentChatService` 使用；当前框架没有额外的多 Agent Client 路由机制。
 

@@ -31,15 +31,27 @@ AgentToolResolver agentToolResolver() {
 ChatClient agentChatClient(ChatClient.Builder builder) {
     return builder
         .defaultSystem("你是企业客户服务助手")
-        .defaultAdvisors(customerServiceAdvisor())
-        .defaultOptions(chatOptions())
+        .defaultOptions(ChatOptions.builder().temperature(0.2).build())
         .build();
 }
 ```
 
-请求阶段由框架设置本次用户问题、选中的工具回调和业务传入的 ToolContext，不覆盖 Client 的默认 Prompt、Advisor 或模型选项。业务上下文由业务入口根据可信认证主体构造，再传给 `AgentChatService`；框架只负责透传和请求边界校验。多个 Client 使用 `@Primary` 选定，模型 starter 由接入应用选择，平台不传递 Ollama 依赖。
+自定义 Client 后，`agent.system-prompt` 不再自动生效。共享配置使用 Builder 的 `defaultSystem`、`defaultOptions`、`defaultAdvisors`；单次请求通过 `answer(message, context, Consumer<AgentPromptSpec>)` 或对应的 `answerStream` 重载定制：
 
-`message`、本次 `selectedCallbacks` 和 `context` 是框架控制的最小请求字段；工具集合和 context 都允许为空。不要在 Agent Client 上配置 `defaultTools` 或 `defaultToolCallbacks`，因为 Spring AI 会把它们与请求级工具合并，默认工具不会自动经过平台的工具选择和证据包装。工具统一通过 `ToolCallbackProvider` 接入，由 `AgentToolResolver` 选择。
+```java
+var answer = agent.answer(message, context, prompt -> prompt
+    .system(system -> system.text("你是{domain}助手").param("domain", "订单"))
+    .options(ChatOptions.builder().temperature(0.1).maxTokens(512).build())
+    .advisors(spec -> spec.param("conversationId", conversationId)));
+```
+
+`ChatOptions` 来自 `org.springframework.ai.chat.prompt`，也可使用供应商原生选项。Advisor 参数由已注册的 Advisor 解释，示例不会自动启用会话记忆。`advisors` 同样支持传入原生 Advisor 实例或列表，与默认 Advisor 按 Spring AI 规则组合。不调用对应方法时保留 Client 默认配置；请求配置不修改共享 Client，原来的两个参数调用仍然可用。流式配置函数每次订阅执行，不应保留 `AgentPromptSpec` 或修改共享状态。
+
+`AgentPromptSpec` 只开放 system、options、advisors 和 template renderer，不暴露原生 RequestSpec 和执行入口。框架随后统一设置用户问题、证据包装后的工具回调和业务传入的 ToolContext，同步与流式仍经过相同的证据和执行约束。请求级 options 不允许携带工具 callbacks、工具名称、ToolContext 或关闭内部工具执行，否则在模型调用前失败。任意 Advisor 的内部行为仍由业务保证，不应添加未经包装的工具或绕过框架执行契约。
+
+业务入口根据可信认证主体构造 context，字段及其业务语义由业务负责。框架在入口处做浅层只读快照，供 resolver 和工具请求共用；null 按空 Map 处理，嵌套值仍需由业务保证稳定。多个 Client 使用 `@Primary` 选定，模型 starter 由接入应用选择，平台不传递 Ollama 依赖。
+
+工具集合允许为空列表。不在 Client 上配置 `defaultTools`、`defaultToolCallbacks` 或模型选项中的默认工具，因为额外工具可能与请求级工具合并，且不会自动经过平台的工具选择和证据包装。工具统一通过 `ToolCallbackProvider` 接入，由 `AgentToolResolver` 选择；平台目前不会反查和校验自定义 Client 的全部内部默认配置。
 
 `AgentChatService` 按请求创建轨迹和 `EvidenceToolCallback`。装饰器只记录执行结果，原样传递原生定义、metadata、参数、ToolContext 和返回字符串，不解释身份、权限或业务错误码。框架负责 Schema、参数绑定和自动工具循环。
 

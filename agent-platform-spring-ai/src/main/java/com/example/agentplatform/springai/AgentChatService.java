@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 import com.example.agentplatform.springai.config.AgentProperties;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.ToolCallbackProvider;
@@ -45,11 +46,19 @@ public final class AgentChatService {
     }
 
     public Answer answer(String message, Map<String, Object> context) {
+        return answer(message, context, prompt -> {
+        });
+    }
+
+    /** 单次配置不修改共享 Client；工具、证据和执行约束仍由框架处理。 */
+    public Answer answer(String message, Map<String, Object> context, Consumer<AgentPromptSpec> configure) {
         validateMessage(message);
+        java.util.Objects.requireNonNull(configure, "configure");
+        var request = new AgentToolRequest(message, context);
         var trace = new EvidenceTrace();
         var execution = new AgentExecution("sync", observationRegistry, observationRegistry.getCurrentObservation());
         try (var scope = execution.observation().openScope()) {
-            String answer = prompt(message, context, trace, execution.id()).call().content();
+            String answer = prompt(request, configure, trace, execution.id()).call().content();
             validateOutputLength(answer == null ? 0 : answer.length());
             Answer result = finish(answer, trace, execution.id());
             execution.completed(result, trace);
@@ -65,7 +74,16 @@ public final class AgentChatService {
     }
 
     public Flux<StreamChunk> answerStream(String message, Map<String, Object> context) {
+        return answerStream(message, context, prompt -> {
+        });
+    }
+
+    /** 每次订阅都会重新执行 configure，配置函数应避免依赖可变共享状态。 */
+    public Flux<StreamChunk> answerStream(String message, Map<String, Object> context,
+            Consumer<AgentPromptSpec> configure) {
         validateMessage(message);
+        java.util.Objects.requireNonNull(configure, "configure");
+        var request = new AgentToolRequest(message, context);
         // defer 确保每次订阅都有独立的轨迹与正文，取消直接向上游传播。
         return Flux.deferContextual(contextView -> {
             var trace = new EvidenceTrace();
@@ -76,7 +94,7 @@ public final class AgentChatService {
                 .getOrDefault(ObservationThreadLocalAccessor.KEY, observationRegistry.getCurrentObservation()));
             var content = Flux.defer(() -> {
                 try (var scope = execution.observation().openScope()) {
-                    return prompt(message, context, trace, execution.id()).stream().content();
+                    return prompt(request, configure, trace, execution.id()).stream().content();
                 }
             })
                 .timeout(properties.streamIdleTimeout())
@@ -111,14 +129,15 @@ public final class AgentChatService {
         }).subscribeOn(Schedulers.boundedElastic());
     }
 
-    private ChatClient.ChatClientRequestSpec prompt(String message, Map<String, Object> context, EvidenceTrace trace,
-            String executionId) {
-        var request = new AgentToolRequest(message, context);
+    private ChatClient.ChatClientRequestSpec prompt(AgentToolRequest request, Consumer<AgentPromptSpec> configure,
+            EvidenceTrace trace, String executionId) {
         List<ToolCallback> selectedTools = validateTools(toolResolver.resolve(request), "toolResolver");
         ToolCallback[] callbacks = selectedTools.stream()
             .map(tool -> new EvidenceToolCallback(tool, trace, json, executionId))
             .toArray(ToolCallback[]::new);
-        return client.prompt().user(message).toolCallbacks(callbacks).toolContext(context);
+        var prompt = client.prompt();
+        configure.accept(new AgentPromptSpec(prompt));
+        return prompt.user(request.message()).toolCallbacks(callbacks).toolContext(request.context());
     }
 
     private List<ToolCallback> validateTools(List<ToolCallback> tools, String source) {
