@@ -24,7 +24,22 @@ AgentToolResolver agentToolResolver() {
 
 `AgentChatService` 会在调用模型前校验 resolver 的最终工具集合，拒绝 null、空工具名和重复工具名。resolver 可以在业务侧同时完成领域选择和权限过滤；权限语义仍由应用和下游业务系统负责。
 
-默认 Client 将 `AgentProperties.systemPrompt` 设置为 `defaultSystem`。应用可声明自己的 ChatClient 来配置 Prompt、Advisor 与模型选项；请求阶段不会再用平台 Prompt 覆盖它。多个 Client 使用 `@Primary` 选定，模型 starter 由接入应用选择，平台不传递 Ollama 依赖。
+这里的 `ChatClient` 就是 Agent 使用的 Client。默认 Client 将 `AgentProperties.systemPrompt` 设置为 `defaultSystem`；应用也可以声明自己的 `ChatClient`，通过 `ChatClient.Builder` 配置 system prompt、Advisor 与模型选项：
+
+```java
+@Bean
+ChatClient agentChatClient(ChatClient.Builder builder) {
+    return builder
+        .defaultSystem("你是企业客户服务助手")
+        .defaultAdvisors(customerServiceAdvisor())
+        .defaultOptions(chatOptions())
+        .build();
+}
+```
+
+请求阶段由框架设置本次用户问题、选中的工具回调和业务传入的 ToolContext，不覆盖 Client 的默认 Prompt、Advisor 或模型选项。业务上下文由业务入口根据可信认证主体构造，再传给 `AgentChatService`；框架只负责透传和请求边界校验。多个 Client 使用 `@Primary` 选定，模型 starter 由接入应用选择，平台不传递 Ollama 依赖。
+
+`message`、本次 `selectedCallbacks` 和 `context` 是框架控制的最小请求字段；工具集合和 context 都允许为空。不要在 Agent Client 上配置 `defaultTools` 或 `defaultToolCallbacks`，因为 Spring AI 会把它们与请求级工具合并，默认工具不会自动经过平台的工具选择和证据包装。工具统一通过 `ToolCallbackProvider` 接入，由 `AgentToolResolver` 选择。
 
 `AgentChatService` 按请求创建轨迹和 `EvidenceToolCallback`。装饰器只记录执行结果，原样传递原生定义、metadata、参数、ToolContext 和返回字符串，不解释身份、权限或业务错误码。框架负责 Schema、参数绑定和自动工具循环。
 

@@ -195,20 +195,52 @@ Spring Boot 装配与注册约定：
 
 默认使用方式：应用引入 `agent-platform-spring-ai`、所选模型的 Spring AI starter 和 Web 所需依赖，配置模型地址与名称，即可注入 `AgentChatService`。模型 starter 由应用选择；本项目只有 demo 引入 Ollama starter，平台不绑定模型供应商。默认服务还需要容器中的 Jackson `ObjectMapper`，通常由 Web starter 自动提供；无 ChatClient 或 ObjectMapper 时不会创建不可用的默认问答服务。
 
-应用需要定制时，声明普通 Spring Bean 即可，不需要开启 `spring.main.allow-bean-definition-overriding`：
+应用需要定制 Agent 的 Client 时，声明 Spring Bean 即可，不需要开启 `spring.main.allow-bean-definition-overriding`：
 
 ```java
 @Configuration(proxyBeanMethods = false)
 public class BusinessAgentConfiguration {
 
     @Bean
-    ChatClient businessChatClient(ChatClient.Builder builder) {
-        return builder.defaultSystem("你是企业客户服务助手").build();
+    ChatClient agentChatClient(ChatClient.Builder builder) {
+        return builder
+            .defaultSystem("你是企业客户服务助手")
+            .defaultAdvisors(customerServiceAdvisor())
+            .defaultOptions(chatOptions())
+            .build();
     }
 }
 ```
 
-平台默认 Client 使用 `agent.system-prompt`；应用自定义 Client 后，该属性不再控制其系统 Prompt，由应用自己决定。请求链路只设置用户问题、本次工具回调和 ToolContext，不覆盖 Client 的默认 Prompt、Advisor 或模型选项。存在多个 ChatClient 时，应由应用使用 `@Primary` 明确平台注入哪一个；当前没有另建多 Agent 路由机制。
+这里的 `ChatClient` 就是 Agent 使用的 Client，不需要再区分普通 Client 和 Agent Client。没有自定义 Bean 时，平台自动创建默认 Client，并使用 `agent.system-prompt`；声明该 Bean 后，应用自己负责 system prompt、Advisor 和模型选项。请求链路只由框架设置本次用户问题、选中的工具回调和业务传入的 ToolContext，不覆盖这些默认配置。
+
+业务上下文由业务入口根据可信认证主体构造，再传给 Agent：
+
+```java
+@RestController
+class AgentController {
+
+    private final AgentChatService agent;
+
+    AgentController(AgentChatService agent) {
+        this.agent = agent;
+    }
+
+    @PostMapping("/agent/answer")
+    AgentChatService.Answer answer(@AuthenticationPrincipal UserPrincipal principal,
+            @RequestBody Question question) {
+        Map<String, Object> context = Map.of(
+            "tenantId", principal.tenantId(),
+            "subjectId", principal.subjectId(),
+            "roles", principal.roles());
+        return agent.answer(question.message(), context);
+    }
+}
+```
+
+`message`、本次 `selectedCallbacks` 和 `context` 是框架控制的最小请求字段；其中工具集合可以为空，context 也可以传空 Map。业务不需要，也不应该通过 `ChatClient` 的默认配置替代它们。不要在 Agent Client 上配置 `defaultTools` 或 `defaultToolCallbacks`：Spring AI 会把它们与请求级工具合并，默认工具不会自动经过平台的工具选择和证据包装。工具统一通过 `ToolCallbackProvider` 接入，由 `AgentToolResolver` 选择。
+
+如果应用中声明多个 `ChatClient`，应使用 `@Primary` 明确哪个 Client 供 `AgentChatService` 使用；当前框架没有额外的多 Agent Client 路由机制。
 
 `EvidencePolicy`、`AgentChatService` 和 `ToolExecutionExceptionProcessor` 也采用缺失时装配。通常只需定制 Client 和提供工具；替换服务或异常处理器意味着接管相应行为，应自行维持所需的证据与失败处理契约。原生默认工具或会新增工具的 Advisor 不会自动被当前请求的证据装饰器包装；业务工具统一通过 provider 接入。
 
