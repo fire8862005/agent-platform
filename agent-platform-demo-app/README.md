@@ -1,0 +1,125 @@
+# 框架能力示例
+
+demo 是业务应用，示例控制器、业务协议定制、工具分组、审核策略和会话管理在此模块中。框架核心提供执行增强，业务直接使用 Spring AI 原生 API；可选 `agent-platform-web` 提供默认 SSE 交付、心跳、错误转换与订阅生命周期处理。
+
+## 启动与请求
+
+在仓库根目录使用 JDK 21+：
+
+```powershell
+python scripts/legacy-server.py
+# 在另一个终端运行；使用本机 Ollama 或通过环境变量指定模型地址和名称
+mvn -pl agent-platform-demo-app -am install -DskipTests
+mvn -f agent-platform-demo-app/pom.xml spring-boot:run
+```
+
+不需要模型的示例包括直接工具调用及 `/api/examples/governance/*`；它们仍使用统一执行器。远程工具需要 Python 样例服务。原生响应、结构化结果、文本及会话示例需要模型在线。工具调用是否发生由模型决定，确定性测试使用 Ollama 协议替身验证完整工具循环。
+
+在 IDEA HTTP Client 打开 [examples.http](examples.http)，逐项执行请求。PowerShell 也可以调用：
+
+```powershell
+$body = @{message = '简单解释什么是 Agent'} | ConvertTo-Json
+Invoke-RestMethod http://127.0.0.1:18180/api/examples/native/response -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body))
+curl.exe -N http://127.0.0.1:18180/api/examples/governance/ticks
+```
+
+`Ctrl+C` 停止流请求。选择一个可选场景启动：
+
+```powershell
+mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profiles=grouped-tools,strict-evidence'
+```
+
+## 能力与入口
+
+| 框架能力 | 示例入口 / 实现 | 检查方式 |
+| --- | --- | --- |
+| 缺失时默认装配 | 默认启动，不声明 resolver、Client 或策略 Bean | 默认全量 provider、无证据正文放行；自动配置测试验证无模型时也能装配 executor |
+| 同步文本便捷组合 | `POST /api/agent` | Answer 含 evidenceStatus、executionId 和实际 tools |
+| 文本流、最终策略与交付错误 | `POST /api/agent/stream` | start/delta/complete/error，失败不发送 complete；心跳位于执行器之外 |
+| 自定义 SSE 协议 | `POST /api/examples/text/custom-stream`；DemoSseEventMapper | ready/content/finished/problem，业务 DTO 使用 requestId/value；复用同一心跳和取消处理 |
+| 任意 Flux 的 SSE 交付 | `/api/examples/governance/idle`、`/ticks` | 泛型映射保留业务 tick/error 协议，由 AgentSseSupport 管理交付生命周期 |
+| 完整原生响应与结果自定义 | `POST /api/examples/native/response` | 业务的 ExecutionResult 包含原生 ChatResponse，保留 metadata/usage |
+| 原生结构化输出 | `POST /api/examples/native/entity` | `.entity(Summary.class)`，响应 value 为 title/summary DTO |
+| 原生响应流 | `POST /api/examples/native/stream` | `Flux<ChatResponse>` 直接交付；不补文本协议事件，不做证据过滤 |
+| 默认工具选择 | `POST /api/examples/tools/selected` | 默认读取全部 provider；返回实际执行的证据，选中集合查看 select 日志 |
+| 工具分组与 context 选择 | `grouped-tools` + `/api/agent` 或 `/api/examples/tools/selected` | body 中 toolGroup=local/remote；未知或缺失组为空集合 |
+| 业务分类器与工具组组合 | `custom-routing` + 同上入口 | message 以“本地”或“远程”开头选组；未匹配时为空集合 |
+| 单 callback 装饰 | `POST /api/examples/tools/callback` | 仅本地工具，不使用 resolver；观察证据及工具日志 |
+| provider 装饰 | `POST /api/examples/tools/provider` | 仅远程工具，不使用 resolver；观察证据及工具日志 |
+| 无模型的原生工具执行 | `GET /api/tools/local-customer/C1001`、`/remote-customer/C1001` | executionId、value、tools；本地 unknown 或远程 missing 返回 500 和失败证据 |
+| 请求级 system/options/history/Advisor | `POST /api/examples/text/configured`；NativeAgentService | 原生 RequestSpec 配置；模型请求使用 0.1 温度、256 token 上限及显式历史 |
+| Client 默认配置及业务覆盖 | `custom-client`；DemoClientConfiguration | Builder defaultSystem/defaultOptions；请求级配置仍按原生语义覆盖 |
+| 原生会话记忆 | `/api/examples/text/configured` | 相同 conversationId 读取历史，不同 ID 隔离；仅此入口安装记忆 Advisor |
+| 默认回答策略 | 默认 profile + `/api/agent` | 无成功工具证据仍返回正文，标记 NO_TOOL_EVIDENCE |
+| 严格证据策略 | `strict-evidence` + `/api/agent` 或 `/stream` | 无成功证据时 BLOCKED，流式不发送无证据正文 |
+| 自定义结果与流式策略 | `review-policy` + 文本入口 | 示例统一拦截最终回答且不发送 delta，展示 evaluate/allowStream 组合 |
+| 业务主动标记 blocked | `GET /api/examples/governance/blocked` | 返回业务自定义 value；agent.execution outcome=blocked |
+| 失败快照与 HTTP 错误处理 | `GET /api/examples/governance/failure` | 工具先成功，后续执行失败；500 ProblemDetail 含相同 ID 和成功证据 |
+| 同步可选总超时 | `short-timeouts` + `GET /api/examples/governance/delay` | 约 200ms 超时；默认未启用则约 5 秒完成 |
+| 流式空闲超时 | `short-timeouts` + `GET /api/examples/governance/idle` | 首个 tick 后约 500ms 输出 error，outcome=timed_out |
+| 流式总时长 | `short-timeouts` + `GET /api/examples/governance/ticks` | 每 100ms 输出，约 1.5 秒超时，持续信号不刷新总期限 |
+| 订阅取消 | `/api/examples/governance/ticks` 或文本 SSE | 提前断开连接，观察 outcome=cancelled，不生成成功结果 |
+| 文本输入及输出长度 | `short-limits` + 文本入口 | 输入超过 20 为 400；模型输出超过 40 code unit 则执行失败，原生响应入口不受此限制 |
+| 原生工具异常传播 / 恢复 | 默认 / `tool-recovery` + 原生工具入口 | 默认 true 终止；false 时 Spring AI 可继续生成，工具失败与整体状态独立 |
+| 生命周期、工具选择和工具调用日志 | 所有增强入口 | executionId 串联；toolCallId 区分每次工具调用，不记录业务正文 |
+| 原生观测与框架指标 | `/actuator/metrics` | agent.execution、gen_ai.client.operation、spring.ai.tool；工具与模型指标取决于实际调用 |
+
+Spring AI 原生多模态、特定模型 options、手动工具循环等仍直接在执行函数中编写；框架不维护逐项适配 API。这里的完整覆盖指框架公开的增强能力，不是复制 Spring AI 的全部产品示例。
+
+## 可选 profile
+
+| profile | 配置 |
+| --- | --- |
+| 无 | 框架默认 Client、全量 provider、默认回答策略；仅配置业务模型和 Spring AI 工具异常传播 |
+| `strict-evidence` | StrictEvidencePolicy 与工具事实查询 system prompt |
+| `review-policy` | 业务自定义最终审核及流式过滤示例 |
+| `grouped-tools` | 按 toolGroup 选择 local/remote 组 |
+| `custom-routing` | 业务关键词分类器组合工具组 |
+| `custom-client` | 声明业务 ChatClient Bean，默认 Client 自动退让 |
+| `short-timeouts` | 同步 200ms、流式空闲 500ms、流式总时长 1500ms |
+| `short-limits` | 文本输入 20、输出 40 code unit |
+| `tool-recovery` | Spring AI throw-exception-on-error=false |
+
+`strict-evidence` 与 `review-policy` 分别提供一个策略，二选一；`grouped-tools` 与 `custom-routing` 分别提供一个 resolver，二选一。其余可组合。`short-timeouts` 用于确定性的治理入口；模型冷启动通常超过这些时间，不适合日常聊天。
+
+## 请求与错误边界
+
+普通问题请求：
+
+```json
+{"message":"查询客户 C1001","toolGroup":"local"}
+```
+
+toolGroup 仅用于场景选择，不是身份、租户或授权。平台 context 的业务字段仍由业务管理；callback 示例演示服务端设置 source。生产入口应从可信认证主体生成权限相关 context。
+
+配置及会话请求：
+
+```json
+{
+  "message": "继续解释",
+  "conversationId": "demo-a",
+  "history": [{"user": "我关注交付", "assistant": "已了解"}]
+}
+```
+
+记忆仅保存在进程内。示例未接认证，conversationId 的归属和可信历史由实际业务实现；普通文本/原生入口不会自动共享记忆，避免默认会话串线。
+
+同步执行失败统一为 HTTP 500，ProblemDetail 带 executionId 和已有 tools。参数校验为 HTTP 400。默认文本和治理 SSE 将异常转换为 `error` 事件，自定义文本 SSE 使用业务协议的 `problem` 事件；两者都不会在失败后追加成功完成事件。原生响应流保留原生 onError，HTTP 头已发送后可能以连接结束交付，不承诺附加 JSON 错误事件。协议和生命周期说明统一见 [SSE 模块文档](../agent-platform-web/README.md)。
+
+默认 Controller 只需 `return sse.adapt(agent.answerStream(...));`。文本核心返回 Start/Delta/Complete 三种事件，业务通过类型匹配消费；SSE 的默认事件名和 payload 由 Web 模块提供。自定义示例只实现 AgentSseEventMapper 并传给适配器，既可改变事件名和 DTO，也可定制错误公开字段，无需复制流处理代码。
+
+包按职责区分：`com.example.agentplatform.web` 保留通用适配器和映射接口，默认 payload、mapper、事件名及文案位于 `com.example.agentplatform.web.defaultprotocol`。`AgentChatController` 使用默认 payload；`DemoSseEventMapper`、`DemoSseEventNames` 和 `DemoSseMessages` 继续由 demo 业务包维护，自定义接口通过通用 mapper 接口接入。
+
+`agent.sse.heartbeat-interval` 默认 `2s`，设为 `0s` 禁用。每次订阅只订阅一次上游，完成、失败和客户端取消均停止心跳，慢消费者可丢弃多余心跳。心跳不会刷新执行器的空闲超时，也不会改变其 failed/timed_out/cancelled 终态。配置和原理见 [SSE 模块文档](../agent-platform-web/README.md)。
+
+工具选择日志表示 resolver 的选择集合，不保证覆盖 Client/Advisor 后续合并的工具。只有经过本次 wrap/selectTools 的工具才产生平台证据及日志。toolCallId 仅属于日志，不写入业务 ToolContext，也不等于模型工具调用 ID。
+
+超时/取消会终止本次治理边界，但不保证回滚或停止下游操作；晚完成的工具仍可能写出 end 日志。每次订阅有独立执行 ID。模型、工具结果和证据未自动持久化，外部日志存储和分布式追踪由部署设施接入。
+
+## 验证
+
+```powershell
+mvn verify
+```
+
+AgentFlowTest 用本地 Ollama 协议替身验证原生响应、entity、stream、两种工具包装、工具循环、会话记忆、默认和自定义 SSE；DemoProfilesTest 验证默认装配、分组、分类器、Client 和策略；DemoGovernanceTest 验证实际 HTTP 错误、超时和断连取消；DemoRecoveryAndLimitsTest 验证工具失败后原生恢复、文本长度限制以及原生入口不受文本长度影响。Web 模块以虚拟时间验证心跳清理、取消、背压、映射失败和单次订阅。其他核心测试覆盖证据、重复订阅、并发工具日志配对和原生观测传播，无需真实模型在线。

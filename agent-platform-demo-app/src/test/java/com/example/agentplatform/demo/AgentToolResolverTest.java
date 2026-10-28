@@ -1,6 +1,7 @@
 package com.example.agentplatform.demo;
 
 import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentExecutionException;
 import com.example.agentplatform.springai.AgentToolResolver;
 import com.example.agentplatform.springai.AnswerEvidenceStatus;
@@ -47,13 +48,14 @@ class AgentToolResolverTest {
             assertThat(toolRequest.context()).containsEntry("tenant", "tenant-a");
             return List.of(customer);
         };
-        var agent = new AgentChatService(client, resolver, new ObjectMapper(),
-                new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "测试"),
-                new EvidencePolicy(), ObservationRegistry.NOOP);
+        var properties = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "测试",
+                Duration.ZERO);
+        var executor = new AgentRequestExecutor(resolver, new ObjectMapper(), properties, ObservationRegistry.NOOP);
+        var agent = new AgentChatService(client, executor, properties, new EvidencePolicy());
 
         var result = agent.answer("查询客户 C1001", Map.of("tenant", "tenant-a"));
 
-        assertThat(result.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.BLOCKED);
+        assertThat(result.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.NO_TOOL_EVIDENCE);
         assertThat(selected.get()).hasSize(1);
         assertThat(selected.get()[0].getToolDefinition().name()).isEqualTo("crm.customer.query");
         assertThat(order.getToolDefinition().name()).isEqualTo("oms.order.query");
@@ -63,9 +65,11 @@ class AgentToolResolverTest {
     void duplicateToolNamesFailClosedBeforeCallingTheModel() {
         ChatClient client = mock(ChatClient.class);
         ToolCallback customer = tool("crm.customer.query");
-        var agent = new AgentChatService(client, request -> List.of(customer, customer), new ObjectMapper(),
-                new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "测试"),
-                new EvidencePolicy(), ObservationRegistry.NOOP);
+        var properties = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "测试",
+                Duration.ZERO);
+        var executor = new AgentRequestExecutor(request -> List.of(customer, customer), new ObjectMapper(), properties,
+                ObservationRegistry.NOOP);
+        var agent = new AgentChatService(client, executor, properties, new EvidencePolicy());
 
         assertThatThrownBy(() -> agent.answer("查询", Map.of())).isInstanceOf(AgentExecutionException.class)
             .hasCauseInstanceOf(IllegalArgumentException.class);

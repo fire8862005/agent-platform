@@ -1,10 +1,11 @@
 package com.example.agentplatform.demo;
 
 import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentStreamEvent;
+import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentToolResolver;
 import com.example.agentplatform.springai.EvidencePolicy;
 import com.example.agentplatform.springai.config.AgentAutoConfiguration;
-import com.example.agentplatform.springai.config.AgentToolExecutionAutoConfiguration;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -33,16 +34,14 @@ import static org.mockito.Mockito.*;
 class AgentAutoConfigurationTest {
 
     private final ApplicationContextRunner context = new ApplicationContextRunner()
-        .withConfiguration(AutoConfigurations.of(AgentAutoConfiguration.class,
-                AgentToolExecutionAutoConfiguration.class, ChatClientAutoConfiguration.class,
+        .withConfiguration(AutoConfigurations.of(AgentAutoConfiguration.class, ChatClientAutoConfiguration.class,
                 ToolCallingAutoConfiguration.class, JacksonAutoConfiguration.class))
         .withBean(ChatModel.class, () -> mock(ChatModel.class));
 
     @Test
     void platformIsDiscoverableWithoutComponentScanning() {
         var candidates = ImportCandidates.load(AutoConfiguration.class, getClass().getClassLoader()).getCandidates();
-        assertThat(candidates).contains(AgentAutoConfiguration.class.getName(),
-                AgentToolExecutionAutoConfiguration.class.getName());
+        assertThat(candidates).contains(AgentAutoConfiguration.class.getName());
         context.withPropertyValues("agent.system-prompt=platform-default").run(application -> {
             assertThat(application).hasSingleBean(ChatClient.class)
                 .hasSingleBean(AgentChatService.class)
@@ -66,14 +65,16 @@ class AgentAutoConfigurationTest {
                 when(model.call(any(Prompt.class))).thenReturn(response());
                 when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response()));
                 AgentChatService agent = application.getBean(AgentChatService.class);
-                assertThat(agent.answer("查询", Map.of()).evidenceStatus().name()).isEqualTo("BLOCKED");
+                assertThat(agent.answer("查询", Map.of()).evidenceStatus().name()).isEqualTo("NO_TOOL_EVIDENCE");
                 var chunks = agent.answerStream("查询", Map.of()).collectList().block();
-                assertThat(chunks).hasSize(2);
-                assertThat(chunks.getFirst().executionId()).isEqualTo(chunks.getLast().result().executionId());
-                assertThat(chunks.getLast()).satisfies(chunk -> {
-                    assertThat(chunk.text()).isNull();
-                    assertThat(chunk.result().evidenceStatus().name()).isEqualTo("BLOCKED");
-                });
+                assertThat(chunks).hasSize(3);
+                assertThat(chunks.getFirst()).isInstanceOf(AgentStreamEvent.Start.class);
+                assertThat(chunks.get(1)).isInstanceOfSatisfying(AgentStreamEvent.Delta.class,
+                        delta -> assertThat(delta.text()).isEqualTo("未经工具查询的模型文本"));
+                assertThat(chunks.getFirst().executionId()).isEqualTo(chunks.getLast().executionId());
+                assertThat(chunks.getLast()).isInstanceOfSatisfying(AgentStreamEvent.Complete.class,
+                        complete -> assertThat(complete.result().evidenceStatus().name())
+                            .isEqualTo("NO_TOOL_EVIDENCE"));
                 var sync = ArgumentCaptor.forClass(Prompt.class);
                 var stream = ArgumentCaptor.forClass(Prompt.class);
                 verify(model).call(sync.capture());
@@ -113,7 +114,10 @@ class AgentAutoConfigurationTest {
             when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response()));
             var agent = application.getBean(AgentChatService.class);
             var sync = agent.answer("查询", Map.of());
-            var stream = agent.answerStream("查询", Map.of()).collectList().block().getLast().result();
+            var stream = agent.answerStream("查询", Map.of())
+                .ofType(AgentStreamEvent.Complete.class)
+                .blockLast()
+                .result();
             for (var result : List.of(sync, stream)) {
                 assertThat(result.answer()).isEqualTo("业务审核未通过");
                 assertThat(result.notice()).isEqualTo("自定义审核策略");
@@ -130,7 +134,33 @@ class AgentAutoConfigurationTest {
             .withConfiguration(AutoConfigurations.of(AgentAutoConfiguration.class, JacksonAutoConfiguration.class))
             .run(application -> assertThat(application).hasNotFailed()
                 .doesNotHaveBean(ChatClient.class)
-                .doesNotHaveBean(AgentChatService.class));
+                .doesNotHaveBean(AgentChatService.class)
+                .hasSingleBean(AgentRequestExecutor.class));
+    }
+
+    @Test
+    void nativeToolExceptionConfigurationIsRespected() {
+        context.run(application -> assertThat(
+                application.getBean(org.springframework.ai.model.tool.autoconfigure.ToolCallingProperties.class)
+                    .isThrowExceptionOnError())
+            .isFalse());
+        context.withPropertyValues("spring.ai.tools.throw-exception-on-error=true")
+            .run(application -> assertThat(
+                    application.getBean(org.springframework.ai.model.tool.autoconfigure.ToolCallingProperties.class)
+                        .isThrowExceptionOnError())
+                .isTrue());
+    }
+
+    @Test
+    void defaultClientDoesNotAddABusinessSystemPrompt() {
+        context.run(application -> {
+            ChatModel model = application.getBean(ChatModel.class);
+            when(model.call(any(Prompt.class))).thenReturn(response());
+            application.getBean(AgentChatService.class).answer("问候", Map.of());
+            var prompt = ArgumentCaptor.forClass(Prompt.class);
+            verify(model).call(prompt.capture());
+            assertThat(prompt.getValue().getSystemMessage().getText()).isEmpty();
+        });
     }
 
     private static ChatResponse response() {

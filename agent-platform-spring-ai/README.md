@@ -1,74 +1,164 @@
-# Spring AI 集成
+# Spring AI 请求增强
 
-这是 Agent 开发脚手架的通用模块，提供默认实现供项目直接使用或通过 Spring Bean 定制，不是独立的运营与审计平台。
+框架在 Agent 请求过程中提供工具选择、证据采集、执行生命周期、超时和结果处理。原生请求和响应由业务构造，不维护第二套 Spring AI API，也不限制业务使用模型、Advisor、结构化输出或多模态能力。
 
-`AgentAutoConfiguration` 通过 Boot 的 `AutoConfiguration.imports` 自动发现，不依赖接入方扫描平台包。默认装配 ChatClient、回答策略与问答服务；应用提供同类型 Bean 时自动退让，无需开启 Bean 覆盖开关。默认服务注入原生 `ToolCallbackProvider` 集合，不维护第二套工具注册中心。
+`AgentAutoConfiguration` 通过 Boot 的 `AutoConfiguration.imports` 发现，无须扫描平台包。各默认 Bean 在业务提供同类型 Bean 时退让。
 
-工具选择由 `AgentToolResolver` 负责。默认的 `DefaultAgentToolResolver` 保持兼容行为，将所有 provider 的回调交给每次请求；少量工具可以继续使用默认行为，业务应用也可以声明自己的 resolver。工具较多时，框架提供 `AgentToolGroupRegistry` 和 `AgentToolGroupResolver`，业务只需注册工具组并提供一个轻量组选择函数，不必维护长篇 `if/else`。resolver 只负责选择，不负责执行工具、记录证据或替代下游授权；`AgentChatService` 负责把选中的回调统一包装为 `EvidenceToolCallback`，因此动态工具集仍使用同一条证据链路。
+| 组件 | 职责 |
+| --- | --- |
+| `AgentRequestExecutor` | 通用执行边界，保留业务返回类型，统一生命周期、超时及执行异常 |
+| `AgentRequestContext` | 本次 executionId、工具选择、工具装饰和证据快照 |
+| `AgentToolResolver` | 可选的场景工具选择，不执行工具或解释业务权限 |
+| `EvidenceToolCallback` | 委托原生工具调用并记录成功/失败证据 |
+| `AgentChatService` | 文本问答便捷组合，提供 Answer 和明确类型的 AgentStreamEvent |
+| `EvidencePolicy` / `StrictEvidencePolicy` | 仅作用于文本入口的回答策略；默认放行，严格策略显式启用 |
+
+## 原生请求接入
+
+注入 `AgentRequestExecutor` 和业务配置的 `ChatClient`，在执行函数内部完成原生调用：
+
+```java
+ChatResponse response = executor.call(execution -> client.prompt()
+    .messages(messages)
+    .options(options)
+    .advisors(spec -> spec.param("conversationId", conversationId))
+    .call()
+    .chatResponse());
+
+OrderSummary summary = executor.call(execution -> client.prompt()
+    .user("生成订单摘要")
+    .call()
+    .entity(OrderSummary.class));
+
+Flux<ChatResponse> responses = executor.stream(execution -> client.prompt()
+    .messages(messages)
+    .stream()
+    .chatResponse());
+```
+
+`messages`、`options`、会话 ID 和 DTO 均由业务提供。执行器不会补写 user/system/ToolContext，不执行文本长度校验、证据回答拦截或结果转换；完整 ChatResponse 的 metadata、usage 及原生流信号得以保留。流式不插入 start/complete 数据事件，也不累计正文。原生 API 的返回形式无需框架逐一适配。
+
+同步执行函数必须完成操作并返回最终值；不要从 `call` 返回尚未执行的 Publisher、RequestSpec 或 ResponseSpec，否则延迟执行不在治理范围内。响应式操作通过 `stream` 返回 Flux，在每次订阅内创建原生请求。执行器会为每次订阅创建独立状态，取消向上游传播。
+
+执行函数内可读取 `execution.executionId()` 和 `execution.evidence()`，并将它们组合到业务返回类型中；需要观测为业务拦截时调用 `execution.markBlocked()`。框架默认记录 `agent.execution` 日志和指标，不强制改变业务响应协议或持久化证据。
+
+## 工具选择与证据独立使用
+
+按场景选择工具：
+
+```java
+var toolRequest = new AgentToolRequest(message, context);
+ChatResponse response = executor.call(execution -> client.prompt()
+    .messages(messages)
+    .toolCallbacks(execution.selectTools(toolRequest))
+    .toolContext(toolRequest.context())
+    .call()
+    .chatResponse());
+```
+
+`selectTools` 调用业务或默认 resolver，校验 null、空工具名和重复名称，并将返回的工具包装成证据回调。默认 resolver 读取全部原生 `ToolCallbackProvider`；少量工具无需额外配置。
+
+业务使用原生工具而不需要场景选择时，直接装饰 callbacks 或 provider：
+
+```java
+ChatResponse response = executor.call(execution -> client.prompt()
+    .messages(messages)
+    .toolCallbacks(execution.wrap(orderTools))
+    .toolContext(context)
+    .call()
+    .chatResponse());
+```
+
+`orderTools` 可以是 `ToolCallback` 或 `ToolCallbackProvider`。装饰结果绑定本次轨迹，只在本次执行使用，不缓存为 Client 默认工具或单例。已有 `@Tool` 对象可以通过 `ToolCallbacks.from(bean)` 转成原生 callbacks 后逐个装饰。
+
+通过 Client 默认配置、原生 `.tools()`、工具名称解析或 Advisor 动态添加且未被装饰的工具仍可以执行，但不会自动产生平台证据。框架未接管最终工具解析/执行器，不能宣称自动覆盖所有工具；需要采集证据的回调使用本次 `wrap` 或 `selectTools`，避免重复包装或重复注册。无工具、手动工具循环和非文本结果均可使用通用执行器，工具循环仍由业务所选 Spring AI 模式负责。
+
+工具较多时可组合工具组：
 
 ```java
 @Bean
 AgentToolResolver agentToolResolver() {
     var groups = AgentToolGroupRegistry.builder()
-    .group("customer", customerTools)
-    .group("order", orderTools)
+        .providerGroup("customer", customerTools)
+        .providerGroup("order", orderTools)
         .build();
-    return new AgentToolGroupResolver(groups,
-        request -> request.context().get("domain").toString());
+    return AgentToolGroupResolver.byContext(groups, "domain");
 }
 ```
 
-如果领域已经由入口根据认证主体或业务流程确定，也可以直接使用 `AgentToolGroupResolver.byContext(groups, "domain")`；provider 形式的工具可用 `providerGroup(name, provider)` 注册。
+领域识别、分类器、可信主体和最终授权属于业务。未知组返回空集合。`AgentToolRequest` 对业务 context 做浅层只读快照，null 按空 Map 处理；嵌套值由业务保证稳定。context 不自动变成下游凭据。
 
-领域识别仍属于应用职责；可以从可信上下文读取已确定的场景，也可以组合规则或分类器。未匹配的组返回空工具集合，最终权限校验仍由应用和下游业务系统负责。
+## 文本便捷入口与配置优先级
 
-`AgentChatService` 会在调用模型前校验 resolver 的最终工具集合，拒绝 null、空工具名和重复工具名。resolver 可以在业务侧同时完成领域选择和权限过滤；权限语义仍由应用和下游业务系统负责。
+只需要文本问答时注入 `AgentChatService`，使用 `answer(message, context)`、`answerStream(message, context)`，或第三个参数 `Consumer<ChatClient.ChatClientRequestSpec>`：
 
-这里的 `ChatClient` 就是 Agent 使用的 Client。默认 Client 将 `AgentProperties.systemPrompt` 设置为 `defaultSystem`；应用也可以声明自己的 `ChatClient`，通过 `ChatClient.Builder` 配置 system prompt、Advisor 与模型选项：
+```java
+var answer = agent.answer(message, context, request -> request
+    .system("你是订单助手")
+    .messages(history)
+    .options(ChatOptions.builder().temperature(0.1).build()));
+```
+
+文本入口创建 RequestSpec、执行配置函数，再调用 `.user(message)`、`.toolCallbacks(选中并包装的工具)`、`.toolContext(context)`。当前 user 文本以 message 为准，历史消息保留，工具按原生规则合并，ToolContext 同名字段以参数 context 为准。resolver 看不到配置函数额外加入的 context。配置函数只配置请求，调用由便捷入口完成。需要完全自主构造输入输出时，使用通用执行器。
+
+业务可声明自己的 `ChatClient` Bean 配置共享 system、options 和 Advisor。默认 Client 仅在 `agent.system-prompt` 非空时设置 system，默认不强制业务提示；业务声明 Client 后该属性不再自动应用。多个 Client 时，文本入口由 `@Primary` 选定，通用执行函数可使用任意业务持有的 Client，无须再建平台路由。
+
+容器已有 Jackson `ObjectMapper` 时，自动配置可提供 `AgentRequestExecutor`；它还使用 resolver、执行属性和 ObservationRegistry，不依赖 ChatClient/ChatModel，即使没有模型也可单独装配。文本入口需要 ChatClient 和执行器。没有观测注册表时使用 NOOP。模型 starter 由业务选择，平台不传递 Ollama 依赖。无 Web 的应用可自行提供 ObjectMapper 或引入对应自动配置，不必为执行增强引入 Web starter。
+
+`answerStream` 返回 `Flux<AgentStreamEvent>`：`Start` 表示执行开始，`Delta` 携带正文片段，`Complete` 携带最终 Answer。消费方通过类型匹配处理事件，错误通过原生 onError 传播，不使用空字段判断阶段。HTTP SSE 场景可引入可选的 [agent-platform-web](../agent-platform-web/README.md)，复用默认协议、错误事件、心跳和取消处理；核心模块不依赖此模块，通用执行器仍保留原生返回类型。
+
+## 回答策略与失败语义
+
+默认 `EvidencePolicy` 保留正文，无成功工具证据时标记 `NO_TOOL_EVIDENCE`，有成功回调时标记 `TOOL_RESULT_AVAILABLE`；它不做事实核验，流式也不丢弃无证据正文。
+
+企业数据必须来自工具时显式声明：
 
 ```java
 @Bean
-ChatClient agentChatClient(ChatClient.Builder builder) {
-    return builder
-        .defaultSystem("你是企业客户服务助手")
-        .defaultOptions(ChatOptions.builder().temperature(0.2).build())
-        .build();
+EvidencePolicy evidencePolicy() {
+    return new StrictEvidencePolicy();
 }
 ```
 
-自定义 Client 后，`agent.system-prompt` 不再自动生效。共享配置使用 Builder 的 `defaultSystem`、`defaultOptions`、`defaultAdvisors`；单次请求通过 `answer(message, context, Consumer<AgentPromptSpec>)` 或对应的 `answerStream` 重载定制：
+严格策略在无成功工具证据时返回 `BLOCKED`，且只放行已有成功证据后的流式正文。demo 通过 `strict-evidence` profile 显式启用，默认使用框架的放行策略。自定义文本策略可分别覆盖 `evaluate` 和 `allowStream`；最终策略无法撤回已经发送的片段。上述策略不作用于通用执行器。
 
-```java
-var answer = agent.answer(message, context, prompt -> prompt
-    .system(system -> system.text("你是{domain}助手").param("domain", "订单"))
-    .options(ChatOptions.builder().temperature(0.1).maxTokens(512).build())
-    .advisors(spec -> spec.param("conversationId", conversationId)));
-```
+同步、流式执行失败传播 `AgentExecutionException`，携带 executionId、原始 cause 和失败时已有证据快照，不转换为正常 Answer；同步 JVM Error 记录失败后原样抛出。业务交付层决定 HTTP/SSE 错误协议及允许公开的字段。工具失败证据只含通用错误，但 cause 属于应用内部诊断数据，不应直接序列化。取消和超时不会回滚已发生的业务操作，晚完成工具不会补写已交付的失败快照。
 
-`ChatOptions` 来自 `org.springframework.ai.chat.prompt`，也可使用供应商原生选项。Advisor 参数由已注册的 Advisor 解释，示例不会自动启用会话记忆。`advisors` 同样支持传入原生 Advisor 实例或列表，与默认 Advisor 按 Spring AI 规则组合。不调用对应方法时保留 Client 默认配置；请求配置不修改共享 Client，原来的两个参数调用仍然可用。流式配置函数每次订阅执行，不应保留 `AgentPromptSpec` 或修改共享状态。
+`ToolExecutionExceptionProcessor` 由 Spring AI 或业务提供。是否让 Spring AI 将工具异常交回模型，使用原生 `spring.ai.tools.throw-exception-on-error` 或业务 Bean 配置；demo 默认设为 true，并通过 `tool-recovery` profile 展示 false。如果原生处理器恢复后继续生成，框架记录工具失败证据，同时将正常结束的整体调用视为完成，不把工具失败等同于整个执行失败。
 
-`AgentPromptSpec` 只开放 system、options、advisors 和 template renderer，不暴露原生 RequestSpec 和执行入口。框架随后统一设置用户问题、证据包装后的工具回调和业务传入的 ToolContext，同步与流式仍经过相同的证据和执行约束。请求级 options 不允许携带工具 callbacks、工具名称、ToolContext 或关闭内部工具执行，否则在模型调用前失败。任意 Advisor 的内部行为仍由业务保证，不应添加未经包装的工具或绕过框架执行契约。
+## 超时与观测
 
-业务入口根据可信认证主体构造 context，字段及其业务语义由业务负责。框架在入口处做浅层只读快照，供 resolver 和工具请求共用；null 按空 Map 处理，嵌套值仍需由业务保证稳定。多个 Client 使用 `@Primary` 选定，模型 starter 由接入应用选择，平台不传递 Ollama 依赖。
+| 属性 | 默认值 | 范围 |
+| --- | --- | --- |
+| `agent.call-timeout` | `0s`（关闭） | 通用执行器及文本入口同步调用 |
+| `agent.stream-idle-timeout` | `60s` | 增强流相邻信号等待时间 |
+| `agent.stream-max-duration` | `3m` | 每次订阅内的总执行时长，不随输出刷新 |
+| `agent.max-message-length` | `2000` | 仅文本入口的 message |
+| `agent.max-output-length` | `32000` | 仅文本入口正文，UTF-16 code unit |
+| `agent.system-prompt` | 空 | 仅框架创建默认 Client 时使用 |
 
-工具集合允许为空列表。不在 Client 上配置 `defaultTools`、`defaultToolCallbacks` 或模型选项中的默认工具，因为额外工具可能与请求级工具合并，且不会自动经过平台的工具选择和证据包装。工具统一通过 `ToolCallbackProvider` 接入，由 `AgentToolResolver` 选择；平台目前不会反查和校验自定义 Client 的全部内部默认配置。
+默认同步操作在调用线程执行，保留业务线程上下文；启用 `call-timeout` 后在 boundedElastic 上执行并等待结果，超时取消并尝试中断。跨线程不保证传播业务事务、认证或其他 ThreadLocal，所需数据应显式传入。底层连接/读取超时仍使用模型和工具的原生配置；取消不保证终止不可中断调用或远程执行。
 
-`AgentChatService` 按请求创建轨迹和 `EvidenceToolCallback`。装饰器只记录执行结果，原样传递原生定义、metadata、参数、ToolContext 和返回字符串，不解释身份、权限或业务错误码。框架负责 Schema、参数绑定和自动工具循环。
+流式操作在 boundedElastic 上订阅，以隔离可能阻塞的工具。应用启用 `spring.reactor.context-propagation=auto`，配合 Reactor Context 和 Micrometer 传播模型/工具的父子观测。流式限制覆盖执行函数创建的整个 Flux；返回 Flux 之外的异步工作和交付耗时不在该边界内。
 
-同步和 SSE 共用严格证据策略：无成功回调拦截正文，有工具结果仍明确标记摘要未逐项校验。流式支持等待超时与取消传播。原生异常处理器配置为传播异常，失败执行保留证据并终止问答。
+文本长度在正文缓冲/发布前检查，同步在模型返回后检查。它不限制完整原生响应、工具结果、证据总大小或 SDK 已经分配的内存。超限是执行异常，不伪装成截断后的成功结果。
 
-流式默认限制相邻内容信号空闲 `60s`、Agent 流程总时长 `3m`、累计正文 `32000` UTF-16 code unit，分别由 `agent.stream-idle-timeout`、`agent.stream-max-duration`、`agent.max-output-length` 配置。总时长包含模型工具选择、工具执行和后续生成，且不被持续输出刷新；全部正文（含无证据丢弃的片段）在缓冲与发送之前计数。超限取消上游并按失败处理，有证据则保留证据返回 BLOCKED，无证据则抛出携带执行 ID 的异常。同步只在返回后校验正文长度，底层超时与 Token 限制仍用模型客户端配置；正文限制不能约束单片段分配、工具结果或证据总大小。
+每次执行生成 ID 和一次 `agent.execution` 观测，终态为 succeeded/blocked/failed/timed_out/cancelled；默认日志不打印正文或异常消息，观测错误只保留异常类型。Spring AI 模型与工具观测继续使用原生机制，不重复计时。指标存储、业务证据持久化、鉴权、脱敏和真实 MCP 接入仍由业务及部署设施负责。
 
-应用可通过 `EvidencePolicy` 子类 Bean 覆盖 `evaluate(answer, trace, executionId)`，统一定制正常结束的最终 Answer；服务不预先决定成功或拦截分支。执行异常仍保留独立失败处理，流式前置过滤仍不放行无证据正文；最终策略不负责已流出的文本片段。
+日志事件与关联字段：
 
-每次实际执行创建 `AgentExecution`，提供执行 ID、开始与结束日志、Micrometer `agent.execution` 计时。同步结果和流式 chunk 携带 executionId；首个 chunk 仅携带 ID，供应用发送 start，后续为文本或最终结果。无工具记录的异常用 `AgentExecutionException` 保留 ID，由应用映射成 ProblemDetail 或 SSE error。流式订阅取消单独结束观测，不生成成功结果。
+| 事件 | 字段与含义 |
+| --- | --- |
+| `agent.execution.start/end` | executionId、模式或终态；结束含耗时和工具数量，失败含异常类型、根因类型及代码位置 |
+| `agent.tools.select.start/end` | executionId；选择结束含耗时、选中数量与名称，空集合正常记录；失败含异常类型 |
+| `agent.tool.start/end` | executionId、toolCallId、工具名称；结束含状态和耗时，失败含异常类型与根因类型 |
 
-失败和超时调用标准 `Observation.error(...)`，提交的异常只包含原异常类型名，不携带原始消息、cause 或堆栈。标准指标与追踪可识别失败，`error.type` 仍保存原始类型；正常拦截、取消不标记为异常。
+正常阶段日志为 INFO，选择或工具执行失败为 WARN，只记录类型名，不打印异常消息、堆栈、工具描述、Schema、参数、返回正文或业务 context。工具失败日志独立于整体执行终态，即使异常被恢复，也不会丢失该次失败记录。
 
-注入 Boot 的 ObservationRegistry；未接入时使用 NOOP。模型与工具观测复用 Spring AI，流式通过 Reactor Context 传播执行观测；应用启用 `spring.reactor.context-propagation=auto`。脚手架日志不记录业务正文或异常消息，第三方日志不属于其脱敏保证范围。指标导出、日志落盘和外部追踪由项目依赖与部署配置决定，demo 提供 Actuator 接入样例。
+`toolCallId` 在每次实际回调调用时生成，同一次调用的 start/end 共用，重复、并发调用各自独立；它是平台日志关联 ID，不等于模型的 tool-call ID，不写入业务 ToolContext 或 ToolEvidence。只有 start、没有 end 可以帮助定位未返回的选择器或工具，但不能据此断言下游已终止。超时、取消后工具仍可能晚完成，其结束日志继续使用原 ID。
 
-`agent.execution` 的低基数标签键固定包含 `mode`、`outcome` 和 `error.type`；无异常终态使用 `error.type=none`，避免 Prometheus 要求同名 meter 的标签键集合一致而丢弃后续数据。
+选择日志只覆盖显式调用 `selectTools` 的过程，不代表 Client 最终合并后的完整工具清单；直接 `wrap` 不产生选择日志。工具执行日志只覆盖经过证据装饰的回调，不自动覆盖 Client 默认或 Advisor 动态加入且未经装饰的工具。
 
-`AgentToolExecutionAutoConfiguration` 在 Spring AI 工具自动配置之前提供默认异常处理器，应用可自行替换并承担相应失败语义。业务工具应通过 provider 接入，直接添加到 Client 默认工具或 Advisor 中的额外工具不会自动获得平台证据记录。HTTP Controller 保留在应用层。
+手动装配时，`AgentChatService` 只接受 ChatClient、AgentRequestExecutor、AgentProperties 和 EvidencePolicy；它不创建第二个执行器。AgentProperties 使用完整六字段构造器，工具证据装饰器必须传入执行 ID。日常 Boot 接入使用容器 Bean 即可。
 
-认证、租户、数据权限、脱敏、业务校验和操作确认由应用与下游业务系统负责；原生上下文透传不代表自动传递下游凭据。当前没有真实 MCP 联调。
+可运行的能力目录、profile 和 HTTP 请求见 [demo 文档](../agent-platform-demo-app/README.md)。

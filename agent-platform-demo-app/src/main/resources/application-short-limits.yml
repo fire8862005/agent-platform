@@ -1,0 +1,4 @@
+# 文本入口校验演示；原生执行器不应用这两个文本长度限制。
+agent:
+  max-message-length: 20
+  max-output-length: 40

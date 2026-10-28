@@ -41,8 +41,8 @@ final class AgentExecution {
         return observation;
     }
 
-    void completed(AgentChatService.Answer answer, EvidenceTrace trace) {
-        end(answer.evidenceStatus() == AnswerEvidenceStatus.BLOCKED ? "blocked" : "succeeded", trace, null);
+    void completed(boolean blocked, EvidenceTrace trace) {
+        end(blocked ? "blocked" : "succeeded", trace, null);
     }
 
     void failed(Throwable error, EvidenceTrace trace) {

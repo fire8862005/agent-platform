@@ -3,7 +3,6 @@ package com.example.agentplatform.demo;
 import com.example.agentplatform.springai.AgentExecutionException;
 import com.example.agentplatform.springai.AgentRequestValidationException;
 
-import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -19,6 +18,7 @@ public class ApiExceptionHandler {
     public ProblemDetail executionFailed(AgentExecutionException error) {
         var problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Agent 执行失败，请通过执行 ID 查询日志。");
         problem.setProperty("executionId", error.executionId());
+        problem.setProperty("tools", error.evidence());
         return problem;
     }
 
@@ -33,10 +33,9 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler(IOException.class)
-    public void streamDisconnected(IOException error, HttpServletRequest request) throws IOException {
+    public void streamDisconnected(IOException error) throws IOException {
         if (DisconnectedClientHelper.isClientDisconnectedException(error)
-                || (request.getRequestURI().equals(AgentApiPaths.STREAM_PATH)
-                        && error instanceof AsyncRequestNotUsableException)) {
+                || error instanceof AsyncRequestNotUsableException) {
             // 响应已经不可写，不能再尝试返回 JSON 错误或把主动停止视为 Agent 执行失败。
             return;
         }

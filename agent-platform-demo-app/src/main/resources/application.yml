@@ -10,13 +10,14 @@ spring:
   application:
     name: agent-platform-demo
   ai:
+    tools:
+      # 演示显式选择全局异常传播；框架不替换 Spring AI 的处理器。
+      throw-exception-on-error: true
     ollama:
       base-url: ${OLLAMA_BASE_URL:http://127.0.0.1:11434}
       chat:
         options:
           model: ${OLLAMA_MODEL:qwen3:1.7b}
-agent:
-  stream-idle-timeout: 60s
 management:
   endpoints:
     web:

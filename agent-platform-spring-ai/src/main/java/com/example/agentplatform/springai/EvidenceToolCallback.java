@@ -25,10 +25,6 @@ public final class EvidenceToolCallback implements ToolCallback {
 
     private final ObjectMapper json;
 
-    public EvidenceToolCallback(ToolCallback delegate, EvidenceTrace trace, ObjectMapper json) {
-        this(delegate, trace, json, java.util.UUID.randomUUID().toString());
-    }
-
     public EvidenceToolCallback(ToolCallback delegate, EvidenceTrace trace, ObjectMapper json, String executionId) {
         this.delegate = delegate;
         this.trace = trace;
@@ -57,25 +53,41 @@ public final class EvidenceToolCallback implements ToolCallback {
     }
 
     private String record(String input, java.util.function.Supplier<String> invocation) {
-        var arguments = evidenceArguments(input);
+        String toolCallId = java.util.UUID.randomUUID().toString();
+        String tool = getToolDefinition().name();
         long started = System.nanoTime();
+        log.info("agent.tool.start executionId={} toolCallId={} tool={}", executionId, toolCallId, tool);
+        var arguments = evidenceArguments(input);
+        String result;
         try {
-            String result = invocation.get();
-            add(arguments, evidenceResult(result), ToolEvidence.Status.SUCCEEDED, started);
-            return result;
+            result = invocation.get();
         }
-        catch (RuntimeException error) {
+        catch (RuntimeException | Error error) {
             // 业务异常原样传播给调用方，公开证据不暴露异常中的凭据或下游细节。
-            add(arguments, Map.of(ToolEvidence.ERROR_FIELD, "工具执行失败"), ToolEvidence.Status.FAILED, started);
+            add(toolCallId, tool, arguments, Map.of(ToolEvidence.ERROR_FIELD, "工具执行失败"), ToolEvidence.Status.FAILED,
+                    started, error);
             throw error;
         }
+        add(toolCallId, tool, arguments, evidenceResult(result), ToolEvidence.Status.SUCCEEDED, started, null);
+        return result;
     }
 
-    private void add(Map<String, Object> arguments, Object result, ToolEvidence.Status status, long started) {
-        log.info("agent.tool.end executionId={} tool={} status={} durationMs={}", executionId,
-                getToolDefinition().name(), status, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));
-        trace.add(new ToolEvidence(getToolDefinition().name(), ToolEvidence.CALLBACK_SOURCE, arguments, result, status,
-                Instant.now(), TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started)));
+    private void add(String toolCallId, String tool, Map<String, Object> arguments, Object result,
+            ToolEvidence.Status status, long started, Throwable error) {
+        long durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
+        trace.add(new ToolEvidence(tool, ToolEvidence.CALLBACK_SOURCE, arguments, result, status, Instant.now(),
+                durationMs));
+        if (error == null) {
+            log.info("agent.tool.end executionId={} toolCallId={} tool={} status={} durationMs={}", executionId,
+                    toolCallId, tool, status, durationMs);
+        }
+        else {
+            Throwable cause = org.springframework.core.NestedExceptionUtils.getMostSpecificCause(error);
+            log.warn(
+                    "agent.tool.end executionId={} toolCallId={} tool={} status={} durationMs={} errorType={} causeType={}",
+                    executionId, toolCallId, tool, status, durationMs, error.getClass().getName(),
+                    cause.getClass().getName());
+        }
     }
 
     private Map<String, Object> evidenceArguments(String input) {

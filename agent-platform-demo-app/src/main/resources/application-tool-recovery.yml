@@ -1,0 +1,5 @@
+# 使用 Spring AI 原生恢复行为；工具失败证据仍保留，整体可以正常结束。
+spring:
+  ai:
+    tools:
+      throw-exception-on-error: false

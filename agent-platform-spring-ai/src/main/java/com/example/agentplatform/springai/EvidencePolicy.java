@@ -2,7 +2,7 @@ package com.example.agentplatform.springai;
 
 import com.example.agentplatform.core.EvidenceTrace;
 
-/** 应用可声明子类 Bean，统一定制正常结束时的正文、证据状态和提示。 */
+/** 文本便捷入口的回答策略；默认标记来源，不拦截原始回答。 */
 public class EvidencePolicy {
 
     public AgentChatService.Answer evaluate(String answer, EvidenceTrace trace, String executionId) {
@@ -10,8 +10,12 @@ public class EvidencePolicy {
             return new AgentChatService.Answer(answer, AnswerEvidenceStatus.TOOL_RESULT_AVAILABLE,
                     "有工具结果；模型摘要尚未逐项校验，请核对工具记录。", trace.snapshot(), executionId);
         }
-        return new AgentChatService.Answer("本次没有取得工具查询结果，不能把模型生成内容当作企业数据。", AnswerEvidenceStatus.BLOCKED,
-                "没有成功工具证据，原始模型回答已拦截。", trace.snapshot(), executionId);
+        return new AgentChatService.Answer(answer, AnswerEvidenceStatus.NO_TOOL_EVIDENCE, "未记录成功工具证据。",
+                trace.snapshot(), executionId);
+    }
+
+    public boolean allowStream(EvidenceTrace trace) {
+        return true;
     }
 
 }

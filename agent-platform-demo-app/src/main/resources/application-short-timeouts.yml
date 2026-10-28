@@ -1,0 +1,7 @@
+# 供治理示例快速复现超时，不是生产环境推荐值。
+agent:
+  call-timeout: 200ms
+  stream-idle-timeout: 500ms
+  stream-max-duration: 1500ms
+  sse:
+    heartbeat-interval: 100ms

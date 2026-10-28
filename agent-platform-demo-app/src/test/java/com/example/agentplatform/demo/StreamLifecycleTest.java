@@ -1,6 +1,7 @@
 package com.example.agentplatform.demo;
 
 import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.EvidencePolicy;
 import com.example.agentplatform.springai.config.AgentProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -26,7 +27,10 @@ class StreamLifecycleTest {
         when(client.prompt()).thenReturn(request);
         when(request.stream()).thenReturn(response);
         when(response.content()).thenReturn(content);
-        return new AgentChatService(client, List.of(), new ObjectMapper(), new AgentProperties(2000, timeout, Duration.ofMinutes(3), 32000, "测试提示词"), new EvidencePolicy(), io.micrometer.observation.ObservationRegistry.NOOP);
+        var properties = new AgentProperties(2000, timeout, Duration.ofMinutes(3), 32000, "测试提示词", Duration.ZERO);
+        var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
+                io.micrometer.observation.ObservationRegistry.NOOP);
+        return new AgentChatService(client, executor, properties, new EvidencePolicy());
     }
 
     @Test

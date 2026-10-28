@@ -21,7 +21,7 @@ class EvidenceToolCallbackTest {
     private final ToolCallback delegate = mock(ToolCallback.class);
 
     private EvidenceToolCallback callback(ToolCallback original, EvidenceTrace trace) {
-        return new EvidenceToolCallback(original, trace, new ObjectMapper());
+        return new EvidenceToolCallback(original, trace, new ObjectMapper(), "test-execution");
     }
 
     @Test

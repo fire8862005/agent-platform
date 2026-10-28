@@ -1,6 +1,6 @@
 package com.example.agentplatform.demo;
 
-import com.example.agentplatform.demo.config.DemoWebProperties;
+import com.example.agentplatform.web.config.AgentSseProperties;
 import com.example.agentplatform.sample.remote.RemoteToolProperties;
 import com.example.agentplatform.springai.config.AgentProperties;
 import java.time.Duration;
@@ -16,7 +16,7 @@ class ConfigurationPropertiesTest {
         .withUserConfiguration(PropertiesConfiguration.class);
 
     @Configuration(proxyBeanMethods = false)
-    @EnableConfigurationProperties({ AgentProperties.class, RemoteToolProperties.class, DemoWebProperties.class })
+    @EnableConfigurationProperties({ AgentProperties.class, RemoteToolProperties.class, AgentSseProperties.class })
     static class PropertiesConfiguration {
 
     }
@@ -30,22 +30,25 @@ class ConfigurationPropertiesTest {
                 .isEqualTo(Duration.ofSeconds(60));
             assertThat(application.getBean(AgentProperties.class).streamMaxDuration()).isEqualTo(Duration.ofMinutes(3));
             assertThat(application.getBean(AgentProperties.class).maxOutputLength()).isEqualTo(32000);
+            assertThat(application.getBean(AgentProperties.class).systemPrompt()).isEmpty();
+            assertThat(application.getBean(AgentProperties.class).callTimeout()).isZero();
             assertThat(application.getBean(RemoteToolProperties.class).readTimeout()).isEqualTo(Duration.ofSeconds(10));
         });
         context
             .withPropertyValues("agent.max-message-length=100", "agent.stream-idle-timeout=500ms",
                     "agent.system-prompt=custom-prompt", "agent.stream-max-duration=30s", "agent.max-output-length=500",
-                    "agent.web.heartbeat-interval=3s", "sample.remote-base-url=http://localhost:19091",
-                    "sample.read-timeout=7s")
+                    "agent.call-timeout=2s", "agent.sse.heartbeat-interval=3s",
+                    "sample.remote-base-url=http://localhost:19091", "sample.read-timeout=7s")
             .run(application -> {
                 assertThat(application).hasNotFailed();
                 var properties = application.getBean(AgentProperties.class);
                 assertThat(properties.maxMessageLength()).isEqualTo(100);
                 assertThat(properties.streamIdleTimeout()).isEqualTo(Duration.ofMillis(500));
                 assertThat(properties.systemPrompt()).isEqualTo("custom-prompt");
+                assertThat(properties.callTimeout()).isEqualTo(Duration.ofSeconds(2));
                 assertThat(properties.streamMaxDuration()).isEqualTo(Duration.ofSeconds(30));
                 assertThat(properties.maxOutputLength()).isEqualTo(500);
-                assertThat(application.getBean(DemoWebProperties.class).heartbeatInterval())
+                assertThat(application.getBean(AgentSseProperties.class).heartbeatInterval())
                     .isEqualTo(Duration.ofSeconds(3));
                 assertThat(application.getBean(RemoteToolProperties.class).remoteBaseUrl().getPort()).isEqualTo(19091);
                 assertThat(application.getBean(RemoteToolProperties.class).readTimeout())
@@ -56,8 +59,8 @@ class ConfigurationPropertiesTest {
     @Test
     void invalidConfigurationFailsAtStartup() {
         for (String property : new String[] { "agent.max-message-length=0", "agent.stream-idle-timeout=0s",
-                "agent.system-prompt=", "agent.stream-max-duration=0s", "agent.stream-max-duration=-1s",
-                "agent.max-output-length=0", "agent.web.heartbeat-interval=-1s", "sample.read-timeout=0s",
+                "agent.call-timeout=-1s", "agent.stream-max-duration=0s", "agent.stream-max-duration=-1s",
+                "agent.max-output-length=0", "agent.sse.heartbeat-interval=-1s", "sample.read-timeout=0s",
                 "sample.remote-base-url=file:///tmp/customers" }) {
             context.withPropertyValues(property).run(application -> assertThat(application).hasFailed());
         }

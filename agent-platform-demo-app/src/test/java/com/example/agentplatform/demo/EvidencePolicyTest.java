@@ -2,8 +2,11 @@ package com.example.agentplatform.demo;
 
 import com.example.agentplatform.core.EvidenceTrace;
 import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentStreamEvent;
+import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AnswerEvidenceStatus;
 import com.example.agentplatform.springai.EvidencePolicy;
+import com.example.agentplatform.springai.StrictEvidencePolicy;
 import com.example.agentplatform.springai.config.AgentProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
@@ -14,7 +17,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.tool.ToolCallback;
-import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import reactor.core.publisher.Flux;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -22,6 +24,38 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class EvidencePolicyTest {
+
+    @Test
+    void defaultPolicyAllowsUnverifiedTextAndStrictPolicyIsExplicit() {
+        var model = mock(org.springframework.ai.chat.model.ChatModel.class);
+        var response = new org.springframework.ai.chat.model.ChatResponse(
+                List.of(new org.springframework.ai.chat.model.Generation(
+                        new org.springframework.ai.chat.messages.AssistantMessage("普通问候"))));
+        when(model.call(any(org.springframework.ai.chat.prompt.Prompt.class))).thenReturn(response);
+        when(model.stream(any(org.springframework.ai.chat.prompt.Prompt.class))).thenReturn(Flux.just(response));
+        var properties = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "",
+                Duration.ZERO);
+        for (EvidencePolicy policy : List.of(new EvidencePolicy(), new StrictEvidencePolicy())) {
+            var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
+                    ObservationRegistry.NOOP);
+            var agent = new AgentChatService(ChatClient.builder(model).build(), executor, properties, policy);
+            var sync = agent.answer("你好", Map.of());
+            var stream = agent.answerStream("你好", Map.of()).collectList().block(Duration.ofSeconds(5));
+            if (policy instanceof StrictEvidencePolicy) {
+                assertThat(sync.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.BLOCKED);
+                assertThat(stream).hasSize(2).noneMatch(event -> event instanceof AgentStreamEvent.Delta);
+            }
+            else {
+                assertThat(sync.answer()).isEqualTo("普通问候");
+                assertThat(sync.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.NO_TOOL_EVIDENCE);
+                assertThat(stream).hasSize(3);
+                assertThat(stream.get(1)).isInstanceOfSatisfying(AgentStreamEvent.Delta.class,
+                        delta -> assertThat(delta.text()).isEqualTo("普通问候"));
+                assertThat(stream.getLast()).isInstanceOfSatisfying(AgentStreamEvent.Complete.class,
+                        complete -> assertThat(complete.result().answer()).isEqualTo("普通问候"));
+            }
+        }
+    }
 
     @Test
     void customPolicyCanRejectSuccessfulEvidenceInSyncAndStreaming() {
@@ -57,12 +91,14 @@ class EvidencePolicyTest {
                         executionId);
             }
         };
-        var agent = new AgentChatService(client, List.of(ToolCallbackProvider.from(tool)), new ObjectMapper(),
-                new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "测试"), policy,
+        var properties = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "测试",
+                Duration.ZERO);
+        var executor = new AgentRequestExecutor(ignored -> List.of(tool), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
+        var agent = new AgentChatService(client, executor, properties, policy);
         var sync = agent.answer("查询", Map.of());
         var chunks = agent.answerStream("查询", Map.of()).collectList().block(Duration.ofSeconds(5));
-        for (var answer : List.of(sync, chunks.getLast().result())) {
+        for (var answer : List.of(sync, ((AgentStreamEvent.Complete) chunks.getLast()).result())) {
             assertThat(answer.answer()).isEqualTo("审核拦截");
             assertThat(answer.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.BLOCKED);
             assertThat(answer.notice()).isEqualTo("业务审核");

@@ -1,8 +1,10 @@
 package com.example.agentplatform.demo;
 
 import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentStreamEvent;
+import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentExecutionException;
-import com.example.agentplatform.springai.EvidencePolicy;
+import com.example.agentplatform.springai.StrictEvidencePolicy;
 import com.example.agentplatform.springai.config.AgentProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
@@ -16,7 +18,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.tool.ToolCallback;
-import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import reactor.core.publisher.Flux;
 import reactor.test.StepVerifier;
@@ -51,9 +52,10 @@ class GenerationLimitsTest {
             }
             return content.doOnCancel(() -> cancelled.set(true));
         }));
-        return new AgentChatService(client, List.of(ToolCallbackProvider.from(tool)), new ObjectMapper(),
-                new AgentProperties(2000, Duration.ofSeconds(5), maxDuration, maxLength, "测试"), new EvidencePolicy(),
+        var properties = new AgentProperties(2000, Duration.ofSeconds(5), maxDuration, maxLength, "测试", Duration.ZERO);
+        var executor = new AgentRequestExecutor(ignored -> List.of(tool), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
+        return new AgentChatService(client, executor, properties, new StrictEvidencePolicy());
     }
 
     @Test
@@ -78,19 +80,16 @@ class GenerationLimitsTest {
         var agent = service(Flux.just("ab", "cd", "ef"), Duration.ofSeconds(5), 4, evidence);
         var verification = StepVerifier.create(agent.answerStream("查询", Map.of())).expectNextCount(1);
         if (evidence) {
-            verification.assertNext(chunk -> assertThat(chunk.text()).isEqualTo("ab"))
-                .assertNext(chunk -> assertThat(chunk.text()).isEqualTo("cd"))
-                .assertNext(chunk -> {
-                    assertThat(chunk.text()).isNull();
-                    assertThat(chunk.result().evidenceStatus().name()).isEqualTo("BLOCKED");
-                    assertThat(chunk.result().tools()).hasSize(1);
-                    assertThat(chunk.result().answer()).doesNotContain("abcd", "ef");
-                })
-                .verifyComplete();
+            verification
+                .assertNext(event -> assertThat(event).isInstanceOfSatisfying(AgentStreamEvent.Delta.class,
+                        delta -> assertThat(delta.text()).isEqualTo("ab")))
+                .assertNext(event -> assertThat(event).isInstanceOfSatisfying(AgentStreamEvent.Delta.class,
+                        delta -> assertThat(delta.text()).isEqualTo("cd")));
         }
-        else {
-            verification.expectError(AgentExecutionException.class).verify(Duration.ofSeconds(5));
-        }
+        verification.expectErrorSatisfies(error -> {
+            assertThat(error).isInstanceOf(AgentExecutionException.class);
+            assertThat(((AgentExecutionException) error).evidence()).hasSize(evidence ? 1 : 0);
+        }).verify(Duration.ofSeconds(5));
         assertThat(cancelled).isTrue();
     }
 
@@ -98,17 +97,19 @@ class GenerationLimitsTest {
     void exactOutputLimitCompletesWithEvidence() {
         var agent = service(Flux.just("ab", "cd"), Duration.ofSeconds(5), 4, true);
         var chunks = agent.answerStream("查询", Map.of()).collectList().block(Duration.ofSeconds(5));
-        assertThat(chunks.getLast().result().answer()).isEqualTo("abcd");
-        assertThat(chunks.getLast().result().evidenceStatus().name()).isEqualTo("TOOL_RESULT_AVAILABLE");
+        assertThat(chunks.getLast()).isInstanceOfSatisfying(AgentStreamEvent.Complete.class, complete -> {
+            assertThat(complete.result().answer()).isEqualTo("abcd");
+            assertThat(complete.result().evidenceStatus().name()).isEqualTo("TOOL_RESULT_AVAILABLE");
+        });
     }
 
     @Test
     void oversizedSingleChunkIsNotPublished() {
         var agent = service(Flux.just("oversized"), Duration.ofSeconds(5), 4, true);
-        var chunks = agent.answerStream("查询", Map.of()).collectList().block(Duration.ofSeconds(5));
-        assertThat(chunks).hasSize(2);
-        assertThat(chunks).allMatch(chunk -> chunk.text() == null);
-        assertThat(chunks.getLast().result().evidenceStatus().name()).isEqualTo("BLOCKED");
+        StepVerifier.create(agent.answerStream("查询", Map.of())).expectNextCount(1).expectErrorSatisfies(error -> {
+            assertThat(error).isInstanceOf(AgentExecutionException.class);
+            assertThat(((AgentExecutionException) error).evidence()).hasSize(1);
+        }).verify(Duration.ofSeconds(5));
     }
 
     @Test

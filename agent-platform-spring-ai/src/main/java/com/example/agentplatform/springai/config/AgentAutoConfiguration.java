@@ -4,6 +4,7 @@ import com.example.agentplatform.springai.AgentChatService;
 import com.example.agentplatform.springai.AgentToolResolver;
 import com.example.agentplatform.springai.DefaultAgentToolResolver;
 import com.example.agentplatform.springai.EvidencePolicy;
+import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import org.springframework.ai.chat.client.ChatClient;
@@ -38,16 +39,27 @@ public class AgentAutoConfiguration {
     @ConditionalOnBean(ChatClient.Builder.class)
     @ConditionalOnMissingBean(ChatClient.class)
     ChatClient agentChatClient(ChatClient.Builder builder, AgentProperties properties) {
-        return builder.defaultSystem(properties.systemPrompt()).build();
+        if (!properties.systemPrompt().isBlank()) {
+            builder.defaultSystem(properties.systemPrompt());
+        }
+        return builder.build();
     }
 
     @Bean
-    @ConditionalOnBean({ ChatClient.class, ObjectMapper.class })
+    @ConditionalOnBean(ObjectMapper.class)
     @ConditionalOnMissingBean
-    AgentChatService agentChatService(ChatClient client, AgentToolResolver toolResolver, ObjectMapper json,
-            AgentProperties properties, EvidencePolicy evidencePolicy, ObjectProvider<ObservationRegistry> registries) {
-        return new AgentChatService(client, toolResolver, json, properties, evidencePolicy,
+    AgentRequestExecutor agentRequestExecutor(AgentToolResolver toolResolver, ObjectMapper json,
+            AgentProperties properties, ObjectProvider<ObservationRegistry> registries) {
+        return new AgentRequestExecutor(toolResolver, json, properties,
                 registries.getIfAvailable(() -> ObservationRegistry.NOOP));
+    }
+
+    @Bean
+    @ConditionalOnBean({ ChatClient.class, AgentRequestExecutor.class })
+    @ConditionalOnMissingBean
+    AgentChatService agentChatService(ChatClient client, AgentRequestExecutor executor, AgentProperties properties,
+            EvidencePolicy evidencePolicy) {
+        return new AgentChatService(client, executor, properties, evidencePolicy);
     }
 
 }

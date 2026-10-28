@@ -1,8 +1,9 @@
 package com.example.agentplatform.demo;
 
 import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentExecutionException;
-import com.example.agentplatform.springai.EvidencePolicy;
+import com.example.agentplatform.springai.StrictEvidencePolicy;
 import com.example.agentplatform.springai.config.AgentProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -59,9 +60,10 @@ class AgentObservabilityTest {
         when(request.stream()).thenReturn(stream);
         when(stream.content()).thenReturn(content);
         when(request.call()).thenReturn(call);
-        return new AgentChatService(client, List.of(), new ObjectMapper(),
-                new AgentProperties(2000, timeout, Duration.ofMinutes(3), 32000, "secret-system"), new EvidencePolicy(),
-                observations);
+        var properties = new AgentProperties(2000, timeout, Duration.ofMinutes(3), 32000, "secret-system",
+                Duration.ZERO);
+        var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties, observations);
+        return new AgentChatService(client, executor, properties, new StrictEvidencePolicy());
     }
 
     @Test
@@ -97,8 +99,8 @@ class AgentObservabilityTest {
         verifyNoInteractions(client);
         var first = response.collectList().block(Duration.ofSeconds(5));
         var second = response.collectList().block(Duration.ofSeconds(5));
-        assertThat(first.getFirst().executionId()).isEqualTo(first.getLast().result().executionId());
-        assertThat(second.getFirst().executionId()).isEqualTo(second.getLast().result().executionId());
+        assertThat(first.getFirst().executionId()).isEqualTo(first.getLast().executionId());
+        assertThat(second.getFirst().executionId()).isEqualTo(second.getLast().executionId());
         assertThat(first.getFirst().executionId()).isNotEqualTo(second.getFirst().executionId());
         assertThat(stopped).hasSize(2);
         assertThat(meters.get("agent.execution").tag("mode", "stream").tag("outcome", "blocked").timer().count())

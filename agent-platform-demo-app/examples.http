@@ -1,0 +1,130 @@
+@baseUrl = http://127.0.0.1:18180
+
+### 默认文本：无证据正文放行；strict-evidence 下无证据时拦截
+POST {{baseUrl}}/api/agent
+Content-Type: application/json
+
+{"message":"你好"}
+
+### 文本 SSE：start/delta/complete/error；断开连接取消执行
+POST {{baseUrl}}/api/agent/stream
+Content-Type: application/json
+
+{"message":"查询客户 C1001"}
+
+### 本地原生工具：无需模型，统一执行 ID、证据、日志和错误协议
+GET {{baseUrl}}/api/tools/local-customer/C1001
+
+### 自定义 SSE：ready/content/finished/problem，业务 payload 为 requestId/value
+POST {{baseUrl}}/api/examples/text/custom-stream
+Content-Type: application/json
+
+{"message":"查询客户 C1001"}
+
+### 本地工具失败：HTTP 500，保留 FAILED 证据
+GET {{baseUrl}}/api/tools/local-customer/unknown
+
+### 远程工具：先运行 scripts/legacy-server.py
+GET {{baseUrl}}/api/tools/remote-customer/C1001
+
+### 完整 ChatResponse：模型 metadata/usage 保持原生类型
+POST {{baseUrl}}/api/examples/native/response
+Content-Type: application/json
+
+{"message":"简单解释什么是 Agent"}
+
+### 原生结构化结果：entity(Summary.class)
+POST {{baseUrl}}/api/examples/native/entity
+Content-Type: application/json
+
+{"message":"客户 C1001 已完成资料核对，请概括这条消息"}
+
+### 原生流：直接输出 ChatResponse，不生成文本入口的 start/complete
+POST {{baseUrl}}/api/examples/native/stream
+Content-Type: application/json
+
+{"message":"用三句话介绍 Agent"}
+
+### 工具选择：默认全部；grouped-tools 按 toolGroup；custom-routing 按消息前缀
+POST {{baseUrl}}/api/examples/tools/selected
+Content-Type: application/json
+
+{"message":"本地查询客户 C1001","toolGroup":"local"}
+
+### 分组选择远程工具：启用 grouped-tools，先启动远程样例
+POST {{baseUrl}}/api/agent
+Content-Type: application/json
+
+{"message":"查询客户 C1001","toolGroup":"remote"}
+
+### 未知组：grouped-tools 下提供空工具集合
+POST {{baseUrl}}/api/examples/tools/selected
+Content-Type: application/json
+
+{"message":"你好","toolGroup":"unknown"}
+
+### callback 装饰：不调用 resolver，只提供本地工具
+POST {{baseUrl}}/api/examples/tools/callback
+Content-Type: application/json
+
+{"message":"使用工具查询客户 C1001"}
+
+### provider 装饰：不调用 resolver，只提供远程工具
+POST {{baseUrl}}/api/examples/tools/provider
+Content-Type: application/json
+
+{"message":"使用既有系统工具查询客户 C1001"}
+
+### 请求级 system/options/history/Advisor 与会话记忆
+POST {{baseUrl}}/api/examples/text/configured
+Content-Type: application/json
+
+{"message":"我刚才关注的重点是什么","conversationId":"demo-a","history":[{"user":"我关注订单交付","assistant":"已了解你关注交付"}]}
+
+### 同一 conversationId 读取前次记忆；更换 ID 演示隔离
+POST {{baseUrl}}/api/examples/text/configured
+Content-Type: application/json
+
+{"message":"继续解释","conversationId":"demo-a"}
+
+### 显式标记业务拦截：无需模型，观察 outcome=blocked
+GET {{baseUrl}}/api/examples/governance/blocked
+
+### 工具成功后的失败：HTTP 500 与成功证据；无需模型
+GET {{baseUrl}}/api/examples/governance/failure
+
+### 同步总超时：short-timeouts 下约 200ms 返回错误；未启用则约 5 秒完成
+GET {{baseUrl}}/api/examples/governance/delay
+
+### 空闲超时：short-timeouts 下首个 tick 后约 500ms 返回 error
+GET {{baseUrl}}/api/examples/governance/idle
+
+### 总时长与取消：short-timeouts 下约 1.5 秒 error；提前停止接收观察 cancelled
+GET {{baseUrl}}/api/examples/governance/ticks
+
+### 文本输入超限：short-limits 下 HTTP 400，不创建 Agent 执行
+POST {{baseUrl}}/api/agent
+Content-Type: application/json
+
+{"message":"这是一条超过二十字符的消息，用于演示文本入口输入长度校验"}
+
+### 文本输出超限：short-limits 下模型正文超过 40 code unit 时执行失败
+POST {{baseUrl}}/api/agent/stream
+Content-Type: application/json
+
+{"message":"输出一百个汉字"}
+
+### 工具异常恢复：tool-recovery 下观察 FAILED 证据与正常整体终态
+POST {{baseUrl}}/api/examples/tools/callback
+Content-Type: application/json
+
+{"message":"必须调用工具查询 unknown 客户并说明结果"}
+
+### 治理指标
+GET {{baseUrl}}/actuator/metrics/agent.execution
+
+### 原生模型指标（模型被调用后出现）
+GET {{baseUrl}}/actuator/metrics/gen_ai.client.operation
+
+### 原生工具指标（通过 Spring AI 自动循环执行工具后出现）
+GET {{baseUrl}}/actuator/metrics/spring.ai.tool

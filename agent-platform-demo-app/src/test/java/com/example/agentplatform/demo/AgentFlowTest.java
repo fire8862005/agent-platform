@@ -34,6 +34,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** 用确定性的 Ollama 协议替身验证真实 Spring AI 自动工具循环，不依赖模型随机决策。 */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@org.springframework.test.context.ActiveProfiles("strict-evidence")
 @org.junit.jupiter.api.extension.ExtendWith(OutputCaptureExtension.class)
 class AgentFlowTest {
 
@@ -164,21 +165,115 @@ class AgentFlowTest {
     void directEndpointsUseTheRegisteredTools() {
         var local = http.getForObject("/api/tools/local-customer/C1001", JsonNode.class);
         var remote = http.getForObject("/api/tools/remote-customer/C1001", JsonNode.class);
-        assertThat(local.path("tool").asText()).isEqualTo("crm.customer.query");
-        assertThat(remote.path("tool").asText()).isEqualTo("legacy.customer.query");
-        assertThat(local.path("status").asText()).isEqualTo("SUCCEEDED");
-        assertThat(remote.path("status").asText()).isEqualTo("SUCCEEDED");
+        assertThat(local.path("executionId").asText()).isNotBlank();
+        assertThat(remote.path("executionId").asText()).isNotBlank();
+        assertThat(local.path("tools").get(0).path("tool").asText()).isEqualTo("crm.customer.query");
+        assertThat(remote.path("tools").get(0).path("tool").asText()).isEqualTo("legacy.customer.query");
+        assertThat(local.path("tools").get(0).path("status").asText()).isEqualTo("SUCCEEDED");
+        assertThat(remote.path("tools").get(0).path("status").asText()).isEqualTo("SUCCEEDED");
         assertThat(REMOTE_CALLS.get()).isEqualTo(1);
         assertThat(REQUESTS).isEmpty();
     }
 
     @Test
-    void directEndpointsReturnFailedEvidenceForBusinessErrors() {
-        var local = http.getForObject("/api/tools/local-customer/unknown", JsonNode.class);
-        var remote = http.getForObject("/api/tools/remote-customer/missing", JsonNode.class);
-        assertThat(local.path("status").asText()).isEqualTo("FAILED");
-        assertThat(remote.path("status").asText()).isEqualTo("FAILED");
-        assertThat(remote.toString()).doesNotContain("secret-database-password");
+    void directEndpointsReturnExecutionErrorsWithFailedEvidence() {
+        for (String path : List.of("/api/tools/local-customer/unknown", "/api/tools/remote-customer/missing")) {
+            var response = http.getForEntity(path, JsonNode.class);
+            assertThat(response.getStatusCode().value()).isEqualTo(500);
+            assertThat(response.getBody().path("executionId").asText()).isNotBlank();
+            assertThat(response.getBody().path("tools").get(0).path("status").asText()).isEqualTo("FAILED");
+            assertThat(response.getBody().toString()).doesNotContain("secret-database-password");
+        }
+    }
+
+    @Test
+    void nativeResponseAndEntityExamplesRetainTheirResultTypesWithoutStrictTextPolicy() throws Exception {
+        RESPONSES.add(answer("原生回答"));
+        var response = http.postForEntity("/api/examples/native/response", Map.of("message", "问候"), JsonNode.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getBody().path("executionId").asText()).isNotBlank();
+        assertThat(response.getBody().path("value").path("metadata").isObject()).isTrue();
+        assertThat(response.getBody().path("value").path("result").path("output").path("text").asText())
+            .isEqualTo("原生回答");
+        assertThat(response.getBody().path("tools").isEmpty()).isTrue();
+        RESPONSES.add(answer("{\"title\":\"摘要\",\"summary\":\"业务内容\"}"));
+        var entity = http.postForEntity("/api/examples/native/entity", Map.of("message", "概括业务内容"), JsonNode.class);
+        assertThat(entity.getStatusCode().value()).isEqualTo(200);
+        assertThat(entity.getBody().path("value").path("title").asText()).isEqualTo("摘要");
+        assertThat(entity.getBody().path("value").path("summary").asText()).isEqualTo("业务内容");
+        assertThat(REQUESTS)
+            .allSatisfy(request -> assertThat(request.path("tools").isMissingNode() || request.path("tools").isEmpty())
+                .isTrue());
+    }
+
+    @Test
+    void nativeStreamExamplePreservesResponsesWithoutTextProtocolOrEvidenceFiltering() throws Exception {
+        RESPONSES.add(answer("原生流正文"));
+        var response = http.postForEntity("/api/examples/native/stream", Map.of("message", "问候"), String.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getBody()).contains("data:", "原生流正文", "metadata")
+            .doesNotContain("event:start", "event:complete", "BLOCKED");
+    }
+
+    @Test
+    void customSseExampleReusesDeliveryWithBusinessEventNamesAndPayload() throws Exception {
+        RESPONSES.add(toolCall("crm.customer.query", "C1001"));
+        RESPONSES.add(answer("业务流正文"));
+        var response = http.postForEntity("/api/examples/text/custom-stream", Map.of("message", "查询客户"), String.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getBody())
+            .contains("event:ready", "event:content", "event:finished", "requestId", "业务流正文", "TOOL_RESULT_AVAILABLE")
+            .doesNotContain("event:start", "event:complete", "event:problem");
+        assertThat(REQUESTS).hasSize(2);
+    }
+
+    @Test
+    void customSseFailureKeepsEvidenceAndDoesNotBecomeACompletedBusinessEvent() throws Exception {
+        RESPONSES.add(toolCall("legacy.customer.query", "missing"));
+        var response = http.postForEntity("/api/examples/text/custom-stream", Map.of("message", "查询客户"), String.class);
+        assertThat(response.getBody()).contains("event:ready", "event:problem", "requestId", "FAILED")
+            .doesNotContain("event:finished", "secret-database-password");
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({ "callback,crm.customer.query,1", "provider,legacy.customer.query,1",
+            "selected,crm.customer.query,2" })
+    void nativeToolExamplesUseSelectedOrWrappedCallbacks(String example, String tool, int toolCount) throws Exception {
+        RESPONSES.add(toolCall(tool, "C1001"));
+        RESPONSES.add(answer("原生工具调用结束"));
+        var response = http.postForEntity("/api/examples/tools/" + example, Map.of("message", "查询客户 C1001"),
+                JsonNode.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getBody().path("tools").size()).isEqualTo(1);
+        assertThat(response.getBody().path("tools").get(0).path("tool").asText()).isEqualTo(tool);
+        assertThat(REQUESTS.getFirst().path("tools").size()).isEqualTo(toolCount);
+        assertThat(REQUESTS).hasSize(2);
+    }
+
+    @Test
+    void configuredTextExampleUsesHistoryRequestOptionsAndConversationMemory() throws Exception {
+        RESPONSES.add(answer("第一次会话回答"));
+        var first = http.postForEntity("/api/examples/text/configured", Map.of("message", "继续回答", "conversationId",
+                "conversation-a", "history", List.of(Map.of("user", "历史问题", "assistant", "历史回答"))), JsonNode.class);
+        assertThat(first.getStatusCode().value()).isEqualTo(200);
+        assertThat(REQUESTS.getFirst().path("messages").toString()).contains("历史问题", "历史回答", "继续回答", "结合会话内容");
+        assertThat(REQUESTS.getFirst().path("options").path("temperature").asDouble()).isEqualTo(0.1);
+        assertThat(REQUESTS.getFirst().path("options").path("num_predict").asInt()).isEqualTo(256);
+        RESPONSES.add(answer("第二次会话回答"));
+        http.postForEntity("/api/examples/text/configured", Map.of("message", "追问", "conversationId", "conversation-a"),
+                JsonNode.class);
+        assertThat(REQUESTS.get(1).path("messages").toString()).contains("第一次会话回答", "追问");
+        RESPONSES.add(answer("另一个会话"));
+        http.postForEntity("/api/examples/text/configured",
+                Map.of("message", "新问题", "conversationId", "conversation-b"), JsonNode.class);
+        assertThat(REQUESTS.get(2).path("messages").toString()).doesNotContain("历史问题", "第一次会话回答", "追问");
+    }
+
+    @Test
+    void configuredTextRejectsMissingConversationIdentityBeforeCallingModel() {
+        var response = http.postForEntity("/api/examples/text/configured", Map.of("message", "问候"), JsonNode.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(400);
+        assertThat(REQUESTS).isEmpty();
     }
 
     @Test
@@ -196,8 +291,7 @@ class AgentFlowTest {
     @Test
     void remoteFailureIsRecordedWithoutLeakingUpstreamBody(CapturedOutput output) throws Exception {
         RESPONSES.add(toolCall("legacy.customer.query", "missing"));
-        var result = ask();
-        assertThat(result.path("evidenceStatus").asText()).isEqualTo("BLOCKED");
+        var result = askFailed();
         assertThat(result.path("tools").get(0).path("status").asText()).isEqualTo("FAILED");
         assertThat(result.toString()).doesNotContain("secret-database-password");
         assertThat(output.getOut()).doesNotContain("secret-database-password");
@@ -207,8 +301,7 @@ class AgentFlowTest {
     @Test
     void unknownLocalCustomerCannotProduceSuccessfulEvidence() throws Exception {
         RESPONSES.add(toolCall("crm.customer.query", "unknown"));
-        var result = ask();
-        assertThat(result.path("evidenceStatus").asText()).isEqualTo("BLOCKED");
+        var result = askFailed();
         assertThat(result.path("tools").get(0).path("status").asText()).isEqualTo("FAILED");
     }
 
@@ -216,8 +309,7 @@ class AgentFlowTest {
     @ValueSource(strings = { "crm.customer.query", "legacy.customer.query" })
     void blankCustomerIdIsRejectedByBusinessToolBeforeRemoteCall(String tool) throws Exception {
         RESPONSES.add(toolCall(tool, ""));
-        var result = ask();
-        assertThat(result.path("evidenceStatus").asText()).isEqualTo("BLOCKED");
+        var result = askFailed();
         assertThat(result.path("tools").get(0).path("status").asText()).isEqualTo("FAILED");
         assertThat(REMOTE_CALLS.get()).isZero();
     }
@@ -233,11 +325,12 @@ class AgentFlowTest {
     }
 
     @Test
-    void streamingToolFailureRetainsEvidenceAndDoesNotExposeUpstreamError() throws Exception {
+    void streamingToolFailureRetainsEvidenceAndDoesNotExposeUpstreamError(CapturedOutput output) throws Exception {
         RESPONSES.add(toolCall("legacy.customer.query", "missing"));
         var result = http.postForEntity("/api/agent/stream", Map.of("message", "查询客户"), String.class);
-        assertThat(result.getBody()).contains("event:complete", "BLOCKED", "FAILED")
-            .doesNotContain("event:delta", "secret-database-password");
+        assertThat(result.getBody()).contains("event:error", "FAILED")
+            .doesNotContain("event:complete", "event:delta", "secret-database-password");
+        assertThat(output.getOut()).doesNotContain("secret-database-password");
     }
 
     @Test
@@ -308,6 +401,13 @@ class AgentFlowTest {
     private JsonNode ask() {
         var response = http.postForEntity("/api/agent", Map.of("message", "查询客户 C1001"), JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
+        return response.getBody();
+    }
+
+    private JsonNode askFailed() {
+        var response = http.postForEntity("/api/agent", Map.of("message", "查询客户 C1001"), JsonNode.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(500);
+        assertThat(response.getBody().path("executionId").asText()).isNotBlank();
         return response.getBody();
     }
 
