@@ -3,8 +3,11 @@ package com.example.agentplatform.demo;
 import com.example.agentplatform.springai.AgentChatService;
 import com.example.agentplatform.springai.AgentStreamEvent;
 import com.example.agentplatform.springai.AgentRequestExecutor;
+import com.example.agentplatform.springai.AgentRequestContext;
+import com.example.agentplatform.core.ToolEvidence;
 import com.example.agentplatform.springai.AnswerEvidenceStatus;
 import com.example.agentplatform.springai.EvidencePolicy;
+import com.example.agentplatform.springai.StrictEvidencePolicy;
 import com.example.agentplatform.springai.config.AgentProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
@@ -22,6 +25,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClientRequest;
 import org.springframework.ai.chat.client.ChatClientResponse;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.client.advisor.api.AdvisorChain;
 import org.springframework.ai.chat.client.advisor.api.BaseAdvisor;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -42,6 +48,33 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class AgentPromptConfigurationTest {
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void finalEvidencePolicyDoesNotInstallAnAdvisorOrRewriteApplicationMemory(boolean streaming) {
+        var model = mock(ChatModel.class);
+        var response = new ChatResponse(List.of(new Generation(new AssistantMessage("应用允许保存的模型正文"))));
+        when(model.call(any(Prompt.class))).thenReturn(response);
+        when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response));
+        var memory = MessageWindowChatMemory.builder().build();
+        var client = ChatClient.builder(model)
+            .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build())
+            .build();
+        var properties = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "",
+                Duration.ZERO);
+        var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
+                ObservationRegistry.NOOP);
+        var agent = new AgentChatService(client, executor, properties, new StrictEvidencePolicy());
+        Consumer<ChatClient.ChatClientRequestSpec> configure = prompt -> prompt
+            .advisors(spec -> spec.param(ChatMemory.CONVERSATION_ID, "application-memory"));
+        var result = streaming ? agent.answerStream("问题", Map.of(), configure)
+            .ofType(AgentStreamEvent.Complete.class)
+            .blockLast(Duration.ofSeconds(5))
+            .result() : agent.answer("问题", Map.of(), configure);
+
+        assertThat(result.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.BLOCKED);
+        assertThat(memory.get("application-memory")).extracting(message -> message.getText()).contains("应用允许保存的模型正文");
+    }
 
     private final ChatModel model = mock(ChatModel.class);
 
@@ -119,6 +152,8 @@ class AgentPromptConfigurationTest {
         assertThat(result.tools()).hasSize(1);
         assertThat(result.executionId()).isNotBlank();
         assertThat(toolContext.get()).containsEntry("tenant", "tenant-a");
+        assertThat(toolContext.get().get(AgentRequestContext.ADVISOR_CONTEXT_KEY))
+            .isInstanceOf(AgentRequestContext.class);
         assertThat(defaults.requests).hasSize(1);
         assertThat(advisor.requests).hasSize(1);
         var request = defaults.requests.getFirst();
@@ -129,6 +164,9 @@ class AgentPromptConfigurationTest {
         assertThat(request.prompt().getOptions().getTemperature()).isEqualTo(0.1);
         assertThat(request.prompt().getOptions().getMaxTokens()).isEqualTo(128);
         assertThat(request.context()).containsEntry("conversationId", "conversation-a");
+        var execution = AgentRequestContext.from(request);
+        assertThat(execution.executionId()).isEqualTo(result.executionId());
+        assertThat(defaults.initialEvidence.getFirst()).isEmpty();
 
         agent.answer("再次查询", context);
         assertThat(advisor.requests).hasSize(1);
@@ -136,6 +174,8 @@ class AgentPromptConfigurationTest {
         assertThat(next.prompt().getSystemMessage().getText()).isEqualTo("default-system");
         assertThat(next.prompt().getOptions().getTemperature()).isEqualTo(0.7);
         assertThat(next.context()).doesNotContainKey("conversationId");
+        assertThat(next.context().get(AgentRequestContext.ADVISOR_CONTEXT_KEY)).isNotSameAs(execution);
+        assertThat(defaults.initialEvidence.getLast()).isEmpty();
         assertThat(next.prompt().getInstructions()).extracting(message -> message.getText())
             .doesNotContain("之前的问题", "之前的回答");
     }
@@ -157,6 +197,9 @@ class AgentPromptConfigurationTest {
         assertThat(defaults.requests).hasSize(2)
             .allSatisfy(
                     request -> assertThat(request.prompt().getSystemMessage().getText()).isEqualTo("request-system"));
+        assertThat(defaults.requests).extracting(request -> AgentRequestContext.from(request).executionId())
+            .containsExactly(first.executionId(), second.executionId());
+        assertThat(defaults.initialEvidence).allSatisfy(evidence -> assertThat(evidence).isEmpty());
     }
 
     @ParameterizedTest
@@ -191,14 +234,22 @@ class AgentPromptConfigurationTest {
 
         private final List<ChatClientRequest> requests = new CopyOnWriteArrayList<>();
 
+        private final List<List<ToolEvidence>> initialEvidence = new CopyOnWriteArrayList<>();
+
+        private final List<List<ToolEvidence>> finalEvidence = new CopyOnWriteArrayList<>();
+
         @Override
         public ChatClientRequest before(ChatClientRequest request, AdvisorChain chain) {
             requests.add(request);
+            var execution = AgentRequestContext.from(request);
+            initialEvidence.add(execution.evidence());
             return request;
         }
 
         @Override
         public ChatClientResponse after(ChatClientResponse response, AdvisorChain chain) {
+            var execution = AgentRequestContext.fromContext(response.context());
+            finalEvidence.add(execution.evidence());
             return response;
         }
 

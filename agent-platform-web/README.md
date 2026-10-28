@@ -28,7 +28,7 @@ Web 应用引入此模块；只需执行增强的应用引入 `agent-platform-sp
 
 ```xml
 <dependency>
-  <groupId>com.example.agentplatform</groupId>
+  <groupId>org.dw</groupId>
   <artifactId>agent-platform-web</artifactId>
   <version>0.1.0-SNAPSHOT</version>
 </dependency>

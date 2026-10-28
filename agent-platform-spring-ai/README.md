@@ -11,6 +11,8 @@
 | `AgentToolResolver` | 可选的场景工具选择，不执行工具或解释业务权限 |
 | `EvidenceToolCallback` | 委托原生工具调用并记录成功/失败证据 |
 | `AgentChatService` | 文本问答便捷组合，提供 Answer 和明确类型的 AgentStreamEvent |
+| `AgentChatServiceFactory` | 显式绑定每个 Agent 的 Client、工具 resolver 和回答策略 |
+| `AgentExecutionLifecycle<T>` | 可选的请求级业务资源、结果提交与终态扩展 |
 | `EvidencePolicy` / `StrictEvidencePolicy` | 仅作用于文本入口的回答策略；默认放行，严格策略显式启用 |
 
 ## 原生请求接入
@@ -36,7 +38,7 @@ Flux<ChatResponse> responses = executor.stream(execution -> client.prompt()
     .chatResponse());
 ```
 
-`messages`、`options`、会话 ID 和 DTO 均由业务提供。执行器不会补写 user/system/ToolContext，不执行文本长度校验、证据回答拦截或结果转换；完整 ChatResponse 的 metadata、usage 及原生流信号得以保留。流式不插入 start/complete 数据事件，也不累计正文。原生 API 的返回形式无需框架逐一适配。
+`messages`、`options`、会话 ID 和 DTO 均由业务提供。通用执行器不会补写 user/system/ToolContext，不执行文本长度校验、证据回答拦截或结果转换；完整 ChatResponse 的 metadata、usage 及原生流信号得以保留。流式不插入 start/complete 数据事件，也不累计正文。原生 API 的返回形式无需框架逐一适配。
 
 同步执行函数必须完成操作并返回最终值；不要从 `call` 返回尚未执行的 Publisher、RequestSpec 或 ResponseSpec，否则延迟执行不在治理范围内。响应式操作通过 `stream` 返回 Flux，在每次订阅内创建原生请求。执行器会为每次订阅创建独立状态，取消向上游传播。
 
@@ -56,7 +58,7 @@ ChatResponse response = executor.call(execution -> client.prompt()
     .chatResponse());
 ```
 
-`selectTools` 调用业务或默认 resolver，校验 null、空工具名和重复名称，并将返回的工具包装成证据回调。默认 resolver 读取全部原生 `ToolCallbackProvider`；少量工具无需额外配置。
+`selectTools` 调用业务或默认 resolver，校验 null、空工具名和重复名称，并将返回的工具包装成证据回调。自动配置的默认 resolver 返回空集合，不扫描容器内的 `ToolCallbackProvider`。应用通过 factory 显式绑定 provider，或声明自己的 resolver。
 
 业务使用原生工具而不需要场景选择时，直接装饰 callbacks 或 provider：
 
@@ -99,17 +101,51 @@ var answer = agent.answer(message, context, request -> request
     .options(ChatOptions.builder().temperature(0.1).build()));
 ```
 
-文本入口创建 RequestSpec、执行配置函数，再调用 `.user(message)`、`.toolCallbacks(选中并包装的工具)`、`.toolContext(context)`。当前 user 文本以 message 为准，历史消息保留，工具按原生规则合并，ToolContext 同名字段以参数 context 为准。resolver 看不到配置函数额外加入的 context。配置函数只配置请求，调用由便捷入口完成。需要完全自主构造输入输出时，使用通用执行器。
+文本入口创建 RequestSpec、执行配置函数，再调用 `.user(message)`、`.toolCallbacks(选中并包装的工具)`、`.toolContext(context)`。平台会在 ToolContext 放入一个保留的 `AgentRequestContext` 值，供应用 Advisor 读取本次 execution；它不会进入模型消息，业务工具应忽略该保留键。当前 user 文本以 message 为准，历史消息保留，工具按原生规则合并，ToolContext 同名字段以参数 context 为准。resolver 看不到配置函数额外加入的 context。配置函数只配置请求，调用由便捷入口完成。需要完全自主构造输入输出时，使用通用执行器。
 
-业务可声明自己的 `ChatClient` Bean 配置共享 system、options 和 Advisor。默认 Client 仅在 `agent.system-prompt` 非空时设置 system，默认不强制业务提示；业务声明 Client 后该属性不再自动应用。多个 Client 时，文本入口由 `@Primary` 选定，通用执行函数可使用任意业务持有的 Client，无须再建平台路由。
+业务可声明自己的 `ChatClient` Bean 配置共享 system、options 和 Advisor。默认 Client 仅在 `agent.system-prompt` 非空时设置 system，默认不强制业务提示；业务声明 Client 后该属性不再自动应用。只有单一候选 Client（或明确的 `@Primary`）时才自动提供默认文本服务；多个 Client 且没有主候选时不猜测绑定关系。
+
+每个 Agent 显式绑定自己的 Client 和工具：
+
+```java
+@Bean
+AgentChatService orderAgent(AgentChatServiceFactory factory,
+        @Qualifier("orderClient") ChatClient client,
+        @Qualifier("orderTools") ToolCallbackProvider tools) {
+    return factory.create(client, tools);
+}
+```
+
+`factory.create(client)` 创建无工具的文本 Agent；`factory.create(client, resolver, policy)` 可绑定该 Agent 专属的选择器和策略。factory 不查找其他 provider、业务 Advisor 或容器中的策略，省略策略时使用新的通用 `EvidencePolicy`。Advisor、记忆和模型选项继续在应用 Client 中配置，各 Agent 无须共同启用。这里提供独立实例的装配能力，尚未实现多 Agent 注册表和协调器。
 
 容器已有 Jackson `ObjectMapper` 时，自动配置可提供 `AgentRequestExecutor`；它还使用 resolver、执行属性和 ObservationRegistry，不依赖 ChatClient/ChatModel，即使没有模型也可单独装配。文本入口需要 ChatClient 和执行器。没有观测注册表时使用 NOOP。模型 starter 由业务选择，平台不传递 Ollama 依赖。无 Web 的应用可自行提供 ObjectMapper 或引入对应自动配置，不必为执行增强引入 Web starter。
 
 `answerStream` 返回 `Flux<AgentStreamEvent>`：`Start` 表示执行开始，`Delta` 携带正文片段，`Complete` 携带最终 Answer。消费方通过类型匹配处理事件，错误通过原生 onError 传播，不使用空字段判断阶段。HTTP SSE 场景可引入可选的 [agent-platform-web](../agent-platform-web/README.md)，复用默认协议、错误事件、心跳和取消处理；核心模块不依赖此模块，通用执行器仍保留原生返回类型。
 
+## 可选的请求级生命周期
+
+业务需要任务落库、会话准入或资源释放时，实现 `AgentExecutionLifecycle<T>`，将工厂传给执行入口。无需数据库、记忆或任务记录的 Agent 继续使用原有入口即可。
+
+```java
+// 文本入口：第四参为生命周期工厂，第三参仍是原生请求配置。
+return agent.answerStream(message, context, request -> request.options(options),
+    () -> new TaskLifecycle(tasks, conversationId));
+
+// 原生入口：保留结构化类型，生命周期与模型输出类型一致。
+OrderSummary result = executor.call(execution -> client.prompt()
+    .user(message).call().entity(OrderSummary.class),
+    () -> new SummaryLifecycle(repository));
+```
+
+`TaskLifecycle`、`SummaryLifecycle` 是应用实现。平台在每次调用或订阅内创建独立实例，工厂只构造对象，资源获取放在 `onStart(AgentRequestContext)`；部分启动失败也调用 `close()`。未订阅不启动，重复订阅不共享生命周期实例。应用自行定义任务字段、会话键和准入规则。
+
+`onResult` 在结果交付前执行：原生流的每个元素都会触发，文本入口只提交最终 `Answer`，应用无需匹配 Start/Delta/Complete。结果保存失败传播执行异常，文本入口不会发布对应的 Complete。正常完成调用 `onComplete`，失败调用 `onError`，取消调用 `onCancel`，随后清理；各终态阶段和清理最多执行一次。完成回调或清理失败也会转失败路径；主异常保留，失败处理和清理的二次异常作为 suppressed 保留。
+
+流式回调串行执行，并用 boundedElastic 隔离阻塞工作。取消后的清理异步完成，无法再向已取消的客户端交付清理异常；平台记录失败类型，持久化重试或恢复由应用决定。回调不是跨模型、数据库和网络的事务，也不保证副作用回滚。模型执行时限不提供对阻塞业务回调的强制终止，数据库和外部资源仍需配置自身超时。
+
 ## 回答策略与失败语义
 
-默认 `EvidencePolicy` 保留正文，无成功工具证据时标记 `NO_TOOL_EVIDENCE`，有成功回调时标记 `TOOL_RESULT_AVAILABLE`；它不做事实核验，流式也不丢弃无证据正文。
+默认 `EvidencePolicy` 只做通用来源分类：无成功工具证据时标记 `NO_TOOL_EVIDENCE`，有成功回调时标记 `TOOL_RESULT_AVAILABLE`。业务可以在自己的 ChatClient 或请求 Advisor 中选择性应用策略；需要使用平台 execution 证据时通过 `AgentRequestContext.from(request)` 读取，平台不会替所有 Agent 安装业务 Advisor。
 
 企业数据必须来自工具时显式声明：
 

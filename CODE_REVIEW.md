@@ -174,3 +174,55 @@ README 第 90 行和 spring-ai README 第 13 行把 `agent.stream-max-duration` 
 - `agent.stream-max-duration` 的文档改为 Agent 流程总时长，明确包含工具选择和工具执行。
 
 验证：JDK 22 执行 `mvn clean verify` 通过，共 45 项测试；JDK 17 的 `mvn validate` 仍在版本门禁处拒绝。未重复引入工具 Observation、MDC 或 ToolContext 白名单。
+
+## 第四轮核对与第二轮建议自查（2026-10-27）
+
+基线：`f7fb526`。只做审查与验证，不修改项目代码。回退验证都在仓库外的临时 git worktree 中进行，结束后已删除。
+
+### 第三轮修复的核对结果
+
+| 修复项 | 验证方式 | 结论 |
+| --- | --- | --- |
+| `error.type` 在所有终态保持一致 | 仓库外程序直接调用编译产物 `AgentChatService`，接 `PrometheusMeterRegistry`，先 blocked 后 failed；在 worktree 中回退该行后运行 `AgentMetricsTest` | 两条序列都能导出，blocked 带 `error_type="none"`、`error="none"`，failed 带 `error="SanitizedExecutionFailure"`；回退后 `AgentMetricsTest` 失败，说明测试能拦住回归 |
+| 远程样例不再在异常中携带响应体 | JDK 22 `mvn verify` 完整日志 | 45 项测试通过；日志中下游正文出现 0 次；`MessageAggregator` 的 ERROR 只剩“远程客户系统返回 HTTP 500”和未注册工具两类消息 |
+| 直接工具接口返回 FAILED 证据 | `directEndpointsReturnFailedEvidenceForBusinessErrors` | 通过；README 已说明返回 HTTP 200，执行 ID 与问答链路独立 |
+| 专用输入校验异常 | 源码核对 | `ExceptionHandler` 按异常继承深度选择更具体的处理器，输入校验仍返回原提示；其他 `IllegalArgumentException` 返回通用文案 |
+| `stream-max-duration` 文档范围 | 对照 `AgentChatService.answerStream` | 两份 README 已写明包含工具选择与执行 |
+
+### 仍存在的缺口：日志泄露的回归测试放错了路径
+
+第三轮记录写道“集成测试通过 `OutputCaptureExtension` 验证下游错误正文不会进入测试日志”。但这条日志断言只加在**同步**用例 `remoteFailureIsRecordedWithoutLeakingUpstreamBody` 上，而第二轮观察到的泄露只发生在**流式**路径，由 `MessageAggregator` 打印；同步路径修复前本来就不打印。
+
+验证：在 worktree 中去掉 `onStatus` 修复，同时运行同步用例和 `streamingToolFailureRetainsEvidenceAndDoesNotExposeUpstreamError`，两者都**通过**，但日志中下游正文出现 6 次。所以现有断言拦不住这个回归。
+
+建议：给流式用例 `streamingToolFailureRetainsEvidenceAndDoesNotExposeUpstreamError` 增加 `CapturedOutput output` 参数，并补上 `assertThat(output.getOut()).doesNotContain("secret-database-password")`。这条建议已在 worktree 中验证：去掉修复时该用例失败，保留修复时通过。
+
+其余观察，不作为问题：
+
+- `AgentMetricsTest` 中 `doesNotContain("meterRegistrationFailed")` 不会起作用，因为 scrape 输出本来就不含这个字符串。真正起作用的是“先 succeeded 后 failed，两种 outcome 都要出现”的断言，已验证有效。
+- `AgentMetricsTest` 放在 demo-app 模块的 `com.example.agentplatform.springai` 包下，以便访问包私有的 `AgentExecution`。这与当前“平台测试集中在 demo-app”的做法一致，暂不调整。
+
+### 对第二轮建议的自查
+
+按三类缺陷逐条检查第二轮的 5 个问题：
+
+| 问题 | 重复建设 Spring AI 工具观测 | 强加限流/权限/MDC 等平台能力 | 证据是否充分 |
+| --- | --- | --- | --- |
+| 1 `error.type` 标签键不一致 | 否，针对脚手架自有的 `agent.execution` | 否 | 部分不足：当时用仓库外程序模拟 `AgentExecution` 的打标签方式，并非运行真实代码。本轮已用真实代码与回退测试补齐。附带的备选方案“改为高基数字段”未经验证，应视为未验证选项 |
+| 2 远程样例日志泄露 | 否 | 否 | 现象有日志证据。但严重度“中”偏高：泄露内容是测试替身的模拟响应，真实 `scripts/legacy-server.py` 只返回演示用 404 提示；这与首轮“演示数据不作为安全缺陷”的结论标准不一致，应为“低：样例写法”。另外测试建议没有指明流式路径，也没有事先验证，直接导致上面的覆盖缺口 |
+| 3 直接工具接口失败返回 500 | 否 | 否 | “默认 500”是根据代码推断的，当时没有运行接口；结论方向正确，现已有测试覆盖 |
+| 4 全局 `IllegalArgumentException` 处理器 | 否 | 否 | **不足**：当时已确认不存在实际触发路径，理由只是“以后的代码可能触发”，属于缺少失败证据的预防性建议。由此新增了平台公开类型 `AgentRequestValidationException`，它继承 `IllegalArgumentException`，兼容无害，但应记为可选改进，而非缺陷 |
+| 5 总时长文档范围 | 否 | 否 | 有源码依据（工具循环位于被计时的内容流内），属于文档澄清 |
+
+结论：第二轮没有提出重复工具观测、限流、权限或 MDC 一类建议，这类问题只出现在首轮，已在本文开头逐项撤回。第 1、3 条在提出时证据偏弱，现已补齐；第 2 条严重度偏高，测试建议也不够精确；第 4 条属于缺少失败证据的预防性建议。
+
+后续审查约定：每条建议都应附带复现或回退测试；测试类建议需先证明“去掉修复会失败”；演示数据与测试替身中的内容不按生产数据定级。
+
+## 第五轮处理（2026-10-27）
+
+针对第四轮确认的测试回归防护缺口已完成修复：
+
+- `streamingToolFailureRetainsEvidenceAndDoesNotExposeUpstreamError` 注入 `CapturedOutput`，在校验 SSE 结果的同时校验流式 `MessageAggregator` 日志不包含下游响应体。
+- 保留当前 `RemoteCustomerClient.onStatus` 的运行时修复；本轮只补齐流式路径的回归断言，没有扩大平台日志脱敏职责。
+
+验证：JDK 22 执行该流式用例通过；完整 `mvn clean verify` 通过，共 45 项测试。第四轮 worktree 回退验证已证明删除 `onStatus` 后该流式日志断言失败，本轮在保留修复的实现上重新验证通过；因此该测试能够覆盖本次修复的回归风险。

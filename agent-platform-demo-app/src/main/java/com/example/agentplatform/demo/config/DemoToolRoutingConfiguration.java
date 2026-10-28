@@ -3,6 +3,8 @@ package com.example.agentplatform.demo.config;
 import com.example.agentplatform.springai.AgentToolGroupRegistry;
 import com.example.agentplatform.springai.AgentToolGroupResolver;
 import com.example.agentplatform.springai.AgentToolResolver;
+import com.example.agentplatform.springai.DefaultAgentToolResolver;
+import java.util.List;
 import java.util.Map;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -12,10 +14,17 @@ import org.springframework.context.annotation.Profile;
 
 /** 分组与分类是可选业务组合，少量工具的默认接入无需启用这些 profile。 */
 @Configuration(proxyBeanMethods = false)
-@Profile({ "grouped-tools", "custom-routing" })
 public class DemoToolRoutingConfiguration {
 
     @Bean
+    @Profile("!grouped-tools & !custom-routing")
+    AgentToolResolver demoToolResolver(@Qualifier("localCustomerTools") ToolCallbackProvider local,
+            @Qualifier("remoteCustomerTools") ToolCallbackProvider remote) {
+        return new DefaultAgentToolResolver(List.of(local, remote));
+    }
+
+    @Bean
+    @Profile({ "grouped-tools", "custom-routing" })
     AgentToolGroupRegistry demoToolGroups(@Qualifier("localCustomerTools") ToolCallbackProvider local,
             @Qualifier("remoteCustomerTools") ToolCallbackProvider remote) {
         return AgentToolGroupRegistry.builder().providerGroup("local", local).providerGroup("remote", remote).build();

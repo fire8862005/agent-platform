@@ -42,7 +42,7 @@ class DemoProfilesTest {
         .withBean("remoteCustomerTools", ToolCallbackProvider.class, () -> provider("remote.query"));
 
     @Test
-    void defaultDemoUsesFrameworkPolicyAndAllProvidersWithoutOptionalConfiguration() {
+    void defaultDemoExplicitlyBindsItsOwnProvidersAndUsesFrameworkPolicy() {
         context.run(application -> {
             assertThat(application).hasNotFailed();
             var resolver = application.getBean(AgentToolResolver.class);

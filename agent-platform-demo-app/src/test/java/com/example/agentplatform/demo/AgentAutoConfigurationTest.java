@@ -1,6 +1,7 @@
 package com.example.agentplatform.demo;
 
 import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentChatServiceFactory;
 import com.example.agentplatform.springai.AgentStreamEvent;
 import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentToolResolver;
@@ -32,6 +33,29 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class AgentAutoConfigurationTest {
+
+    @Test
+    void toolBeansAreNotImplicitlyExposedAndMultipleClientsNeedExplicitBinding() {
+        context.withBean(org.springframework.ai.tool.ToolCallbackProvider.class, () -> {
+            var callback = mock(org.springframework.ai.tool.ToolCallback.class);
+            when(callback.getToolDefinition())
+                .thenReturn(org.springframework.ai.tool.definition.ToolDefinition.builder()
+                    .name("unbound.query")
+                    .description("unbound")
+                    .inputSchema("{}")
+                    .build());
+            return org.springframework.ai.tool.ToolCallbackProvider.from(callback);
+        }).run(application -> {
+            assertThat(application).hasSingleBean(AgentChatServiceFactory.class);
+            assertThat(application.getBean(AgentToolResolver.class)
+                .resolve(new com.example.agentplatform.springai.AgentToolRequest("question", Map.of()))).isEmpty();
+        });
+        context.withBean("firstClient", ChatClient.class, () -> ChatClient.builder(mock(ChatModel.class)).build())
+            .withBean("secondClient", ChatClient.class, () -> ChatClient.builder(mock(ChatModel.class)).build())
+            .run(application -> assertThat(application).hasNotFailed()
+                .doesNotHaveBean(AgentChatService.class)
+                .hasSingleBean(AgentChatServiceFactory.class));
+    }
 
     private final ApplicationContextRunner context = new ApplicationContextRunner()
         .withConfiguration(AutoConfigurations.of(AgentAutoConfiguration.class, ChatClientAutoConfiguration.class,

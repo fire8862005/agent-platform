@@ -33,7 +33,7 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profil
 
 | 框架能力 | 示例入口 / 实现 | 检查方式 |
 | --- | --- | --- |
-| 缺失时默认装配 | 默认启动，不声明 resolver、Client 或策略 Bean | 默认全量 provider、无证据正文放行；自动配置测试验证无模型时也能装配 executor |
+| 缺失时默认装配 | 平台默认空工具；demo 自己声明 resolver 绑定两个样例 provider | 无证据正文放行；自动配置测试验证无模型时也能装配 executor |
 | 同步文本便捷组合 | `POST /api/agent` | Answer 含 evidenceStatus、executionId 和实际 tools |
 | 文本流、最终策略与交付错误 | `POST /api/agent/stream` | start/delta/complete/error，失败不发送 complete；心跳位于执行器之外 |
 | 自定义 SSE 协议 | `POST /api/examples/text/custom-stream`；DemoSseEventMapper | ready/content/finished/problem，业务 DTO 使用 requestId/value；复用同一心跳和取消处理 |
@@ -41,7 +41,7 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profil
 | 完整原生响应与结果自定义 | `POST /api/examples/native/response` | 业务的 ExecutionResult 包含原生 ChatResponse，保留 metadata/usage |
 | 原生结构化输出 | `POST /api/examples/native/entity` | `.entity(Summary.class)`，响应 value 为 title/summary DTO |
 | 原生响应流 | `POST /api/examples/native/stream` | `Flux<ChatResponse>` 直接交付；不补文本协议事件，不做证据过滤 |
-| 默认工具选择 | `POST /api/examples/tools/selected` | 默认读取全部 provider；返回实际执行的证据，选中集合查看 select 日志 |
+| demo 工具选择 | `POST /api/examples/tools/selected` | demo 显式绑定本地和远程 provider；返回实际执行的证据，选中集合查看 select 日志 |
 | 工具分组与 context 选择 | `grouped-tools` + `/api/agent` 或 `/api/examples/tools/selected` | body 中 toolGroup=local/remote；未知或缺失组为空集合 |
 | 业务分类器与工具组组合 | `custom-routing` + 同上入口 | message 以“本地”或“远程”开头选组；未匹配时为空集合 |
 | 单 callback 装饰 | `POST /api/examples/tools/callback` | 仅本地工具，不使用 resolver；观察证据及工具日志 |
@@ -70,7 +70,7 @@ Spring AI 原生多模态、特定模型 options、手动工具循环等仍直�
 
 | profile | 配置 |
 | --- | --- |
-| 无 | 框架默认 Client、全量 provider、默认回答策略；仅配置业务模型和 Spring AI 工具异常传播 |
+| 无 | 框架默认 Client 和回答策略；demo resolver 显式绑定两个样例 provider，并配置业务模型和工具异常传播 |
 | `strict-evidence` | StrictEvidencePolicy 与工具事实查询 system prompt |
 | `review-policy` | 业务自定义最终审核及流式过滤示例 |
 | `grouped-tools` | 按 toolGroup 选择 local/remote 组 |
@@ -123,3 +123,5 @@ mvn verify
 ```
 
 AgentFlowTest 用本地 Ollama 协议替身验证原生响应、entity、stream、两种工具包装、工具循环、会话记忆、默认和自定义 SSE；DemoProfilesTest 验证默认装配、分组、分类器、Client 和策略；DemoGovernanceTest 验证实际 HTTP 错误、超时和断连取消；DemoRecoveryAndLimitsTest 验证工具失败后原生恢复、文本长度限制以及原生入口不受文本长度影响。Web 模块以虚拟时间验证心跳清理、取消、背压、映射失败和单次订阅。其他核心测试覆盖证据、重复订阅、并发工具日志配对和原生观测传播，无需真实模型在线。
+
+AgentBindingTest 使用 factory 创建两个独立 Agent，验证 Client 的 system/options、工具、ToolContext、证据与策略隔离，并覆盖无工具 Agent。AgentLifecycleTest 验证无需数据库或记忆的结构化结果、原生空流、每次订阅独立实例、部分启动失败清理、结果提交失败、二次异常保留、取消与超时。应用生命周期是可选扩展，具体接口和失败边界见 [Spring AI 模块文档](../agent-platform-spring-ai/README.md#可选的请求级生命周期)。当前 `mvn verify` 共 124 项通过（demo 109 项、web 15 项），包含格式校验。

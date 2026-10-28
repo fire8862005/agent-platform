@@ -3,9 +3,11 @@ package com.example.agentplatform.springai;
 import com.example.agentplatform.core.ToolEvidence;
 import com.example.agentplatform.springai.config.AgentProperties;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import org.springframework.ai.chat.client.ChatClient;
 import reactor.core.publisher.Flux;
 
@@ -36,6 +38,12 @@ public final class AgentChatService {
     /** configure 只配置本次文本请求，执行交给便捷入口。 */
     public Answer answer(String message, Map<String, Object> context,
             Consumer<ChatClient.ChatClientRequestSpec> configure) {
+        return answer(message, context, configure, null);
+    }
+
+    public Answer answer(String message, Map<String, Object> context,
+            Consumer<ChatClient.ChatClientRequestSpec> configure,
+            Supplier<? extends AgentExecutionLifecycle<Answer>> lifecycle) {
         validateMessage(message);
         Objects.requireNonNull(configure, "configure");
         var request = new AgentToolRequest(message, context);
@@ -43,7 +51,7 @@ public final class AgentChatService {
             String text = prompt(request, configure, execution).call().content();
             validateOutputLength(text == null ? 0 : text.length());
             return finish(text, execution);
-        });
+        }, lifecycle);
     }
 
     public Flux<AgentStreamEvent> answerStream(String message, Map<String, Object> context) {
@@ -53,6 +61,12 @@ public final class AgentChatService {
 
     public Flux<AgentStreamEvent> answerStream(String message, Map<String, Object> context,
             Consumer<ChatClient.ChatClientRequestSpec> configure) {
+        return answerStream(message, context, configure, null);
+    }
+
+    public Flux<AgentStreamEvent> answerStream(String message, Map<String, Object> context,
+            Consumer<ChatClient.ChatClientRequestSpec> configure,
+            Supplier<? extends AgentExecutionLifecycle<Answer>> lifecycle) {
         validateMessage(message);
         Objects.requireNonNull(configure, "configure");
         var request = new AgentToolRequest(message, context);
@@ -61,7 +75,7 @@ public final class AgentChatService {
             var outputLength = new java.util.concurrent.atomic.AtomicLong();
             var content = Flux.defer(() -> prompt(request, configure, execution).stream().content())
                 .doOnNext(text -> validateOutputLength(outputLength.addAndGet(text.length())))
-                .filter(text -> evidencePolicy.allowStream(execution.trace()))
+                .filter(text -> !execution.isStreamBlocked() && evidencePolicy.allowStream(execution.trace()))
                 .<AgentStreamEvent>map(text -> {
                     answer.append(text);
                     return new AgentStreamEvent.Delta(execution.executionId(), text);
@@ -69,19 +83,62 @@ public final class AgentChatService {
                 .concatWith(Flux
                     .defer(() -> Flux.just(new AgentStreamEvent.Complete(finish(answer.toString(), execution)))));
             return Flux.<AgentStreamEvent>just(new AgentStreamEvent.Start(execution.executionId())).concatWith(content);
-        });
+        }, lifecycle == null ? null : () -> answerLifecycle(lifecycle.get()));
+    }
+
+    private AgentExecutionLifecycle<AgentStreamEvent> answerLifecycle(AgentExecutionLifecycle<Answer> delegate) {
+        Objects.requireNonNull(delegate, "lifecycle factory returned null");
+        return new AgentExecutionLifecycle<>() {
+            @Override
+            public void onStart(AgentRequestContext context) {
+                delegate.onStart(context);
+            }
+
+            @Override
+            public void onResult(AgentStreamEvent event) {
+                if (event instanceof AgentStreamEvent.Complete complete) {
+                    delegate.onResult(complete.result());
+                }
+            }
+
+            @Override
+            public void onComplete() {
+                delegate.onComplete();
+            }
+
+            @Override
+            public void onError(Throwable error) {
+                delegate.onError(error);
+            }
+
+            @Override
+            public void onCancel() {
+                delegate.onCancel();
+            }
+
+            @Override
+            public void close() {
+                delegate.close();
+            }
+        };
     }
 
     private ChatClient.ChatClientRequestSpec prompt(AgentToolRequest request,
             Consumer<ChatClient.ChatClientRequestSpec> configure, AgentRequestContext execution) {
         var callbacks = execution.selectTools(request);
         var prompt = client.prompt();
+        prompt.advisors(spec -> spec.param(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution));
         configure.accept(prompt);
+        var toolContext = new LinkedHashMap<String, Object>(request.context());
+        toolContext.put(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution);
         // 此注入顺序仅属于文本便捷入口，通用执行器不会改写业务请求。
-        return prompt.user(request.message()).toolCallbacks(callbacks).toolContext(request.context());
+        return prompt.user(request.message()).toolCallbacks(callbacks).toolContext(toolContext);
     }
 
     private Answer finish(String text, AgentRequestContext execution) {
+        if (execution.answerOverride() != null) {
+            return execution.answerOverride();
+        }
         Answer result = evidencePolicy.evaluate(text, execution.trace(), execution.executionId());
         if (result.evidenceStatus() == AnswerEvidenceStatus.BLOCKED) {
             execution.markBlocked();

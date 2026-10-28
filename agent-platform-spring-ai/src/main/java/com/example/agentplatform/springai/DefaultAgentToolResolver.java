@@ -4,7 +4,7 @@ import java.util.List;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.ToolCallbackProvider;
 
-/** 默认选择器：兼容现有行为，将所有已注册 provider 的工具交给本次请求。 */
+/** 默认选择器：仅选择构造时显式传入的 provider，不扫描容器中的工具。 */
 public final class DefaultAgentToolResolver implements AgentToolResolver {
 
     private final List<ToolCallbackProvider> providers;

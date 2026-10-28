@@ -4,6 +4,7 @@ import com.example.agentplatform.springai.AgentChatService;
 import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentRequestValidationException;
 import com.example.agentplatform.springai.AgentToolRequest;
+import com.example.agentplatform.springai.EvidencePolicy;
 import java.util.List;
 import java.util.stream.Stream;
 import org.springframework.ai.chat.client.ChatClient;
@@ -35,15 +36,19 @@ public class NativeAgentService {
 
     private final ChatMemory memory;
 
+    private final EvidencePolicy evidencePolicy;
+
     public NativeAgentService(ChatClient client, AgentRequestExecutor executor, AgentChatService text,
             @Qualifier("localCustomerTools") ToolCallbackProvider localTools,
-            @Qualifier("remoteCustomerTools") ToolCallbackProvider remoteTools, ChatMemory memory) {
+            @Qualifier("remoteCustomerTools") ToolCallbackProvider remoteTools, ChatMemory memory,
+            EvidencePolicy evidencePolicy) {
         this.client = client;
         this.executor = executor;
         this.text = text;
         this.localTools = localTools;
         this.remoteTools = remoteTools;
         this.memory = memory;
+        this.evidencePolicy = evidencePolicy;
     }
 
     public ExecutionResult<ChatResponse> response(String message) {
@@ -116,7 +121,7 @@ public class NativeAgentService {
                 request -> request.system("结合会话内容简洁回答；工具证据状态由实际执行决定。")
                     .messages(history)
                     .options(ChatOptions.builder().temperature(0.1).maxTokens(256).build())
-                    .advisors(MessageChatMemoryAdvisor.builder(memory).build())
+                    .advisors(MessageChatMemoryAdvisor.builder(memory).build(), new MemoryPolicyAdvisor(evidencePolicy))
                     .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, question.conversationId())));
     }
 

@@ -7,6 +7,7 @@ import io.micrometer.observation.ObservationRegistry;
 import io.micrometer.observation.contextpropagation.ObservationThreadLocalAccessor;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import reactor.core.Exceptions;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -32,10 +33,19 @@ public final class AgentRequestExecutor {
     }
 
     public <T> T call(Function<AgentRequestContext, T> operation) {
+        return call(operation, null);
+    }
+
+    public <T> T call(Function<AgentRequestContext, T> operation,
+            Supplier<? extends AgentExecutionLifecycle<T>> lifecycle) {
         Objects.requireNonNull(operation, "operation");
         var execution = new AgentExecution("sync", observations, observations.getCurrentObservation());
         var context = new AgentRequestContext(execution.id(), resolver, json);
+        var scope = lifecycle == null ? null : new AgentLifecycleScope<T>(lifecycle);
         try {
+            if (scope != null) {
+                scope.start(context);
+            }
             T result;
             if (properties.callTimeout().isZero()) {
                 result = invoke(operation, context, execution.observation());
@@ -47,36 +57,74 @@ public final class AgentRequestExecutor {
                     .timeout(properties.callTimeout())
                     .block();
             }
+            if (scope != null) {
+                scope.result(result);
+                scope.complete();
+            }
             execution.completed(context.isBlocked(), context.trace());
             return result;
         }
         catch (RuntimeException error) {
             Throwable failure = Exceptions.unwrap(error);
+            var wrapped = failure(failure, context);
+            if (scope != null) {
+                scope.fail(wrapped);
+            }
             execution.failed(failure, context.trace());
-            throw new AgentExecutionException(execution.id(), context.evidence(), failure);
+            throw wrapped;
         }
         catch (Error error) {
+            if (scope != null) {
+                scope.fail(error);
+            }
             execution.failed(error, context.trace());
             throw error;
         }
     }
 
     public <T> Flux<T> stream(Function<AgentRequestContext, Flux<T>> operation) {
+        return stream(operation, null);
+    }
+
+    public <T> Flux<T> stream(Function<AgentRequestContext, Flux<T>> operation,
+            Supplier<? extends AgentExecutionLifecycle<T>> lifecycle) {
         Objects.requireNonNull(operation, "operation");
         return Flux.deferContextual(contextView -> {
             var execution = new AgentExecution("stream", observations,
                     contextView.getOrDefault(ObservationThreadLocalAccessor.KEY, observations.getCurrentObservation()));
             var context = new AgentRequestContext(execution.id(), resolver, json);
             long started = System.nanoTime();
-            return Flux.defer(() -> invoke(operation, context, execution.observation()))
+            var source = Flux.defer(() -> invoke(operation, context, execution.observation()))
                 .timeout(properties.streamIdleTimeout())
-                .timeout(Mono.delay(properties.streamMaxDuration()),
-                        ignored -> Mono.delay(java.time.Duration.ofNanos(
-                                Math.max(0, properties.streamMaxDuration().toNanos() - (System.nanoTime() - started)))))
-                .doOnComplete(() -> execution.completed(context.isBlocked(), context.trace()))
+                .timeout(Mono.delay(properties.streamMaxDuration()), ignored -> Mono.delay(java.time.Duration
+                    .ofNanos(Math.max(0, properties.streamMaxDuration().toNanos() - (System.nanoTime() - started)))));
+            if (lifecycle != null) {
+                var values = source;
+                source = Flux.usingWhen(Mono.fromSupplier(() -> new AgentLifecycleScope<T>(lifecycle)),
+                        scope -> Mono.fromRunnable(() -> scope.start(context))
+                            .thenMany(values)
+                            .publishOn(Schedulers.boundedElastic())
+                            .doOnNext(scope::result)
+                            .onErrorMap(error -> failure(error, context)),
+                        scope -> Mono.fromRunnable(() -> {
+                            try {
+                                scope.complete();
+                            }
+                            catch (RuntimeException | Error error) {
+                                var failure = failure(error, context);
+                                scope.fail(failure);
+                                throw failure;
+                            }
+                        }).subscribeOn(Schedulers.boundedElastic()),
+                        (scope, error) -> Mono.fromRunnable(() -> scope.fail(failure(error, context)))
+                            .subscribeOn(Schedulers.boundedElastic()),
+                        scope -> Mono.fromRunnable(scope::cancel).subscribeOn(Schedulers.boundedElastic()));
+            }
+            return source.doOnComplete(() -> execution.completed(context.isBlocked(), context.trace()))
                 .onErrorMap(error -> {
-                    execution.failed(error, context.trace());
-                    return new AgentExecutionException(execution.id(), context.evidence(), error);
+                    execution.failed(error instanceof AgentExecutionException failure ? failure.getCause() : error,
+                            context.trace());
+                    return failure(error, context);
                 })
                 .doFinally(signal -> {
                     if (signal == reactor.core.publisher.SignalType.CANCEL) {
@@ -85,6 +133,11 @@ public final class AgentRequestExecutor {
                 })
                 .contextWrite(ctx -> ctx.put(ObservationThreadLocalAccessor.KEY, execution.observation()));
         }).subscribeOn(Schedulers.boundedElastic());
+    }
+
+    private AgentExecutionException failure(Throwable error, AgentRequestContext context) {
+        return error instanceof AgentExecutionException failure && failure.executionId().equals(context.executionId())
+                ? failure : new AgentExecutionException(context.executionId(), context.evidence(), error);
     }
 
     private <T> T invoke(Function<AgentRequestContext, T> operation, AgentRequestContext context,

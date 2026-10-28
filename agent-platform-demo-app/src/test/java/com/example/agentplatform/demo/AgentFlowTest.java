@@ -256,17 +256,19 @@ class AgentFlowTest {
         var first = http.postForEntity("/api/examples/text/configured", Map.of("message", "继续回答", "conversationId",
                 "conversation-a", "history", List.of(Map.of("user", "历史问题", "assistant", "历史回答"))), JsonNode.class);
         assertThat(first.getStatusCode().value()).isEqualTo(200);
+        assertThat(first.getBody().path("answer").asText()).contains("没有取得工具查询结果");
         assertThat(REQUESTS.getFirst().path("messages").toString()).contains("历史问题", "历史回答", "继续回答", "结合会话内容");
         assertThat(REQUESTS.getFirst().path("options").path("temperature").asDouble()).isEqualTo(0.1);
         assertThat(REQUESTS.getFirst().path("options").path("num_predict").asInt()).isEqualTo(256);
         RESPONSES.add(answer("第二次会话回答"));
         http.postForEntity("/api/examples/text/configured", Map.of("message", "追问", "conversationId", "conversation-a"),
                 JsonNode.class);
-        assertThat(REQUESTS.get(1).path("messages").toString()).contains("第一次会话回答", "追问");
+        assertThat(REQUESTS.get(1).path("messages").toString()).contains("本次没有取得工具查询结果", "追问")
+            .doesNotContain("第一次会话回答");
         RESPONSES.add(answer("另一个会话"));
         http.postForEntity("/api/examples/text/configured",
                 Map.of("message", "新问题", "conversationId", "conversation-b"), JsonNode.class);
-        assertThat(REQUESTS.get(2).path("messages").toString()).doesNotContain("历史问题", "第一次会话回答", "追问");
+        assertThat(REQUESTS.get(2).path("messages").toString()).doesNotContain("历史问题", "本次没有取得工具查询结果", "第一次会话回答", "追问");
     }
 
     @Test

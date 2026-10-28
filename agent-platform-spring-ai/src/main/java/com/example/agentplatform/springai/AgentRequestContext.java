@@ -5,13 +5,19 @@ import com.example.agentplatform.core.ToolEvidence;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.ToolCallbackProvider;
+import org.springframework.ai.chat.client.ChatClientRequest;
+import org.springframework.ai.model.tool.ToolCallingChatOptions;
 
 /** 一次执行的增强能力；不创建或改写原生请求，也不解释业务上下文。 */
 public final class AgentRequestContext {
+
+    /** 文本入口提供给原生 Advisor 的本次执行上下文；不写入模型消息。 */
+    public static final String ADVISOR_CONTEXT_KEY = AgentRequestContext.class.getName();
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AgentRequestContext.class);
 
@@ -25,6 +31,10 @@ public final class AgentRequestContext {
 
     private volatile boolean blocked;
 
+    private volatile boolean streamBlocked;
+
+    private volatile AgentChatService.Answer answerOverride;
+
     AgentRequestContext(String executionId, AgentToolResolver resolver, ObjectMapper json) {
         this.executionId = executionId;
         this.resolver = resolver;
@@ -33,6 +43,30 @@ public final class AgentRequestContext {
 
     public String executionId() {
         return executionId;
+    }
+
+    /** 从应用 Advisor 的请求中读取当前执行上下文。 */
+    public static AgentRequestContext from(ChatClientRequest request) {
+        Objects.requireNonNull(request, "request");
+        Object value = request.context().get(ADVISOR_CONTEXT_KEY);
+        if (value instanceof AgentRequestContext execution) {
+            return execution;
+        }
+        if (request.prompt().getOptions() instanceof ToolCallingChatOptions options) {
+            value = options.getToolContext().get(ADVISOR_CONTEXT_KEY);
+            if (value instanceof AgentRequestContext execution) {
+                return execution;
+            }
+        }
+        throw new IllegalStateException("请求中没有 AgentRequestContext");
+    }
+
+    public static AgentRequestContext fromContext(Map<String, Object> context) {
+        Object value = Objects.requireNonNull(context, "context").get(ADVISOR_CONTEXT_KEY);
+        if (value instanceof AgentRequestContext execution) {
+            return execution;
+        }
+        throw new IllegalStateException("上下文中没有 AgentRequestContext");
     }
 
     public List<ToolEvidence> evidence() {
@@ -86,6 +120,26 @@ public final class AgentRequestContext {
 
     public void markBlocked() {
         blocked = true;
+    }
+
+    /** 应用 Advisor 可提交本次调用的最终回答；平台只负责在执行结束时发布它。 */
+    public void setAnswerOverride(AgentChatService.Answer answer) {
+        answerOverride = Objects.requireNonNull(answer, "answer");
+        if (answer.evidenceStatus() == AnswerEvidenceStatus.BLOCKED) {
+            blocked = true;
+        }
+    }
+
+    public void blockStream() {
+        streamBlocked = true;
+    }
+
+    boolean isStreamBlocked() {
+        return streamBlocked;
+    }
+
+    AgentChatService.Answer answerOverride() {
+        return answerOverride;
     }
 
     boolean isBlocked() {
