@@ -1,6 +1,10 @@
 package com.example.agentplatform.springai;
 
 import com.example.agentplatform.core.EvidenceTrace;
+import com.example.agentplatform.core.AgentExecutionEvent;
+import com.example.agentplatform.core.ExecutionContext;
+import com.example.agentplatform.core.ExecutionMetadata;
+import com.example.agentplatform.core.ExecutionEventSink;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import java.util.UUID;
@@ -23,7 +27,24 @@ final class AgentExecution {
 
     private final Observation observation;
 
+    private final ExecutionContext context;
+
+    private final ExecutionEventPublisher events;
+
     AgentExecution(String mode, ObservationRegistry registry, Observation parent) {
+        this(mode, registry, parent, ExecutionMetadata.empty(), ExecutionEventSink.NOOP);
+    }
+
+    AgentExecution(String mode, ObservationRegistry registry, Observation parent, ExecutionMetadata metadata,
+            ExecutionEventSink sink) {
+        this(mode, registry, parent, metadata, sink, null);
+    }
+
+    AgentExecution(String mode, ObservationRegistry registry, Observation parent, ExecutionMetadata metadata,
+            ExecutionEventSink sink, ExecutionContext parentContext) {
+        context = parentContext == null ? new ExecutionContext(id, metadata) : new ExecutionContext(id, metadata,
+                parentContext.rootExecutionId(), parentContext.executionId(), parentContext.depth() + 1);
+        events = new ExecutionEventPublisher(context, sink);
         observation = Observation.createNotStarted("agent.execution", registry)
             .parentObservation(parent)
             .lowCardinalityKeyValue("mode", mode)
@@ -31,6 +52,15 @@ final class AgentExecution {
             .highCardinalityKeyValue("execution.id", id)
             .start();
         log.info("agent.execution.start executionId={} mode={}", id, mode);
+        events.publish((sequence, time) -> new AgentExecutionEvent.Started(context, sequence, time, mode), false);
+    }
+
+    ExecutionContext context() {
+        return context;
+    }
+
+    ExecutionEventPublisher events() {
+        return events;
     }
 
     String id() {
@@ -46,7 +76,8 @@ final class AgentExecution {
     }
 
     void failed(Throwable error, EvidenceTrace trace) {
-        end(error instanceof TimeoutException ? "timed_out" : "failed", trace, error);
+        end(error instanceof java.util.concurrent.CancellationException ? "cancelled"
+                : error instanceof TimeoutException ? "timed_out" : "failed", trace, error);
     }
 
     void cancelled(EvidenceTrace trace) {
@@ -74,6 +105,12 @@ final class AgentExecution {
                     id, outcome, elapsedMs(), trace.toolEvidence().size(), trace.retrievalSources().size());
         }
         observation.stop();
+        events.publish((sequence, time) -> switch (outcome) {
+            case "cancelled" -> new AgentExecutionEvent.Cancelled(context, sequence, time);
+            case "failed", "timed_out" -> new AgentExecutionEvent.Failed(context, sequence, time,
+                    error.getClass().getName(), outcome.equals("timed_out"));
+            default -> new AgentExecutionEvent.Completed(context, sequence, time, outcome.equals("blocked"));
+        }, true);
     }
 
     private long elapsedMs() {

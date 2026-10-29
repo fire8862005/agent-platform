@@ -6,14 +6,18 @@
 
 `AgentAutoConfiguration` 通过 Boot 的 `AutoConfiguration.imports` 发现，无须扫描平台包。各默认 Bean 在业务提供同类型 Bean 时退让。
 
+按 ID 路由多个 Agent、传递请求元数据及接收执行事件，见 [Runtime 上下文与执行事件](../docs/runtime-context-events.md)。这些能力复用下述执行器和生命周期，默认不加载会话或持久化任务。
+
 | 组件 | 职责 |
 | --- | --- |
 | `AgentRequestExecutor` | 通用执行边界，保留业务返回类型，统一生命周期、超时及执行异常 |
-| `AgentRequestContext` | 本次 executionId、工具选择、工具装饰、来源记录和证据快照 |
+| `AgentRequestContext` | 本次 ExecutionContext、工具选择、工具装饰、来源记录和证据快照 |
 | `AgentToolResolver` | 可选的场景工具选择，不执行工具或解释业务权限 |
 | `EvidenceToolCallback` | 委托原生工具调用并记录成功/失败工具来源 |
 | `AgentChatService` | 文本问答便捷组合，提供 Answer 和明确类型的 AgentStreamEvent |
 | `AgentChatServiceFactory` | 显式绑定每个 Agent 的 Client、工具 resolver 和回答策略 |
+| `AgentRegistry` / `AgentRuntime` | Agent 定义查询端口与按 ID 调用；业务决定定义来源及热更新 |
+| `ExecutionEventSink` | 可选的执行观察端口；与业务必须成功的生命周期提交区分 |
 | `AgentExecutionLifecycle<T>` | 可选的请求级业务资源、结果提交与终态扩展 |
 | `EvidencePolicy` / `StrictEvidencePolicy` | 仅作用于文本入口的回答策略；默认放行，严格策略显式启用 |
 
@@ -118,7 +122,9 @@ AgentChatService orderAgent(AgentChatServiceFactory factory,
 }
 ```
 
-`factory.create(client)` 创建无工具的文本 Agent；`factory.create(client, resolver, policy)` 可绑定该 Agent 专属的选择器和策略。factory 不查找其他 provider、业务 Advisor 或容器中的策略，省略策略时使用新的通用 `EvidencePolicy`。Advisor、记忆和模型选项继续在应用 Client 中配置，各 Agent 无须共同启用。这里提供独立实例的装配能力，尚未实现多 Agent 注册表和协调器。
+`factory.create(client)` 创建无工具的文本 Agent；`factory.create(client, resolver, policy)` 可绑定该 Agent 专属的选择器和策略。factory 不查找其他 provider、业务 Advisor 或容器中的策略，省略策略时使用新的通用 `EvidencePolicy`。Advisor、记忆和模型选项继续在应用 Client 中配置，各 Agent 无须共同启用。`AgentRuntime.chat/chatStream` 已通过注册表托管原生请求与受限子 Agent 委派，父子执行共享预算、期限和取消；业务边界、使用方式和限制见 [运行时文档](../docs/runtime-context-events.md)。
+
+工具自身的错误码或返回标签由应用通过 `ToolResultPolicy` Bean 解释，默认实现只表示回调正常返回；框架不内置业务返回协议。SPI 的作用范围和依赖方向见 [扩展边界](../docs/extension-contracts.md)。
 
 默认文本服务和 factory 创建的服务复用注入的 `AgentRequestExecutor`，factory 不创建另一份执行器。业务提供该 Bean 后，其超时、序列化与观测配置对两种装配方式均生效；文本输入输出长度仍由 factory 的 `AgentProperties` 控制。各 Agent 的 resolver 只绑定到本次上下文，生命周期 `onStart` 中的 `selectTools` 也使用该 Agent 的选择器，不修改共享执行器。每次调用或流式订阅独立创建 executionId 和来源轨迹。
 
@@ -173,7 +179,7 @@ EvidencePolicy evidencePolicy() {
 | 属性 | 默认值 | 范围 |
 | --- | --- | --- |
 | `agent.call-timeout` | `0s`（关闭） | 通用执行器及文本入口同步调用 |
-| `agent.stream-idle-timeout` | `60s` | 增强流相邻信号等待时间 |
+| `agent.stream-idle-timeout` | `60s` | 增强流相邻信号等待时间；Runtime 流式注册表查询单独使用同一时限 |
 | `agent.stream-max-duration` | `3m` | 每次订阅内的总执行时长，不随输出刷新 |
 | `agent.max-message-length` | `2000` | 仅文本入口的 message |
 | `agent.max-output-length` | `32000` | 仅文本入口正文，UTF-16 code unit |

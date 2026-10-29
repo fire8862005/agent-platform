@@ -1,6 +1,6 @@
 # 多 Agent 能力设计草案
 
-状态：Draft，基于 `agent-platform` 的独立 Agent 装配与 `examples/agent-learning` 接入验证整理。当前已提供显式绑定及可选生命周期扩展；下文注册表、父子执行和协调器仍是设计方向，不代表已实现的 API。
+状态：部分落地，2026-10-29。已实现注册表、原生请求托管、父子执行、共享预算/deadline、取消传播、执行事件及有界续传，详见 [当前实现与职责边界](runtime-context-events.md)。下文的独立 Coordinator/Invoker、通用存储、并行调度及结构化 AgentResult 仍是设计方向；当前通过 AgentRuntime、AgentDelegationTool 和原生响应实现受限委派，深度默认 4，可由 AgentExecutionLimits 覆盖。
 
 ## 目标
 
@@ -16,7 +16,7 @@
 
 learning 目前将 `WeatherAgent` 直接注入 `AgentApplicationService`，由 `ChatTaskLifecycle` 接入可选的 `AgentExecutionLifecycle<Answer>`。平台管理订阅、结果回调和终态清理；应用实现任务表更新，并通过 `ConversationGuard` 控制进程内同会话并发。同一 `conversationId` 绑定单份 `ChatMemory`，一个 task 对应一次同步或流式 Agent 调用。任务表、会话归属和匿名身份属于业务应用，不能迁入 platform-core。无需任务或记忆的 Agent 可完全省略这些业务扩展。
 
-当前测试已覆盖两个 Agent 的 Client 选项、工具、请求上下文、证据与策略隔离，以及无数据库、无记忆的结构化结果和原生流。它们证明独立装配与执行边界可复用，不代表已实现 Agent 路由、委派、共享预算或根/子执行关系。
+当前测试已覆盖两个 Agent 的 Client 选项、工具、请求上下文、证据与策略隔离，以及无数据库、无记忆的结构化结果和原生流。新增 Runtime 测试覆盖 Agent 路由、配置替换及元数据和事件隔离；委派、共享预算和根/子执行关系尚未实现。
 
 ## 领域对象边界
 

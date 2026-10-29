@@ -2,11 +2,27 @@ package com.example.agentplatform.springai;
 
 import com.example.agentplatform.core.EvidenceTrace;
 import com.example.agentplatform.core.EvidenceRecord;
+import com.example.agentplatform.core.AgentExecutionEvent;
+import com.example.agentplatform.core.ExecutionContext;
+import com.example.agentplatform.core.ExecutionMetadata;
+import com.example.agentplatform.core.ExecutionEventSink;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.time.Duration;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.ChatClientResponse;
+import reactor.core.publisher.Mono;
+import reactor.core.publisher.Sinks;
 import java.util.concurrent.TimeUnit;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.ToolCallbackProvider;
@@ -23,11 +39,17 @@ public final class AgentRequestContext {
 
     private final String executionId;
 
+    private final ExecutionContext executionContext;
+
+    private final ExecutionEventPublisher events;
+
     private final EvidenceTrace trace = new EvidenceTrace();
 
     private final AgentToolResolver resolver;
 
     private final ObjectMapper json;
+
+    private final ToolResultPolicy toolResultPolicy;
 
     private volatile boolean blocked;
 
@@ -35,10 +57,114 @@ public final class AgentRequestContext {
 
     private volatile AgentChatService.Answer answerOverride;
 
+    private AgentRequestContext parent;
+
+    private AgentRequestContext root = this;
+
+    private AgentExecutionLimits limits = AgentExecutionLimits.DEFAULT;
+
+    private long deadline = Long.MAX_VALUE;
+
+    private final AtomicInteger toolCalls = new AtomicInteger();
+
+    private final AtomicInteger childCalls = new AtomicInteger();
+
+    private final AtomicBoolean ended = new AtomicBoolean();
+
+    private final Sinks.Empty<Void> termination = Sinks.empty();
+
+    private final Set<String> delegationTargets = ConcurrentHashMap.newKeySet();
+
+    private AgentChildInvoker childInvoker;
+
+    void govern(AgentRequestContext parent, Duration duration, AgentExecutionLimits limits) {
+        this.parent = parent;
+        this.root = parent == null ? this : parent.root;
+        this.limits = limits;
+        this.deadline = parent == null ? System.nanoTime() + duration.toNanos() : parent.deadline;
+    }
+
+    Duration remaining() {
+        return Duration.ofNanos(Math.max(0, deadline - System.nanoTime()));
+    }
+
+    void ensureActive() {
+        for (AgentRequestContext current = this; current != null; current = current.parent) {
+            if (current.ended.get())
+                throw new CancellationException("execution ended");
+        }
+        if (remaining().isZero())
+            throw reactor.core.Exceptions
+                .propagate(new java.util.concurrent.TimeoutException("execution deadline exceeded"));
+    }
+
+    void beforeTool() {
+        ensureActive();
+        if (root.toolCalls.incrementAndGet() > root.limits.maxToolCalls()) {
+            throw new IllegalStateException("shared tool budget exhausted");
+        }
+    }
+
+    Mono<Void> termination() {
+        return termination.asMono();
+    }
+
+    void end() {
+        ended.set(true);
+        termination.tryEmitEmpty();
+    }
+
+    void childInvoker(AgentChildInvoker invoker) {
+        this.childInvoker = invoker;
+    }
+
+    /** 子调用只接收显式上下文，继承执行关联与总期限，不继承主会话记忆和工具集。 */
+    public ChatClientResponse callAgent(String agentId, String message, Map<String, Object> context,
+            Consumer<ChatClient.ChatClientRequestSpec> configure) {
+        return callAgent(agentId, message, context, configure, null);
+    }
+
+    public ChatClientResponse callAgent(String agentId, String message, Map<String, Object> context,
+            Consumer<ChatClient.ChatClientRequestSpec> configure,
+            Supplier<? extends AgentExecutionLifecycle<ChatClientResponse>> lifecycle) {
+        ensureActive();
+        if (!delegationTargets.contains(agentId))
+            throw new IllegalArgumentException("delegation target not selected: " + agentId);
+        if (executionContext.depth() >= root.limits.maxDepth())
+            throw new IllegalStateException("delegation depth exhausted");
+        if (root.childCalls.incrementAndGet() > root.limits.maxChildCalls())
+            throw new IllegalStateException("shared child budget exhausted");
+        if (childInvoker == null)
+            throw new IllegalStateException("runtime delegation unavailable");
+        return childInvoker.call(this, agentId, new AgentToolRequest(message, context), configure, lifecycle);
+    }
+
     AgentRequestContext(String executionId, AgentToolResolver resolver, ObjectMapper json) {
-        this.executionId = executionId;
+        this(new ExecutionContext(executionId, ExecutionMetadata.empty()), resolver, json, null);
+    }
+
+    AgentRequestContext(ExecutionContext executionContext, AgentToolResolver resolver, ObjectMapper json,
+            ExecutionEventPublisher events) {
+        this(executionContext, resolver, json, events, ToolResultPolicy.DEFAULT);
+    }
+
+    AgentRequestContext(ExecutionContext executionContext, AgentToolResolver resolver, ObjectMapper json,
+            ExecutionEventPublisher events, ToolResultPolicy toolResultPolicy) {
+        this.executionContext = executionContext;
+        this.executionId = executionContext.executionId();
+        this.events = events == null ? new ExecutionEventPublisher(executionContext, ExecutionEventSink.NOOP) : events;
         this.resolver = resolver;
         this.json = json;
+        this.toolResultPolicy = Objects.requireNonNull(toolResultPolicy, "toolResultPolicy");
+    }
+
+    public ExecutionContext executionContext() {
+        return executionContext;
+    }
+
+    void publishDelta(String text) {
+        events.publish((sequence, time) -> new AgentExecutionEvent.Delta(executionContext, sequence, time, text),
+                false);
     }
 
     public String executionId() {
@@ -101,6 +227,11 @@ public final class AgentRequestContext {
                 }
             }
             var callbacks = unique.values().stream().map(this::wrap).toArray(ToolCallback[]::new);
+            unique.values()
+                .stream()
+                .filter(AgentDelegationTool.class::isInstance)
+                .map(AgentDelegationTool.class::cast)
+                .forEach(tool -> delegationTargets.add(tool.targetAgentId()));
             log.info("agent.tools.select.end executionId={} status=SUCCEEDED durationMs={} toolCount={} tools={}",
                     executionId, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started), callbacks.length,
                     unique.keySet());
@@ -115,7 +246,8 @@ public final class AgentRequestContext {
 
     /** 装饰业务原生回调，不经过工具选择器。包装结果仅供本次执行使用。 */
     public ToolCallback wrap(ToolCallback tool) {
-        return new EvidenceToolCallback(Objects.requireNonNull(tool, "tool"), trace, json, executionId);
+        return new EvidenceToolCallback(Objects.requireNonNull(tool, "tool"), trace, json, executionContext, events,
+                this::beforeTool, !(tool instanceof AgentDelegationTool), toolResultPolicy);
     }
 
     public ToolCallbackProvider wrap(ToolCallbackProvider provider) {

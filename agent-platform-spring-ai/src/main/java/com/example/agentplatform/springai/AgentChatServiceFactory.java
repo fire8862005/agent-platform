@@ -30,4 +30,8 @@ public final class AgentChatServiceFactory {
         return new AgentChatService(client, executor, properties, policy, resolver);
     }
 
+    AgentProperties properties() {
+        return properties;
+    }
+
 }

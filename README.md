@@ -8,7 +8,7 @@
 
 Spring AI 原生能力、RAG 来源采集与可选扩展的职责说明见 [Spring AI 扩展指南](docs/spring-ai-extensions.md)。
 
-- `agent-platform-core`：纯 Java 的执行证据与请求内轨迹，不依赖 Spring AI 或业务权限模型。
+- `agent-platform-core`：纯 Java 的执行上下文、事件、证据与请求内轨迹，不依赖 Spring AI 或业务权限模型。
 - `agent-platform-spring-ai`：原生请求执行增强、工具选择和证据装饰，以及可选的文本问答组合。
 - `agent-platform-web`：可选的 SSE 默认交付、业务协议映射、心跳与订阅生命周期适配。
 - `agent-platform-tool-local-sample`：本地 Java Bean 工具。
@@ -95,7 +95,7 @@ SSE 协议：
 
 浏览器调用该 POST 接口时使用 `fetch` 读取响应流（原生 `EventSource` 不支持 POST），停止按钮用 `AbortController.abort()`。网络断开会取消上游订阅；每 2 秒的 SSE 注释心跳帮助检测等待中的断连。取消无法保证终止模型服务器已经开始的计算或撤销已执行的业务操作，也不会生成成功的 `complete`；当前没有持久化任务记录供断线后恢复。
 
-`agent.stream-idle-timeout` 默认 `60s`，限制模型内容流相邻信号间的等待，包含工具选择、执行和后续生成阶段；不是总运行时长。`agent.stream-max-duration` 默认 `3m`，限制一次 Agent 流程的总时长，包含模型工具选择、工具执行和后续内容生成，持续输出也不会延长它。心跳不影响这两个时钟。`spring.mvc.async.request-timeout=-1` 让容器不以默认超时提前关闭 SSE，生成流仍受上述限制控制；生成结束后的网络交付不受该生成总时长限制。
+`agent.stream-idle-timeout` 默认 `60s`，限制模型内容流相邻信号间的等待，包含工具选择、执行和后续生成阶段；不是总运行时长。Runtime 的流式注册表查询在 `boundedElastic` 上执行，并单独使用同一时限，查询成功后才启动执行器。`agent.stream-max-duration` 默认 `3m`，限制一次 Agent 执行的总时长，包含模型工具选择、工具执行和后续内容生成，不含此前的注册表查询，持续输出也不会延长它。心跳不影响这两个时钟。`spring.mvc.async.request-timeout=-1` 让容器不以默认超时提前关闭 SSE，生成流仍受上述限制控制；生成结束后的网络交付不受该生成总时长限制。
 
 `agent.max-output-length` 默认 `32000`，按 Java `String.length()` 的 UTF-16 code unit 计数，不是 Token 数。流式计算全部模型正文片段（包括因无证据而丢弃的文本），在追加 StringBuilder 和发送 delta 前检查累计长度。超限会取消上游，保留已有工具记录并返回失败，不能将截断内容当作成功摘要；总时长超限记为 `timed_out`，长度超限记为 `failed`。已发送片段需以最终结果替换。
 
@@ -110,7 +110,7 @@ SSE 协议：
 | 应用入口 | 使用已有 Spring Security / Sa-Token 等认证体系；决定向本次请求暴露哪些能力，以及从可信主体提供什么上下文 |
 | 业务系统及其适配器 | 租户与数据权限、字段脱敏、业务参数约束、业务成功语义、高风险操作确认与幂等；下游始终保留最终授权校验 |
 
-平台不定义权限码、角色、租户字段、风险等级或统一确认布尔值，也不根据工具要求自动授予权限。应用可以按既有授权规则提供允许调用的工具，但这不能替代下游的数据权限检查。demo 默认暴露全部样例 provider；`grouped-tools` 与 `custom-routing` 展示按场景选择工具，不演示按用户授权过滤。
+平台不定义权限码、角色、租户授权模型、风险等级或统一确认布尔值，也不根据工具要求自动授予权限。执行元数据中的主体和租户 ID 仅用于显式关联，由应用提供可信值。应用可以按既有授权规则提供允许调用的工具，但这不能替代下游的数据权限检查。demo 默认暴露全部样例 provider；`grouped-tools` 与 `custom-routing` 展示按场景选择工具，不演示按用户授权过滤。
 
 输入 Schema 由 Spring AI 根据注解和签名生成，这不等于完整 JSON Schema 输入/输出校验。业务工具需要自行判断字段约束和返回值中的错误标记。回调正常结束只代表 `SUCCEEDED`，不证明业务操作成功或模型摘要真实。当前严格策略只检查本次请求是否有成功回调，不做逐句事实核验或问题与证据的语义匹配。
 
@@ -301,7 +301,7 @@ class AgentController {
 
 `message` 由业务提供，工具集合由框架选择和封装，context 的字段及其业务语义由业务负责。框架负责把这些输入写入请求；工具集合可为空列表，context 可为空 Map 或 null（按空 Map 处理）。入口会对 context 做浅层只读快照，用于工具选择和工具请求注入；嵌套值仍应由业务保证稳定。身份及领域等影响工具选择的字段统一通过 context 参数提供，避免仅放入 Client 默认配置或配置函数。平台目前不会反查和校验自定义 Client 的全部内部默认配置。
 
-如果应用中声明多个 `ChatClient`，`@Primary` 只用于选择单个默认 `AgentChatService` 的自动装配候选；没有主候选时，框架不会猜测 Client 与 Agent 的绑定关系。多个 Agent 应通过 `AgentChatServiceFactory.create(client, tools/resolver/policy)` 显式绑定各自的 Client、工具和策略。当前框架仍未提供 `AgentRegistry`、路由器或协调器，业务需要自行持有并调用这些独立 Agent；具体装配示例见 [Spring AI 请求增强](agent-platform-spring-ai/README.md)。
+如果应用中声明多个 `ChatClient`，`@Primary` 只用于选择单个默认 `AgentChatService` 的自动装配候选；没有主候选时，框架不会猜测 Client 与 Agent 的绑定关系。多个 Agent 可通过 `AgentChatServiceFactory.create(client, tools/resolver/policy)` 显式绑定，或将 `AgentDefinition` 放入业务 `AgentRegistry` 后由 `AgentRuntime` 按 ID 调用。默认提供空的 `InMemoryAgentRegistry`，业务注册表 Bean 会替代它；不会自动注册默认 Client。当前已提供请求级上下文和执行事件，尚无子 Agent 协调、共享预算或自动恢复。边界、设计模式和接入方式见 [Runtime 上下文与执行事件](docs/runtime-context-events.md)；独立服务装配示例见 [Spring AI 请求增强](agent-platform-spring-ai/README.md)。
 
 `EvidencePolicy`、`AgentRequestExecutor`、`AgentChatService` 采用缺失时装配；工具异常处理器由 Spring AI 和业务配置。demo 默认使用原生 `spring.ai.tools.throw-exception-on-error=true`，`tool-recovery` profile 展示 false 的恢复行为，接入方自行决定工具异常应终止操作还是返回模型继续处理。
 

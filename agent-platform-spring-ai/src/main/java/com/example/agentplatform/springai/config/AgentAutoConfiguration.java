@@ -1,11 +1,17 @@
 package com.example.agentplatform.springai.config;
 
+import com.example.agentplatform.core.ExecutionEventSink;
 import com.example.agentplatform.springai.AgentChatService;
 import com.example.agentplatform.springai.AgentChatServiceFactory;
 import com.example.agentplatform.springai.AgentToolResolver;
 import com.example.agentplatform.springai.DefaultAgentToolResolver;
 import com.example.agentplatform.springai.EvidencePolicy;
 import com.example.agentplatform.springai.AgentRequestExecutor;
+import com.example.agentplatform.springai.AgentRegistry;
+import com.example.agentplatform.springai.AgentRuntime;
+import com.example.agentplatform.springai.AgentExecutionLimits;
+import com.example.agentplatform.springai.InMemoryAgentRegistry;
+import com.example.agentplatform.springai.ToolResultPolicy;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import org.springframework.ai.chat.client.ChatClient;
@@ -50,9 +56,14 @@ public class AgentAutoConfiguration {
     @ConditionalOnBean(ObjectMapper.class)
     @ConditionalOnMissingBean
     AgentRequestExecutor agentRequestExecutor(AgentToolResolver toolResolver, ObjectMapper json,
-            AgentProperties properties, ObjectProvider<ObservationRegistry> registries) {
+            AgentProperties properties, ObjectProvider<ObservationRegistry> registries,
+            ObjectProvider<ExecutionEventSink> eventSinks, ObjectProvider<AgentExecutionLimits> limits,
+            ObjectProvider<ToolResultPolicy> resultPolicies) {
         return new AgentRequestExecutor(toolResolver, json, properties,
-                registries.getIfAvailable(() -> ObservationRegistry.NOOP));
+                registries.getIfAvailable(() -> ObservationRegistry.NOOP),
+                eventSinks.getIfAvailable(() -> ExecutionEventSink.NOOP),
+                limits.getIfAvailable(() -> AgentExecutionLimits.DEFAULT),
+                resultPolicies.getIfAvailable(() -> ToolResultPolicy.DEFAULT));
     }
 
     @Bean
@@ -60,6 +71,19 @@ public class AgentAutoConfiguration {
     @ConditionalOnMissingBean
     AgentChatServiceFactory agentChatServiceFactory(AgentRequestExecutor executor, AgentProperties properties) {
         return new AgentChatServiceFactory(executor, properties);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(AgentRegistry.class)
+    InMemoryAgentRegistry agentRegistry() {
+        return new InMemoryAgentRegistry();
+    }
+
+    @Bean
+    @ConditionalOnBean({ AgentRegistry.class, AgentChatServiceFactory.class })
+    @ConditionalOnMissingBean
+    AgentRuntime agentRuntime(AgentRegistry registry, AgentChatServiceFactory factory) {
+        return new AgentRuntime(registry, factory);
     }
 
     @Bean

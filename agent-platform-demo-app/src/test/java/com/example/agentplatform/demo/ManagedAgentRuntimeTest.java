@@ -1,0 +1,368 @@
+package com.example.agentplatform.demo;
+
+import com.example.agentplatform.core.*;
+import com.example.agentplatform.springai.*;
+import com.example.agentplatform.springai.config.AgentProperties;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.observation.ObservationRegistry;
+import java.time.Duration;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.*;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.model.tool.ToolCallingChatOptions;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.definition.ToolDefinition;
+import reactor.core.publisher.Flux;
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.any;
+
+class ManagedAgentRuntimeTest {
+
+    private final List<AgentExecutionEvent> events = new CopyOnWriteArrayList<>();
+
+    private final CountDownLatch cancelledEvents = new CountDownLatch(2);
+
+    private final InMemoryAgentRegistry registry = new InMemoryAgentRegistry();
+
+    private final ExecutionMetadata metadata = new ExecutionMetadata("root", "conversation", "subject", "tenant",
+            "work");
+
+    private AgentRuntime runtime(AgentExecutionLimits limits, Duration duration) {
+        var properties = new AgentProperties(20000, Duration.ofSeconds(5), duration, 32000, "", Duration.ZERO);
+        var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
+                ObservationRegistry.NOOP, event -> {
+                    events.add(event);
+                    if (event instanceof AgentExecutionEvent.Cancelled)
+                        cancelledEvents.countDown();
+                }, limits);
+        return new AgentRuntime(registry, new AgentChatServiceFactory(executor, properties));
+    }
+
+    private ChatResponse response(String text) {
+        return new ChatResponse(List.of(new Generation(new AssistantMessage(text))));
+    }
+
+    private ToolCallback tool(String name, java.util.function.Function<ToolContext, String> operation) {
+        return new ToolCallback() {
+            public ToolDefinition getToolDefinition() {
+                return ToolDefinition.builder().name(name).description(name).inputSchema("{}").build();
+            }
+
+            public String call(String input) {
+                throw new AssertionError("context required");
+            }
+
+            public String call(String input, ToolContext context) {
+                return operation.apply(context);
+            }
+        };
+    }
+
+    private String invoke(Prompt prompt, int index) {
+        var options = (ToolCallingChatOptions) prompt.getOptions();
+        return options.getToolCallbacks().get(index).call("{}", new ToolContext(options.getToolContext()));
+    }
+
+    @Test
+    void ownsRequestSelectionAndContextWhilePreservingTheFullResponse() {
+        var model = mock(ChatModel.class);
+        var forbidden = tool("stale-default", ignored -> {
+            throw new AssertionError("default tool escaped");
+        });
+        var seen = new AtomicReference<ExecutionContext>();
+        var selected = tool("allowed", context -> {
+            seen.set(AgentRequestContext.fromContext(context.getContext()).executionContext());
+            return "tool-output";
+        });
+        var configured = new java.util.concurrent.atomic.AtomicBoolean();
+        registry.register(new AgentDefinition("root", ChatClient.builder(model).defaultToolCallbacks(forbidden).build(),
+                request -> {
+                    assertThat(configured).isTrue();
+                    assertThat(AgentRequestContext.fromContext(request.context()).executionContext().metadata())
+                        .isEqualTo(metadata);
+                    return List.of(selected);
+                }, new EvidencePolicy()));
+        var raw = response("<think>reasoning</think>answer");
+        when(model.stream(any(Prompt.class))).thenAnswer(call -> {
+            Prompt prompt = call.getArgument(0);
+            assertThat(((ToolCallingChatOptions) prompt.getOptions()).getToolCallbacks())
+                .extracting(callback -> callback.getToolDefinition().name())
+                .containsExactly("allowed");
+            assertThat(prompt.getUserMessage().getText()).isEqualTo("business question");
+            assertThat(invoke(prompt, 0)).isEqualTo("tool-output");
+            return Flux.just(raw);
+        });
+        var runtime = runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(10));
+        var stream = runtime.chatStream(metadata, "question", Map.of(), request -> {
+            configured.set(true);
+            request.user("business question");
+        });
+        assertThat(events).isEmpty();
+        assertThat(stream.blockLast().chatResponse()).isSameAs(raw);
+        assertThat(seen.get().metadata()).isEqualTo(metadata);
+        assertThat(events).extracting(Object::getClass)
+            .containsExactly(AgentExecutionEvent.Started.class, AgentExecutionEvent.ToolStarted.class,
+                    AgentExecutionEvent.ToolCompleted.class, AgentExecutionEvent.Completed.class);
+    }
+
+    private void worker(ChatModel model, List<ToolCallback> tools) {
+        registry.register(new AgentDefinition("worker", ChatClient.builder(model).build(), ignored -> tools,
+                new EvidencePolicy()));
+    }
+
+    private AgentDelegationTool delegation(java.util.function.Function<AgentRequestContext, String> call) {
+        return new AgentDelegationTool() {
+            public String targetAgentId() {
+                return "worker";
+            }
+
+            public ToolDefinition getToolDefinition() {
+                return ToolDefinition.builder().name("delegate").description("delegate").inputSchema("{}").build();
+            }
+
+            public String call(String input) {
+                throw new AssertionError("context required");
+            }
+
+            public String call(String input, ToolContext context) {
+                return call.apply(AgentRequestContext.fromContext(context.getContext()));
+            }
+        };
+    }
+
+    @Test
+    void delegatesWithLineageExplicitContextAndIsolatedTools() {
+        var root = mock(ChatModel.class);
+        var child = mock(ChatModel.class);
+        var contexts = new CopyOnWriteArrayList<ExecutionContext>();
+        worker(child, List.of(tool("child-tool", context -> {
+            assertThat(context.getContext()).containsEntry("selected", "context").doesNotContainKey("private-memory");
+            contexts.add(AgentRequestContext.fromContext(context.getContext()).executionContext());
+            return "child-evidence";
+        })));
+        when(child.call(any(Prompt.class))).thenAnswer(call -> {
+            assertThat(invoke(call.getArgument(0), 0)).isEqualTo("child-evidence");
+            return response("child-answer");
+        });
+        var delegate = delegation(parent -> {
+            contexts.add(parent.executionContext());
+            var answer = parent.callAgent("worker", "subtask", Map.of("selected", "context"), request -> {
+            });
+            assertThat(parent.evidence()).isEmpty();
+            return answer.chatResponse().getResult().getOutput().getText();
+        });
+        registry.register(new AgentDefinition("root", ChatClient.builder(root).build(), ignored -> List.of(delegate),
+                new EvidencePolicy()));
+        when(root.stream(any(Prompt.class))).thenAnswer(call -> Flux.just(response(invoke(call.getArgument(0), 0))));
+        var runtime = runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(10));
+        assertThat(runtime.chatStream(metadata, "question", Map.of("private-memory", "secret"), request -> {
+        }).blockLast().chatResponse().getResult().getOutput().getText()).isEqualTo("child-answer");
+        assertThat(contexts).hasSize(2);
+        assertThat(contexts.get(1).parentExecutionId()).isEqualTo(contexts.getFirst().executionId());
+        assertThat(contexts.get(1).rootExecutionId()).isEqualTo(contexts.getFirst().executionId());
+        assertThat(contexts.get(1).depth()).isEqualTo(1);
+        assertThat(contexts.get(1).metadata().subjectId()).isEqualTo("subject");
+        assertThat(events.stream().filter(event -> event instanceof AgentExecutionEvent.Completed)).hasSize(2);
+    }
+
+    @Test
+    void sharedBudgetStopsChildToolsBeforeTheirSideEffects() {
+        var calls = new AtomicInteger();
+        var root = mock(ChatModel.class);
+        var child = mock(ChatModel.class);
+        worker(child, List.of(tool("child-tool", ignored -> {
+            calls.incrementAndGet();
+            return "result";
+        })));
+        when(child.call(any(Prompt.class))).thenAnswer(call -> response(invoke(call.getArgument(0), 0)));
+        registry.register(new AgentDefinition("root", ChatClient.builder(root).build(),
+                ignored -> List.of(delegation(parent -> parent.callAgent("worker", "task", Map.of(), request -> {
+                }).chatResponse().getResult().getOutput().getText())), new EvidencePolicy()));
+        when(root.stream(any(Prompt.class))).thenAnswer(call -> Flux.just(response(invoke(call.getArgument(0), 0))));
+        var runtime = runtime(new AgentExecutionLimits(1, 1, 1), Duration.ofSeconds(10));
+        assertThatThrownBy(() -> runtime.chatStream(metadata, "question", Map.of(), request -> {
+        }).blockLast()).hasStackTraceContaining("shared tool budget exhausted");
+        assertThat(calls).hasValue(0);
+    }
+
+    @Test
+    void cancellingRootInterruptsActiveChildAndClosesBothExecutions() throws Exception {
+        var root = mock(ChatModel.class);
+        var child = mock(ChatModel.class);
+        var entered = new CountDownLatch(1);
+        var stopped = new CountDownLatch(1);
+        var childClosed = new CountDownLatch(1);
+        var childCancelled = new AtomicInteger();
+        worker(child, List.of());
+        when(child.call(any(Prompt.class))).thenAnswer(call -> {
+            entered.countDown();
+            try {
+                new CountDownLatch(1).await(10, TimeUnit.SECONDS);
+            }
+            catch (InterruptedException expected) {
+                Thread.currentThread().interrupt();
+            }
+            finally {
+                stopped.countDown();
+            }
+            return response("late");
+        });
+        registry.register(new AgentDefinition("root", ChatClient.builder(root).build(),
+                ignored -> List.of(delegation(parent -> parent.callAgent("worker", "task", Map.of(), request -> {
+                }, () -> new AgentExecutionLifecycle<>() {
+                    public void onStart(AgentRequestContext context) {
+                        assertThat(context.executionContext().depth()).isEqualTo(1);
+                    }
+
+                    public void onCancel() {
+                        childCancelled.incrementAndGet();
+                    }
+
+                    public void close() {
+                        childClosed.countDown();
+                    }
+                }).chatResponse().getResult().getOutput().getText())), new EvidencePolicy()));
+        when(root.stream(any(Prompt.class))).thenAnswer(call -> Flux.just(response(invoke(call.getArgument(0), 0))));
+        var subscription = runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(10))
+            .chatStream(metadata, "question", Map.of(), request -> {
+            })
+            .subscribe(ignored -> {
+            }, ignored -> {
+            });
+        try {
+            assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
+            subscription.dispose();
+            assertThat(stopped.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(cancelledEvents.await(3, TimeUnit.SECONDS)).isTrue();
+            assertThat(childClosed.await(3, TimeUnit.SECONDS)).isTrue();
+            assertThat(childCancelled).hasValue(1);
+            assertThat(events.stream().filter(event -> event instanceof AgentExecutionEvent.Cancelled)).hasSize(2);
+        }
+        finally {
+            subscription.dispose();
+        }
+    }
+
+    @Test
+    void executesTheRealSpringToolLoopWithManagedCallbacks() {
+        var model = mock(ChatModel.class);
+        var effects = new AtomicInteger();
+        var selected = tool("lookup", context -> {
+            assertThat(AgentRequestContext.fromContext(context.getContext()).executionContext().metadata())
+                .isEqualTo(metadata);
+            effects.incrementAndGet();
+            return "verified-result";
+        });
+        var toolResponse = new ChatResponse(List.of(new Generation(AssistantMessage.builder()
+            .content("")
+            .toolCalls(List.of(new AssistantMessage.ToolCall("call-1", "function", "lookup", "{}")))
+            .build())));
+        when(model.call(any(Prompt.class))).thenReturn(toolResponse, response("final-answer"));
+        var client = ChatClient.builder(model)
+            .defaultAdvisors(org.springframework.ai.chat.client.advisor.ToolCallAdvisor.builder().build())
+            .build();
+        registry.register(new AgentDefinition("root", client, ignored -> List.of(selected), new EvidencePolicy()));
+        var answer = runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(10)).chat(metadata, "question", Map.of(),
+                request -> {
+                });
+        assertThat(answer.chatResponse().getResult().getOutput().getText()).isEqualTo("final-answer");
+        assertThat(effects).hasValue(1);
+        var prompts = org.mockito.ArgumentCaptor.forClass(Prompt.class);
+        verify(model, times(2)).call(prompts.capture());
+        assertThat(prompts.getAllValues().get(1).getInstructions())
+            .anyMatch(message -> message instanceof org.springframework.ai.chat.messages.ToolResponseMessage);
+        assertThat(events).extracting(Object::getClass)
+            .containsExactly(AgentExecutionEvent.Started.class, AgentExecutionEvent.ToolStarted.class,
+                    AgentExecutionEvent.ToolCompleted.class, AgentExecutionEvent.Completed.class);
+        assertThat(((AgentExecutionEvent.Started) events.getFirst()).mode()).isEqualTo("sync");
+    }
+
+    @Test
+    void rejectsUnselectedDelegationBeforeLookingUpOrInvokingChild() {
+        var model = mock(ChatModel.class);
+        var child = mock(ChatModel.class);
+        worker(child, List.of());
+        registry.register(new AgentDefinition("root", ChatClient.builder(model).build(), ignored -> List.of(),
+                new EvidencePolicy()));
+        when(model.call(any(Prompt.class))).thenAnswer(call -> {
+            var options = (ToolCallingChatOptions) ((Prompt) call.getArgument(0)).getOptions();
+            var context = AgentRequestContext.fromContext(options.getToolContext());
+            context.callAgent("worker", "task", Map.of(), request -> {
+            });
+            return response("unreachable");
+        });
+        assertThatThrownBy(() -> runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(10)).chat(metadata,
+                "question", Map.of(), request -> {
+                }))
+            .hasStackTraceContaining("delegation target not selected");
+        verify(child, never()).call(any(Prompt.class));
+        verify(child, never()).stream(any(Prompt.class));
+    }
+
+    @Test
+    void sharedChildBudgetAndDepthLimitStopDelegation() {
+        for (var limits : List.of(new AgentExecutionLimits(10, 0, 1), new AgentExecutionLimits(10, 1, 0))) {
+            registry.remove("root");
+            registry.remove("worker");
+            var model = mock(ChatModel.class);
+            var child = mock(ChatModel.class);
+            worker(child, List.of());
+            registry.register(new AgentDefinition("root", ChatClient.builder(model).build(),
+                    ignored -> List.of(delegation(parent -> parent.callAgent("worker", "task", Map.of(), request -> {
+                    }).chatResponse().getResult().getOutput().getText())), new EvidencePolicy()));
+            when(model.call(any(Prompt.class))).thenAnswer(call -> response(invoke(call.getArgument(0), 0)));
+            assertThatThrownBy(
+                    () -> runtime(limits, Duration.ofSeconds(10)).chat(metadata, "question", Map.of(), request -> {
+                    }))
+                .hasStackTraceContaining(
+                        limits.maxDepth() == 0 ? "delegation depth exhausted" : "shared child budget exhausted");
+            verify(child, never()).call(any(Prompt.class));
+            verify(child, never()).stream(any(Prompt.class));
+        }
+    }
+
+    @Test
+    void rootDeadlineEndsAnActiveChildWithoutASeparateChildTimeBudget() throws Exception {
+        var root = mock(ChatModel.class);
+        var child = mock(ChatModel.class);
+        var entered = new CountDownLatch(1);
+        var stopped = new CountDownLatch(1);
+        worker(child, List.of());
+        when(child.call(any(Prompt.class))).thenAnswer(call -> {
+            entered.countDown();
+            try {
+                new CountDownLatch(1).await(10, TimeUnit.SECONDS);
+            }
+            finally {
+                stopped.countDown();
+            }
+            return response("late");
+        });
+        registry.register(new AgentDefinition("root", ChatClient.builder(root).build(),
+                ignored -> List.of(delegation(parent -> parent.callAgent("worker", "task", Map.of(), request -> {
+                }).chatResponse().getResult().getOutput().getText())), new EvidencePolicy()));
+        when(root.stream(any(Prompt.class))).thenAnswer(call -> {
+            new CountDownLatch(1).await(300, TimeUnit.MILLISECONDS);
+            return Flux.just(response(invoke(call.getArgument(0), 0)));
+        });
+        assertThatThrownBy(() -> runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(2))
+            .chatStream(metadata, "question", Map.of(), request -> {
+            })
+            .blockLast(Duration.ofSeconds(4))).hasStackTraceContaining("TimeoutException");
+        assertThat(entered.getCount()).isZero();
+        assertThat(stopped.await(2, TimeUnit.SECONDS)).isTrue();
+        assertThat(events).anySatisfy(event -> {
+            assertThat(event).isInstanceOf(AgentExecutionEvent.Failed.class);
+            assertThat(event.context().depth()).isZero();
+            assertThat(((AgentExecutionEvent.Failed) event).timedOut()).isTrue();
+        });
+    }
+
+}

@@ -1,5 +1,6 @@
 package com.example.agentplatform.springai;
 
+import com.example.agentplatform.core.ExecutionMetadata;
 import com.example.agentplatform.core.EvidenceRecord;
 import com.example.agentplatform.springai.config.AgentProperties;
 import java.util.List;
@@ -8,7 +9,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.function.Function;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.ChatClientResponse;
 import reactor.core.publisher.Flux;
 
 /** 文本问答的便捷组合；任意原生输入/输出通过 AgentRequestExecutor 接入。 */
@@ -53,10 +56,16 @@ public final class AgentChatService {
     public Answer answer(String message, Map<String, Object> context,
             Consumer<ChatClient.ChatClientRequestSpec> configure,
             Supplier<? extends AgentExecutionLifecycle<Answer>> lifecycle) {
-        validateMessage(message);
+        return answer(ExecutionMetadata.empty(), message, context, configure, lifecycle);
+    }
+
+    public Answer answer(ExecutionMetadata metadata, String message, Map<String, Object> context,
+            Consumer<ChatClient.ChatClientRequestSpec> configure,
+            Supplier<? extends AgentExecutionLifecycle<Answer>> lifecycle) {
+        validateMessage(message, properties.maxMessageLength());
         Objects.requireNonNull(configure, "configure");
         var request = new AgentToolRequest(message, context);
-        return executor.call(execution -> {
+        return executor.call(metadata, execution -> {
             String text = prompt(request, configure, execution).call().content();
             validateOutputLength(text == null ? 0 : text.length());
             return finish(text, execution);
@@ -76,10 +85,16 @@ public final class AgentChatService {
     public Flux<AgentStreamEvent> answerStream(String message, Map<String, Object> context,
             Consumer<ChatClient.ChatClientRequestSpec> configure,
             Supplier<? extends AgentExecutionLifecycle<Answer>> lifecycle) {
-        validateMessage(message);
+        return answerStream(ExecutionMetadata.empty(), message, context, configure, lifecycle);
+    }
+
+    public Flux<AgentStreamEvent> answerStream(ExecutionMetadata metadata, String message, Map<String, Object> context,
+            Consumer<ChatClient.ChatClientRequestSpec> configure,
+            Supplier<? extends AgentExecutionLifecycle<Answer>> lifecycle) {
+        validateMessage(message, properties.maxMessageLength());
         Objects.requireNonNull(configure, "configure");
         var request = new AgentToolRequest(message, context);
-        return executor.stream(execution -> {
+        return executor.stream(metadata, execution -> {
             var answer = new StringBuilder();
             var outputLength = new java.util.concurrent.atomic.AtomicLong();
             var content = Flux.defer(() -> prompt(request, configure, execution).stream().content())
@@ -87,12 +102,29 @@ public final class AgentChatService {
                 .filter(text -> !execution.isStreamBlocked() && evidencePolicy.allowStream(execution.trace()))
                 .<AgentStreamEvent>map(text -> {
                     answer.append(text);
+                    execution.publishDelta(text);
                     return new AgentStreamEvent.Delta(execution.executionId(), text);
                 })
                 .concatWith(Flux
                     .defer(() -> Flux.just(new AgentStreamEvent.Complete(finish(answer.toString(), execution)))));
             return Flux.<AgentStreamEvent>just(new AgentStreamEvent.Start(execution.executionId())).concatWith(content);
         }, lifecycle == null ? null : () -> answerLifecycle(lifecycle.get()), resolver);
+    }
+
+    /** 执行应用自定义的原生 Spring AI 流；平台不解析或改写响应。 */
+    public <T> Flux<T> executeStream(ExecutionMetadata metadata, Function<AgentRequestContext, Flux<T>> operation,
+            Supplier<? extends AgentExecutionLifecycle<T>> lifecycle) {
+        Objects.requireNonNull(metadata, "metadata");
+        Objects.requireNonNull(operation, "operation");
+        return executor.stream(metadata, operation, lifecycle, resolver);
+    }
+
+    /** 执行应用自定义的原生 Spring AI 调用；平台不改变返回值类型。 */
+    public <T> T execute(ExecutionMetadata metadata, Function<AgentRequestContext, T> operation,
+            Supplier<? extends AgentExecutionLifecycle<T>> lifecycle) {
+        Objects.requireNonNull(metadata, "metadata");
+        Objects.requireNonNull(operation, "operation");
+        return executor.call(metadata, operation, lifecycle, resolver);
     }
 
     private AgentExecutionLifecycle<AgentStreamEvent> answerLifecycle(AgentExecutionLifecycle<Answer> delegate) {
@@ -132,16 +164,73 @@ public final class AgentChatService {
         };
     }
 
-    private ChatClient.ChatClientRequestSpec prompt(AgentToolRequest request,
+    /** 平台组装完整请求，保留原生响应；正文解析和业务协议由应用处理。 */
+    public Flux<ChatClientResponse> chatStream(ExecutionMetadata metadata, AgentToolRequest request,
+            Consumer<ChatClient.ChatClientRequestSpec> configure) {
+        return chatStream(metadata, request, configure, null, null);
+    }
+
+    public Flux<ChatClientResponse> chatStream(ExecutionMetadata metadata, AgentToolRequest request,
+            Consumer<ChatClient.ChatClientRequestSpec> configure,
+            Supplier<? extends AgentExecutionLifecycle<ChatClientResponse>> lifecycle) {
+        return chatStream(metadata, request, configure, lifecycle, null);
+    }
+
+    Flux<ChatClientResponse> chatStream(ExecutionMetadata metadata, AgentToolRequest request,
+            Consumer<ChatClient.ChatClientRequestSpec> configure,
+            Supplier<? extends AgentExecutionLifecycle<ChatClientResponse>> lifecycle, AgentChildInvoker invoker) {
+        Objects.requireNonNull(request, "request");
+        Objects.requireNonNull(configure, "configure");
+        return executor.stream(metadata, execution -> {
+            execution.childInvoker(invoker);
+            return managedPrompt(request, configure, execution).stream().chatClientResponse();
+        }, lifecycle, resolver);
+    }
+
+    public ChatClientResponse chat(ExecutionMetadata metadata, AgentToolRequest request,
+            Consumer<ChatClient.ChatClientRequestSpec> configure) {
+        return chat(metadata, request, configure, null, null, null);
+    }
+
+    public ChatClientResponse chat(ExecutionMetadata metadata, AgentToolRequest request,
+            Consumer<ChatClient.ChatClientRequestSpec> configure,
+            Supplier<? extends AgentExecutionLifecycle<ChatClientResponse>> lifecycle) {
+        return chat(metadata, request, configure, null, lifecycle, null);
+    }
+
+    ChatClientResponse chat(ExecutionMetadata metadata, AgentToolRequest request,
+            Consumer<ChatClient.ChatClientRequestSpec> configure, AgentRequestContext parent,
+            Supplier<? extends AgentExecutionLifecycle<ChatClientResponse>> lifecycle, AgentChildInvoker invoker) {
+        Objects.requireNonNull(request, "request");
+        Objects.requireNonNull(configure, "configure");
+        return executor.managedCall(metadata, execution -> {
+            execution.childInvoker(invoker);
+            return managedPrompt(request, configure, execution).call().chatClientResponse();
+        }, lifecycle, resolver, parent);
+    }
+
+    private ChatClient.ChatClientRequestSpec managedPrompt(AgentToolRequest request,
             Consumer<ChatClient.ChatClientRequestSpec> configure, AgentRequestContext execution) {
-        var callbacks = execution.selectTools(request);
-        var prompt = client.prompt();
-        prompt.advisors(spec -> spec.param(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution));
-        configure.accept(prompt);
         var toolContext = new LinkedHashMap<String, Object>(request.context());
         toolContext.put(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution);
+        var prompt = client.prompt().user(request.message());
+        configure.accept(prompt);
+        var callbacks = execution.selectTools(new AgentToolRequest(request.message(), toolContext));
+        return prompt.toolContext(toolContext)
+            .advisors(spec -> spec.param(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution)
+                .advisors(new ManagedToolsAdvisor(callbacks)));
+    }
+
+    private ChatClient.ChatClientRequestSpec prompt(AgentToolRequest request,
+            Consumer<ChatClient.ChatClientRequestSpec> configure, AgentRequestContext execution) {
+        var toolContext = new LinkedHashMap<String, Object>(request.context());
+        toolContext.put(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution);
+        var callbacks = execution.selectTools(new AgentToolRequest(request.message(), toolContext));
+        var prompt = client.prompt().user(request.message());
+        configure.accept(prompt);
+        prompt.advisors(spec -> spec.param(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution));
         // 此注入顺序仅属于文本便捷入口，通用执行器不会改写业务请求。
-        return prompt.user(request.message()).toolCallbacks(callbacks).toolContext(toolContext);
+        return prompt.toolCallbacks(callbacks).toolContext(toolContext);
     }
 
     private Answer finish(String text, AgentRequestContext execution) {
@@ -155,9 +244,9 @@ public final class AgentChatService {
         return result;
     }
 
-    private void validateMessage(String message) {
-        if (message == null || message.isBlank() || message.length() > properties.maxMessageLength()) {
-            throw new AgentRequestValidationException("问题长度必须为 1–" + properties.maxMessageLength() + " 字符");
+    static void validateMessage(String message, int maxMessageLength) {
+        if (message == null || message.isBlank() || message.length() > maxMessageLength) {
+            throw new AgentRequestValidationException("问题长度必须为 1–" + maxMessageLength + " 字符");
         }
     }
 

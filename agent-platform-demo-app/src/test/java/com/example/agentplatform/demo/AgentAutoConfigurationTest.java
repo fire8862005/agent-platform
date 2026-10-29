@@ -1,11 +1,17 @@
 package com.example.agentplatform.demo;
 
+import com.example.agentplatform.core.AgentExecutionEvent;
+import com.example.agentplatform.core.ExecutionEventSink;
 import com.example.agentplatform.springai.AgentChatService;
 import com.example.agentplatform.springai.AgentChatServiceFactory;
 import com.example.agentplatform.springai.AgentStreamEvent;
 import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentToolResolver;
 import com.example.agentplatform.springai.AgentExecutionException;
+import com.example.agentplatform.springai.AgentDefinition;
+import com.example.agentplatform.springai.AgentRegistry;
+import com.example.agentplatform.springai.AgentRuntime;
+import com.example.agentplatform.springai.InMemoryAgentRegistry;
 import com.example.agentplatform.springai.EvidencePolicy;
 import com.example.agentplatform.springai.config.AgentAutoConfiguration;
 import com.example.agentplatform.springai.config.AgentProperties;
@@ -39,6 +45,55 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class AgentAutoConfigurationTest {
+
+    @Test
+    void applicationToolResultPolicyIsAppliedByTheDefaultExecutor() {
+        var tool = mock(org.springframework.ai.tool.ToolCallback.class);
+        when(tool.getToolDefinition()).thenReturn(org.springframework.ai.tool.definition.ToolDefinition.builder()
+            .name("business.query")
+            .description("query")
+            .inputSchema("{}")
+            .build());
+        when(tool.call("{}")).thenReturn("business-rejected");
+        context
+            .withBean(com.example.agentplatform.springai.ToolResultPolicy.class,
+                    () -> (callback, result) -> com.example.agentplatform.core.EvidenceRecord.Status.FAILED)
+            .run(application -> {
+                assertThat(application).hasNotFailed();
+                String value = application.getBean(AgentRequestExecutor.class).call(execution -> {
+                    String result = execution.wrap(tool).call("{}");
+                    assertThat(execution.evidence().getFirst().status())
+                        .isEqualTo(com.example.agentplatform.core.EvidenceRecord.Status.FAILED);
+                    return result;
+                });
+                assertThat(value).isEqualTo("business-rejected");
+            });
+    }
+
+    @Test
+    void runtimeAndEventSinkAreWiredWithoutRegisteringTheDefaultClientAsAnAgent() {
+        var events = new java.util.concurrent.CopyOnWriteArrayList<AgentExecutionEvent>();
+        context.withBean(ExecutionEventSink.class, () -> events::add).run(application -> {
+            assertThat(application).hasSingleBean(AgentRuntime.class).hasSingleBean(AgentRegistry.class);
+            var registry = application.getBean(InMemoryAgentRegistry.class);
+            assertThat(registry.find("assistant")).isEmpty();
+            when(application.getBean(ChatModel.class).call(any(Prompt.class))).thenReturn(response());
+            registry.register(new AgentDefinition("assistant", application.getBean(ChatClient.class),
+                    ignored -> List.of(), new EvidencePolicy()));
+            application.getBean(AgentRuntime.class).answer("assistant", "question", Map.of());
+            assertThat(events).hasSize(2)
+                .allSatisfy(event -> assertThat(event.context().metadata().agentId()).isEqualTo("assistant"));
+        });
+    }
+
+    @Test
+    void businessRegistryReplacesTheDefaultRegistry() {
+        AgentRegistry registry = ignored -> java.util.Optional.empty();
+        context.withBean(AgentRegistry.class, () -> registry).run(application -> {
+            assertThat(application).hasSingleBean(AgentRuntime.class).doesNotHaveBean(InMemoryAgentRegistry.class);
+            assertThat(application.getBean(AgentRegistry.class)).isSameAs(registry);
+        });
+    }
 
     @Test
     void customExecutorTimeoutsApplyToDefaultAndFactoryAgents() {
