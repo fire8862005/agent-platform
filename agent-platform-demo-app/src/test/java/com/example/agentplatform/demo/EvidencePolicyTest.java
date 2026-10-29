@@ -1,6 +1,9 @@
 package com.example.agentplatform.demo;
 
+import com.example.agentplatform.core.EvidenceRecord;
 import com.example.agentplatform.core.EvidenceTrace;
+import com.example.agentplatform.core.RetrievalSource;
+import com.example.agentplatform.core.ToolEvidence;
 import com.example.agentplatform.springai.AgentChatService;
 import com.example.agentplatform.springai.AgentStreamEvent;
 import com.example.agentplatform.springai.AgentRequestExecutor;
@@ -26,6 +29,47 @@ import static org.mockito.Mockito.*;
 class EvidencePolicyTest {
 
     @Test
+    void retrievalSourcesAreRecordedSeparatelyFromToolResults() {
+        var trace = new EvidenceTrace();
+        trace.add(new RetrievalSource("product-rag", "manual-1", "doc-1", "chunk-2", "products", 0.91,
+                Map.of("title", "产品手册"), EvidenceRecord.Status.SUCCEEDED, java.time.Instant.now(), 12));
+
+        var answer = new EvidencePolicy().evaluate("检索回答", trace, "execution-1");
+
+        assertThat(trace.toolEvidence()).isEmpty();
+        assertThat(trace.retrievalSources()).singleElement().satisfies(source -> {
+            assertThat(source.documentId()).isEqualTo("doc-1");
+            assertThat(source.chunkId()).isEqualTo("chunk-2");
+        });
+        assertThat(answer.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.RETRIEVAL_SOURCE_AVAILABLE);
+        assertThat(answer.evidence()).singleElement().isInstanceOf(RetrievalSource.class);
+        assertThat(new StrictEvidencePolicy().allowStream(trace)).isTrue();
+        assertThat(new StrictEvidencePolicy().evaluate("回答", trace, "execution-1").evidenceStatus())
+            .isEqualTo(AnswerEvidenceStatus.RETRIEVAL_SOURCE_AVAILABLE);
+    }
+
+    @Test
+    void mixedAndFailedSourcesHaveDistinctSemantics() {
+        var trace = new EvidenceTrace();
+        var time = java.time.Instant.now();
+        trace.add(new RetrievalSource("test", "doc", null, null, null, null, Map.of(), EvidenceRecord.Status.FAILED,
+                time, 0));
+        assertThat(new EvidencePolicy().evaluate("回答", trace, "id").evidenceStatus())
+            .isEqualTo(AnswerEvidenceStatus.NO_SOURCE);
+        assertThat(new StrictEvidencePolicy().allowStream(trace)).isFalse();
+        trace.add(new RetrievalSource("test", "doc", null, null, null, null, Map.of(), EvidenceRecord.Status.SUCCEEDED,
+                time, 0));
+        trace.add(new ToolEvidence("query", ToolEvidence.CALLBACK_SOURCE, Map.of(), "result",
+                EvidenceRecord.Status.SUCCEEDED, time, 0));
+        assertThat(new EvidencePolicy().evaluate("回答", trace, "id").evidenceStatus())
+            .isEqualTo(AnswerEvidenceStatus.MULTIPLE_SOURCE_TYPES);
+        var snapshot = trace.snapshot();
+        trace.add(new ToolEvidence("query", ToolEvidence.CALLBACK_SOURCE, Map.of(), "result",
+                EvidenceRecord.Status.SUCCEEDED, time, 0));
+        assertThat(snapshot).hasSize(3);
+    }
+
+    @Test
     void defaultPolicyAllowsUnverifiedTextAndStrictPolicyIsExplicit() {
         var model = mock(org.springframework.ai.chat.model.ChatModel.class);
         var response = new org.springframework.ai.chat.model.ChatResponse(
@@ -47,7 +91,7 @@ class EvidencePolicyTest {
             }
             else {
                 assertThat(sync.answer()).isEqualTo("普通问候");
-                assertThat(sync.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.NO_TOOL_EVIDENCE);
+                assertThat(sync.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.NO_SOURCE);
                 assertThat(stream).hasSize(3);
                 assertThat(stream.get(1)).isInstanceOfSatisfying(AgentStreamEvent.Delta.class,
                         delta -> assertThat(delta.text()).isEqualTo("普通问候"));
@@ -86,7 +130,7 @@ class EvidencePolicyTest {
         var policy = new EvidencePolicy() {
             @Override
             public AgentChatService.Answer evaluate(String answer, EvidenceTrace trace, String executionId) {
-                assertThat(trace.hasSuccessfulEvidence()).isTrue();
+                assertThat(trace.hasSuccessfulToolEvidence()).isTrue();
                 return new AgentChatService.Answer("审核拦截", AnswerEvidenceStatus.BLOCKED, "业务审核", trace.snapshot(),
                         executionId);
             }
@@ -102,7 +146,7 @@ class EvidencePolicyTest {
             assertThat(answer.answer()).isEqualTo("审核拦截");
             assertThat(answer.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.BLOCKED);
             assertThat(answer.notice()).isEqualTo("业务审核");
-            assertThat(answer.tools()).hasSize(1);
+            assertThat(answer.evidence()).hasSize(1);
             assertThat(answer.executionId()).isNotBlank();
         }
     }

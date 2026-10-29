@@ -64,7 +64,7 @@ class DemoRecoveryAndLimitsTest {
         assertThat(response.getBody().path("executionId").asText()).isNotBlank();
         assertThat(response.getBody().path("value").path("result").path("output").path("text").asText())
             .contains("工具查询失败");
-        assertThat(response.getBody().path("tools").get(0).path("status").asText()).isEqualTo("FAILED");
+        assertThat(response.getBody().path("evidence").get(0).path("status").asText()).isEqualTo("FAILED");
         assertThat(REQUESTS).hasSize(2);
         assertThat(REQUESTS.getLast().path("messages").toString()).contains("tool");
     }

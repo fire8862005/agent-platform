@@ -6,6 +6,8 @@
 
 模块职责：
 
+Spring AI 原生能力、RAG 来源采集与可选扩展的职责说明见 [Spring AI 扩展指南](docs/spring-ai-extensions.md)。
+
 - `agent-platform-core`：纯 Java 的执行证据与请求内轨迹，不依赖 Spring AI 或业务权限模型。
 - `agent-platform-spring-ai`：原生请求执行增强、工具选择和证据装饰，以及可选的文本问答组合。
 - `agent-platform-web`：可选的 SSE 默认交付、业务协议映射、心跳与订阅生命周期适配。
@@ -26,12 +28,12 @@ POST /api/agent
   -> 本地业务方法 / 远程 HTTP 客户端
   -> 记录 ToolEvidence，把结果回传模型
   -> Spring AI 自动继续模型调用，取得摘要
-  -> 回答策略发布正文、来源提示和 tools 证据
+  -> 回答策略发布正文、来源提示和 evidence 记录
 ```
 
-模型决定是否调用工具；程序不假设模型一定会调用。框架与 demo 默认保留模型正文，没有成功工具证据时标记 `NO_TOOL_EVIDENCE`。demo 启用 `strict-evidence` profile 时使用 `StrictEvidencePolicy`，无成功证据时替换正文并返回 `BLOCKED`。有成功记录时返回 `TOOL_RESULT_AVAILABLE`，表示取得了工具结果，**不表示模型的每句话都经过事实校验**。执行失败统一抛出携带执行 ID 和已有证据的异常，交付层决定错误协议；已经完成的写操作不会自动回滚。
+模型决定是否调用工具；程序不假设模型一定会调用。框架与 demo 默认保留模型正文，没有成功工具结果或检索来源时标记 `NO_SOURCE`。demo 启用 `strict-evidence` profile 时使用 `StrictEvidencePolicy`，无成功来源时替换正文并返回 `BLOCKED`。有工具结果时返回 `TOOL_RESULT_AVAILABLE`，有检索来源时返回 `RETRIEVAL_SOURCE_AVAILABLE`，两者同时存在时返回 `MULTIPLE_SOURCE_TYPES`；这些状态表示来源存在，**不表示模型的每句话都经过事实校验**。执行失败统一抛出携带执行 ID 和已有来源记录的异常，交付层决定错误协议；已经完成的写操作不会自动回滚。
 
-`tools` 根据实际回调执行生成，不采信模型自称“已查询”。记录包含工具名、执行渠道、参数、结果、状态、记录时间和耗时。工具级状态为 `SUCCEEDED / FAILED`；回答级 `BLOCKED` 表示回答被拦截，不代表平台做了业务权限判断。`source=TOOL_CALLBACK` 只标明记录来自回调，不能证明下游数据来自 MCP、数据库或实时系统；具体来源应由业务工具在结果中提供。
+`evidence` 统一保存工具结果与检索来源，`kind` 区分 `TOOL_RESULT / RETRIEVAL_SOURCE`。工具记录根据实际回调执行生成，不采信模型自称“已查询”；包含工具名、执行渠道、参数、结果、状态、时间和耗时。检索记录由业务显式采集，包含检索器、来源标识、可选的文档/分块/知识库标识、分数和 metadata，不要求存储正文。记录状态为 `SUCCEEDED / FAILED`；回答级 `BLOCKED` 表示回答被拦截，不代表平台做了业务权限判断。`source=TOOL_CALLBACK` 只标明工具记录来自回调，不能证明下游数据来自 MCP、数据库或实时系统。
 
 在本项目目录运行，先在另一个终端启动远程样例：
 
@@ -70,9 +72,9 @@ $body = @{message = '使用既有系统工具查询客户 C1001'} | ConvertTo-Js
 Invoke-RestMethod http://127.0.0.1:18180/api/agent -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body))
 ```
 
-两个 GET 接口展示不经过模型的原生工具执行；POST 问答可经过 Spring AI 工具循环。小模型可能直接回答，默认标记 `NO_TOOL_EVIDENCE`；启用 `strict-evidence` 后才返回 `BLOCKED`。提示词不能保证必调工具。
+两个 GET 接口展示不经过模型的原生工具执行；POST 问答可经过 Spring AI 工具循环。小模型可能直接回答，默认标记 `NO_SOURCE`；启用 `strict-evidence` 后才返回 `BLOCKED`。提示词不能保证必调工具或一定命中知识来源。
 
-GET 工具样例同样通过 `AgentRequestExecutor` 治理，成功返回业务定义的 `ExecutionResult`（executionId、原生返回字符串 value 和 tools）；工具失败返回 HTTP 500 ProblemDetail，保留执行 ID 与 `FAILED` 证据。每次直接调用有完整执行生命周期和关联工具日志。
+GET 工具样例同样通过 `AgentRequestExecutor` 治理，成功返回业务定义的 `ExecutionResult`（executionId、原生返回字符串 value 和 evidence）；工具失败返回 HTTP 500 ProblemDetail，保留执行 ID 与 `FAILED` 证据。每次直接调用有完整执行生命周期和关联工具日志。
 
 文本入口使用 Spring AI `.stream().content()` 生成明确类型的 `AgentStreamEvent.Start / Delta / Complete`，可选 Web 模块将其映射成 SSE，统一处理错误和心跳。demo 的 Controller 通过一行 `sse.adapt(agent.answerStream(...))` 接入，使用 Spring MVC 异步响应，保留同步接口。自定义事件协议见 [SSE 模块文档](agent-platform-web/README.md)。可使用 PowerShell 的 `curl.exe` 测试，按 `Ctrl+C` 停止接收：
 
@@ -85,9 +87,9 @@ SSE 协议：
 | event | data 字段 | 客户端处理 |
 | --- | --- | --- |
 | `start` | `notice / executionId` | 标记任务开始，保留执行 ID 便于检索日志 |
-| `delta` | `text / executionId` | 追加正文；strict-evidence 下仅在已有成功工具证据后发送 |
-| `complete` | `result / executionId` | 使用最终的 `answer / evidenceStatus / notice / tools / executionId` 更新展示 |
-| `error` | `notice / executionId / tools` | 执行失败或超时；保留已有证据，结束等待，不视为成功 |
+| `delta` | `text / executionId` | 追加正文；strict-evidence 下仅在已有成功工具结果或检索来源后发送 |
+| `complete` | `result / executionId` | 使用最终的 `answer / evidenceStatus / notice / evidence / executionId` 更新展示 |
+| `error` | `notice / executionId / evidence` | 执行失败或超时；保留已有证据，结束等待，不视为成功 |
 
 启用 `strict-evidence` 时会丢弃无证据的前置文本；没有成功工具时在 `complete` 返回拦截说明。已有工具记录但后续失败时返回 `error` 和实际工具记录，不生成成功的 complete；此前片段只能作为过程展示。默认策略放行无证据正文；通用执行器不筛选原生流。有任意工具成功仍不证明模型摘要里的每个事实正确，`delta` 也不例外。
 
@@ -127,9 +129,9 @@ SSE 协议：
 - `AgentRequestExecutor` 为通用原生操作或文本问答记录一次 `agent.execution` 计时，低基数标签为 `mode=sync/stream`、`outcome=succeeded/blocked/failed/timed_out/cancelled`。执行 ID 只用于日志与高基数观测字段，不作为指标标签。
 - `agent.execution` 的低基数标签集合在所有终态保持一致，`error.type=none` 表示没有执行异常；失败时仍通过标准 Observation error 标记失败，具体异常类型保存在 `error.type`。这样接入 Prometheus 时不会因标签键集合变化而丢失某一类指标。
 - `executionId` 由脚手架生成。同步 Answer、执行失败的 ProblemDetail、SSE 的 start/delta/complete/error 均携带该 ID。流式每次实际订阅独立生成 ID 和观测状态，未订阅不算开始。输入校验失败发生在执行前，仍返回 400，不生成执行 ID。
-- 生命周期日志为 `agent.execution.start/end`，包含模式、终态、耗时和工具数量；执行失败还记录异常类型、根因类型和代码位置。工具选择使用 `agent.tools.select.start/end`，成功记录选中数量及名称，空集合也会记录，失败仅记录异常类型。
+- 生命周期日志为 `agent.execution.start/end`，包含模式、终态、耗时、工具次数和检索来源数；执行失败还记录异常类型、根因类型和代码位置。工具选择使用 `agent.tools.select.start/end`，成功记录选中数量及名称，空集合也会记录，失败仅记录异常类型。
 - 工具执行使用 `agent.tool.start/end`，与本次问答共用 `executionId`；每次实际调用生成独立的 `toolCallId`，用于配对开始和结束，区分同一工具的重复及并发调用。结束记录状态、耗时，失败以 WARN 记录异常类型和根因类型；即使 Spring AI 或业务恢复后继续生成，工具失败日志仍保留。该 ID 只用于平台日志，不等同于模型的 tool-call ID，不注入业务 ToolContext，也不增加证据响应字段。
-- 默认日志不打印问题、Prompt、生成内容、工具参数、工具结果或原始异常消息；完整工具证据仍在回答响应中，不会自动入日志或数据库。该约定针对脚手架新增日志，第三方框架自己的异常堆栈仍可能包含下游响应，适配真实业务时应在异常产生边界控制敏感正文，不能把它当作全局脱敏。
+- 默认日志不打印问题、Prompt、生成内容、工具参数、工具结果、检索正文或原始异常消息；完整来源记录仍在回答响应中，不会自动入日志或数据库。该约定针对脚手架新增日志，第三方框架自己的异常堆栈仍可能包含下游响应，适配真实业务时应在异常产生边界控制敏感正文，不能把它当作全局脱敏。
 - `spring.reactor.context-propagation=auto` 配合 Micrometer 上下文传播，让模型、工具观测在流式切换线程后仍关联本次执行；不手工复制 MDC 或依赖 ThreadLocal 传递业务身份。
 
 启动 demo 后可以访问：
@@ -177,7 +179,7 @@ python scripts/verify-format-guards.py
 
 代码中的协议与常量按归属管理：
 
-- `AnswerEvidenceStatus`：回答级来源状态枚举，JSON 使用 `TOOL_RESULT_AVAILABLE / NO_TOOL_EVIDENCE / BLOCKED`。
+- `AnswerEvidenceStatus`：回答级来源状态枚举，JSON 使用 `TOOL_RESULT_AVAILABLE / RETRIEVAL_SOURCE_AVAILABLE / MULTIPLE_SOURCE_TYPES / NO_SOURCE / BLOCKED`。
 - `AgentStreamEvent`：核心文本流的 sealed 类型，明确表达 Start、Delta 和 Complete；错误保留 Reactor onError。
 - `web.AgentSseSupport / AgentSseEventMapper`：通用 SSE 交付适配与业务协议扩展接口；`web.defaultprotocol` 集中默认 mapper、payload、事件名和安全文案。默认映射使用 `start / delta / complete / error`，业务可提供自己的 mapper；包结构和导入示例见 [SSE 模块文档](agent-platform-web/README.md)。
 - `AgentApiPaths`：demo 的路由公共前缀与流式路径。
@@ -196,6 +198,8 @@ Spring Boot 装配与注册约定：
 | `RemoteToolConfiguration` | 通过 Boot 的 `RestClient.Builder` 装配 HTTP 适配器，再暴露原生 provider |
 
 工具注册复用 Spring AI 原生 provider。自动配置的默认 `AgentToolResolver` 返回空集合，不汇总容器里的全部工具。应用用 `AgentChatServiceFactory.create(client, providers...)` 显式绑定每个 Agent 的 Client 和工具；不传 provider 即无工具。需要场景选择时，使用 `create(client, resolver, policy)` 绑定该 Agent 的选择器和策略，也可组合 `AgentToolGroupRegistry` 与 `AgentToolGroupResolver`。factory 默认使用通用策略，不自动继承其他 Agent 的业务策略或 Advisor。
+
+默认文本服务和 factory 创建的 Agent 都复用容器中的 `AgentRequestExecutor`；业务提供的执行器 Bean 对两者均生效。factory 不另外创建执行器，各 Agent 的工具选择器按本次上下文绑定，每次调用或订阅独立创建执行状态与来源轨迹。
 
 选择器只负责工具集合，`AgentRequestContext` 负责本次工具的证据包装，`AgentChatService` 组合文本请求；工具自身及下游负责业务校验与最终授权。demo 显式绑定本地和远程样例 provider，直接调用接口用 Spring AI 的 `StaticToolCallbackResolver` 按名定位。新增工具需显式加入目标 Agent 的绑定；同次工具集合中的名称必须唯一。不需要的样例模块从应用依赖中移除。
 
@@ -322,9 +326,9 @@ class AgentController {
 
 可以通过 YAML、环境变量或启动参数覆盖这些属性。系统提示在默认 Client 构建时生效；显式启用的严格证据策略独立执行，修改 Prompt 或替换 Client 不会自动关闭无证据回答拦截。
 
-`EvidencePolicy` 由容器注入；`EvidenceTrace`、正文缓冲和 `EvidenceToolCallback` 是请求级执行状态，每次执行创建，不能作为共享单例。
+`EvidencePolicy` 由容器注入；`EvidenceTrace`、正文缓冲和 `EvidenceToolCallback` 是请求级执行状态，每次执行创建，不能作为共享单例。`EvidenceTrace` 同时保存 `ToolEvidence` 和 `RetrievalSource`；RAG Advisor 不会自动写入来源，业务需要从 `AgentRequestContext.from(request)` 获取执行上下文并显式调用 `record`。检索来源不是工具结果，业务策略应按来源类型判断是否允许回答。
 
-应用可声明 `EvidencePolicy` 子类 Bean，覆盖 `evaluate(answer, trace, executionId)` 和 `allowStream(trace)`，分别决定文本入口最终回答和过程片段。默认保留无证据正文并标记 `NO_TOOL_EVIDENCE`；需要严格规则时声明 `StrictEvidencePolicy` Bean，demo 的 `strict-evidence` profile 展示此配置。结果策略不作用于通用执行器。执行异常统一抛出携带 ID、cause 和证据快照的 `AgentExecutionException`；交付层自行决定展示方式，不能将失败标为正常完成。最终策略无法撤回已发送的文本。
+应用可声明 `EvidencePolicy` 子类 Bean，覆盖 `evaluate(answer, trace, executionId)` 和 `allowStream(trace)`，分别决定文本入口最终回答和过程片段。默认保留无来源正文并标记 `NO_SOURCE`；需要严格规则时声明 `StrictEvidencePolicy` Bean，demo 的 `strict-evidence` profile 展示此配置。结果策略不作用于通用执行器。执行异常统一抛出携带 ID、cause 和来源快照的 `AgentExecutionException`；交付层自行决定展示方式，不能将失败标为正常完成。最终策略无法撤回已发送的文本。
 
 失败与超时会通过 `Observation.error(...)` 标记标准错误状态，Micrometer 的 `error` 标签不再为 `none`，追踪处理器也能识别失败。提交给观测后端的是只含原异常类型名的脱敏异常，不保留原始消息、cause 或堆栈；原始类型仍在 `error.type` 中，正常拦截和取消不标记为异常。
 

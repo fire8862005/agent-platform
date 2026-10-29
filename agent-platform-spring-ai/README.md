@@ -2,14 +2,16 @@
 
 框架在 Agent 请求过程中提供工具选择、证据采集、执行生命周期、超时和结果处理。原生请求和响应由业务构造，不维护第二套 Spring AI API，也不限制业务使用模型、Advisor、结构化输出或多模态能力。
 
+原生能力目录、RAG 接入示例和职责边界见 [Spring AI 扩展指南](../docs/spring-ai-extensions.md)。统一交付字段为 `evidence`，记录的 `kind` 区分工具结果和检索来源。
+
 `AgentAutoConfiguration` 通过 Boot 的 `AutoConfiguration.imports` 发现，无须扫描平台包。各默认 Bean 在业务提供同类型 Bean 时退让。
 
 | 组件 | 职责 |
 | --- | --- |
 | `AgentRequestExecutor` | 通用执行边界，保留业务返回类型，统一生命周期、超时及执行异常 |
-| `AgentRequestContext` | 本次 executionId、工具选择、工具装饰和证据快照 |
+| `AgentRequestContext` | 本次 executionId、工具选择、工具装饰、来源记录和证据快照 |
 | `AgentToolResolver` | 可选的场景工具选择，不执行工具或解释业务权限 |
-| `EvidenceToolCallback` | 委托原生工具调用并记录成功/失败证据 |
+| `EvidenceToolCallback` | 委托原生工具调用并记录成功/失败工具来源 |
 | `AgentChatService` | 文本问答便捷组合，提供 Answer 和明确类型的 AgentStreamEvent |
 | `AgentChatServiceFactory` | 显式绑定每个 Agent 的 Client、工具 resolver 和回答策略 |
 | `AgentExecutionLifecycle<T>` | 可选的请求级业务资源、结果提交与终态扩展 |
@@ -118,7 +120,11 @@ AgentChatService orderAgent(AgentChatServiceFactory factory,
 
 `factory.create(client)` 创建无工具的文本 Agent；`factory.create(client, resolver, policy)` 可绑定该 Agent 专属的选择器和策略。factory 不查找其他 provider、业务 Advisor 或容器中的策略，省略策略时使用新的通用 `EvidencePolicy`。Advisor、记忆和模型选项继续在应用 Client 中配置，各 Agent 无须共同启用。这里提供独立实例的装配能力，尚未实现多 Agent 注册表和协调器。
 
-容器已有 Jackson `ObjectMapper` 时，自动配置可提供 `AgentRequestExecutor`；它还使用 resolver、执行属性和 ObservationRegistry，不依赖 ChatClient/ChatModel，即使没有模型也可单独装配。文本入口需要 ChatClient 和执行器。没有观测注册表时使用 NOOP。模型 starter 由业务选择，平台不传递 Ollama 依赖。无 Web 的应用可自行提供 ObjectMapper 或引入对应自动配置，不必为执行增强引入 Web starter。
+默认文本服务和 factory 创建的服务复用注入的 `AgentRequestExecutor`，factory 不创建另一份执行器。业务提供该 Bean 后，其超时、序列化与观测配置对两种装配方式均生效；文本输入输出长度仍由 factory 的 `AgentProperties` 控制。各 Agent 的 resolver 只绑定到本次上下文，生命周期 `onStart` 中的 `selectTools` 也使用该 Agent 的选择器，不修改共享执行器。每次调用或流式订阅独立创建 executionId 和来源轨迹。
+
+容器已有 Jackson `ObjectMapper` 时，自动配置可提供 `AgentRequestExecutor`；它还使用 resolver、执行属性和 ObservationRegistry，不依赖 ChatClient/ChatModel，即使没有模型也可单独装配。容器已有执行器时即可装配 factory，不再额外要求 ObjectMapper Bean；默认文本入口还需要单一候选 ChatClient。没有观测注册表时使用 NOOP。模型 starter 由业务选择，平台不传递 Ollama 依赖。无 Web 的应用可自行提供 ObjectMapper 或引入对应自动配置，不必为执行增强引入 Web starter。
+
+原生 `executor.call/stream(operation, lifecycle)` 使用执行器的默认 resolver；需要指定工具集合时可用第三参传入本次 resolver，生命周期可传 `null`。factory 创建的 Agent 始终使用显式绑定的 resolver，省略工具则为空；自动装配的默认文本服务使用容器中的 resolver。
 
 `answerStream` 返回 `Flux<AgentStreamEvent>`：`Start` 表示执行开始，`Delta` 携带正文片段，`Complete` 携带最终 Answer。消费方通过类型匹配处理事件，错误通过原生 onError 传播，不使用空字段判断阶段。HTTP SSE 场景可引入可选的 [agent-platform-web](../agent-platform-web/README.md)，复用默认协议、错误事件、心跳和取消处理；核心模块不依赖此模块，通用执行器仍保留原生返回类型。
 
@@ -145,9 +151,9 @@ OrderSummary result = executor.call(execution -> client.prompt()
 
 ## 回答策略与失败语义
 
-默认 `EvidencePolicy` 只做通用来源分类：无成功工具证据时标记 `NO_TOOL_EVIDENCE`，有成功回调时标记 `TOOL_RESULT_AVAILABLE`。业务可以在自己的 ChatClient 或请求 Advisor 中选择性应用策略；需要使用平台 execution 证据时通过 `AgentRequestContext.from(request)` 读取，平台不会替所有 Agent 安装业务 Advisor。
+默认 `EvidencePolicy` 只做通用来源分类：无成功来源时标记 `NO_SOURCE`，只有工具结果时标记 `TOOL_RESULT_AVAILABLE`，只有检索来源时标记 `RETRIEVAL_SOURCE_AVAILABLE`，两类来源同时存在时标记 `MULTIPLE_SOURCE_TYPES`。业务可以在自己的 ChatClient 或请求 Advisor 中选择性应用策略；需要记录 RAG 文档引用时，通过 `AgentRequestContext.from(request).record(new RetrievalSource(...))` 写入本次轨迹。平台不执行检索、不解释 metadata，也不会替所有 Agent 安装业务 Advisor。
 
-企业数据必须来自工具时显式声明：
+要求回答前至少具有一个成功工具结果或检索来源时显式声明：
 
 ```java
 @Bean
@@ -156,7 +162,7 @@ EvidencePolicy evidencePolicy() {
 }
 ```
 
-严格策略在无成功工具证据时返回 `BLOCKED`，且只放行已有成功证据后的流式正文。demo 通过 `strict-evidence` profile 显式启用，默认使用框架的放行策略。自定义文本策略可分别覆盖 `evaluate` 和 `allowStream`；最终策略无法撤回已经发送的片段。上述策略不作用于通用执行器。
+严格策略在无成功工具结果或检索来源时返回 `BLOCKED`，且只放行已有成功来源后的流式正文。demo 通过 `strict-evidence` profile 显式启用，默认使用框架的放行策略。自定义文本策略可分别覆盖 `evaluate` 和 `allowStream`；最终策略无法撤回已经发送的片段。上述策略不作用于通用执行器。成功检索来源只表示检索器返回了来源，不表示来源满足权限、内容质量或事实核验要求；业务策略仍可要求指定知识库、最低分数或同时具备工具结果。
 
 同步、流式执行失败传播 `AgentExecutionException`，携带 executionId、原始 cause 和失败时已有证据快照，不转换为正常 Answer；同步 JVM Error 记录失败后原样抛出。业务交付层决定 HTTP/SSE 错误协议及允许公开的字段。工具失败证据只含通用错误，但 cause 属于应用内部诊断数据，不应直接序列化。取消和超时不会回滚已发生的业务操作，晚完成工具不会补写已交付的失败快照。
 
@@ -185,7 +191,7 @@ EvidencePolicy evidencePolicy() {
 
 | 事件 | 字段与含义 |
 | --- | --- |
-| `agent.execution.start/end` | executionId、模式或终态；结束含耗时和工具数量，失败含异常类型、根因类型及代码位置 |
+| `agent.execution.start/end` | executionId、模式或终态；结束含耗时、toolCount 和 retrievalSourceCount，失败含异常类型、根因类型及代码位置 |
 | `agent.tools.select.start/end` | executionId；选择结束含耗时、选中数量与名称，空集合正常记录；失败含异常类型 |
 | `agent.tool.start/end` | executionId、toolCallId、工具名称；结束含状态和耗时，失败含异常类型与根因类型 |
 
@@ -195,6 +201,6 @@ EvidencePolicy evidencePolicy() {
 
 选择日志只覆盖显式调用 `selectTools` 的过程，不代表 Client 最终合并后的完整工具清单；直接 `wrap` 不产生选择日志。工具执行日志只覆盖经过证据装饰的回调，不自动覆盖 Client 默认或 Advisor 动态加入且未经装饰的工具。
 
-手动装配时，`AgentChatService` 只接受 ChatClient、AgentRequestExecutor、AgentProperties 和 EvidencePolicy；它不创建第二个执行器。AgentProperties 使用完整六字段构造器，工具证据装饰器必须传入执行 ID。日常 Boot 接入使用容器 Bean 即可。
+手动装配时，使用 `new AgentChatServiceFactory(executor, properties)` 后显式创建 Agent。也可直接 `new AgentChatService(client, executor, properties, policy)`，此时使用执行器的默认 resolver；第五参可显式指定该 Agent 的 resolver。两种方式均不创建第二个执行器。AgentProperties 使用完整六字段构造器，工具证据装饰器必须传入执行 ID。日常 Boot 接入使用容器 Bean 即可。
 
 可运行的能力目录、profile 和 HTTP 请求见 [demo 文档](../agent-platform-demo-app/README.md)。

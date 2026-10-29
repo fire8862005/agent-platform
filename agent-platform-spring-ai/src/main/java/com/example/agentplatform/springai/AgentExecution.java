@@ -64,14 +64,14 @@ final class AgentExecution {
             // 观测后端也只接收异常类型，避免异常消息携带下游响应正文。
             observation.error(new SanitizedExecutionFailure(error.getClass().getName()));
             log.warn(
-                    "agent.execution.end executionId={} outcome={} durationMs={} toolCount={} errorType={} causeType={} errorAt={}",
-                    id, outcome, elapsedMs(), trace.snapshot().size(), error.getClass().getName(),
-                    cause.getClass().getName(),
+                    "agent.execution.end executionId={} outcome={} durationMs={} toolCount={} retrievalSourceCount={} errorType={} causeType={} errorAt={}",
+                    id, outcome, elapsedMs(), trace.toolEvidence().size(), trace.retrievalSources().size(),
+                    error.getClass().getName(), cause.getClass().getName(),
                     cause.getStackTrace().length == 0 ? "unknown" : cause.getStackTrace()[0]);
         }
         else {
-            log.info("agent.execution.end executionId={} outcome={} durationMs={} toolCount={}", id, outcome,
-                    elapsedMs(), trace.snapshot().size());
+            log.info("agent.execution.end executionId={} outcome={} durationMs={} toolCount={} retrievalSourceCount={}",
+                    id, outcome, elapsedMs(), trace.toolEvidence().size(), trace.retrievalSources().size());
         }
         observation.stop();
     }

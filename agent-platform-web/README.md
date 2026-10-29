@@ -55,7 +55,7 @@ public Flux<ServerSentEvent<AgentSsePayload>> stream(@RequestBody Question quest
 | `Start(executionId)` | `start` | executionId、notice |
 | `Delta(executionId, text)` | `delta` | executionId、text |
 | `Complete(result)` | `complete` | executionId、最终 Answer result |
-| 上游错误信号 | `error` | executionId、通用 notice、失败时已有 tools |
+| 上游错误信号 | `error` | executionId、通用 notice、失败时已有 evidence |
 
 默认事件名和安全提示集中在 `AgentSseEventNames`、`AgentSseMessages` 中，业务不需要复制这些常量。自定义协议的事件名和文案由业务模块自行定义，例如 demo 的 `DemoSseEventNames` 与 `DemoSseMessages`；它们只代表业务线协议，不会改变核心 `AgentStreamEvent` 类型。
 

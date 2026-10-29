@@ -1,5 +1,6 @@
 package com.example.agentplatform.springai;
 
+import com.example.agentplatform.core.EvidenceRecord;
 import com.example.agentplatform.core.EvidenceTrace;
 import com.example.agentplatform.core.ToolEvidence;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -64,16 +65,16 @@ public final class EvidenceToolCallback implements ToolCallback {
         }
         catch (RuntimeException | Error error) {
             // 业务异常原样传播给调用方，公开证据不暴露异常中的凭据或下游细节。
-            add(toolCallId, tool, arguments, Map.of(ToolEvidence.ERROR_FIELD, "工具执行失败"), ToolEvidence.Status.FAILED,
+            add(toolCallId, tool, arguments, Map.of(ToolEvidence.ERROR_FIELD, "工具执行失败"), EvidenceRecord.Status.FAILED,
                     started, error);
             throw error;
         }
-        add(toolCallId, tool, arguments, evidenceResult(result), ToolEvidence.Status.SUCCEEDED, started, null);
+        add(toolCallId, tool, arguments, evidenceResult(result), EvidenceRecord.Status.SUCCEEDED, started, null);
         return result;
     }
 
     private void add(String toolCallId, String tool, Map<String, Object> arguments, Object result,
-            ToolEvidence.Status status, long started, Throwable error) {
+            EvidenceRecord.Status status, long started, Throwable error) {
         long durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
         trace.add(new ToolEvidence(tool, ToolEvidence.CALLBACK_SOURCE, arguments, result, status, Instant.now(),
                 durationMs));

@@ -1,5 +1,6 @@
 package com.example.agentplatform.demo;
 
+import com.example.agentplatform.core.EvidenceRecord;
 import com.example.agentplatform.core.ToolEvidence;
 import com.example.agentplatform.springai.AgentExecutionException;
 import com.example.agentplatform.springai.AgentRequestContext;
@@ -99,8 +100,10 @@ class AgentRequestExecutorTest {
             return ctx.evidence();
         });
         assertThat(evidence).hasSize(2).allSatisfy(item -> {
-            assertThat(item.tool()).isEqualTo("native.query");
-            assertThat(item.status()).isEqualTo(ToolEvidence.Status.SUCCEEDED);
+            assertThat(item).isInstanceOfSatisfying(ToolEvidence.class, tool -> {
+                assertThat(tool.tool()).isEqualTo("native.query");
+                assertThat(tool.status()).isEqualTo(EvidenceRecord.Status.SUCCEEDED);
+            });
         });
     }
 
@@ -146,10 +149,11 @@ class AgentRequestExecutorTest {
         })))
             .expectErrorSatisfies(
                     error -> assertThat(error).isInstanceOfSatisfying(AgentExecutionException.class, failure -> {
-                        assertThat(failure.evidence()).singleElement().satisfies(item -> {
-                            assertThat(item.status()).isEqualTo(ToolEvidence.Status.FAILED);
-                            assertThat(item.result().toString()).doesNotContain("private-detail");
-                        });
+                        assertThat(failure.evidence()).singleElement()
+                            .isInstanceOfSatisfying(ToolEvidence.class, item -> {
+                                assertThat(item.status()).isEqualTo(EvidenceRecord.Status.FAILED);
+                                assertThat(item.result().toString()).doesNotContain("private-detail");
+                            });
                     }))
             .verify(Duration.ofSeconds(5));
     }

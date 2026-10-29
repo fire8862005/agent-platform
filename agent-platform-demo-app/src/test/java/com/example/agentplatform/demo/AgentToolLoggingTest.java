@@ -1,5 +1,6 @@
 package com.example.agentplatform.demo;
 
+import com.example.agentplatform.core.EvidenceRecord;
 import com.example.agentplatform.core.EvidenceTrace;
 import com.example.agentplatform.core.ToolEvidence;
 import com.example.agentplatform.springai.AgentExecutionException;
@@ -148,8 +149,8 @@ class AgentToolLoggingTest {
                         "errorType=" + failure.getClass().getName(),
                         "causeType=" + failure.getCause().getClass().getName());
             });
-            assertThat(trace.snapshot()).singleElement().satisfies(evidence -> {
-                assertThat(evidence.status()).isEqualTo(ToolEvidence.Status.FAILED);
+            assertThat(trace.toolEvidence()).singleElement().satisfies(evidence -> {
+                assertThat(evidence.status()).isEqualTo(EvidenceRecord.Status.FAILED);
                 assertThat(evidence.result().toString()).doesNotContain("secret-");
             });
         }

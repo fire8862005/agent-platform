@@ -1,6 +1,6 @@
 package com.example.agentplatform.demo;
 
-import com.example.agentplatform.core.ToolEvidence;
+import com.example.agentplatform.core.EvidenceRecord;
 import com.example.agentplatform.springai.AgentExecutionException;
 import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.web.defaultprotocol.AgentSseEventNames;
@@ -90,7 +90,7 @@ public class GovernanceExamplesController {
                 });
     }
 
-    public record LabEvent(String executionId, Long value, String notice, List<ToolEvidence> tools) {
+    public record LabEvent(String executionId, Long value, String notice, List<EvidenceRecord> evidence) {
     }
 
 }

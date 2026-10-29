@@ -4,6 +4,7 @@ import com.example.agentplatform.springai.AgentChatService;
 import com.example.agentplatform.springai.AgentStreamEvent;
 import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentRequestContext;
+import com.example.agentplatform.core.EvidenceRecord;
 import com.example.agentplatform.core.ToolEvidence;
 import com.example.agentplatform.springai.AnswerEvidenceStatus;
 import com.example.agentplatform.springai.EvidencePolicy;
@@ -149,7 +150,7 @@ class AgentPromptConfigurationTest {
             .result() : agent.answer("查询订单", context, configure);
 
         assertThat(result.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.TOOL_RESULT_AVAILABLE);
-        assertThat(result.tools()).hasSize(1);
+        assertThat(result.evidence()).hasSize(1);
         assertThat(result.executionId()).isNotBlank();
         assertThat(toolContext.get()).containsEntry("tenant", "tenant-a");
         assertThat(toolContext.get().get(AgentRequestContext.ADVISOR_CONTEXT_KEY))
@@ -191,8 +192,8 @@ class AgentPromptConfigurationTest {
         var second = stream.ofType(AgentStreamEvent.Complete.class).blockLast(Duration.ofSeconds(5)).result();
 
         assertThat(first.executionId()).isNotEqualTo(second.executionId());
-        assertThat(first.tools()).hasSize(1);
-        assertThat(second.tools()).hasSize(1);
+        assertThat(first.evidence()).hasSize(1);
+        assertThat(second.evidence()).hasSize(1);
         assertThat(toolContext.get()).containsEntry("tenant", "tenant-a");
         assertThat(defaults.requests).hasSize(2)
             .allSatisfy(
@@ -227,16 +228,18 @@ class AgentPromptConfigurationTest {
         assertThat(options.getToolContext()).containsEntry("tenant", "tenant-a")
             .containsEntry("businessKey", "business-value");
         verify(additional).call(any(String.class), any(ToolContext.class));
-        assertThat(result.tools()).extracting(evidence -> evidence.tool()).containsExactly("test.query");
+        assertThat(result.evidence()).singleElement()
+            .isInstanceOfSatisfying(ToolEvidence.class,
+                    evidence -> assertThat(evidence.tool()).isEqualTo("test.query"));
     }
 
     private static final class RecordingAdvisor implements BaseAdvisor {
 
         private final List<ChatClientRequest> requests = new CopyOnWriteArrayList<>();
 
-        private final List<List<ToolEvidence>> initialEvidence = new CopyOnWriteArrayList<>();
+        private final List<List<EvidenceRecord>> initialEvidence = new CopyOnWriteArrayList<>();
 
-        private final List<List<ToolEvidence>> finalEvidence = new CopyOnWriteArrayList<>();
+        private final List<List<EvidenceRecord>> finalEvidence = new CopyOnWriteArrayList<>();
 
         @Override
         public ChatClientRequest before(ChatClientRequest request, AdvisorChain chain) {

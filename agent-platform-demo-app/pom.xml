@@ -6,6 +6,7 @@
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-configuration-processor</artifactId><optional>true</optional></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
     <dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-starter-model-ollama</artifactId></dependency>
+    <dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-rag</artifactId></dependency>
     <dependency><groupId>org.dw</groupId><artifactId>agent-platform-web</artifactId><version>0.1.0-SNAPSHOT</version></dependency>
     <dependency><groupId>org.dw</groupId><artifactId>agent-platform-tool-local-sample</artifactId><version>0.1.0-SNAPSHOT</version></dependency>
     <dependency><groupId>org.dw</groupId><artifactId>agent-platform-tool-remote-sample</artifactId><version>0.1.0-SNAPSHOT</version></dependency>

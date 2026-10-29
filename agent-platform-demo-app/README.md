@@ -34,7 +34,8 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profil
 | 框架能力 | 示例入口 / 实现 | 检查方式 |
 | --- | --- | --- |
 | 缺失时默认装配 | 平台默认空工具；demo 自己声明 resolver 绑定两个样例 provider | 无证据正文放行；自动配置测试验证无模型时也能装配 executor |
-| 同步文本便捷组合 | `POST /api/agent` | Answer 含 evidenceStatus、executionId 和实际 tools |
+| 同步文本便捷组合 | `POST /api/agent` | Answer 含 evidenceStatus、executionId 和统一 evidence 来源记录 |
+| 原生 RAG Advisor 与统一来源 | `POST /api/examples/rag`、`/api/examples/rag/stream` | 提问“如何退货”；本地语料经过原生 DocumentRetriever 与增强器，返回 RETRIEVAL_SOURCE_AVAILABLE |
 | 文本流、最终策略与交付错误 | `POST /api/agent/stream` | start/delta/complete/error，失败不发送 complete；心跳位于执行器之外 |
 | 自定义 SSE 协议 | `POST /api/examples/text/custom-stream`；DemoSseEventMapper | ready/content/finished/problem，业务 DTO 使用 requestId/value；复用同一心跳和取消处理 |
 | 任意 Flux 的 SSE 交付 | `/api/examples/governance/idle`、`/ticks` | 泛型映射保留业务 tick/error 协议，由 AgentSseSupport 管理交付生命周期 |
@@ -46,11 +47,11 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profil
 | 业务分类器与工具组组合 | `custom-routing` + 同上入口 | message 以“本地”或“远程”开头选组；未匹配时为空集合 |
 | 单 callback 装饰 | `POST /api/examples/tools/callback` | 仅本地工具，不使用 resolver；观察证据及工具日志 |
 | provider 装饰 | `POST /api/examples/tools/provider` | 仅远程工具，不使用 resolver；观察证据及工具日志 |
-| 无模型的原生工具执行 | `GET /api/tools/local-customer/C1001`、`/remote-customer/C1001` | executionId、value、tools；本地 unknown 或远程 missing 返回 500 和失败证据 |
+| 无模型的原生工具执行 | `GET /api/tools/local-customer/C1001`、`/remote-customer/C1001` | executionId、value、evidence；本地 unknown 或远程 missing 返回 500 和失败证据 |
 | 请求级 system/options/history/Advisor | `POST /api/examples/text/configured`；NativeAgentService | 原生 RequestSpec 配置；模型请求使用 0.1 温度、256 token 上限及显式历史 |
 | Client 默认配置及业务覆盖 | `custom-client`；DemoClientConfiguration | Builder defaultSystem/defaultOptions；请求级配置仍按原生语义覆盖 |
 | 原生会话记忆 | `/api/examples/text/configured` | 相同 conversationId 读取历史，不同 ID 隔离；仅此入口安装记忆 Advisor |
-| 默认回答策略 | 默认 profile + `/api/agent` | 无成功工具证据仍返回正文，标记 NO_TOOL_EVIDENCE |
+| 默认回答策略 | 默认 profile + `/api/agent` | 无成功工具或检索来源仍返回正文，标记 NO_SOURCE |
 | 严格证据策略 | `strict-evidence` + `/api/agent` 或 `/stream` | 无成功证据时 BLOCKED，流式不发送无证据正文 |
 | 自定义结果与流式策略 | `review-policy` + 文本入口 | 示例统一拦截最终回答且不发送 delta，展示 evaluate/allowStream 组合 |
 | 业务主动标记 blocked | `GET /api/examples/governance/blocked` | 返回业务自定义 value；agent.execution outcome=blocked |
@@ -104,7 +105,7 @@ toolGroup 仅用于场景选择，不是身份、租户或授权。平台 contex
 
 记忆仅保存在进程内。示例未接认证，conversationId 的归属和可信历史由实际业务实现；普通文本/原生入口不会自动共享记忆，避免默认会话串线。
 
-同步执行失败统一为 HTTP 500，ProblemDetail 带 executionId 和已有 tools。参数校验为 HTTP 400。默认文本和治理 SSE 将异常转换为 `error` 事件，自定义文本 SSE 使用业务协议的 `problem` 事件；两者都不会在失败后追加成功完成事件。原生响应流保留原生 onError，HTTP 头已发送后可能以连接结束交付，不承诺附加 JSON 错误事件。协议和生命周期说明统一见 [SSE 模块文档](../agent-platform-web/README.md)。
+同步执行失败统一为 HTTP 500，ProblemDetail 带 executionId 和已有 evidence。参数校验为 HTTP 400。默认文本和治理 SSE 将异常转换为 `error` 事件，自定义文本 SSE 使用业务协议的 `problem` 事件；两者都不会在失败后追加成功完成事件。原生响应流保留原生 onError，HTTP 头已发送后可能以连接结束交付，不承诺附加 JSON 错误事件。协议和生命周期说明统一见 [SSE 模块文档](../agent-platform-web/README.md)。
 
 默认 Controller 只需 `return sse.adapt(agent.answerStream(...));`。文本核心返回 Start/Delta/Complete 三种事件，业务通过类型匹配消费；SSE 的默认事件名和 payload 由 Web 模块提供。自定义示例只实现 AgentSseEventMapper 并传给适配器，既可改变事件名和 DTO，也可定制错误公开字段，无需复制流处理代码。
 

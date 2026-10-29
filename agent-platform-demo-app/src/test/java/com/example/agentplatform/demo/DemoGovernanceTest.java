@@ -47,7 +47,7 @@ class DemoGovernanceTest {
         var response = http.getForEntity("/api/examples/governance/failure", JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(500);
         assertThat(response.getBody().path("executionId").asText()).isNotBlank();
-        assertThat(response.getBody().path("tools").get(0).path("status").asText()).isEqualTo("SUCCEEDED");
+        assertThat(response.getBody().path("evidence").get(0).path("status").asText()).isEqualTo("SUCCEEDED");
         assertThat(response.getBody().toString()).doesNotContain("演示工具成功后的后续失败");
     }
 

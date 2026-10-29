@@ -5,8 +5,13 @@ import com.example.agentplatform.springai.AgentChatServiceFactory;
 import com.example.agentplatform.springai.AgentStreamEvent;
 import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentToolResolver;
+import com.example.agentplatform.springai.AgentExecutionException;
 import com.example.agentplatform.springai.EvidencePolicy;
 import com.example.agentplatform.springai.config.AgentAutoConfiguration;
+import com.example.agentplatform.springai.config.AgentProperties;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.observation.ObservationRegistry;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -29,10 +34,52 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import reactor.core.publisher.Flux;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class AgentAutoConfigurationTest {
+
+    @Test
+    void customExecutorTimeoutsApplyToDefaultAndFactoryAgents() {
+        var settings = new AgentProperties(2000, Duration.ofMillis(50), Duration.ofSeconds(2), 32000, "",
+                Duration.ofMillis(50));
+        var executor = new AgentRequestExecutor(request -> List.of(), new ObjectMapper(), settings,
+                ObservationRegistry.NOOP);
+        context.withBean("businessExecutor", AgentRequestExecutor.class, () -> executor).run(application -> {
+            assertThat(application).hasSingleBean(AgentRequestExecutor.class).doesNotHaveBean("agentRequestExecutor");
+            ChatModel model = application.getBean(ChatModel.class);
+            when(model.call(any(Prompt.class))).thenAnswer(invocation -> {
+                new java.util.concurrent.CountDownLatch(1).await(200, java.util.concurrent.TimeUnit.MILLISECONDS);
+                return response();
+            });
+            when(model.stream(any(Prompt.class))).thenReturn(Flux.never());
+            var explicit = application.getBean(AgentChatServiceFactory.class)
+                .create(application.getBean(ChatClient.class));
+            for (var agent : List.of(application.getBean(AgentChatService.class), explicit)) {
+                assertThatThrownBy(() -> agent.answer("查询", Map.of())).isInstanceOf(AgentExecutionException.class)
+                    .hasRootCauseInstanceOf(java.util.concurrent.TimeoutException.class);
+                assertThatThrownBy(() -> agent.answerStream("查询", Map.of()).collectList().block(Duration.ofSeconds(2)))
+                    .isInstanceOf(AgentExecutionException.class)
+                    .hasRootCauseInstanceOf(java.util.concurrent.TimeoutException.class);
+            }
+        });
+    }
+
+    @Test
+    void suppliedExecutorCanAssembleTheFactoryWithoutAnObjectMapperBean() {
+        var settings = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "",
+                Duration.ZERO);
+        var executor = new AgentRequestExecutor(request -> List.of(), new ObjectMapper(), settings,
+                ObservationRegistry.NOOP);
+        new ApplicationContextRunner().withConfiguration(AutoConfigurations.of(AgentAutoConfiguration.class))
+            .withBean(AgentRequestExecutor.class, () -> executor)
+            .withBean(ChatClient.class, () -> ChatClient.builder(mock(ChatModel.class)).build())
+            .run(application -> assertThat(application).hasNotFailed()
+                .doesNotHaveBean(ObjectMapper.class)
+                .hasSingleBean(AgentChatServiceFactory.class)
+                .hasSingleBean(AgentChatService.class));
+    }
 
     @Test
     void toolBeansAreNotImplicitlyExposedAndMultipleClientsNeedExplicitBinding() {
@@ -89,7 +136,7 @@ class AgentAutoConfigurationTest {
                 when(model.call(any(Prompt.class))).thenReturn(response());
                 when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response()));
                 AgentChatService agent = application.getBean(AgentChatService.class);
-                assertThat(agent.answer("查询", Map.of()).evidenceStatus().name()).isEqualTo("NO_TOOL_EVIDENCE");
+                assertThat(agent.answer("查询", Map.of()).evidenceStatus().name()).isEqualTo("NO_SOURCE");
                 var chunks = agent.answerStream("查询", Map.of()).collectList().block();
                 assertThat(chunks).hasSize(3);
                 assertThat(chunks.getFirst()).isInstanceOf(AgentStreamEvent.Start.class);
@@ -97,8 +144,7 @@ class AgentAutoConfigurationTest {
                         delta -> assertThat(delta.text()).isEqualTo("未经工具查询的模型文本"));
                 assertThat(chunks.getFirst().executionId()).isEqualTo(chunks.getLast().executionId());
                 assertThat(chunks.getLast()).isInstanceOfSatisfying(AgentStreamEvent.Complete.class,
-                        complete -> assertThat(complete.result().evidenceStatus().name())
-                            .isEqualTo("NO_TOOL_EVIDENCE"));
+                        complete -> assertThat(complete.result().evidenceStatus().name()).isEqualTo("NO_SOURCE"));
                 var sync = ArgumentCaptor.forClass(Prompt.class);
                 var stream = ArgumentCaptor.forClass(Prompt.class);
                 verify(model).call(sync.capture());

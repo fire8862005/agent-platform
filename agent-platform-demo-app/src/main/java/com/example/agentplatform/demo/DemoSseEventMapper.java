@@ -1,6 +1,6 @@
 package com.example.agentplatform.demo;
 
-import com.example.agentplatform.core.ToolEvidence;
+import com.example.agentplatform.core.EvidenceRecord;
 import com.example.agentplatform.springai.AgentExecutionException;
 import com.example.agentplatform.springai.AgentStreamEvent;
 import com.example.agentplatform.web.AgentSseEventMapper;
@@ -44,7 +44,7 @@ public class DemoSseEventMapper implements AgentSseEventMapper<DemoSseEventMappe
     public record BusinessEvent(String requestId, Object value) {
     }
 
-    public record BusinessFailure(String notice, List<ToolEvidence> tools) {
+    public record BusinessFailure(String notice, List<EvidenceRecord> evidence) {
     }
 
 }

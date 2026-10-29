@@ -13,7 +13,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
-/** 保留业务操作及返回类型，只增强执行生命周期、超时与本次工具证据。 */
+/** 共享的执行治理组件；每次调用或订阅独立创建上下文和来源轨迹。 */
 public final class AgentRequestExecutor {
 
     private final AgentToolResolver resolver;
@@ -38,9 +38,16 @@ public final class AgentRequestExecutor {
 
     public <T> T call(Function<AgentRequestContext, T> operation,
             Supplier<? extends AgentExecutionLifecycle<T>> lifecycle) {
+        return call(operation, lifecycle, resolver);
+    }
+
+    /** 本次工具选择器只绑定到本次上下文，不改变共享执行器的默认配置。 */
+    public <T> T call(Function<AgentRequestContext, T> operation,
+            Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentToolResolver toolResolver) {
         Objects.requireNonNull(operation, "operation");
+        Objects.requireNonNull(toolResolver, "toolResolver");
         var execution = new AgentExecution("sync", observations, observations.getCurrentObservation());
-        var context = new AgentRequestContext(execution.id(), resolver, json);
+        var context = new AgentRequestContext(execution.id(), toolResolver, json);
         var scope = lifecycle == null ? null : new AgentLifecycleScope<T>(lifecycle);
         try {
             if (scope != null) {
@@ -88,11 +95,18 @@ public final class AgentRequestExecutor {
 
     public <T> Flux<T> stream(Function<AgentRequestContext, Flux<T>> operation,
             Supplier<? extends AgentExecutionLifecycle<T>> lifecycle) {
+        return stream(operation, lifecycle, resolver);
+    }
+
+    /** 重复订阅保留所选 resolver，每次订阅仍创建独立上下文。 */
+    public <T> Flux<T> stream(Function<AgentRequestContext, Flux<T>> operation,
+            Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentToolResolver toolResolver) {
         Objects.requireNonNull(operation, "operation");
+        Objects.requireNonNull(toolResolver, "toolResolver");
         return Flux.deferContextual(contextView -> {
             var execution = new AgentExecution("stream", observations,
                     contextView.getOrDefault(ObservationThreadLocalAccessor.KEY, observations.getCurrentObservation()));
-            var context = new AgentRequestContext(execution.id(), resolver, json);
+            var context = new AgentRequestContext(execution.id(), toolResolver, json);
             long started = System.nanoTime();
             var source = Flux.defer(() -> invoke(operation, context, execution.observation()))
                 .timeout(properties.streamIdleTimeout())
@@ -133,6 +147,10 @@ public final class AgentRequestExecutor {
                 })
                 .contextWrite(ctx -> ctx.put(ObservationThreadLocalAccessor.KEY, execution.observation()));
         }).subscribeOn(Schedulers.boundedElastic());
+    }
+
+    AgentToolResolver defaultToolResolver() {
+        return resolver;
     }
 
     private AgentExecutionException failure(Throwable error, AgentRequestContext context) {

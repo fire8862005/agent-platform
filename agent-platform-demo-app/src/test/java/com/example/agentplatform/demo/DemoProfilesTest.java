@@ -52,7 +52,7 @@ class DemoProfilesTest {
             var model = application.getBean(ChatModel.class);
             when(model.call(any(Prompt.class))).thenReturn(response());
             var answer = application.getBean(AgentChatService.class).answer("问候", Map.of());
-            assertThat(answer.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.NO_TOOL_EVIDENCE);
+            assertThat(answer.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.NO_SOURCE);
             assertThat(answer.answer()).isEqualTo("模型回答");
         });
     }

@@ -55,7 +55,7 @@ class AgentToolResolverTest {
 
         var result = agent.answer("查询客户 C1001", Map.of("tenant", "tenant-a"));
 
-        assertThat(result.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.NO_TOOL_EVIDENCE);
+        assertThat(result.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.NO_SOURCE);
         assertThat(selected.get()).hasSize(1);
         assertThat(selected.get()[0].getToolDefinition().name()).isEqualTo("crm.customer.query");
         assertThat(order.getToolDefinition().name()).isEqualTo("oms.order.query");

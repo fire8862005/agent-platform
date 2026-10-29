@@ -46,8 +46,8 @@ class EvidenceToolCallbackTest {
         assertThat(wrapper.getToolDefinition()).isSameAs(definition);
         assertThat(wrapper.getToolMetadata()).isSameAs(metadata);
         assertThat(wrapper.call("{\"userId\":\"admin\"}", upstream)).isEqualTo(original);
-        assertThat(trace.snapshot()).singleElement().satisfies(e -> {
-            assertThat(e.status()).isEqualTo(ToolEvidence.Status.SUCCEEDED);
+        assertThat(trace.toolEvidence()).singleElement().satisfies(e -> {
+            assertThat(e.status()).isEqualTo(EvidenceRecord.Status.SUCCEEDED);
             assertThat(e.result()).isEqualTo(Map.of("value", 1));
         });
     }
@@ -57,7 +57,7 @@ class EvidenceToolCallbackTest {
         var nativeCallback = ToolCallbacks.from(new AnnotatedTool())[0];
         var trace = new EvidenceTrace();
         assertThatThrownBy(() -> callback(nativeCallback, trace).call("[1,2]")).isInstanceOf(RuntimeException.class);
-        assertThat(trace.snapshot().getFirst().status()).isEqualTo(ToolEvidence.Status.FAILED);
+        assertThat(trace.toolEvidence().getFirst().status()).isEqualTo(EvidenceRecord.Status.FAILED);
     }
 
     @Test
@@ -70,8 +70,8 @@ class EvidenceToolCallbackTest {
         assertThatThrownBy(() -> callback(delegate, trace).call("{}"))
             .isSameAs(rejection);
         verify(delegate).call("{}");
-        assertThat(trace.snapshot().getFirst().status()).isEqualTo(ToolEvidence.Status.FAILED);
-        assertThat(trace.snapshot().getFirst().result()).isEqualTo(Map.of("error", "工具执行失败"));
+        assertThat(trace.toolEvidence().getFirst().status()).isEqualTo(EvidenceRecord.Status.FAILED);
+        assertThat(trace.toolEvidence().getFirst().result()).isEqualTo(Map.of("error", "工具执行失败"));
     }
 
     @Test
@@ -81,7 +81,7 @@ class EvidenceToolCallbackTest {
         when(delegate.call(anyString())).thenReturn("plain tool result");
         var trace = new EvidenceTrace();
         assertThat(callback(delegate, trace).call("{}")).isEqualTo("plain tool result");
-        assertThat(trace.snapshot().getFirst().result()).isEqualTo("plain tool result");
+        assertThat(trace.toolEvidence().getFirst().result()).isEqualTo("plain tool result");
     }
 
     @Test
@@ -95,7 +95,7 @@ class EvidenceToolCallbackTest {
         assertThat(callback(nativeCallback, trace).call("{\"customerId\":\"C1001\"}",
                 new ToolContext(Map.of("business-user", "U1"))))
             .contains("C1001");
-        assertThat(trace.snapshot().getFirst().status()).isEqualTo(ToolEvidence.Status.SUCCEEDED);
+        assertThat(trace.snapshot().getFirst().status()).isEqualTo(EvidenceRecord.Status.SUCCEEDED);
     }
 
     public static class AnnotatedTool {

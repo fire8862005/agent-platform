@@ -6,12 +6,20 @@ import com.example.agentplatform.core.EvidenceTrace;
 public class EvidencePolicy {
 
     public AgentChatService.Answer evaluate(String answer, EvidenceTrace trace, String executionId) {
-        if (trace.hasSuccessfulEvidence()) {
+        if (trace.hasSuccessfulToolEvidence() && trace.hasRetrievalSources()) {
+            return new AgentChatService.Answer(answer, AnswerEvidenceStatus.MULTIPLE_SOURCE_TYPES,
+                    "有工具结果和检索来源；模型摘要尚未逐项校验，请核对来源记录。", trace.snapshot(), executionId);
+        }
+        if (trace.hasSuccessfulToolEvidence()) {
             return new AgentChatService.Answer(answer, AnswerEvidenceStatus.TOOL_RESULT_AVAILABLE,
                     "有工具结果；模型摘要尚未逐项校验，请核对工具记录。", trace.snapshot(), executionId);
         }
-        return new AgentChatService.Answer(answer, AnswerEvidenceStatus.NO_TOOL_EVIDENCE, "未记录成功工具证据。",
-                trace.snapshot(), executionId);
+        if (trace.hasRetrievalSources()) {
+            return new AgentChatService.Answer(answer, AnswerEvidenceStatus.RETRIEVAL_SOURCE_AVAILABLE,
+                    "有检索来源；模型摘要尚未逐项校验，请核对来源记录。", trace.snapshot(), executionId);
+        }
+        return new AgentChatService.Answer(answer, AnswerEvidenceStatus.NO_SOURCE, "未记录成功工具或检索来源。", trace.snapshot(),
+                executionId);
     }
 
     public boolean allowStream(EvidenceTrace trace) {

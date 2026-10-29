@@ -1,6 +1,6 @@
 package com.example.agentplatform.springai;
 
-import com.example.agentplatform.core.ToolEvidence;
+import com.example.agentplatform.core.EvidenceRecord;
 import com.example.agentplatform.springai.config.AgentProperties;
 import java.util.List;
 import java.util.LinkedHashMap;
@@ -18,14 +18,23 @@ public final class AgentChatService {
 
     private final AgentRequestExecutor executor;
 
+    private final AgentToolResolver resolver;
+
     private final AgentProperties properties;
 
     private final EvidencePolicy evidencePolicy;
 
     public AgentChatService(ChatClient client, AgentRequestExecutor executor, AgentProperties properties,
             EvidencePolicy evidencePolicy) {
+        this(client, executor, properties, evidencePolicy,
+                Objects.requireNonNull(executor, "executor").defaultToolResolver());
+    }
+
+    public AgentChatService(ChatClient client, AgentRequestExecutor executor, AgentProperties properties,
+            EvidencePolicy evidencePolicy, AgentToolResolver resolver) {
         this.client = Objects.requireNonNull(client, "client");
         this.executor = Objects.requireNonNull(executor, "executor");
+        this.resolver = Objects.requireNonNull(resolver, "resolver");
         this.properties = Objects.requireNonNull(properties, "properties");
         this.evidencePolicy = Objects.requireNonNull(evidencePolicy, "evidencePolicy");
     }
@@ -51,7 +60,7 @@ public final class AgentChatService {
             String text = prompt(request, configure, execution).call().content();
             validateOutputLength(text == null ? 0 : text.length());
             return finish(text, execution);
-        }, lifecycle);
+        }, lifecycle, resolver);
     }
 
     public Flux<AgentStreamEvent> answerStream(String message, Map<String, Object> context) {
@@ -83,7 +92,7 @@ public final class AgentChatService {
                 .concatWith(Flux
                     .defer(() -> Flux.just(new AgentStreamEvent.Complete(finish(answer.toString(), execution)))));
             return Flux.<AgentStreamEvent>just(new AgentStreamEvent.Start(execution.executionId())).concatWith(content);
-        }, lifecycle == null ? null : () -> answerLifecycle(lifecycle.get()));
+        }, lifecycle == null ? null : () -> answerLifecycle(lifecycle.get()), resolver);
     }
 
     private AgentExecutionLifecycle<AgentStreamEvent> answerLifecycle(AgentExecutionLifecycle<Answer> delegate) {
@@ -158,8 +167,8 @@ public final class AgentChatService {
         }
     }
 
-    public record Answer(String answer, AnswerEvidenceStatus evidenceStatus, String notice, List<ToolEvidence> tools,
-            String executionId) {
+    public record Answer(String answer, AnswerEvidenceStatus evidenceStatus, String notice,
+            List<EvidenceRecord> evidence, String executionId) {
     }
 
 }

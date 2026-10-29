@@ -1,7 +1,7 @@
 package com.example.agentplatform.springai;
 
 import com.example.agentplatform.core.EvidenceTrace;
-import com.example.agentplatform.core.ToolEvidence;
+import com.example.agentplatform.core.EvidenceRecord;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -69,8 +69,13 @@ public final class AgentRequestContext {
         throw new IllegalStateException("上下文中没有 AgentRequestContext");
     }
 
-    public List<ToolEvidence> evidence() {
+    public List<EvidenceRecord> evidence() {
         return trace.snapshot();
+    }
+
+    /** 供业务 Advisor 记录工具以外的本次来源，例如 RAG 返回的文档引用。 */
+    public void record(EvidenceRecord evidence) {
+        trace.add(Objects.requireNonNull(evidence, "evidence"));
     }
 
     /** 选择工具是可选增强；业务使用原生工具时可直接调用 wrap。 */

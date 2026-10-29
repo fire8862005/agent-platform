@@ -1,5 +1,6 @@
 package com.example.agentplatform.web;
 
+import com.example.agentplatform.core.EvidenceRecord;
 import com.example.agentplatform.core.ToolEvidence;
 import com.example.agentplatform.springai.AgentChatService;
 import com.example.agentplatform.springai.AgentExecutionException;
@@ -49,7 +50,7 @@ class AgentSseSupportTest {
     @Test
     void failureProducesOneErrorEventWithEvidenceAndNoSyntheticCompletion() {
         var evidence = new ToolEvidence("query", ToolEvidence.CALLBACK_SOURCE, Map.of(), Map.of("error", "工具执行失败"),
-                ToolEvidence.Status.FAILED, Instant.now(), 1);
+                EvidenceRecord.Status.FAILED, Instant.now(), 1);
         var failure = new AgentExecutionException("execution-a", List.of(evidence),
                 new IllegalStateException("secret-downstream-body"));
         var source = Flux.<AgentStreamEvent>just(new AgentStreamEvent.Start("execution-a"))
@@ -57,7 +58,7 @@ class AgentSseSupportTest {
         StepVerifier.create(sse.adapt(source)).expectNextCount(1).assertNext(event -> {
             assertThat(event.event()).isEqualTo("error");
             assertThat(event.data().executionId()).isEqualTo("execution-a");
-            assertThat(event.data().tools()).containsExactly(evidence);
+            assertThat(event.data().evidence()).containsExactly(evidence);
             assertThat(event.data().notice()).doesNotContain("secret-downstream-body", "IllegalStateException");
             assertThat(event.data().result()).isNull();
         }).verifyComplete();
@@ -228,7 +229,7 @@ class AgentSseSupportTest {
     }
 
     private AgentChatService.Answer answer(String executionId) {
-        return new AgentChatService.Answer("最终回答", AnswerEvidenceStatus.NO_TOOL_EVIDENCE, "未记录成功工具证据。", List.of(),
+        return new AgentChatService.Answer("最终回答", AnswerEvidenceStatus.NO_SOURCE, "未记录成功工具证据。", List.of(),
                 executionId);
     }
 

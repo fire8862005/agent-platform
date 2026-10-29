@@ -94,9 +94,9 @@ class AgentFlowTest {
         assertThat(result.path("evidenceStatus").asText()).isEqualTo("TOOL_RESULT_AVAILABLE");
         assertThat(result.path("executionId").asText()).isNotBlank();
         assertThat(result.path("notice").asText()).contains("尚未逐项校验");
-        assertThat(result.path("tools").size()).isEqualTo(1);
-        assertThat(result.path("tools").get(0).path("status").asText()).isEqualTo("SUCCEEDED");
-        assertThat(result.path("tools").get(0).path("result").path("customerId").asText()).isEqualTo("C1001");
+        assertThat(result.path("evidence").size()).isEqualTo(1);
+        assertThat(result.path("evidence").get(0).path("status").asText()).isEqualTo("SUCCEEDED");
+        assertThat(result.path("evidence").get(0).path("result").path("customerId").asText()).isEqualTo("C1001");
         assertThat(REQUESTS).hasSize(2);
         assertThat(REQUESTS.get(0).path("tools").toString()).contains("crm.customer.query", "legacy.customer.query");
         assertThat(REQUESTS.get(1).path("messages").toString()).contains("tool", "C1001");
@@ -104,6 +104,48 @@ class AgentFlowTest {
         assertThat(meters.find("agent.execution").tag("mode", "sync").tag("outcome", "succeeded").timer()).isNotNull();
         assertThat(meters.find("gen_ai.client.operation").timers()).isNotEmpty();
         assertThat(meters.find("spring.ai.tool").timers()).isNotEmpty();
+    }
+
+    @Test
+    void ragSourcesAreSerializedAndRemainIsolatedFromTheNextRequest(CapturedOutput output) throws Exception {
+        RESPONSES.add(answer("可以在七天内申请退货"));
+        var response = http.postForEntity("/api/examples/rag", Map.of("message", "如何退货"), JsonNode.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        var result = response.getBody();
+        assertThat(result.path("evidenceStatus").asText()).isEqualTo("RETRIEVAL_SOURCE_AVAILABLE");
+        assertThat(result.path("evidence").size()).isEqualTo(1);
+        var source = result.path("evidence").get(0);
+        assertThat(source.path("kind").asText()).isEqualTo("RETRIEVAL_SOURCE");
+        assertThat(source.path("knowledgeBaseId").asText()).isEqualTo("demo-support");
+        assertThat(source.path("metadata").path("title").asText()).isEqualTo("演示售后手册");
+        assertThat(source.has("text")).isFalse();
+        assertThat(REQUESTS.getFirst().path("messages").toString()).contains("收货后七天内");
+        assertThat(REQUESTS.getFirst().path("tools").isEmpty()).isTrue();
+        assertThat(output.getAll()).contains("toolCount=0 retrievalSourceCount=1");
+
+        RESPONSES.add(answer("普通问候"));
+        var next = http.postForObject("/api/examples/rag", Map.of("message", "你好"), JsonNode.class);
+        assertThat(next.path("evidenceStatus").asText()).isEqualTo("BLOCKED");
+        assertThat(next.path("evidence")).isEmpty();
+        assertThat(next.path("executionId").asText()).isNotEqualTo(result.path("executionId").asText());
+    }
+
+    @Test
+    void ragSourcesAreAvailableBeforeStrictStreamingPublishesText() throws Exception {
+        RESPONSES.add(answer("退款按原渠道退回"));
+        var response = http.postForEntity("/api/examples/rag/stream", Map.of("message", "退款如何处理"), String.class);
+        assertThat(response.getBody())
+            .contains("event:start", "event:delta", "event:complete", "RETRIEVAL_SOURCE_AVAILABLE", "demo-support")
+            .doesNotContain("event:error");
+    }
+
+    @Test
+    void modelFailureRetainsRetrievedSources() throws Exception {
+        RESPONSES.add(toolCall("unregistered.tool", "C1001"));
+        var response = http.postForEntity("/api/examples/rag", Map.of("message", "如何退货"), JsonNode.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(500);
+        assertThat(response.getBody().path("executionId").asText()).isNotBlank();
+        assertThat(response.getBody().path("evidence").get(0).path("kind").asText()).isEqualTo("RETRIEVAL_SOURCE");
     }
 
     @Test
@@ -167,10 +209,10 @@ class AgentFlowTest {
         var remote = http.getForObject("/api/tools/remote-customer/C1001", JsonNode.class);
         assertThat(local.path("executionId").asText()).isNotBlank();
         assertThat(remote.path("executionId").asText()).isNotBlank();
-        assertThat(local.path("tools").get(0).path("tool").asText()).isEqualTo("crm.customer.query");
-        assertThat(remote.path("tools").get(0).path("tool").asText()).isEqualTo("legacy.customer.query");
-        assertThat(local.path("tools").get(0).path("status").asText()).isEqualTo("SUCCEEDED");
-        assertThat(remote.path("tools").get(0).path("status").asText()).isEqualTo("SUCCEEDED");
+        assertThat(local.path("evidence").get(0).path("tool").asText()).isEqualTo("crm.customer.query");
+        assertThat(remote.path("evidence").get(0).path("tool").asText()).isEqualTo("legacy.customer.query");
+        assertThat(local.path("evidence").get(0).path("status").asText()).isEqualTo("SUCCEEDED");
+        assertThat(remote.path("evidence").get(0).path("status").asText()).isEqualTo("SUCCEEDED");
         assertThat(REMOTE_CALLS.get()).isEqualTo(1);
         assertThat(REQUESTS).isEmpty();
     }
@@ -181,7 +223,7 @@ class AgentFlowTest {
             var response = http.getForEntity(path, JsonNode.class);
             assertThat(response.getStatusCode().value()).isEqualTo(500);
             assertThat(response.getBody().path("executionId").asText()).isNotBlank();
-            assertThat(response.getBody().path("tools").get(0).path("status").asText()).isEqualTo("FAILED");
+            assertThat(response.getBody().path("evidence").get(0).path("status").asText()).isEqualTo("FAILED");
             assertThat(response.getBody().toString()).doesNotContain("secret-database-password");
         }
     }
@@ -195,7 +237,7 @@ class AgentFlowTest {
         assertThat(response.getBody().path("value").path("metadata").isObject()).isTrue();
         assertThat(response.getBody().path("value").path("result").path("output").path("text").asText())
             .isEqualTo("原生回答");
-        assertThat(response.getBody().path("tools").isEmpty()).isTrue();
+        assertThat(response.getBody().path("evidence").isEmpty()).isTrue();
         RESPONSES.add(answer("{\"title\":\"摘要\",\"summary\":\"业务内容\"}"));
         var entity = http.postForEntity("/api/examples/native/entity", Map.of("message", "概括业务内容"), JsonNode.class);
         assertThat(entity.getStatusCode().value()).isEqualTo(200);
@@ -244,8 +286,8 @@ class AgentFlowTest {
         var response = http.postForEntity("/api/examples/tools/" + example, Map.of("message", "查询客户 C1001"),
                 JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody().path("tools").size()).isEqualTo(1);
-        assertThat(response.getBody().path("tools").get(0).path("tool").asText()).isEqualTo(tool);
+        assertThat(response.getBody().path("evidence").size()).isEqualTo(1);
+        assertThat(response.getBody().path("evidence").get(0).path("tool").asText()).isEqualTo(tool);
         assertThat(REQUESTS.getFirst().path("tools").size()).isEqualTo(toolCount);
         assertThat(REQUESTS).hasSize(2);
     }
@@ -282,19 +324,19 @@ class AgentFlowTest {
     void modelClaimsWithoutToolAreBlockedAndTraceDoesNotLeakBetweenRequests() throws Exception {
         RESPONSES.add(toolCall("crm.customer.query", "C1001"));
         RESPONSES.add(answer("第一次查询完成"));
-        assertThat(ask().path("tools").size()).isEqualTo(1);
+        assertThat(ask().path("evidence").size()).isEqualTo(1);
         RESPONSES.add(answer("企业系统显示客户资产 100 万"));
         var result = ask();
         assertThat(result.path("evidenceStatus").asText()).isEqualTo("BLOCKED");
         assertThat(result.path("answer").asText()).doesNotContain("100 万");
-        assertThat(result.path("tools").size()).isZero();
+        assertThat(result.path("evidence").size()).isZero();
     }
 
     @Test
     void remoteFailureIsRecordedWithoutLeakingUpstreamBody(CapturedOutput output) throws Exception {
         RESPONSES.add(toolCall("legacy.customer.query", "missing"));
         var result = askFailed();
-        assertThat(result.path("tools").get(0).path("status").asText()).isEqualTo("FAILED");
+        assertThat(result.path("evidence").get(0).path("status").asText()).isEqualTo("FAILED");
         assertThat(result.toString()).doesNotContain("secret-database-password");
         assertThat(output.getOut()).doesNotContain("secret-database-password");
         assertThat(REMOTE_CALLS.get()).isEqualTo(1);
@@ -304,7 +346,7 @@ class AgentFlowTest {
     void unknownLocalCustomerCannotProduceSuccessfulEvidence() throws Exception {
         RESPONSES.add(toolCall("crm.customer.query", "unknown"));
         var result = askFailed();
-        assertThat(result.path("tools").get(0).path("status").asText()).isEqualTo("FAILED");
+        assertThat(result.path("evidence").get(0).path("status").asText()).isEqualTo("FAILED");
     }
 
     @ParameterizedTest
@@ -312,7 +354,7 @@ class AgentFlowTest {
     void blankCustomerIdIsRejectedByBusinessToolBeforeRemoteCall(String tool) throws Exception {
         RESPONSES.add(toolCall(tool, ""));
         var result = askFailed();
-        assertThat(result.path("tools").get(0).path("status").asText()).isEqualTo("FAILED");
+        assertThat(result.path("evidence").get(0).path("status").asText()).isEqualTo("FAILED");
         assertThat(REMOTE_CALLS.get()).isZero();
     }
 

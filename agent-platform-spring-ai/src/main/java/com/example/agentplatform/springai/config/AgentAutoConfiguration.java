@@ -37,14 +37,6 @@ public class AgentAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnBean(ObjectMapper.class)
-    @ConditionalOnMissingBean
-    AgentChatServiceFactory agentChatServiceFactory(ObjectMapper json, AgentProperties properties,
-            ObjectProvider<ObservationRegistry> registries) {
-        return new AgentChatServiceFactory(json, properties, registries.getIfAvailable(() -> ObservationRegistry.NOOP));
-    }
-
-    @Bean
     @ConditionalOnBean(ChatClient.Builder.class)
     @ConditionalOnMissingBean(ChatClient.class)
     ChatClient agentChatClient(ChatClient.Builder builder, AgentProperties properties) {
@@ -64,12 +56,19 @@ public class AgentAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnBean({ ChatClient.class, AgentRequestExecutor.class })
+    @ConditionalOnBean(AgentRequestExecutor.class)
+    @ConditionalOnMissingBean
+    AgentChatServiceFactory agentChatServiceFactory(AgentRequestExecutor executor, AgentProperties properties) {
+        return new AgentChatServiceFactory(executor, properties);
+    }
+
+    @Bean
+    @ConditionalOnBean({ ChatClient.class, AgentChatServiceFactory.class })
     @ConditionalOnSingleCandidate(ChatClient.class)
     @ConditionalOnMissingBean
-    AgentChatService agentChatService(ChatClient client, AgentRequestExecutor executor, AgentProperties properties,
+    AgentChatService agentChatService(ChatClient client, AgentChatServiceFactory factory, AgentToolResolver resolver,
             EvidencePolicy evidencePolicy) {
-        return new AgentChatService(client, executor, properties, evidencePolicy);
+        return factory.create(client, resolver, evidencePolicy);
     }
 
 }
