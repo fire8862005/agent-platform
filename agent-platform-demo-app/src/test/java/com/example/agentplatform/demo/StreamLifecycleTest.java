@@ -1,5 +1,8 @@
 package com.example.agentplatform.demo;
 
+import com.example.agentplatform.springai.AgentChatServiceFactory;
+import com.example.agentplatform.springai.AgentDefinition;
+import com.example.agentplatform.springai.AgentRequest;
 import com.example.agentplatform.springai.AgentChatService;
 import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.EvidencePolicy;
@@ -27,17 +30,17 @@ class StreamLifecycleTest {
         when(client.prompt()).thenReturn(request);
         when(request.stream()).thenReturn(response);
         when(response.content()).thenReturn(content);
-        var properties = new AgentProperties(2000, timeout, Duration.ofMinutes(3), 32000, "测试提示词", Duration.ZERO);
+        var properties = new AgentProperties(2000, 32000, "测试提示词", Duration.ofMinutes(3), timeout, timeout);
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 io.micrometer.observation.ObservationRegistry.NOOP);
-        return new AgentChatService(client, executor, properties, new EvidencePolicy());
+        return new AgentChatServiceFactory(executor, properties).create(AgentDefinition.builder("test", client).toolResolver(ignored -> List.of()).evidencePolicy(new EvidencePolicy()).build());
     }
 
     @Test
     void cancelReachesUpstreamWithoutCompletingOrSubscribingTwice() {
         var cancelled = new AtomicBoolean();
         var agent = service(Flux.<String>never().doOnCancel(() -> cancelled.set(true)), Duration.ofSeconds(30));
-        var stream = agent.answerStream("查询客户", java.util.Map.of());
+        var stream = agent.answerStream(AgentRequest.builder("查询客户").build());
         verifyNoInteractions(client);
         StepVerifier.create(stream)
             .expectNextCount(1)
@@ -52,7 +55,7 @@ class StreamLifecycleTest {
     void stalledModelTimesOutAndCancelsUpstream() {
         var cancelled = new AtomicBoolean();
         var agent = service(Flux.<String>never().doOnCancel(() -> cancelled.set(true)), Duration.ofMillis(100));
-        StepVerifier.create(agent.answerStream("查询客户", java.util.Map.of()))
+        StepVerifier.create(agent.answerStream(AgentRequest.builder("查询客户").build()))
             .expectNextCount(1)
             .expectErrorSatisfies(error -> assertThat(error)
                 .isInstanceOf(com.example.agentplatform.springai.AgentExecutionException.class)

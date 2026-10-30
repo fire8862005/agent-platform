@@ -1,5 +1,8 @@
 package com.example.agentplatform.demo;
 
+import com.example.agentplatform.springai.AgentChatServiceFactory;
+import com.example.agentplatform.springai.AgentDefinition;
+import com.example.agentplatform.springai.AgentRequest;
 import com.example.agentplatform.springai.AgentChatService;
 import com.example.agentplatform.springai.AgentStreamEvent;
 import com.example.agentplatform.springai.AgentRequestExecutor;
@@ -10,9 +13,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -27,35 +28,43 @@ import static org.mockito.Mockito.*;
 
 class GenerationLimitsTest {
 
-    private final ChatClient client = mock(ChatClient.class);
+    private final org.springframework.ai.chat.model.ChatModel model = mock(
+            org.springframework.ai.chat.model.ChatModel.class);
 
-    private final ChatClient.ChatClientRequestSpec request = mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
+    private final ChatClient client = ChatClient.builder(model).build();
+
+    private org.springframework.ai.chat.model.ChatResponse response(String text) {
+        return new org.springframework.ai.chat.model.ChatResponse(
+                List.of(new org.springframework.ai.chat.model.Generation(
+                        new org.springframework.ai.chat.messages.AssistantMessage(text))));
+    }
 
     private final AtomicBoolean cancelled = new AtomicBoolean();
 
     private AgentChatService service(Flux<String> content, Duration maxDuration, int maxLength, boolean evidence) {
-        var response = mock(ChatClient.StreamResponseSpec.class);
         var tool = mock(ToolCallback.class);
         when(tool.getToolDefinition())
             .thenReturn(ToolDefinition.builder().name("test.query").description("查询").inputSchema("{}").build());
         when(tool.call("{}")).thenReturn("{}");
-        var callback = new AtomicReference<ToolCallback>();
-        when(client.prompt()).thenReturn(request);
-        when(request.toolCallbacks(any(ToolCallback[].class))).thenAnswer(invocation -> {
-            callback.set(((ToolCallback[]) invocation.getRawArguments()[0])[0]);
-            return request;
+        when(model.stream(any(org.springframework.ai.chat.prompt.Prompt.class))).thenAnswer(invocation -> {
+            org.springframework.ai.chat.prompt.Prompt prompt = invocation.getArgument(0);
+            return Flux.defer(() -> {
+                if (evidence) {
+                    ((org.springframework.ai.model.tool.ToolCallingChatOptions) prompt.getOptions()).getToolCallbacks()
+                        .getFirst()
+                        .call("{}");
+                }
+                return content.map(this::response).doOnCancel(() -> cancelled.set(true));
+            });
         });
-        when(request.stream()).thenReturn(response);
-        when(response.content()).thenReturn(Flux.defer(() -> {
-            if (evidence) {
-                callback.get().call("{}");
-            }
-            return content.doOnCancel(() -> cancelled.set(true));
-        }));
-        var properties = new AgentProperties(2000, Duration.ofSeconds(5), maxDuration, maxLength, "测试", Duration.ZERO);
+        var properties = new AgentProperties(2000, maxLength, "测试", maxDuration, Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(ignored -> List.of(tool), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        return new AgentChatService(client, executor, properties, new StrictEvidencePolicy());
+        return new AgentChatServiceFactory(executor, properties).create(AgentDefinition.builder("test", client)
+            .toolResolver(ignored -> List.of(tool))
+            .evidencePolicy(new StrictEvidencePolicy())
+            .build());
     }
 
     @Test
@@ -65,7 +74,7 @@ class GenerationLimitsTest {
             signals.incrementAndGet();
             return "x";
         }), Duration.ofMillis(250), 10000, false);
-        StepVerifier.create(agent.answerStream("查询", Map.of()))
+        StepVerifier.create(agent.answerStream(AgentRequest.builder("查询").build()))
             .expectNextCount(1)
             .expectErrorSatisfies(error -> assertThat(error).isInstanceOf(AgentExecutionException.class)
                 .hasCauseInstanceOf(java.util.concurrent.TimeoutException.class))
@@ -78,7 +87,8 @@ class GenerationLimitsTest {
     @ValueSource(booleans = { false, true })
     void outputOverflowCancelsBeforeEmittingOrAccumulatingTheOversizedChunk(boolean evidence) {
         var agent = service(Flux.just("ab", "cd", "ef"), Duration.ofSeconds(5), 4, evidence);
-        var verification = StepVerifier.create(agent.answerStream("查询", Map.of())).expectNextCount(1);
+        var verification = StepVerifier.create(agent.answerStream(AgentRequest.builder("查询").build()))
+            .expectNextCount(1);
         if (evidence) {
             verification
                 .assertNext(event -> assertThat(event).isInstanceOfSatisfying(AgentStreamEvent.Delta.class,
@@ -96,7 +106,7 @@ class GenerationLimitsTest {
     @Test
     void exactOutputLimitCompletesWithEvidence() {
         var agent = service(Flux.just("ab", "cd"), Duration.ofSeconds(5), 4, true);
-        var chunks = agent.answerStream("查询", Map.of()).collectList().block(Duration.ofSeconds(5));
+        var chunks = agent.answerStream(AgentRequest.builder("查询").build()).collectList().block(Duration.ofSeconds(5));
         assertThat(chunks.getLast()).isInstanceOfSatisfying(AgentStreamEvent.Complete.class, complete -> {
             assertThat(complete.result().answer()).isEqualTo("abcd");
             assertThat(complete.result().evidenceStatus().name()).isEqualTo("TOOL_RESULT_AVAILABLE");
@@ -106,19 +116,21 @@ class GenerationLimitsTest {
     @Test
     void oversizedSingleChunkIsNotPublished() {
         var agent = service(Flux.just("oversized"), Duration.ofSeconds(5), 4, true);
-        StepVerifier.create(agent.answerStream("查询", Map.of())).expectNextCount(1).expectErrorSatisfies(error -> {
-            assertThat(error).isInstanceOf(AgentExecutionException.class);
-            assertThat(((AgentExecutionException) error).evidence()).hasSize(1);
-        }).verify(Duration.ofSeconds(5));
+        StepVerifier.create(agent.answerStream(AgentRequest.builder("查询").build()))
+            .expectNextCount(1)
+            .expectErrorSatisfies(error -> {
+                assertThat(error).isInstanceOf(AgentExecutionException.class);
+                assertThat(((AgentExecutionException) error).evidence()).hasSize(1);
+            })
+            .verify(Duration.ofSeconds(5));
     }
 
     @Test
     void syncOutputIsCheckedAfterTheModelReturns() {
         var agent = service(Flux.empty(), Duration.ofSeconds(5), 4, false);
-        var response = mock(ChatClient.CallResponseSpec.class);
-        when(request.call()).thenReturn(response);
-        when(response.content()).thenReturn("oversized");
-        assertThatThrownBy(() -> agent.answer("查询", Map.of())).isInstanceOf(AgentExecutionException.class)
+        when(model.call(any(org.springframework.ai.chat.prompt.Prompt.class))).thenReturn(response("oversized"));
+        assertThatThrownBy(() -> agent.answer(AgentRequest.builder("查询").build()))
+            .isInstanceOf(AgentExecutionException.class)
             .hasCauseInstanceOf(IllegalStateException.class);
     }
 

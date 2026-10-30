@@ -44,7 +44,7 @@ import com.example.agentplatform.web.defaultprotocol.AgentSsePayload;
 
 @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
 public Flux<ServerSentEvent<AgentSsePayload>> stream(@RequestBody Question question) {
-    return sse.adapt(agent.answerStream(question.message(), contextFromBusiness()));
+    return sse.adapt(agent.answerStream(AgentRequest.builder(question.message()).toolContext(contextFromBusiness()).build()));
 }
 ```
 
@@ -72,7 +72,7 @@ public Flux<ServerSentEvent<AgentSsePayload>> stream(@RequestBody Question quest
 可运行实现见 [DemoSseEventMapper](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/DemoSseEventMapper.java)：它将 Start、Delta、Complete 映射为 `ready / content / finished`，错误映射为 `problem`，业务 DTO 使用 `requestId / value`。事件名和文案分别维护在 [DemoSseEventNames](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/DemoSseEventNames.java) 与 [DemoSseMessages](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/DemoSseMessages.java)，mapper 引用常量，不重复编写协议字符串。Controller 注入业务 mapper 后组合调用：
 
 ```java
-return sse.adapt(agent.answerStream(message, context), businessMapper);
+return sse.adapt(agent.answerStream(AgentRequest.builder(message).toolContext(context).build()), businessMapper);
 ```
 
 mapper 可注册为业务 Bean 注入 Controller，也可复用无状态实例。它只处理协议映射，不需要复制心跳、单次订阅和取消处理；不要在 mapper 内订阅、重试或重新调用 Agent。自定义错误映射负责决定可公开字段，避免直接返回异常对象。

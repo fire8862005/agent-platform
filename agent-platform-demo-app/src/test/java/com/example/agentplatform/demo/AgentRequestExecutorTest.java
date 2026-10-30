@@ -41,8 +41,8 @@ class AgentRequestExecutorTest {
 
     private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
 
-    private final AgentProperties properties = new AgentProperties(1, Duration.ofSeconds(5), Duration.ofSeconds(5), 1,
-            "", Duration.ZERO);
+    private final AgentProperties properties = new AgentProperties(1, 1, "", Duration.ofSeconds(5),
+            Duration.ofSeconds(5), Duration.ofSeconds(5));
 
     private AgentRequestExecutor executor(AgentProperties settings) {
         observations.observationConfig().observationHandler(new DefaultMeterObservationHandler(meters));
@@ -159,9 +159,9 @@ class AgentRequestExecutorTest {
     }
 
     @Test
-    void syncTimeoutIsOptInAndRetainsEvidenceWithoutReportingSuccess() {
-        var executor = executor(new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofSeconds(5), 32000, "",
-                Duration.ofMillis(100)));
+    void syncExecutionTimeoutRetainsEvidenceWithoutReportingSuccess() {
+        var executor = executor(new AgentProperties(2000, 32000, "", Duration.ofMillis(100), Duration.ofSeconds(5),
+                Duration.ofSeconds(5)));
         var finished = new CountDownLatch(1);
         assertThatThrownBy(() -> executor.call(ctx -> {
             ctx.wrap(tool("query")).call("{}");
@@ -191,13 +191,13 @@ class AgentRequestExecutorTest {
     }
 
     @Test
-    void syncDefaultKeepsTheCallingThreadAndParentObservation() {
+    void syncExecutionUsesWorkerAndKeepsParentObservation() {
         var executor = executor(properties);
         var parent = Observation.start("parent", observations);
         var callingThread = Thread.currentThread();
         try (var scope = parent.openScope()) {
             executor.call(ctx -> {
-                assertThat(Thread.currentThread()).isSameAs(callingThread);
+                assertThat(Thread.currentThread()).isNotSameAs(callingThread);
                 assertThat(observations.getCurrentObservation().getContextView().getParentObservation())
                     .isSameAs(parent);
                 return "done";

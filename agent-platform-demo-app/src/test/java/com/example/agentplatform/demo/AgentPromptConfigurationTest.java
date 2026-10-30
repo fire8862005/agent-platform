@@ -1,5 +1,8 @@
 package com.example.agentplatform.demo;
 
+import com.example.agentplatform.springai.AgentChatServiceFactory;
+import com.example.agentplatform.springai.AgentDefinition;
+import com.example.agentplatform.springai.AgentRequest;
 import com.example.agentplatform.springai.AgentChatService;
 import com.example.agentplatform.springai.AgentStreamEvent;
 import com.example.agentplatform.springai.AgentRequestExecutor;
@@ -61,17 +64,20 @@ class AgentPromptConfigurationTest {
         var client = ChatClient.builder(model)
             .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build())
             .build();
-        var properties = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "",
-                Duration.ZERO);
+        var properties = new AgentProperties(2000, 32000, "", Duration.ofMinutes(3), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        var agent = new AgentChatService(client, executor, properties, new StrictEvidencePolicy());
+        var agent = new AgentChatServiceFactory(executor, properties).create(AgentDefinition.builder("test", client)
+            .toolResolver(ignored -> List.of())
+            .evidencePolicy(new StrictEvidencePolicy())
+            .build());
         Consumer<ChatClient.ChatClientRequestSpec> configure = prompt -> prompt
             .advisors(spec -> spec.param(ChatMemory.CONVERSATION_ID, "application-memory"));
-        var result = streaming ? agent.answerStream("问题", Map.of(), configure)
+        var result = streaming ? agent.answerStream(AgentRequest.builder("问题").configure(configure).build())
             .ofType(AgentStreamEvent.Complete.class)
             .blockLast(Duration.ofSeconds(5))
-            .result() : agent.answer("问题", Map.of(), configure);
+            .result() : agent.answer(AgentRequest.builder("问题").configure(configure).build());
 
         assertThat(result.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.BLOCKED);
         assertThat(memory.get("application-memory")).extracting(message -> message.getText()).contains("应用允许保存的模型正文");
@@ -110,13 +116,17 @@ class AgentPromptConfigurationTest {
         when(model.call(any(Prompt.class))).thenAnswer(invocation -> respond(invocation.getArgument(0)));
         when(model.stream(any(Prompt.class)))
             .thenAnswer(invocation -> Flux.defer(() -> Flux.just(respond(invocation.getArgument(0)))));
-        var properties = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "测试",
-                Duration.ZERO);
+        var properties = new AgentProperties(2000, 32000, "测试", Duration.ofMinutes(3), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(request -> {
             assertThat(request.context()).containsEntry("tenant", "tenant-a");
             return List.of(tool);
         }, new ObjectMapper(), properties, ObservationRegistry.NOOP);
-        return new AgentChatService(client, executor, properties, new EvidencePolicy());
+        return new AgentChatServiceFactory(executor, properties)
+            .create(AgentDefinition.builder("test", client).toolResolver(request -> {
+                assertThat(request.context()).containsEntry("tenant", "tenant-a");
+                return List.of(tool);
+            }).evidencePolicy(new EvidencePolicy()).build());
     }
 
     private ChatResponse respond(Prompt prompt) {
@@ -144,10 +154,12 @@ class AgentPromptConfigurationTest {
             .advisors(spec -> spec.param("conversationId", "conversation-a"));
 
         var context = Map.<String, Object>of("tenant", "tenant-a");
-        var result = streaming ? agent.answerStream("查询订单", context, configure)
-            .ofType(AgentStreamEvent.Complete.class)
-            .blockLast(Duration.ofSeconds(5))
-            .result() : agent.answer("查询订单", context, configure);
+        var result = streaming
+                ? agent.answerStream(AgentRequest.builder("查询订单").toolContext(context).configure(configure).build())
+                    .ofType(AgentStreamEvent.Complete.class)
+                    .blockLast(Duration.ofSeconds(5))
+                    .result()
+                : agent.answer(AgentRequest.builder("查询订单").toolContext(context).configure(configure).build());
 
         assertThat(result.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.TOOL_RESULT_AVAILABLE);
         assertThat(result.evidence()).hasSize(1);
@@ -169,7 +181,7 @@ class AgentPromptConfigurationTest {
         assertThat(execution.executionId()).isEqualTo(result.executionId());
         assertThat(defaults.initialEvidence.getFirst()).isEmpty();
 
-        agent.answer("再次查询", context);
+        agent.answer(AgentRequest.builder("再次查询").toolContext(context).build());
         assertThat(advisor.requests).hasSize(1);
         var next = defaults.requests.getLast();
         assertThat(next.prompt().getSystemMessage().getText()).isEqualTo("default-system");
@@ -185,7 +197,10 @@ class AgentPromptConfigurationTest {
     void streamingSubscriptionsHaveIndependentConfigurationEvidenceAndContextSnapshot() {
         var agent = service();
         var context = new LinkedHashMap<String, Object>(Map.of("tenant", "tenant-a"));
-        var stream = agent.answerStream("查询", context, prompt -> prompt.system("request-system"));
+        var stream = agent.answerStream(AgentRequest.builder("查询")
+            .toolContext(context)
+            .configure(prompt -> prompt.system("request-system"))
+            .build());
         context.put("tenant", "tenant-b");
 
         var first = stream.ofType(AgentStreamEvent.Complete.class).blockLast(Duration.ofSeconds(5)).result();
@@ -205,7 +220,7 @@ class AgentPromptConfigurationTest {
 
     @ParameterizedTest
     @ValueSource(booleans = { false, true })
-    void nativeToolAndContextMergingDoesNotWrapAdditionalTools(boolean streaming) {
+    void textRequestsRejectUnselectedAdditionalToolsAndKeepExplicitContext(boolean streaming) {
         var agent = service();
         var context = Map.<String, Object>of("tenant", "tenant-a");
         var additional = mock(ToolCallback.class);
@@ -217,17 +232,19 @@ class AgentPromptConfigurationTest {
             .toolCallbacks(additional)
             .toolContext(Map.of("tenant", "tenant-b", "businessKey", "business-value"));
 
-        var result = streaming ? agent.answerStream("查询", context, configure)
-            .ofType(AgentStreamEvent.Complete.class)
-            .blockLast(Duration.ofSeconds(5))
-            .result() : agent.answer("查询", context, configure);
+        var result = streaming
+                ? agent.answerStream(AgentRequest.builder("查询").toolContext(context).configure(configure).build())
+                    .ofType(AgentStreamEvent.Complete.class)
+                    .blockLast(Duration.ofSeconds(5))
+                    .result()
+                : agent.answer(AgentRequest.builder("查询").toolContext(context).configure(configure).build());
 
         var options = (ToolCallingChatOptions) defaults.requests.getFirst().prompt().getOptions();
         assertThat(options.getToolCallbacks()).extracting(callback -> callback.getToolDefinition().name())
-            .containsExactlyInAnyOrder("test.query", "extra.query");
+            .containsExactly("test.query");
         assertThat(options.getToolContext()).containsEntry("tenant", "tenant-a")
             .containsEntry("businessKey", "business-value");
-        verify(additional).call(any(String.class), any(ToolContext.class));
+        verify(additional, never()).call(any(String.class), any(ToolContext.class));
         assertThat(result.evidence()).singleElement()
             .isInstanceOfSatisfying(ToolEvidence.class,
                     evidence -> assertThat(evidence.tool()).isEqualTo("test.query"));

@@ -1,0 +1,112 @@
+# Agent API 快速上手
+
+当前 API 统一为 `AgentDefinition`（Agent 配置）和 `AgentRequest`（本次请求）。本次是破坏式收敛：旧的长参数聊天方法、factory 的 Client 重载及 Runtime 的 execute 方法已移除，调用方需要迁移。
+
+## 1. 定义 Agent
+
+应用引入 `agent-platform-spring-ai`、所选模型的 Spring AI starter，并提供 Jackson `ObjectMapper`。Spring Boot Web 应用通常已经具备 Jackson 配置。声明一个定义：
+
+```java
+@Bean
+AgentDefinition orderAgent(ChatClient.Builder builder,
+        @Qualifier("orderTools") ToolCallbackProvider tools) {
+    var client = builder.defaultSystem("你是订单助手").build();
+    return AgentDefinition.builder("order", client)
+        .tools(tools)
+        .build();
+}
+```
+
+定义 Bean 自动进入默认注册表；重复 ID 会在启动时失败。省略工具就是无工具，省略策略使用通用 `EvidencePolicy`。需要按请求选择工具时用 `.toolResolver(resolver)`，需要严格来源时用 `.evidencePolicy(new StrictEvidencePolicy())`。`tools` 与 `toolResolver` 后设置者替换前者。
+
+有唯一或 `@Primary` 定义时，平台自动提供绑定它的 `AgentChatService`。没有定义且有唯一或 `@Primary` ChatClient 时，平台生成 ID 为 `default` 的定义，绑定容器的 resolver 和 EvidencePolicy。多个定义没有主候选时使用 Runtime，或自行 `factory.create(definition)`；不需要重新构造执行器。
+
+## 2. 发起调用
+
+```java
+// 注入 AgentChatService：已绑定定义，无须再次指定 ID。
+var answer = agent.answer(AgentRequest.of("查询订单 123"));
+var events = agent.answerStream(AgentRequest.of("查询订单 123"));
+
+// 注入 AgentRuntime：同样的请求，显式选择 Agent。
+var request = AgentRequest.builder("查询订单 123").agentId("order").build();
+var routed = runtime.answer(request);
+var nativeResponse = runtime.chatResponse(request); // ChatClientResponse
+```
+
+| 返回需求 | 同步 | 流式 |
+| --- | --- | --- |
+| 文本、来源状态及证据 | `answer(request)` → Answer | `answerStream(request)` → Start/Delta/Complete |
+| 原生完整响应 | `chatResponse(request)` → ChatClientResponse | `chatResponseStream(request)` → Flux&lt;ChatClientResponse&gt; |
+
+Service 与 Runtime 使用相同的四个方法；都托管工具选择和生命周期，文本入口额外应用 EvidencePolicy。Runtime 还提供注册表路由与受限子 Agent 委派。绑定 Service 收到其他 Agent ID 时直接拒绝。
+
+默认 SSE：`return sse.adapt(agent.answerStream(request));`。任意 DTO、结构化输出或完全自主的 Spring AI 调用，直接用 `AgentRequestExecutor.call/stream`，在执行函数内完成整个操作。
+
+## 3. 会话、工具上下文与原生配置
+
+```java
+var request = AgentRequest.builder(message)
+    .agentId("order")                 // 仅 Runtime 必填
+    .conversationId(conversationId)    // 执行关联
+    .memoryConversationId(memoryId)     // 独立指定记忆，可使用同一值
+    .subjectId(subjectId)
+    .tenantId(tenantId)
+    .toolContext(Map.of("roles", trustedRoles))
+    .toolContextFactory(() -> Map.of("budget", new RequestBudget(3)))
+    .configure(prompt -> prompt
+        .messages(history)
+        .options(ChatOptions.builder().temperature(0.1).build()))
+    .build();
+```
+
+`RequestBudget`、身份及历史由业务提供。静态 toolContext 是浅层只读快照，不接收 null；可变预算使用 toolContextFactory，每次调用或订阅求值一次，覆盖静态同名键。一次 Runtime 执行的注册表、resolver 和工具共享本次值；重复订阅互相独立。身份字段不自动成为工具凭据，需要时显式写入可信 toolContext。
+
+`conversationId(id)` 和 `.metadata(new ExecutionMetadata(...))` 只设置执行关联；`.memoryConversationId(memoryId)` 独立设置原生 `ChatMemory.CONVERSATION_ID` 参数。两类设置互不修改；在会话关联与记忆参数之间调整设置顺序，结果保持一致。Client 仍须安装记忆 Advisor，安装后按该 Advisor 契约显式提供记忆 ID。平台不自动加载历史或访问 workDir。
+
+configure 接收 Spring AI 原生 RequestSpec，可设置 system、history、options、Advisor 等；平台先写入 user，再执行 configure。configure 只配置请求，不能执行 call/stream 或另起请求。工具只来自定义的 resolver，Client 默认或 configure 追加的未选工具不能绕过选择器。用于选择工具的字段统一写入 AgentRequest.toolContext，不仅放在原生配置中。
+
+## 4. 可选生命周期与子调用
+
+```java
+return agent.answerStream(request, DemoAnswerLifecycle::new);
+
+// 仅在 Runtime 选中的 AgentDelegationTool 内：
+var child = context.callAgent(AgentRequest.builder("处理子任务")
+    .agentId("worker")
+    .build());
+```
+
+生命周期是第二个参数，文本接收最终 Answer，原生入口接收 ChatClientResponse。工厂只创建对象，资源在 onStart 申请，close 释放；结果提交失败会阻止成功完成。未订阅不启动，重复订阅创建独立实例。
+
+完整实现见 [DemoAnswerLifecycle](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/DemoAnswerLifecycle.java)：分别展示启动、结果、成功、失败、取消和清理回调；同步及流式 HTTP 入口使用同一工厂。示例只记录状态日志；实际业务可在这些阶段管理任务记录和资源。流式文本的 onResult 接收最终 Answer，原生流的 onResult 接收每个 ChatClientResponse。
+
+子调用只允许已选委派工具声明的目标，共享父 deadline、预算和取消。子执行继承父身份与会话关联，不继承父记忆参数、工具或额外工具上下文；子请求可显式设置自己的 memoryConversationId 记忆参数及 toolContext。默认上限为 256 次工具调用、32 次子调用、4 层深度。
+
+完整委派实现见 [CustomerAgentDelegationTool](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/CustomerAgentDelegationTool.java) 和 [DemoRuntimeConfiguration](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/config/DemoRuntimeConfiguration.java)：固定目标为 customer，解析 customerId，取得本次上下文，再调用子 Agent。子模型摘要返回父模型继续回答；子证据不自动成为父执行的事实证据，coordinator 的回答仍为 NO_SOURCE。
+
+## 5. 运行示例与推荐顺序
+
+在仓库根目录安装模块后，以 `runtime-examples` 启动 demo：
+
+```powershell
+mvn -pl agent-platform-demo-app -am install -DskipTests
+mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profiles=runtime-examples'
+```
+
+模型地址和模型名使用 demo 的 OLLAMA_BASE_URL、OLLAMA_MODEL 配置。需要对照严格策略时同时启用 `runtime-examples,strict-evidence`。打开 [examples.http](../agent-platform-demo-app/examples.http)，按以下顺序学习；无需远程工具服务或数据库，但聊天需要支持工具调用的在线模型。
+
+| 步骤 | 请求 | 观察结果 |
+| --- | --- | --- |
+| 1. 最小调用 | `POST /api/examples/runtime/assistant` | 无工具，文本标记 NO_SOURCE |
+| 2. 工具与策略 | `POST /api/examples/runtime/customer`、`/customer/stream` | 仅本地客户工具；启用 strict-evidence 时对照有无证据 |
+| 3. 原生返回 | `POST /api/examples/runtime/customer/native`、`/customer/native/stream` | 保留 ChatResponse；流中无文本入口的 start/complete |
+| 4. 显式记忆 | `POST /api/examples/text/configured` | conversationId 关联执行，memoryConversationId 隔离记忆；按 HTTP 集合连续调用三次 |
+| 5. 业务生命周期 | `POST /api/examples/runtime/assistant/lifecycle`、`/assistant/lifecycle/stream` | 观察 demo.task.* 日志；用 customer/unknown 演示失败清理 |
+| 6. 子 Agent | `POST /api/examples/runtime/coordinator` | coordinator → customer → 本地工具 → 子模型 → 父模型；各自工具独立 |
+
+未知 ID 返回 HTTP 404。`configured` 示例要求显式提供两个 ID，不推导记忆 ID；它只使用进程内记忆。委派是否发生由模型决定；AgentFlowTest 使用协议替身确定性验证完整调用链。定义查询超时的同步/流式验证见 [AgentTimeoutPolicyTest](../agent-platform-demo-app/src/test/java/com/example/agentplatform/demo/AgentTimeoutPolicyTest.java)，不需要模型在线。
+
+同步 Agent 与 executor.call 都在 boundedElastic 执行操作并等待结果，和流式执行统一受 execution-timeout（默认 3m）限制。stream-idle-timeout 只限制执行流相邻信号的等待；registry-lookup-timeout 单独限制 Runtime 定义查询。三项均须为正数，执行期限不包含此前的注册表查询或阻塞式业务生命周期回调。业务 ThreadLocal 不保证传播，请显式传递关联信息；原生连接和存储超时仍由业务配置。
+
+完整生命周期、事件与扩展契约见 [Spring AI 模块](../agent-platform-spring-ai/README.md)、[Runtime](runtime-context-events.md) 和 [扩展边界](extension-contracts.md)。

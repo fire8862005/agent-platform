@@ -4,7 +4,9 @@ package com.example.agentplatform.springai;
 public final class AgentNotFoundException extends RuntimeException {
 
     public AgentNotFoundException(String agentId) {
-        super("agent not found: " + agentId);
+        super("agent not found: " + agentId
+                + "; register an AgentDefinition in InMemoryAgentRegistry or provide an AgentRegistry implementation."
+                + " ChatClient beans are not registered automatically.");
     }
 
 }

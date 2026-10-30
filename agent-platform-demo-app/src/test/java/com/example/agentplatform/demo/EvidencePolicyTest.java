@@ -1,5 +1,8 @@
 package com.example.agentplatform.demo;
 
+import com.example.agentplatform.springai.AgentChatServiceFactory;
+import com.example.agentplatform.springai.AgentDefinition;
+import com.example.agentplatform.springai.AgentRequest;
 import com.example.agentplatform.core.EvidenceRecord;
 import com.example.agentplatform.core.EvidenceTrace;
 import com.example.agentplatform.core.RetrievalSource;
@@ -16,7 +19,6 @@ import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.tool.ToolCallback;
@@ -77,14 +79,20 @@ class EvidencePolicyTest {
                         new org.springframework.ai.chat.messages.AssistantMessage("普通问候"))));
         when(model.call(any(org.springframework.ai.chat.prompt.Prompt.class))).thenReturn(response);
         when(model.stream(any(org.springframework.ai.chat.prompt.Prompt.class))).thenReturn(Flux.just(response));
-        var properties = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "",
-                Duration.ZERO);
+        var properties = new AgentProperties(2000, 32000, "", Duration.ofMinutes(3), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
         for (EvidencePolicy policy : List.of(new EvidencePolicy(), new StrictEvidencePolicy())) {
             var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                     ObservationRegistry.NOOP);
-            var agent = new AgentChatService(ChatClient.builder(model).build(), executor, properties, policy);
-            var sync = agent.answer("你好", Map.of());
-            var stream = agent.answerStream("你好", Map.of()).collectList().block(Duration.ofSeconds(5));
+            var agent = new AgentChatServiceFactory(executor, properties)
+                .create(AgentDefinition.builder("test", ChatClient.builder(model).build())
+                    .toolResolver(ignored -> List.of())
+                    .evidencePolicy(policy)
+                    .build());
+            var sync = agent.answer(AgentRequest.builder("你好").build());
+            var stream = agent.answerStream(AgentRequest.builder("你好").build())
+                .collectList()
+                .block(Duration.ofSeconds(5));
             if (policy instanceof StrictEvidencePolicy) {
                 assertThat(sync.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.BLOCKED);
                 assertThat(stream).hasSize(2).noneMatch(event -> event instanceof AgentStreamEvent.Delta);
@@ -103,30 +111,23 @@ class EvidencePolicyTest {
 
     @Test
     void customPolicyCanRejectSuccessfulEvidenceInSyncAndStreaming() {
-        var client = mock(ChatClient.class);
-        var request = mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
-        var call = mock(ChatClient.CallResponseSpec.class);
-        var stream = mock(ChatClient.StreamResponseSpec.class);
+        var model = mock(org.springframework.ai.chat.model.ChatModel.class);
+        var client = ChatClient.builder(model).build();
         var tool = mock(ToolCallback.class);
         when(tool.getToolDefinition())
             .thenReturn(ToolDefinition.builder().name("test.query").description("查询").inputSchema("{}").build());
         when(tool.call("{}")).thenReturn("{}");
-        var callback = new AtomicReference<ToolCallback>();
-        when(client.prompt()).thenReturn(request);
-        when(request.toolCallbacks(any(ToolCallback[].class))).thenAnswer(invocation -> {
-            callback.set(((ToolCallback[]) invocation.getRawArguments()[0])[0]);
-            return request;
-        });
-        when(request.call()).thenReturn(call);
-        when(request.stream()).thenReturn(stream);
-        when(call.content()).thenAnswer(invocation -> {
-            callback.get().call("{}");
-            return "模型摘要";
-        });
-        when(stream.content()).thenReturn(Flux.defer(() -> {
-            callback.get().call("{}");
-            return Flux.just("模型摘要");
-        }));
+        java.util.function.Function<org.springframework.ai.chat.prompt.Prompt, org.springframework.ai.chat.model.ChatResponse> invoke = prompt -> {
+            var options = (org.springframework.ai.model.tool.ToolCallingChatOptions) prompt.getOptions();
+            options.getToolCallbacks().getFirst().call("{}");
+            return new org.springframework.ai.chat.model.ChatResponse(
+                    List.of(new org.springframework.ai.chat.model.Generation(
+                            new org.springframework.ai.chat.messages.AssistantMessage("模型摘要"))));
+        };
+        when(model.call(any(org.springframework.ai.chat.prompt.Prompt.class)))
+            .thenAnswer(invocation -> invoke.apply(invocation.getArgument(0)));
+        when(model.stream(any(org.springframework.ai.chat.prompt.Prompt.class)))
+            .thenAnswer(invocation -> Flux.just(invoke.apply(invocation.getArgument(0))));
         var policy = new EvidencePolicy() {
             @Override
             public AgentChatService.Answer evaluate(String answer, EvidenceTrace trace, String executionId) {
@@ -135,13 +136,16 @@ class EvidencePolicyTest {
                         executionId);
             }
         };
-        var properties = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "测试",
-                Duration.ZERO);
+        var properties = new AgentProperties(2000, 32000, "测试", Duration.ofMinutes(3), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(ignored -> List.of(tool), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        var agent = new AgentChatService(client, executor, properties, policy);
-        var sync = agent.answer("查询", Map.of());
-        var chunks = agent.answerStream("查询", Map.of()).collectList().block(Duration.ofSeconds(5));
+        var agent = new AgentChatServiceFactory(executor, properties).create(AgentDefinition.builder("test", client)
+            .toolResolver(ignored -> List.of(tool))
+            .evidencePolicy(policy)
+            .build());
+        var sync = agent.answer(AgentRequest.builder("查询").build());
+        var chunks = agent.answerStream(AgentRequest.builder("查询").build()).collectList().block(Duration.ofSeconds(5));
         for (var answer : List.of(sync, ((AgentStreamEvent.Complete) chunks.getLast()).result())) {
             assertThat(answer.answer()).isEqualTo("审核拦截");
             assertThat(answer.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.BLOCKED);

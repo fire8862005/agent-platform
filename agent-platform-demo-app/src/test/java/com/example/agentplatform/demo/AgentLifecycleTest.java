@@ -18,8 +18,8 @@ import static org.assertj.core.api.Assertions.*;
 
 class AgentLifecycleTest {
 
-    private final AgentProperties properties = new AgentProperties(2000, Duration.ofSeconds(2), Duration.ofSeconds(5),
-            32000, "", Duration.ZERO);
+    private final AgentProperties properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(5),
+            Duration.ofSeconds(2), Duration.ofSeconds(2));
 
     private AgentRequestExecutor executor(AgentProperties settings) {
         return new AgentRequestExecutor(request -> List.of(), new ObjectMapper(), settings, ObservationRegistry.NOOP);
@@ -152,8 +152,8 @@ class AgentLifecycleTest {
 
     @Test
     void timeoutReportsErrorAndClosesWithoutCallingResultOrCancel() {
-        var settings = new AgentProperties(2000, Duration.ofMillis(100), Duration.ofSeconds(5), 32000, "",
-                Duration.ZERO);
+        var settings = new AgentProperties(2000, 32000, "", Duration.ofSeconds(5), Duration.ofMillis(100),
+                Duration.ofMillis(100));
         var events = new CopyOnWriteArrayList<String>();
         StepVerifier
             .create(executor(settings).<String>stream(context -> Flux.never(), () -> new AgentExecutionLifecycle<>() {
@@ -220,8 +220,8 @@ class AgentLifecycleTest {
 
     @Test
     void totalDeadlineStillAppliesWhenNativeStreamKeepsProducingValues() {
-        var settings = new AgentProperties(2000, Duration.ofSeconds(1), Duration.ofMillis(250), 32000, "",
-                Duration.ZERO);
+        var settings = new AgentProperties(2000, 32000, "", Duration.ofMillis(250), Duration.ofSeconds(1),
+                Duration.ofSeconds(1));
         var closed = new AtomicInteger();
         StepVerifier.create(executor(settings).stream(context -> Flux.interval(Duration.ofMillis(25)),
                 () -> new AgentExecutionLifecycle<Long>() {
@@ -238,8 +238,8 @@ class AgentLifecycleTest {
 
     @Test
     void syncTimeoutCannotCommitLateResults() throws Exception {
-        var settings = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofSeconds(5), 32000, "",
-                Duration.ofMillis(100));
+        var settings = new AgentProperties(2000, 32000, "", Duration.ofMillis(100), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
         var finished = new CountDownLatch(1);
         var events = new CopyOnWriteArrayList<String>();
         assertThatThrownBy(() -> executor(settings).call(context -> {

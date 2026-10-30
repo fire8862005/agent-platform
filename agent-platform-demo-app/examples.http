@@ -1,5 +1,59 @@
 @baseUrl = http://127.0.0.1:18180
 
+### Runtime：启用 runtime-examples,strict-evidence；本地工具，无需远程 Python 服务
+POST {{baseUrl}}/api/examples/runtime/customer
+Content-Type: application/json
+
+{"message":"使用工具查询客户 C1001"}
+
+### Runtime：assistant 无工具、使用通用策略，仍可返回 NO_SOURCE 正文
+POST {{baseUrl}}/api/examples/runtime/assistant
+Content-Type: application/json
+
+{"message":"解释什么是 Agent"}
+
+### Runtime 文本 SSE：按 customer 的文本证据策略发布正文和最终结果
+POST {{baseUrl}}/api/examples/runtime/customer/stream
+Content-Type: application/json
+
+{"message":"使用工具查询客户 C1001"}
+
+### Runtime 原生托管：返回 ChatResponse，不应用文本 EvidencePolicy
+POST {{baseUrl}}/api/examples/runtime/customer/native
+Content-Type: application/json
+
+{"message":"你好"}
+
+### Runtime 原生响应流：仍托管本地工具，直接交付 ChatResponse，不生成 start/complete
+POST {{baseUrl}}/api/examples/runtime/customer/native/stream
+Content-Type: application/json
+
+{"message":"使用工具查询客户 C1001"}
+
+### Runtime 子 Agent 委派：coordinator 只允许委派 customer，由后者使用本地客户工具
+POST {{baseUrl}}/api/examples/runtime/coordinator
+Content-Type: application/json
+
+{"message":"委派客户助手查询 C1001，再汇总查询结果"}
+
+### Runtime 业务生命周期：日志中依次出现 demo.task.started/result/completed/closed
+POST {{baseUrl}}/api/examples/runtime/assistant/lifecycle
+Content-Type: application/json
+
+{"message":"解释什么是 Agent"}
+
+### Runtime 流式生命周期：断开后观察 demo.task.cancelled/closed（须在模型完成前断开）
+POST {{baseUrl}}/api/examples/runtime/assistant/lifecycle/stream
+Content-Type: application/json
+
+{"message":"详细介绍 Agent 的工作过程"}
+
+### Runtime 失败生命周期：工具失败时出现 demo.task.failed/closed，不出现 completed
+POST {{baseUrl}}/api/examples/runtime/customer/lifecycle
+Content-Type: application/json
+
+{"message":"必须使用工具查询客户 unknown"}
+
 ### 默认文本：无证据正文放行；strict-evidence 下无证据时拦截
 POST {{baseUrl}}/api/agent
 Content-Type: application/json
@@ -79,13 +133,19 @@ Content-Type: application/json
 POST {{baseUrl}}/api/examples/text/configured
 Content-Type: application/json
 
-{"message":"我刚才关注的重点是什么","conversationId":"demo-a","history":[{"user":"我关注订单交付","assistant":"已了解你关注交付"}]}
+{"message":"我刚才关注的重点是什么","conversationId":"trace-a","memoryConversationId":"memory-a","history":[{"user":"我关注订单交付","assistant":"已了解你关注交付"}]}
 
-### 同一 conversationId 读取前次记忆；更换 ID 演示隔离
+### 更换执行关联 ID，保留 memoryConversationId，仍读取前次记忆
 POST {{baseUrl}}/api/examples/text/configured
 Content-Type: application/json
 
-{"message":"继续解释","conversationId":"demo-a"}
+{"message":"继续解释","conversationId":"trace-b","memoryConversationId":"memory-a"}
+
+### 同一执行关联 ID，更换 memoryConversationId，记忆隔离
+POST {{baseUrl}}/api/examples/text/configured
+Content-Type: application/json
+
+{"message":"我之前关注什么","conversationId":"trace-b","memoryConversationId":"memory-b"}
 
 ### 显式标记业务拦截：无需模型，观察 outcome=blocked
 GET {{baseUrl}}/api/examples/governance/blocked
@@ -93,7 +153,7 @@ GET {{baseUrl}}/api/examples/governance/blocked
 ### 工具成功后的失败：HTTP 500 与成功证据；无需模型
 GET {{baseUrl}}/api/examples/governance/failure
 
-### 同步总超时：short-timeouts 下约 200ms 返回错误；未启用则约 5 秒完成
+### 同步总超时：short-timeouts 下约 1.5 秒返回错误；默认 3m 期限下约 5 秒完成
 GET {{baseUrl}}/api/examples/governance/delay
 
 ### 空闲超时：short-timeouts 下首个 tick 后约 500ms 返回 error

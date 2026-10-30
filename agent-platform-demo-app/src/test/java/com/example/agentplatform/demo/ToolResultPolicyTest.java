@@ -25,7 +25,7 @@ class ToolResultPolicyTest {
 
     private AgentRequestExecutor executor(ToolResultPolicy policy) {
         when(tool.getToolDefinition()).thenReturn(ToolDefinition.builder().name("business.query").description("query").inputSchema("{}").build());
-        var properties = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofSeconds(10), 32000, "", Duration.ZERO);
+        var properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(10), Duration.ofSeconds(5), Duration.ofSeconds(5));
         return new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties, ObservationRegistry.NOOP,
                 events::add, AgentExecutionLimits.DEFAULT, policy);
     }

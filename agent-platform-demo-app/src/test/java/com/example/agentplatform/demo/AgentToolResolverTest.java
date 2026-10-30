@@ -1,6 +1,8 @@
 package com.example.agentplatform.demo;
 
-import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentChatServiceFactory;
+import com.example.agentplatform.springai.AgentDefinition;
+import com.example.agentplatform.springai.AgentRequest;
 import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentExecutionException;
 import com.example.agentplatform.springai.AgentToolResolver;
@@ -27,52 +29,60 @@ class AgentToolResolverTest {
 
     @Test
     void resolverSelectsToolsFromQuestionAndTrustedContextForOneRequest() {
-        ChatClient client = mock(ChatClient.class);
-        ChatClient.ChatClientRequestSpec request = mock(ChatClient.ChatClientRequestSpec.class,
-                org.mockito.Answers.RETURNS_SELF);
-        ChatClient.CallResponseSpec call = mock(ChatClient.CallResponseSpec.class);
+        var model = mock(org.springframework.ai.chat.model.ChatModel.class);
+        var client = ChatClient.builder(model).build();
         ToolCallback customer = tool("crm.customer.query");
         ToolCallback order = tool("oms.order.query");
-        AtomicReference<ToolCallback[]> selected = new AtomicReference<>();
-
-        when(client.prompt()).thenReturn(request);
-        when(request.toolCallbacks(any(ToolCallback[].class))).thenAnswer(invocation -> {
-            selected.set((ToolCallback[]) invocation.getRawArguments()[0]);
-            return request;
+        AtomicReference<List<ToolCallback>> selected = new AtomicReference<>();
+        when(model.call(any(org.springframework.ai.chat.prompt.Prompt.class))).thenAnswer(invocation -> {
+            org.springframework.ai.chat.prompt.Prompt prompt = invocation.getArgument(0);
+            selected.set(((org.springframework.ai.model.tool.ToolCallingChatOptions) prompt.getOptions())
+                .getToolCallbacks());
+            return new org.springframework.ai.chat.model.ChatResponse(
+                    List.of(new org.springframework.ai.chat.model.Generation(
+                            new org.springframework.ai.chat.messages.AssistantMessage("模型摘要"))));
         });
-        when(request.call()).thenReturn(call);
-        when(call.content()).thenReturn("模型摘要");
 
         AgentToolResolver resolver = toolRequest -> {
             assertThat(toolRequest.message()).isEqualTo("查询客户 C1001");
             assertThat(toolRequest.context()).containsEntry("tenant", "tenant-a");
             return List.of(customer);
         };
-        var properties = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "测试",
-                Duration.ZERO);
+        var properties = new AgentProperties(2000, 32000, "测试", Duration.ofMinutes(3), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(resolver, new ObjectMapper(), properties, ObservationRegistry.NOOP);
-        var agent = new AgentChatService(client, executor, properties, new EvidencePolicy());
+        var agent = new AgentChatServiceFactory(executor, properties).create(AgentDefinition.builder("test", client)
+            .toolResolver(resolver)
+            .evidencePolicy(new EvidencePolicy())
+            .build());
 
-        var result = agent.answer("查询客户 C1001", Map.of("tenant", "tenant-a"));
+        var result = agent.answer(AgentRequest.builder("查询客户 C1001").toolContext(Map.of("tenant", "tenant-a")).build());
 
         assertThat(result.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.NO_SOURCE);
         assertThat(selected.get()).hasSize(1);
-        assertThat(selected.get()[0].getToolDefinition().name()).isEqualTo("crm.customer.query");
+        assertThat(selected.get().getFirst().getToolDefinition().name()).isEqualTo("crm.customer.query");
         assertThat(order.getToolDefinition().name()).isEqualTo("oms.order.query");
     }
 
     @Test
     void duplicateToolNamesFailClosedBeforeCallingTheModel() {
-        ChatClient client = mock(ChatClient.class);
+        var model = mock(org.springframework.ai.chat.model.ChatModel.class);
+        var client = ChatClient.builder(model).build();
         ToolCallback customer = tool("crm.customer.query");
-        var properties = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "测试",
-                Duration.ZERO);
+        var properties = new AgentProperties(2000, 32000, "测试", Duration.ofMinutes(3), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(request -> List.of(customer, customer), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        var agent = new AgentChatService(client, executor, properties, new EvidencePolicy());
+        var agent = new AgentChatServiceFactory(executor, properties).create(AgentDefinition.builder("test", client)
+            .toolResolver(request -> List.of(customer, customer))
+            .evidencePolicy(new EvidencePolicy())
+            .build());
 
-        assertThatThrownBy(() -> agent.answer("查询", Map.of())).isInstanceOf(AgentExecutionException.class)
+        assertThatThrownBy(() -> agent.answer(AgentRequest.builder("查询").build()))
+            .isInstanceOf(AgentExecutionException.class)
             .hasCauseInstanceOf(IllegalArgumentException.class);
+        org.mockito.Mockito.verify(model, org.mockito.Mockito.never())
+            .call(any(org.springframework.ai.chat.prompt.Prompt.class));
     }
 
     private static ToolCallback tool(String name) {

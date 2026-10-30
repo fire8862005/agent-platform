@@ -1,5 +1,7 @@
 # Runtime 上下文与执行事件
 
+首次接入见 [API 快速上手](api-quickstart.md)，包含入口对照、定义 builder、注册方式及可运行示例。
+
 平台已提供原生请求托管、Agent 注册与路由、独立执行上下文、受限子 Agent 委派和有界续传。Lingclaw 使用这些能力运行主对话与子 Agent；会话存储、完成度判断、工具授权和 SSE 协议留在应用侧。
 
 框架的通用定位、依赖方向和 SPI 清单见 [扩展边界](extension-contracts.md)。业务接入不能使框架依赖其实体、错误标签或协议。
@@ -24,19 +26,25 @@
 `ExecutionMetadata` 是业务入口传入的值对象，字段为 `agentId / conversationId / subjectId / tenantId / workDir`。未使用的字段可以为空；直接使用通用执行器时也不要求 Agent ID。`ExecutionContext` 由平台在每次调用或实际订阅时创建，包含新生成的 `executionId` 和该元数据。
 
 ```java
-var metadata = new ExecutionMetadata(agentId, conversationId, subjectId, tenantId, workDir);
-var stream = runtime.answerStream(metadata, message, toolContext,
-        prompt -> prompt.advisors(advisor -> advisor.param("conversationId", conversationId)),
-        () -> new BusinessTaskLifecycle(taskId));
+var request = AgentRequest.builder(message)
+    .agentId(agentId)
+    .conversationId(conversationId)
+    .memoryConversationId(memoryId)
+    .subjectId(subjectId).tenantId(tenantId).workDir(workDir)
+    .toolContext(toolContext)
+    .build();
+var stream = runtime.answerStream(request, () -> new BusinessTaskLifecycle(taskId));
 ```
 
-示例中的 `BusinessTaskLifecycle` 由业务实现；会话记忆 Advisor 需要业务显式安装在 Client 中。平台不会根据 `conversationId` 自动加载历史，也不会根据 `workDir` 访问或切换目录。这些字段只是关联信息，不是权限凭据，不能直接采信 HTTP 客户端或模型传入的身份。
+BusinessTaskLifecycle 由业务实现。conversationId 与 metadata 只设置执行关联，memoryConversationId 独立设置原生记忆参数；两者互不清除，设置顺序不影响另一类参数。Client 仍须安装记忆 Advisor，并按其契约显式提供记忆 ID。平台不自动加载历史或根据 workDir 访问目录；关联信息不是权限凭据。
 
-Runtime 的同步和流式入口均在方法调用时完成文本输入校验，非法输入在进入注册表或 SSE 适配前抛出 `AgentRequestValidationException`。同步入口随后立即查询注册表；流式入口在每次订阅时通过 `boundedElastic` 查询，同一 Flux 重复订阅会读取当前定义并创建新的执行 ID。一次已开始的执行保持自己的定义，不受后续替换影响。未订阅不会查询定义或产生执行事件。注册表默认是空的，自动装配不会把默认 Client 隐式登记为 Agent。
+定义 Bean 自动汇总进默认 InMemoryAgentRegistry，重复 ID 启动失败；自定义注册表时退让。没有定义且有唯一或 @Primary Client 时生成 default 定义。有唯一或 @Primary 定义时提供绑定 Service，多个定义可用 Runtime 路由。配置的唯一来源为 AgentDefinition，factory 只提供 create(definition)。
 
-流式注册表查询独立使用 `agent.stream-idle-timeout` 限制等待，包含排队等待执行的时间；超时发出 `TimeoutException` 并尝试中断查询，取消订阅也会取消查询。即使数据库调用不能中断、后来才返回定义，也不启动模型执行。查询发生在执行器启动前，因此查询失败、超时或取消均没有执行 ID 和执行事件；业务入口按自己的协议处理这些错误。查询时限与随后执行器的空闲/总时长限制分别计时，`agent.stream-max-duration` 不包含注册表查询；同步注册表查询的数据库超时仍由业务适配器配置。业务身份等信息显式提供，不能依赖查询线程继承入口的 ThreadLocal。
+同步和流式入口都在方法调用时完成消息及 ID 校验，非法输入在 SSE 适配前抛 AgentRequestValidationException。同步立即解析定义，流式每次订阅重新解析；查询均在 boundedElastic，并独立受 registry-lookup-timeout 限制。每次订阅读取当前定义、创建本次工具上下文及新执行 ID，一次已开始的执行不受后续定义替换影响。未订阅不查询、不启动生命周期或事件。
 
-原有 `answer(agentId, message, context)` 入口继续可用，并自动携带 Agent ID。原有 `AgentChatService` 与通用执行器 API 继续可用，未显式提供元数据时为空。
+注册表通过 find(id, request) 接收本次问题及上下文快照。toolContextFactory 在一次调用/订阅内只求值一次，注册表、resolver 和工具共享该值。查询超时/取消会尝试中断，晚返回不会再启动模型；执行前失败没有 executionId 或 Started。查询时钟与后续模型执行分别计时，execution-timeout 不含注册表查询。数据库和资源调用仍需原生超时，身份不能依赖 ThreadLocal。
+
+旧聊天长参数与 Runtime execute/executeStream 已移除；两类聊天入口都接收 AgentRequest，任意自建操作使用 AgentRequestExecutor.call/stream。
 
 文本入口通过以下路径传递同一个 `AgentRequestContext`：
 
@@ -71,17 +79,17 @@ Runtime 的同步和流式入口均在方法调用时完成文本输入校验，
 
 ## 原生请求托管与子 Agent
 
-`AgentRuntime.chatStream/chat` 查询注册表后由平台创建请求，调用业务 configure 配置 Prompt、记忆及资源，再执行 resolver。`AgentRegistry.find(id, request)` 默认委托静态查询，数据库适配器可以按可信请求快照选择模型变体。业务不自行调用 `.call()` 或 `.stream()`。
+Runtime 的 answer/answerStream/chatResponse/chatResponseStream 查询注册表后由平台创建请求，调用业务 configure 配置 Prompt、记忆及资源，再执行 resolver。`AgentRegistry.find(id, request)` 默认委托静态查询，数据库适配器可以按可信请求快照选择模型变体。业务不自行调用 `.call()` 或 `.stream()`。
 
 托管同步/流式入口及 `context.callAgent` 支持原有 `AgentExecutionLifecycle<ChatClientResponse>` 工厂。业务资源在 `onStart` 申请，在 `onResult` 读取原生响应并保存业务结果，在 `close` 释放；钩子失败进入该执行的失败路径。子执行授权、预算或定义查询拒绝时不启动业务生命周期。取消清理可异步完成，钩子的阻塞式存储调用需自行限时，完整契约见 [extension-contracts.md](extension-contracts.md)。
 
 `ManagedToolsAdvisor` 在工具循环前替换 ToolCallingChatOptions 的 callbacks 并清空 toolNames，防止默认工具或配置回调追加的工具绕过选择器；复制原 options 类型，不丢失供应商参数。业务的工具安全管理器继续在实际副作用前做最终授权。原生响应完整保留，不应用文本 Answer 的证据裁剪或生成业务协议。
 
-选中的 `AgentDelegationTool` 显式声明可委派目标。工具通过当前 `AgentRequestContext.callAgent` 发起子执行，未选目标、超出深度或调用预算均在子模型执行前拒绝。平台生成 `rootExecutionId / parentExecutionId / depth`，子执行只继承身份关联、根 deadline 和共享预算，工具、记忆和额外上下文由子定义及显式参数提供。子回答作为委派结果返回，不计入父工具事实证据。
+选中的 `AgentDelegationTool` 显式声明可委派目标。工具通过当前 `AgentRequestContext.callAgent` 发起子执行，未选目标、超出深度或调用预算均在子模型执行前拒绝。平台生成 `rootExecutionId / parentExecutionId / depth`，子执行继承父身份和会话关联、根 deadline 和共享预算，不继承父记忆参数、工具或额外上下文；子请求可显式指定自己的记忆参数与 toolContext。子回答作为委派结果返回，不计入父工具事实证据。
 
-`AgentExecutionLimits` Bean 可覆盖默认的 256 次工具调用、32 次子调用、4 层深度；一次委派也占用一次工具预算。取消根订阅会结束执行上下文并取消阻塞子调用，取消不保证不可中断远程操作的副作用回滚。原生同步托管使用 `sync` 事件模式，`call-timeout` 非零时限制调用；为零时使用 `stream-max-duration` 作为托管执行上限。子调用还受到父剩余期限限制，不能重置根期限。原有泛用 `execute/executeStream` 仍是业务自建请求的兼容入口。
+`AgentExecutionLimits` Bean 可覆盖默认的 256 次工具调用、32 次子调用、4 层深度；一次委派也占用一次工具预算。取消根订阅会结束执行上下文并取消阻塞子调用，取消不保证不可中断远程操作的副作用回滚。所有同步 Agent 入口在 boundedElastic 执行，使用 `sync` 事件模式，与流式和 executor.call 统一受 `execution-timeout` 限制。子调用还受到父剩余期限限制，不能重置根期限。业务自建请求使用 `AgentRequestExecutor.call/stream`。
 
-原生 `chat` 的注册表查询也在 boundedElastic 独立限时（stream-idle-timeout）；子查询进一步受父剩余期限及取消约束。此处区别于旧文本同步入口的查询行为。
+所有 Runtime 注册表查询均在 boundedElastic 独立限时（registry-lookup-timeout）；子查询进一步受父剩余期限及取消约束。
 
 ## 有界续传与 Lingclaw 适配
 

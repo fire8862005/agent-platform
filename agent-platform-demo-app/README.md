@@ -2,6 +2,8 @@
 
 demo 是业务应用，示例控制器、业务协议定制、工具分组、审核策略和会话管理在此模块中。框架核心提供执行增强，业务直接使用 Spring AI 原生 API；可选 `agent-platform-web` 提供默认 SSE 交付、心跳、错误转换与订阅生命周期处理。
 
+首次接入见 [API 快速上手及推荐顺序](../docs/api-quickstart.md#5-运行示例与推荐顺序)。启用 `runtime-examples,strict-evidence` 可运行三个 Agent：`customer` 仅使用本地工具并显式绑定严格策略，`assistant` 无工具且使用通用策略，`coordinator` 只能委派 `customer`；不需要远程样例服务或数据库。
+
 ## 启动与请求
 
 在仓库根目录使用 JDK 21+：
@@ -35,6 +37,10 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profil
 | --- | --- | --- |
 | 缺失时默认装配 | 平台默认空工具；demo 自己声明 resolver 绑定两个样例 provider | 无证据正文放行；自动配置测试验证无模型时也能装配 executor |
 | 同步文本便捷组合 | `POST /api/agent` | Answer 含 evidenceStatus、executionId 和统一 evidence 来源记录 |
+| Runtime 按 ID 路由 | `runtime-examples` + `POST /api/examples/runtime/{agentId}`、`/{agentId}/stream` | customer/assistant 的工具与文本策略独立，流式复用默认 SSE |
+| Runtime 原生托管 | `runtime-examples` + `POST /api/examples/runtime/{agentId}/native`、`/{agentId}/native/stream` | 保留 ChatResponse；仍托管工具，不应用文本 EvidencePolicy，原生流不生成 start/complete |
+| Runtime 子 Agent 委派 | `runtime-examples` + `POST /api/examples/runtime/coordinator`；CustomerAgentDelegationTool | 固定委派 customer，再由子 Agent 查询本地工具；子模型摘要不视为父执行的事实证据，父回答仍为 NO_SOURCE |
+| 业务生命周期 | `runtime-examples` + `POST /api/examples/runtime/{agentId}/lifecycle`、`/{agentId}/lifecycle/stream`；DemoAnswerLifecycle | 每次执行独立实例，demo.task.* 展示启动、结果、成功、失败、取消与清理；customer/unknown 演示失败 |
 | 原生 RAG Advisor 与统一来源 | `POST /api/examples/rag`、`/api/examples/rag/stream` | 提问“如何退货”；本地语料经过原生 DocumentRetriever 与增强器，返回 RETRIEVAL_SOURCE_AVAILABLE |
 | 文本流、最终策略与交付错误 | `POST /api/agent/stream` | start/delta/complete/error，失败不发送 complete；心跳位于执行器之外 |
 | 自定义 SSE 协议 | `POST /api/examples/text/custom-stream`；DemoSseEventMapper | ready/content/finished/problem，业务 DTO 使用 requestId/value；复用同一心跳和取消处理 |
@@ -50,34 +56,36 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profil
 | 无模型的原生工具执行 | `GET /api/tools/local-customer/C1001`、`/remote-customer/C1001` | executionId、value、evidence；本地 unknown 或远程 missing 返回 500 和失败证据 |
 | 请求级 system/options/history/Advisor | `POST /api/examples/text/configured`；NativeAgentService | 原生 RequestSpec 配置；模型请求使用 0.1 温度、256 token 上限及显式历史 |
 | Client 默认配置及业务覆盖 | `custom-client`；DemoClientConfiguration | Builder defaultSystem/defaultOptions；请求级配置仍按原生语义覆盖 |
-| 原生会话记忆 | `/api/examples/text/configured` | 相同 conversationId 读取历史，不同 ID 隔离；仅此入口安装记忆 Advisor |
+| 原生会话记忆 | `/api/examples/text/configured` | 显式提供 conversationId 和 memoryConversationId；更换关联 ID 仍可共享记忆，更换记忆 ID 则隔离；仅此入口安装记忆 Advisor |
 | 默认回答策略 | 默认 profile + `/api/agent` | 无成功工具或检索来源仍返回正文，标记 NO_SOURCE |
 | 严格证据策略 | `strict-evidence` + `/api/agent` 或 `/stream` | 无成功证据时 BLOCKED，流式不发送无证据正文 |
 | 自定义结果与流式策略 | `review-policy` + 文本入口 | 示例统一拦截最终回答且不发送 delta，展示 evaluate/allowStream 组合 |
 | 业务主动标记 blocked | `GET /api/examples/governance/blocked` | 返回业务自定义 value；agent.execution outcome=blocked |
 | 失败快照与 HTTP 错误处理 | `GET /api/examples/governance/failure` | 工具先成功，后续执行失败；500 ProblemDetail 含相同 ID 和成功证据 |
-| 同步可选总超时 | `short-timeouts` + `GET /api/examples/governance/delay` | 约 200ms 超时；默认未启用则约 5 秒完成 |
+| 同步执行总期限 | `short-timeouts` + `GET /api/examples/governance/delay` | 约 1.5 秒超时；默认 3m 期限下约 5 秒完成 |
 | 流式空闲超时 | `short-timeouts` + `GET /api/examples/governance/idle` | 首个 tick 后约 500ms 输出 error，outcome=timed_out |
 | 流式总时长 | `short-timeouts` + `GET /api/examples/governance/ticks` | 每 100ms 输出，约 1.5 秒超时，持续信号不刷新总期限 |
+| Runtime 定义查询独立超时 | AgentTimeoutPolicyTest | 本地替身验证同步/流式查询受 registry-lookup-timeout 限制，查询失败不启动模型，不受流空闲期限干扰 |
 | 订阅取消 | `/api/examples/governance/ticks` 或文本 SSE | 提前断开连接，观察 outcome=cancelled，不生成成功结果 |
 | 文本输入及输出长度 | `short-limits` + 文本入口 | 输入超过 20 为 400；模型输出超过 40 code unit 则执行失败，原生响应入口不受此限制 |
 | 原生工具异常传播 / 恢复 | 默认 / `tool-recovery` + 原生工具入口 | 默认 true 终止；false 时 Spring AI 可继续生成，工具失败与整体状态独立 |
 | 生命周期、工具选择和工具调用日志 | 所有增强入口 | executionId 串联；toolCallId 区分每次工具调用，不记录业务正文 |
 | 原生观测与框架指标 | `/actuator/metrics` | agent.execution、gen_ai.client.operation、spring.ai.tool；工具与模型指标取决于实际调用 |
 
-Spring AI 原生多模态、特定模型 options、手动工具循环等仍直接在执行函数中编写；框架不维护逐项适配 API。这里的完整覆盖指框架公开的增强能力，不是复制 Spring AI 的全部产品示例。
+Spring AI 原生多模态、特定模型 options、手动工具循环等仍直接在执行函数中编写；框架不维护逐项适配 API。常用接入路径提供 HTTP 示例；独立查询超时、预算耗尽、重复订阅等边界通过自动化测试演示。
 
 ## 可选 profile
 
 | profile | 配置 |
 | --- | --- |
 | 无 | 框架默认 Client 和回答策略；demo resolver 显式绑定两个样例 provider，并配置业务模型和工具异常传播 |
+| `runtime-examples` | 显式注册 customer/assistant/coordinator，开放文本、SSE、原生同步/流、生命周期与子 Agent 委派示例 |
 | `strict-evidence` | StrictEvidencePolicy 与工具事实查询 system prompt |
 | `review-policy` | 业务自定义最终审核及流式过滤示例 |
 | `grouped-tools` | 按 toolGroup 选择 local/remote 组 |
 | `custom-routing` | 业务关键词分类器组合工具组 |
 | `custom-client` | 声明业务 ChatClient Bean，默认 Client 自动退让 |
-| `short-timeouts` | 同步 200ms、流式空闲 500ms、流式总时长 1500ms |
+| `short-timeouts` | 同步/流式总期限 1500ms、流式空闲 500ms、定义查询 1s |
 | `short-limits` | 文本输入 20、输出 40 code unit |
 | `tool-recovery` | Spring AI throw-exception-on-error=false |
 
@@ -99,11 +107,12 @@ toolGroup 仅用于场景选择，不是身份、租户或授权。平台 contex
 {
   "message": "继续解释",
   "conversationId": "demo-a",
+  "memoryConversationId": "memory-a",
   "history": [{"user": "我关注交付", "assistant": "已了解"}]
 }
 ```
 
-记忆仅保存在进程内。示例未接认证，conversationId 的归属和可信历史由实际业务实现；普通文本/原生入口不会自动共享记忆，避免默认会话串线。
+记忆仅保存在进程内。此入口要求两个 ID 显式提供；conversationId 只关联执行，memoryConversationId 决定记忆分区，可根据业务需要使用同一值。示例未接认证，ID 的归属和可信历史由实际业务实现；普通文本/原生入口不会自动共享记忆，避免默认会话串线。
 
 同步执行失败统一为 HTTP 500，ProblemDetail 带 executionId 和已有 evidence。参数校验为 HTTP 400。默认文本和治理 SSE 将异常转换为 `error` 事件，自定义文本 SSE 使用业务协议的 `problem` 事件；两者都不会在失败后追加成功完成事件。原生响应流保留原生 onError，HTTP 头已发送后可能以连接结束交付，不承诺附加 JSON 错误事件。协议和生命周期说明统一见 [SSE 模块文档](../agent-platform-web/README.md)。
 
@@ -113,7 +122,7 @@ toolGroup 仅用于场景选择，不是身份、租户或授权。平台 contex
 
 `agent.sse.heartbeat-interval` 默认 `2s`，设为 `0s` 禁用。每次订阅只订阅一次上游，完成、失败和客户端取消均停止心跳，慢消费者可丢弃多余心跳。心跳不会刷新执行器的空闲超时，也不会改变其 failed/timed_out/cancelled 终态。配置和原理见 [SSE 模块文档](../agent-platform-web/README.md)。
 
-工具选择日志表示 resolver 的选择集合，不保证覆盖 Client/Advisor 后续合并的工具。只有经过本次 wrap/selectTools 的工具才产生平台证据及日志。toolCallId 仅属于日志，不写入业务 ToolContext，也不等于模型工具调用 ID。
+AgentRequest 聊天入口由 ManagedToolsAdvisor 将最终工具限制为 resolver 选中集合；通用 executor 示例只为本次 wrap/selectTools 的工具记录平台证据及日志。toolCallId 仅属于日志，不写入业务 ToolContext，也不等于模型工具调用 ID。
 
 超时/取消会终止本次治理边界，但不保证回滚或停止下游操作；晚完成的工具仍可能写出 end 日志。每次订阅有独立执行 ID。模型、工具结果和证据未自动持久化，外部日志存储和分布式追踪由部署设施接入。
 
@@ -123,6 +132,6 @@ toolGroup 仅用于场景选择，不是身份、租户或授权。平台 contex
 mvn verify
 ```
 
-AgentFlowTest 用本地 Ollama 协议替身验证原生响应、entity、stream、两种工具包装、工具循环、会话记忆、默认和自定义 SSE；DemoProfilesTest 验证默认装配、分组、分类器、Client 和策略；DemoGovernanceTest 验证实际 HTTP 错误、超时和断连取消；DemoRecoveryAndLimitsTest 验证工具失败后原生恢复、文本长度限制以及原生入口不受文本长度影响。Web 模块以虚拟时间验证心跳清理、取消、背压、映射失败和单次订阅。其他核心测试覆盖证据、重复订阅、并发工具日志配对和原生观测传播，无需真实模型在线。
+AgentFlowTest 用本地 Ollama 协议替身验证原生响应、entity、stream、两种工具包装、工具循环、独立记忆 ID、默认和自定义 SSE，以及 Runtime 原生流、父子完整工具循环、同步/流式生命周期与失败清理；DemoProfilesTest 验证默认装配、分组、分类器、Client 和策略；DemoGovernanceTest 验证实际 HTTP 错误、超时和断连取消；DemoRecoveryAndLimitsTest 验证工具失败后原生恢复、文本长度限制以及原生入口不受文本长度影响。Web 模块以虚拟时间验证心跳清理、取消、背压、映射失败和单次订阅。其他核心测试覆盖证据、重复订阅、并发工具日志配对和原生观测传播，无需真实模型在线。
 
-AgentBindingTest 使用 factory 创建两个独立 Agent，验证 Client 的 system/options、工具、ToolContext、证据与策略隔离，并覆盖无工具 Agent。AgentLifecycleTest 验证无需数据库或记忆的结构化结果、原生空流、每次订阅独立实例、部分启动失败清理、结果提交失败、二次异常保留、取消与超时。应用生命周期是可选扩展，具体接口和失败边界见 [Spring AI 模块文档](../agent-platform-spring-ai/README.md#可选的请求级生命周期)。当前 `mvn verify` 共 124 项通过（demo 109 项、web 15 项），包含格式校验。
+AgentBindingTest 使用 factory 创建两个独立 Agent，验证 Client 的 system/options、工具、ToolContext、证据与策略隔离，并覆盖无工具 Agent。AgentLifecycleTest 验证无需数据库或记忆的结构化结果、原生空流、每次订阅独立实例、部分启动失败清理、结果提交失败、二次异常保留、取消与超时。应用生命周期是可选扩展，具体接口和失败边界见 [Spring AI 模块文档](../agent-platform-spring-ai/README.md#可选的请求级生命周期)。本次 API 收敛的验证结果见仓库 docs/session 下的最新记录。

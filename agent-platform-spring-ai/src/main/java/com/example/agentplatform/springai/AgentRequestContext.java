@@ -17,9 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClientResponse;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
@@ -119,14 +117,17 @@ public final class AgentRequestContext {
     }
 
     /** 子调用只接收显式上下文，继承执行关联与总期限，不继承主会话记忆和工具集。 */
-    public ChatClientResponse callAgent(String agentId, String message, Map<String, Object> context,
-            Consumer<ChatClient.ChatClientRequestSpec> configure) {
-        return callAgent(agentId, message, context, configure, null);
+    public ChatClientResponse callAgent(AgentRequest request) {
+        return callAgent(request, null);
     }
 
-    public ChatClientResponse callAgent(String agentId, String message, Map<String, Object> context,
-            Consumer<ChatClient.ChatClientRequestSpec> configure,
+    public ChatClientResponse callAgent(AgentRequest request,
             Supplier<? extends AgentExecutionLifecycle<ChatClientResponse>> lifecycle) {
+        Objects.requireNonNull(request, "request");
+        String agentId = request.metadata().agentId();
+        if (agentId == null || agentId.isBlank()) {
+            throw new AgentRequestValidationException("子 Agent 请求必须指定 agentId");
+        }
         ensureActive();
         if (!delegationTargets.contains(agentId))
             throw new IllegalArgumentException("delegation target not selected: " + agentId);
@@ -136,7 +137,7 @@ public final class AgentRequestContext {
             throw new IllegalStateException("shared child budget exhausted");
         if (childInvoker == null)
             throw new IllegalStateException("runtime delegation unavailable");
-        return childInvoker.call(this, agentId, new AgentToolRequest(message, context), configure, lifecycle);
+        return childInvoker.call(this, request, lifecycle);
     }
 
     AgentRequestContext(String executionId, AgentToolResolver resolver, ObjectMapper json) {

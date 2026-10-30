@@ -1,5 +1,6 @@
 package com.example.agentplatform.demo;
 
+import com.example.agentplatform.springai.AgentRequest;
 import com.example.agentplatform.core.AgentExecutionEvent;
 import com.example.agentplatform.core.ExecutionEventSink;
 import com.example.agentplatform.springai.AgentChatService;
@@ -71,19 +72,47 @@ class AgentAutoConfigurationTest {
     }
 
     @Test
-    void runtimeAndEventSinkAreWiredWithoutRegisteringTheDefaultClientAsAnAgent() {
+    void runtimeAndDefaultServiceUseTheSameRegisteredDefaultDefinition() {
         var events = new java.util.concurrent.CopyOnWriteArrayList<AgentExecutionEvent>();
         context.withBean(ExecutionEventSink.class, () -> events::add).run(application -> {
             assertThat(application).hasSingleBean(AgentRuntime.class).hasSingleBean(AgentRegistry.class);
             var registry = application.getBean(InMemoryAgentRegistry.class);
-            assertThat(registry.find("assistant")).isEmpty();
+            assertThat(registry.find("default")).contains(application.getBean(AgentDefinition.class));
             when(application.getBean(ChatModel.class).call(any(Prompt.class))).thenReturn(response());
-            registry.register(new AgentDefinition("assistant", application.getBean(ChatClient.class),
-                    ignored -> List.of(), new EvidencePolicy()));
-            application.getBean(AgentRuntime.class).answer("assistant", "question", Map.of());
+            application.getBean(AgentRuntime.class).answer(AgentRequest.builder("question").agentId("default").build());
             assertThat(events).hasSize(2)
-                .allSatisfy(event -> assertThat(event.context().metadata().agentId()).isEqualTo("assistant"));
+                .allSatisfy(event -> assertThat(event.context().metadata().agentId()).isEqualTo("default"));
         });
+    }
+
+    @Test
+    void definitionBeansAreRegisteredWithoutAnExtraRegistryConfiguration() {
+        var client = ChatClient.builder(mock(ChatModel.class)).build();
+        var first = AgentDefinition.builder("first", client).build();
+        var second = AgentDefinition.builder("second", client).build();
+        context.withBean("firstDefinition", AgentDefinition.class, () -> first)
+            .withBean("secondDefinition", AgentDefinition.class, () -> second)
+            .run(application -> {
+                assertThat(application).hasNotFailed()
+                    .hasSingleBean(AgentRuntime.class)
+                    .doesNotHaveBean(AgentChatService.class);
+                var registry = application.getBean(AgentRegistry.class);
+                assertThat(registry.find("first")).contains(first);
+                assertThat(registry.find("second")).contains(second);
+                assertThat(registry.find("default")).isEmpty();
+            });
+    }
+
+    @Test
+    void duplicateDefinitionIdsFailAtStartup() {
+        var client = ChatClient.builder(mock(ChatModel.class)).build();
+        context
+            .withBean("firstDefinition", AgentDefinition.class, () -> AgentDefinition.builder("same", client).build())
+            .withBean("secondDefinition", AgentDefinition.class, () -> AgentDefinition.builder("same", client).build())
+            .run(application -> {
+                assertThat(application).hasFailed();
+                assertThat(application.getStartupFailure()).hasRootCauseMessage("agent already registered: same");
+            });
     }
 
     @Test
@@ -97,7 +126,7 @@ class AgentAutoConfigurationTest {
 
     @Test
     void customExecutorTimeoutsApplyToDefaultAndFactoryAgents() {
-        var settings = new AgentProperties(2000, Duration.ofMillis(50), Duration.ofSeconds(2), 32000, "",
+        var settings = new AgentProperties(2000, 32000, "", Duration.ofMillis(50), Duration.ofMillis(50),
                 Duration.ofMillis(50));
         var executor = new AgentRequestExecutor(request -> List.of(), new ObjectMapper(), settings,
                 ObservationRegistry.NOOP);
@@ -110,12 +139,14 @@ class AgentAutoConfigurationTest {
             });
             when(model.stream(any(Prompt.class))).thenReturn(Flux.never());
             var explicit = application.getBean(AgentChatServiceFactory.class)
-                .create(application.getBean(ChatClient.class));
+                .create(application.getBean(AgentDefinition.class));
             for (var agent : List.of(application.getBean(AgentChatService.class), explicit)) {
-                assertThatThrownBy(() -> agent.answer("查询", Map.of())).isInstanceOf(AgentExecutionException.class)
-                    .hasRootCauseInstanceOf(java.util.concurrent.TimeoutException.class);
-                assertThatThrownBy(() -> agent.answerStream("查询", Map.of()).collectList().block(Duration.ofSeconds(2)))
+                assertThatThrownBy(() -> agent.answer(AgentRequest.builder("查询").build()))
                     .isInstanceOf(AgentExecutionException.class)
+                    .hasRootCauseInstanceOf(java.util.concurrent.TimeoutException.class);
+                assertThatThrownBy(() -> agent.answerStream(AgentRequest.builder("查询").build())
+                    .collectList()
+                    .block(Duration.ofSeconds(2))).isInstanceOf(AgentExecutionException.class)
                     .hasRootCauseInstanceOf(java.util.concurrent.TimeoutException.class);
             }
         });
@@ -123,8 +154,8 @@ class AgentAutoConfigurationTest {
 
     @Test
     void suppliedExecutorCanAssembleTheFactoryWithoutAnObjectMapperBean() {
-        var settings = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "",
-                Duration.ZERO);
+        var settings = new AgentProperties(2000, 32000, "", Duration.ofMinutes(3), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(request -> List.of(), new ObjectMapper(), settings,
                 ObservationRegistry.NOOP);
         new ApplicationContextRunner().withConfiguration(AutoConfigurations.of(AgentAutoConfiguration.class))
@@ -174,7 +205,7 @@ class AgentAutoConfigurationTest {
                 .hasSingleBean(ToolExecutionExceptionProcessor.class);
             ChatModel model = application.getBean(ChatModel.class);
             when(model.call(any(Prompt.class))).thenReturn(response());
-            application.getBean(AgentChatService.class).answer("查询", Map.of());
+            application.getBean(AgentChatService.class).answer(AgentRequest.builder("查询").build());
             var prompt = ArgumentCaptor.forClass(Prompt.class);
             verify(model).call(prompt.capture());
             assertThat(prompt.getValue().getSystemMessage().getText()).isEqualTo("platform-default");
@@ -191,8 +222,9 @@ class AgentAutoConfigurationTest {
                 when(model.call(any(Prompt.class))).thenReturn(response());
                 when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response()));
                 AgentChatService agent = application.getBean(AgentChatService.class);
-                assertThat(agent.answer("查询", Map.of()).evidenceStatus().name()).isEqualTo("NO_SOURCE");
-                var chunks = agent.answerStream("查询", Map.of()).collectList().block();
+                assertThat(agent.answer(AgentRequest.builder("查询").build()).evidenceStatus().name())
+                    .isEqualTo("NO_SOURCE");
+                var chunks = agent.answerStream(AgentRequest.builder("查询").build()).collectList().block();
                 assertThat(chunks).hasSize(3);
                 assertThat(chunks.getFirst()).isInstanceOf(AgentStreamEvent.Start.class);
                 assertThat(chunks.get(1)).isInstanceOfSatisfying(AgentStreamEvent.Delta.class,
@@ -238,8 +270,8 @@ class AgentAutoConfigurationTest {
             when(model.call(any(Prompt.class))).thenReturn(response());
             when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response()));
             var agent = application.getBean(AgentChatService.class);
-            var sync = agent.answer("查询", Map.of());
-            var stream = agent.answerStream("查询", Map.of())
+            var sync = agent.answer(AgentRequest.builder("查询").build());
+            var stream = agent.answerStream(AgentRequest.builder("查询").build())
                 .ofType(AgentStreamEvent.Complete.class)
                 .blockLast()
                 .result();
@@ -281,7 +313,7 @@ class AgentAutoConfigurationTest {
         context.run(application -> {
             ChatModel model = application.getBean(ChatModel.class);
             when(model.call(any(Prompt.class))).thenReturn(response());
-            application.getBean(AgentChatService.class).answer("问候", Map.of());
+            application.getBean(AgentChatService.class).answer(AgentRequest.builder("问候").build());
             var prompt = ArgumentCaptor.forClass(Prompt.class);
             verify(model).call(prompt.capture());
             assertThat(prompt.getValue().getSystemMessage().getText()).isEmpty();

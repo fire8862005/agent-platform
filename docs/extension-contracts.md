@@ -30,7 +30,7 @@ agent-platform 提供可复用的 Agent 执行机制。接入项目用于验证�
 
 ## 托管执行生命周期
 
-`AgentRuntime.chat/chatStream`、`AgentChatService.chat/chatStream` 和 `AgentRequestContext.callAgent` 均可接收 `Supplier<AgentExecutionLifecycle<ChatClientResponse>>`。这些入口复用执行器已有的生命周期机制；未传入时保持原有行为。
+聊天入口统一接收 AgentRequest。文本 answer/answerStream 的第二参为 `Supplier<AgentExecutionLifecycle<Answer>>`；`AgentRuntime.chatResponse/chatResponseStream`、`AgentChatService.chatResponse/chatResponseStream` 和 `AgentRequestContext.callAgent` 的第二参为 `Supplier<AgentExecutionLifecycle<ChatClientResponse>>`。这些入口复用执行器已有的生命周期机制；未传入时保持原有行为。
 
 工厂只创建对象，资源申请放在 `onStart`。执行通过注册表查询、子调用授权和预算检查后才启动钩子；启动失败仍调用 `onError` 和 `close`。同步调用在 `onResult`、`onComplete` 及清理成功后交付响应，任一阶段失败会使执行失败。流式 `onResult` 处理每个原生响应片段，已交付片段不会因后续失败撤回，`onComplete` 可用于最终提交。
 

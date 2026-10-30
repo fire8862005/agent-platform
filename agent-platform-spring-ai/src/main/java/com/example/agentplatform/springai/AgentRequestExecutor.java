@@ -83,22 +83,17 @@ public final class AgentRequestExecutor {
                 events);
         var context = new AgentRequestContext(execution.context(), toolResolver, json, execution.events(),
                 toolResultPolicy);
+        context.govern(null, properties.executionTimeout(), limits);
         var scope = lifecycle == null ? null : new AgentLifecycleScope<T>(lifecycle);
         try {
             if (scope != null) {
                 scope.start(context);
             }
-            T result;
-            if (properties.callTimeout().isZero()) {
-                result = invoke(operation, context, execution.observation());
-            }
-            else {
-                // 启用同步截止时间时隔离阻塞调用；取消/中断不代表下游操作已回滚。
-                result = Mono.fromCallable(() -> invoke(operation, context, execution.observation()))
-                    .subscribeOn(Schedulers.boundedElastic())
-                    .timeout(properties.callTimeout())
-                    .block();
-            }
+            // 同步与流式使用同一执行期限；取消/中断不代表下游操作已回滚。
+            T result = Mono.fromCallable(() -> invoke(operation, context, execution.observation()))
+                .subscribeOn(Schedulers.boundedElastic())
+                .timeout(properties.executionTimeout())
+                .block();
             if (scope != null) {
                 scope.result(result);
                 scope.complete();
@@ -150,14 +145,14 @@ public final class AgentRequestExecutor {
     <T> Flux<T> stream(ExecutionMetadata metadata, Function<AgentRequestContext, Flux<T>> operation,
             Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentToolResolver toolResolver,
             AgentRequestContext parent) {
-        return governed(metadata, operation, lifecycle, toolResolver, parent, "stream", properties.streamMaxDuration(),
+        return governed(metadata, operation, lifecycle, toolResolver, parent, "stream", properties.executionTimeout(),
                 properties.streamIdleTimeout());
     }
 
     <T> T managedCall(ExecutionMetadata metadata, Function<AgentRequestContext, T> operation,
             Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentToolResolver toolResolver,
             AgentRequestContext parent) {
-        var duration = properties.callTimeout().isZero() ? properties.streamMaxDuration() : properties.callTimeout();
+        var duration = properties.executionTimeout();
         return governed(metadata, context -> Mono.fromCallable(() -> operation.apply(context)).flux(), lifecycle,
                 toolResolver, parent, "sync", duration, duration)
             .single()

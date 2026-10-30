@@ -197,9 +197,8 @@ class AgentToolLoggingTest {
     }
 
     private AgentRequestExecutor executor(AgentToolResolver resolver) {
-        return new AgentRequestExecutor(resolver, new ObjectMapper(),
-                new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "", Duration.ZERO),
-                ObservationRegistry.NOOP);
+        return new AgentRequestExecutor(resolver, new ObjectMapper(), new AgentProperties(2000, 32000, "",
+                Duration.ofMinutes(3), Duration.ofSeconds(5), Duration.ofSeconds(5)), ObservationRegistry.NOOP);
     }
 
     private ToolCallback tool() {

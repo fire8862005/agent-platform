@@ -34,8 +34,8 @@ class ManagedAgentLifecycleTest {
     private final ChatResponse response = new ChatResponse(List.of(new Generation(new AssistantMessage("answer"))));
 
     private AgentRuntime runtime() {
-        var properties = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofSeconds(10), 32000, "",
-                Duration.ZERO);
+        var properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(10), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP, events::add);
         registry.register(new AgentDefinition("agent", ChatClient.builder(model).build(), ignored -> List.of(),
@@ -48,26 +48,28 @@ class ManagedAgentLifecycleTest {
     @Test
     void syncResultIsAvailableInsideTheOwnedResourceAndReturnedAfterCleanup() {
         var calls = new CopyOnWriteArrayList<String>();
-        var result = runtime().chat(metadata, "question", Map.of(), request -> calls.add("configure"),
-                () -> new AgentExecutionLifecycle<>() {
-                    public void onStart(AgentRequestContext context) {
-                        assertThat(context.executionContext().metadata()).isEqualTo(metadata);
-                        calls.add("start");
-                    }
+        var result = runtime().chatResponse(AgentRequest.builder("question")
+            .metadata(metadata)
+            .configure(request -> calls.add("configure"))
+            .build(), () -> new AgentExecutionLifecycle<>() {
+                public void onStart(AgentRequestContext context) {
+                    assertThat(context.executionContext().metadata()).isEqualTo(metadata);
+                    calls.add("start");
+                }
 
-                    public void onResult(ChatClientResponse value) {
-                        assertThat(value.chatResponse()).isSameAs(response);
-                        calls.add("result");
-                    }
+                public void onResult(ChatClientResponse value) {
+                    assertThat(value.chatResponse()).isSameAs(response);
+                    calls.add("result");
+                }
 
-                    public void onComplete() {
-                        calls.add("complete");
-                    }
+                public void onComplete() {
+                    calls.add("complete");
+                }
 
-                    public void close() {
-                        calls.add("close");
-                    }
-                });
+                public void close() {
+                    calls.add("close");
+                }
+            });
         assertThat(result.chatResponse()).isSameAs(response);
         assertThat(calls).containsExactly("start", "configure", "result", "complete", "close");
         assertThat(events.getLast()).isInstanceOf(AgentExecutionEvent.Completed.class);
@@ -78,21 +80,21 @@ class ManagedAgentLifecycleTest {
         var contexts = new CopyOnWriteArrayList<String>();
         var results = new AtomicInteger();
         var closed = new AtomicInteger();
-        var stream = runtime().chatStream(metadata, "question", Map.of(), request -> {
-        }, () -> new AgentExecutionLifecycle<>() {
-            public void onStart(AgentRequestContext context) {
-                contexts.add(context.executionId());
-            }
+        var stream = runtime().chatResponseStream(AgentRequest.builder("question").metadata(metadata).build(),
+                () -> new AgentExecutionLifecycle<>() {
+                    public void onStart(AgentRequestContext context) {
+                        contexts.add(context.executionId());
+                    }
 
-            public void onResult(ChatClientResponse value) {
-                assertThat(value.chatResponse()).isSameAs(response);
-                results.incrementAndGet();
-            }
+                    public void onResult(ChatClientResponse value) {
+                        assertThat(value.chatResponse()).isSameAs(response);
+                        results.incrementAndGet();
+                    }
 
-            public void close() {
-                closed.incrementAndGet();
-            }
-        });
+                    public void close() {
+                        closed.incrementAndGet();
+                    }
+                });
         assertThat(contexts).isEmpty();
         for (int i = 0; i < 2; i++) {
             assertThat(stream.blockLast().chatResponse()).isSameAs(response);
@@ -107,21 +109,22 @@ class ManagedAgentLifecycleTest {
         var runtime = runtime();
         var calls = new CopyOnWriteArrayList<String>();
         var rejected = new IllegalStateException("resource unavailable");
-        assertThatThrownBy(() -> runtime.chat(metadata, "question", Map.of(), request -> calls.add("configure"),
-                () -> new AgentExecutionLifecycle<>() {
-                    public void onStart(AgentRequestContext context) {
-                        throw rejected;
-                    }
+        assertThatThrownBy(() -> runtime.chatResponse(AgentRequest.builder("question")
+            .metadata(metadata)
+            .configure(request -> calls.add("configure"))
+            .build(), () -> new AgentExecutionLifecycle<>() {
+                public void onStart(AgentRequestContext context) {
+                    throw rejected;
+                }
 
-                    public void onError(Throwable error) {
-                        calls.add("error");
-                    }
+                public void onError(Throwable error) {
+                    calls.add("error");
+                }
 
-                    public void close() {
-                        calls.add("close");
-                    }
-                }))
-            .hasStackTraceContaining("resource unavailable");
+                public void close() {
+                    calls.add("close");
+                }
+            })).hasStackTraceContaining("resource unavailable");
         verify(model, never()).call(any(Prompt.class));
         assertThat(calls).containsExactly("error", "close");
         assertThat(events.getLast()).isInstanceOf(AgentExecutionEvent.Failed.class);
@@ -131,16 +134,16 @@ class ManagedAgentLifecycleTest {
     void resultFailureIsNotDeliveredAsASuccessfulNativeResponse() {
         var runtime = runtime();
         var closed = new AtomicInteger();
-        StepVerifier.create(runtime.chatStream(metadata, "question", Map.of(), request -> {
-        }, () -> new AgentExecutionLifecycle<>() {
-            public void onResult(ChatClientResponse value) {
-                throw new IllegalStateException("commit failed");
-            }
+        StepVerifier.create(runtime.chatResponseStream(AgentRequest.builder("question").metadata(metadata).build(),
+                () -> new AgentExecutionLifecycle<>() {
+                    public void onResult(ChatClientResponse value) {
+                        throw new IllegalStateException("commit failed");
+                    }
 
-            public void close() {
-                closed.incrementAndGet();
-            }
-        }))
+                    public void close() {
+                        closed.incrementAndGet();
+                    }
+                }))
             .expectErrorSatisfies(error -> assertThat(error).hasStackTraceContaining("commit failed"))
             .verify(Duration.ofSeconds(5));
         assertThat(closed).hasValue(1);
@@ -153,20 +156,21 @@ class ManagedAgentLifecycleTest {
         var runtime = runtime();
         var closed = new AtomicInteger();
         var errors = new AtomicInteger();
-        assertThatThrownBy(() -> runtime.chat(metadata, "question", Map.of(), request -> {
-        }, () -> new AgentExecutionLifecycle<>() {
-            public void onComplete() {
-                throw new IllegalStateException("transaction failed");
-            }
+        assertThatThrownBy(() -> runtime.chatResponse(AgentRequest.builder("question").metadata(metadata).build(),
+                () -> new AgentExecutionLifecycle<>() {
+                    public void onComplete() {
+                        throw new IllegalStateException("transaction failed");
+                    }
 
-            public void onError(Throwable error) {
-                errors.incrementAndGet();
-            }
+                    public void onError(Throwable error) {
+                        errors.incrementAndGet();
+                    }
 
-            public void close() {
-                closed.incrementAndGet();
-            }
-        })).hasStackTraceContaining("transaction failed");
+                    public void close() {
+                        closed.incrementAndGet();
+                    }
+                }))
+            .hasStackTraceContaining("transaction failed");
         assertThat(closed).hasValue(1);
         assertThat(errors).hasValue(1);
         assertThat(events).noneMatch(AgentExecutionEvent.Completed.class::isInstance);
@@ -180,16 +184,17 @@ class ManagedAgentLifecycleTest {
         var cancelled = new AtomicInteger();
         when(model.stream(any(Prompt.class)))
             .thenReturn(Flux.<ChatResponse>never().doOnSubscribe(ignored -> subscribed.countDown()));
-        var subscription = runtime.chatStream(metadata, "question", Map.of(), request -> {
-        }, () -> new AgentExecutionLifecycle<>() {
-            public void onCancel() {
-                cancelled.incrementAndGet();
-            }
+        var subscription = runtime.chatResponseStream(AgentRequest.builder("question").metadata(metadata).build(),
+                () -> new AgentExecutionLifecycle<>() {
+                    public void onCancel() {
+                        cancelled.incrementAndGet();
+                    }
 
-            public void close() {
-                closed.countDown();
-            }
-        }).subscribe();
+                    public void close() {
+                        closed.countDown();
+                    }
+                })
+            .subscribe();
         try {
             assertThat(subscribed.await(5, TimeUnit.SECONDS)).isTrue();
         }
@@ -204,12 +209,13 @@ class ManagedAgentLifecycleTest {
     void missingDefinitionDoesNotAcquireLifecycleResources() {
         var runtime = runtime();
         var created = new AtomicInteger();
-        assertThatThrownBy(() -> runtime.chat(ExecutionMetadata.forAgent("missing"), "question", Map.of(), request -> {
-        }, () -> {
-            created.incrementAndGet();
-            return new AgentExecutionLifecycle<>() {
-            };
-        })).hasStackTraceContaining("missing");
+        assertThatThrownBy(() -> runtime.chatResponse(
+                AgentRequest.builder("question").metadata(ExecutionMetadata.forAgent("missing")).build(), () -> {
+                    created.incrementAndGet();
+                    return new AgentExecutionLifecycle<>() {
+                    };
+                }))
+            .hasStackTraceContaining("missing");
         assertThat(created).hasValue(0);
     }
 

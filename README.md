@@ -2,6 +2,8 @@
 
 与 `lingclaw` 同级的多模块 Agent 开发脚手架，使用 Spring Boot 3.5.16、Spring AI 1.1.8、Java 21+。目标是为新项目提供符合 Spring 范式的默认装配、工具接入、问答交付和可观测性；按需配置或覆盖 Bean，不建设独立运营平台。仓库和模块仍沿用 `agent-platform` 命名。
 
+首次接入先看 [API 快速上手](docs/api-quickstart.md)：选择文本或托管入口，用 builder 显式绑定工具与策略，区分执行元数据、工具上下文和会话记忆，并依次运行路由、原生响应流、生命周期及子 Agent 委派示例。
+
 构建前运行 `mvn -version`，确认 Maven 实际使用 JDK 21 或以上；IDEA 的项目 SDK 与 Maven Runner JRE 可能不同。父 POM 在 `validate` 阶段用 Maven Enforcer 检查版本，JDK 17 会直接给出配置提示。Boot 父 POM 已提供 UTF-8 编码与 Java release 配置，无需重复设置 source/target；终端日志乱码也不等于源码编码错误。
 
 模块职责：
@@ -95,11 +97,11 @@ SSE 协议：
 
 浏览器调用该 POST 接口时使用 `fetch` 读取响应流（原生 `EventSource` 不支持 POST），停止按钮用 `AbortController.abort()`。网络断开会取消上游订阅；每 2 秒的 SSE 注释心跳帮助检测等待中的断连。取消无法保证终止模型服务器已经开始的计算或撤销已执行的业务操作，也不会生成成功的 `complete`；当前没有持久化任务记录供断线后恢复。
 
-`agent.stream-idle-timeout` 默认 `60s`，限制模型内容流相邻信号间的等待，包含工具选择、执行和后续生成阶段；不是总运行时长。Runtime 的流式注册表查询在 `boundedElastic` 上执行，并单独使用同一时限，查询成功后才启动执行器。`agent.stream-max-duration` 默认 `3m`，限制一次 Agent 执行的总时长，包含模型工具选择、工具执行和后续内容生成，不含此前的注册表查询，持续输出也不会延长它。心跳不影响这两个时钟。`spring.mvc.async.request-timeout=-1` 让容器不以默认超时提前关闭 SSE，生成流仍受上述限制控制；生成结束后的网络交付不受该生成总时长限制。
+`agent.stream-idle-timeout` 默认 `60s`，限制模型内容流相邻信号间的等待，包含工具选择、执行和后续生成阶段；不是总运行时长。Runtime 的同步和流式注册表查询在 `boundedElastic` 上执行，单独受 `agent.registry-lookup-timeout`（默认 `60s`）限制，查询成功后才启动执行器。`agent.execution-timeout` 默认 `3m`，限制一次 Agent 执行的总时长，包含模型工具选择、工具执行和后续内容生成，不含此前的注册表查询，持续输出也不会延长它。心跳不影响这两个时钟。`spring.mvc.async.request-timeout=-1` 让容器不以默认超时提前关闭 SSE，生成流仍受上述限制控制；生成结束后的网络交付不受该生成总时长限制。
 
 `agent.max-output-length` 默认 `32000`，按 Java `String.length()` 的 UTF-16 code unit 计数，不是 Token 数。流式计算全部模型正文片段（包括因无证据而丢弃的文本），在追加 StringBuilder 和发送 delta 前检查累计长度。超限会取消上游，保留已有工具记录并返回失败，不能将截断内容当作成功摘要；总时长超限记为 `timed_out`，长度超限记为 `failed`。已发送片段需以最终结果替换。
 
-文本同步调用只在模型返回后检查正文长度，无法预防 SDK 在返回前的分配。`agent.call-timeout` 默认 `0s`（关闭），同步保持调用线程；显式设为正数时隔离到 boundedElastic 并在超时后尝试取消/中断，业务事务和认证等 ThreadLocal 不保证跨线程传播。连接/读取超时和模型 Token 上限仍使用原生配置。长度限制只适用于文本便捷入口，不作用于通用执行器的原生响应，也不限制工具结果、证据总大小或已分配内存。取消不保证停止远端计算或不可中断的业务操作。
+文本同步调用只在模型返回后检查正文长度，无法预防 SDK 在返回前的分配。同步 Agent 与 executor.call 都在 boundedElastic 执行模型/业务操作，统一受 `agent.execution-timeout`（默认 `3m`）限制，业务事务和认证等 ThreadLocal 不保证跨线程传播。连接/读取超时和模型 Token 上限仍使用原生配置。长度限制只适用于文本便捷入口，不作用于通用执行器的原生响应，也不限制工具结果、证据总大小或已分配内存。取消不保证停止远端计算或不可中断的业务操作。
 
 职责边界：
 
@@ -225,7 +227,7 @@ Flux<ChatResponse> stream = executor.stream(execution -> client.prompt()
 
 同步执行函数需完成原生终端操作，不返回延迟的 Publisher/RequestSpec/ResponseSpec；响应式调用用 `stream`。文本 `AgentChatService` 只是这一增强层的便捷组合。接入示例、覆盖范围、线程和超时说明见 [Spring AI 请求增强](agent-platform-spring-ai/README.md)。
 
-应用需要任务持久化、准入或资源清理时，可通过 `AgentExecutionLifecycle<T>` 接入：原生 `call/stream` 接受生命周期工厂作为第二参，文本 `answer/answerStream` 接受它作为第四参。每次调用或订阅独立创建实例，资源在 `onStart` 获取；平台管理完成、异常、取消及清理，业务不必重复编写 Reactor 终态编排。文本生命周期只收到最终 Answer，保存失败不发布对应的 Complete。该扩展可省略，不要求 Agent 使用数据库或记忆；阻塞资源需自行设置超时，取消和清理不保证回滚已发生的操作。详细语义见模块文档。
+应用需要任务持久化、准入或资源清理时，可通过 `AgentExecutionLifecycle<T>` 接入：原生 `call/stream` 接受生命周期工厂作为第二参，所有聊天方法接受它作为第二参。每次调用或订阅独立创建实例，资源在 `onStart` 获取；平台管理完成、异常、取消及清理，业务不必重复编写 Reactor 终态编排。文本生命周期只收到最终 Answer，保存失败不发布对应的 Complete。该扩展可省略，不要求 Agent 使用数据库或记忆；阻塞资源需自行设置超时，取消和清理不保证回滚已发生的操作。详细语义见模块文档。
 
 默认文本接入：应用引入 `agent-platform-spring-ai`、所选模型的 Spring AI starter，以及提供 Jackson `ObjectMapper` 的配置或依赖，即可注入 `AgentChatService`。需要默认 SSE 时改为引入传递依赖 spring-ai 模块的 `agent-platform-web`，并自行选择应用的 Web starter。模型 starter 由应用选择；本项目只有 demo 引入 Ollama starter，平台不绑定模型供应商。`ObjectMapper` 通常由 Web starter 自动提供；无模型时仍可装配通用执行器，无 ObjectMapper 时不装配默认执行器，无 ChatClient 或执行器时不装配默认问答服务。完整装配条件见 [Spring AI 请求增强](agent-platform-spring-ai/README.md)。
 
@@ -247,61 +249,24 @@ public class BusinessAgentConfiguration {
 
 这里的 `ChatClient` 就是 Agent 使用的 Client。没有自定义 Bean 时，平台创建默认 Client，仅在 `agent.system-prompt` 非空时设置 system，默认不强制业务提示；声明自定义 Bean 后，该属性不再自动生效。共享配置使用 Builder 的 `defaultSystem`、`defaultOptions`、`defaultAdvisors`，不需要为每次请求重新构建 Client。
 
-单次请求需要不同配置时，使用 `answer(message, context, configure)` 或 `answerStream(message, context, configure)`。第三个参数直接使用 Spring AI 原生的 `Consumer<ChatClient.ChatClientRequestSpec>`，可以配置 Resource、历史消息、模型参数和 Advisor 等：
+单次配置统一放入 AgentRequest：
 
 ```java
-var answer = agent.answer(message, context, prompt -> prompt
-    .system(system -> system.text("你是{domain}助手").param("domain", "订单"))
-    .messages(history)
-    .options(ChatOptions.builder().temperature(0.1).maxTokens(512).build())
-    .advisors(spec -> spec.param("conversationId", conversationId)));
-
-var stream = agent.answerStream(message, context, prompt -> prompt
-    .system("你是企业客户服务助手")
-    .templateRenderer(templateRenderer)
-    .advisors(spec -> spec.param("conversationId", conversationId)));
+var request = AgentRequest.builder(message)
+    .conversationId(conversationId)
+    .memoryConversationId(conversationId)
+    .toolContext(contextFromTrustedPrincipal)
+    .configure(prompt -> prompt.messages(history).options(options))
+    .build();
+var answer = agent.answer(request);
+var stream = agent.answerStream(request);
 ```
 
-`ChatOptions` 来自 `org.springframework.ai.chat.prompt`；也支持供应商的原生模型选项。示例中的 `conversationId` 由业务生成，供已注册且读取该参数的 Advisor 使用，不会自动启用会话记忆。请求级 `advisors` 还支持传入 Advisor 实例或列表；默认 Advisor 与请求级 Advisor 按 Spring AI 规则组合。
+conversationId 与 metadata 只设置执行关联；memoryConversationId 独立设置原生记忆参数，Client 仍须安装记忆 Advisor。两类设置互不清除，设置顺序不会改变另一类参数。动态预算用 toolContextFactory，每次调用或订阅独立创建。configure 只配置原生 RequestSpec，不自行执行。工具由定义的 resolver 选择；未选中的默认或追加工具不能绕过聊天入口的工具治理。身份及领域字段来自可信主体，按需显式放入工具上下文。
 
-`history` 是业务提供的原生 `List<Message>`，用于补充历史消息；本次问题通过 `message` 参数提供。不调用对应配置方法时沿用 Client 默认配置；请求级 system 和 options 按 Spring AI 语义应用于当前请求。不需要自定义时使用两个参数的便捷方法。
+多个 Agent 声明独立 AgentDefinition Bean，自动进入默认注册表；重复 ID 启动失败。定义含 ID、Client、工具与策略，factory 只有 create(definition)。无定义且有单一候选 Client 时生成 default 定义；有单一候选定义时提供默认 Service。多个定义可用 Runtime 与带 agentId 的 AgentRequest 路由；自定义 AgentRegistry 会替代默认注册表。
 
-文本便捷入口的配置函数接收本次新建的 RequestSpec，在它返回后依次调用 `.user(message)`、`.toolCallbacks(证据包装后的工具)`、`.toolContext(context)`，再统一执行。此顺序只属于文本入口，通用执行器不补写属性；最后注入不是锁定最终请求：
-
-- `.user(message)` 设置本次用户文本，业务通过 `.messages(history)` 追加的消息仍保留。
-- callbacks 按 Spring AI 规则合并；通过原生 API、模型选项、Client 默认配置或 Advisor 另加且未装饰的工具不会自动参与 resolver 选择和平台证据记录。通用入口可用本次执行的 wrap 独立采集工具证据，避免重复注册或重复包装。
-- ToolContext 按原生规则合并，框架后传入的 context 中同名字段优先，其他已有字段保留；resolver 使用的是业务传入 context 的快照，看不到配置函数另加的字段。
-- 配置函数只构造请求，不调用 `call()`/`stream()`、不通过 `mutate()` 另建 Client 执行，也不保留 RequestSpec。流式每次订阅都会重新执行配置函数，应避免修改共享状态。
-
-原生 API 与 options 保持 Spring AI 语义，平台没有方法白名单或工具字段检查。需要手动工具循环、任意输入输出或自主执行方式时使用通用执行器；业务在执行函数内完成整个操作。
-
-业务上下文由业务入口根据可信认证主体构造，再传给 Agent：
-
-```java
-@RestController
-class AgentController {
-
-    private final AgentChatService agent;
-
-    AgentController(AgentChatService agent) {
-        this.agent = agent;
-    }
-
-    @PostMapping("/agent/answer")
-    AgentChatService.Answer answer(@AuthenticationPrincipal UserPrincipal principal,
-            @RequestBody Question question) {
-        Map<String, Object> context = Map.of(
-            "tenantId", principal.tenantId(),
-            "subjectId", principal.subjectId(),
-            "roles", principal.roles());
-        return agent.answer(question.message(), context);
-    }
-}
-```
-
-`message` 由业务提供，工具集合由框架选择和封装，context 的字段及其业务语义由业务负责。框架负责把这些输入写入请求；工具集合可为空列表，context 可为空 Map 或 null（按空 Map 处理）。入口会对 context 做浅层只读快照，用于工具选择和工具请求注入；嵌套值仍应由业务保证稳定。身份及领域等影响工具选择的字段统一通过 context 参数提供，避免仅放入 Client 默认配置或配置函数。平台目前不会反查和校验自定义 Client 的全部内部默认配置。
-
-如果应用中声明多个 `ChatClient`，`@Primary` 只用于选择单个默认 `AgentChatService` 的自动装配候选；没有主候选时，框架不会猜测 Client 与 Agent 的绑定关系。多个 Agent 可通过 `AgentChatServiceFactory.create(client, tools/resolver/policy)` 显式绑定，或将 `AgentDefinition` 放入业务 `AgentRegistry` 后由 `AgentRuntime` 按 ID 调用。默认提供空的 `InMemoryAgentRegistry`，业务注册表 Bean 会替代它；不会自动注册默认 Client。当前已提供请求级上下文和执行事件，尚无子 Agent 协调、共享预算或自动恢复。边界、设计模式和接入方式见 [Runtime 上下文与执行事件](docs/runtime-context-events.md)；独立服务装配示例见 [Spring AI 请求增强](agent-platform-spring-ai/README.md)。
+当前支持受限子 Agent 委派、共享预算、deadline 与取消传播。子调用使用 context.callAgent(AgentRequest)，工具、记忆和额外上下文显式提供，不继承父工具或父记忆。完整示例见 [API 快速上手](docs/api-quickstart.md) 与 [Runtime](docs/runtime-context-events.md)。本次已移除旧长参数聊天方法，调用方应统一迁移请求对象。
 
 `EvidencePolicy`、`AgentRequestExecutor`、`AgentChatService` 采用缺失时装配；工具异常处理器由 Spring AI 和业务配置。demo 默认使用原生 `spring.ai.tools.throw-exception-on-error=true`，`tool-recovery` profile 展示 false 的恢复行为，接入方自行决定工具异常应终止操作还是返回模型继续处理。
 
@@ -315,9 +280,9 @@ class AgentController {
 | --- | --- | --- |
 | `AgentProperties` | `agent.max-message-length` | `2000` |
 | `AgentProperties` | `agent.stream-idle-timeout` | `60s` |
-| `AgentProperties` | `agent.stream-max-duration` | `3m` |
+| `AgentProperties` | `agent.execution-timeout` | `3m` |
 | `AgentProperties` | `agent.max-output-length` | `32000` |
-| `AgentProperties` | `agent.call-timeout` | `0s`，关闭同步总超时 |
+| `AgentProperties` | `agent.registry-lookup-timeout` | `60s`，仅 Runtime 定义查询 |
 | `AgentProperties` | `agent.system-prompt` | 空，不注入业务提示 |
 | `AgentSseProperties` | `agent.sse.heartbeat-interval` | `2s`，`0s` 禁用心跳 |
 | `RemoteToolProperties` | `sample.remote-base-url` | `http://127.0.0.1:19090` |
@@ -346,7 +311,7 @@ ToolCallbackProvider customerTools(LocalCustomerTool tool) {
 }
 ```
 
-`AgentChatService.answer(message, context)` 和 `answerStream(message, context)` 接受原生工具上下文 Map，传给 ChatClient 的 `.toolContext(context)`。应用从可信认证主体构造上下文；不要直接接受请求体或模型自报的身份。工具可声明 `ToolContext` 参数由 Spring AI 注入。平台不定义业务字段或生成身份数据；文本便捷入口中，参数 context 的同名字段按前述顺序优先，其他原生字段保留。不要把同一业务能力额外注册成不带证据的默认工具回调来绕过当前证据链路。
+AgentRequest.toolContext 接收可信业务上下文 Map，平台做浅层只读快照；可变对象用 toolContextFactory 每次独立创建。工具可声明原生 ToolContext 参数。平台不生成身份或授权信息，工具及下游系统仍执行最终权限校验。
 
 需要按问题选择工具时，实现 `AgentToolResolver` 并声明为 Spring Bean。它接收 `AgentToolRequest`（问题和可信上下文），返回本次允许交给模型的 `ToolCallback` 列表；返回空列表表示本次不提供工具。resolver 可以在业务侧同时完成领域选择和权限过滤。平台仍会为返回的每个回调创建 `EvidenceToolCallback`，不会因为动态选择而绕过执行证据，并会在调用模型前拒绝 null、空工具名和重复工具名。业务服务和下游系统仍必须执行最终授权。
 

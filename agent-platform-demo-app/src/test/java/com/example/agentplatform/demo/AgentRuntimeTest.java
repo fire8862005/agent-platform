@@ -1,5 +1,6 @@
 package com.example.agentplatform.demo;
 
+import com.example.agentplatform.springai.AgentRequest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -11,7 +12,6 @@ import static org.mockito.Mockito.never;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-
 import com.example.agentplatform.core.AgentExecutionEvent;
 import com.example.agentplatform.core.ExecutionMetadata;
 import com.example.agentplatform.springai.AgentChatServiceFactory;
@@ -61,7 +61,7 @@ import reactor.test.StepVerifier;
 class AgentRuntimeTest {
 
     @Test
-    void routesNativeExecutionWithoutImposingTextAnswerTypes() {
+    void routesNativeResponseAndMetadataWithoutImposingTextAnswerTypes() {
         var model = mock(ChatModel.class);
         var registry = new InMemoryAgentRegistry();
         var properties = properties(2000, Duration.ofSeconds(5));
@@ -69,17 +69,22 @@ class AgentRuntimeTest {
                 new EvidencePolicy()));
         var runtime = runtime(registry, properties, new CopyOnWriteArrayList<>());
         var metadata = new ExecutionMetadata("native", "conversation", "subject", "tenant", "D:/work");
-        var result = runtime.execute("native", metadata, context -> {
-            assertThat(context.executionContext().metadata()).isEqualTo(metadata);
-            return context.executionId();
-        }, null);
-        assertThat(result).isNotBlank();
-        verify(model, never()).call(any(Prompt.class));
+        var response = new ChatResponse(List.of(new Generation(new AssistantMessage("native response"))));
+        when(model.call(any(Prompt.class))).thenReturn(response);
+        var result = runtime.chatResponse(AgentRequest.builder("question").metadata(metadata).build(),
+                () -> new AgentExecutionLifecycle<>() {
+                    @Override
+                    public void onStart(com.example.agentplatform.springai.AgentRequestContext context) {
+                        assertThat(context.executionContext().metadata()).isEqualTo(metadata);
+                    }
+                });
+        assertThat(result.chatResponse()).isSameAs(response);
+        verify(model).call(any(Prompt.class));
         verify(model, never()).stream(any(Prompt.class));
     }
 
     private AgentProperties properties(int maxMessageLength, Duration lookupTimeout) {
-        return new AgentProperties(maxMessageLength, lookupTimeout, Duration.ofMinutes(3), 32000, "", Duration.ZERO);
+        return new AgentProperties(maxMessageLength, 32000, "", Duration.ofMinutes(3), lookupTimeout, lookupTimeout);
     }
 
     private AgentRuntime runtime(AgentRegistry registry, AgentProperties properties, List<AgentExecutionEvent> events) {
@@ -97,16 +102,17 @@ class AgentRuntimeTest {
         var configured = new AtomicInteger();
         var lifecycles = new AtomicInteger();
         for (String message : new String[] { null, "", " ", "abcde" }) {
-            assertThatThrownBy(() -> runtime.answerStream("assistant", message, Map.of()))
+            assertThatThrownBy(() -> runtime.answerStream(AgentRequest.builder(message).agentId("assistant").build()))
                 .isInstanceOf(AgentRequestValidationException.class);
-            assertThatThrownBy(() -> runtime.answerStream(metadata, message, Map.of(),
-                    prompt -> configured.incrementAndGet(), () -> {
-                        lifecycles.incrementAndGet();
-                        return new AgentExecutionLifecycle<>() {
-                        };
-                    }))
-                .isInstanceOf(AgentRequestValidationException.class);
-            assertThatThrownBy(() -> runtime.answer("assistant", message, Map.of()))
+            assertThatThrownBy(() -> runtime.answerStream(AgentRequest.builder(message)
+                .metadata(metadata)
+                .configure(prompt -> configured.incrementAndGet())
+                .build(), () -> {
+                    lifecycles.incrementAndGet();
+                    return new AgentExecutionLifecycle<>() {
+                    };
+                })).isInstanceOf(AgentRequestValidationException.class);
+            assertThatThrownBy(() -> runtime.answer(AgentRequest.builder(message).agentId("assistant").build()))
                 .isInstanceOf(AgentRequestValidationException.class);
         }
         verifyNoInteractions(registry);
@@ -125,7 +131,8 @@ class AgentRuntimeTest {
 
             @PostMapping(value = "/runtime/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
             public Flux<ServerSentEvent<AgentSsePayload>> stream(@RequestBody Map<String, String> body) {
-                return sse.adapt(runtime.answerStream("assistant", body.get("message"), Map.of()));
+                return sse.adapt(
+                        runtime.answerStream(AgentRequest.builder(body.get("message")).agentId("assistant").build()));
             }
 
         }
@@ -167,7 +174,7 @@ class AgentRuntimeTest {
             return Optional.of(definition);
         }, properties(2000, Duration.ofSeconds(10)), new CopyOnWriteArrayList<>());
         var caller = Schedulers.newSingle("runtime-subscriber");
-        var stream = runtime.answerStream("assistant", "question", Map.of());
+        var stream = runtime.answerStream(AgentRequest.builder("question").agentId("assistant").build());
         assertThat(lookupThread).hasValue(null);
         var result = stream.subscribeOn(caller).collectList().toFuture();
         try {
@@ -209,13 +216,12 @@ class AgentRuntimeTest {
             return Optional.of(definition);
         }, properties(2000, Duration.ofMillis(250)), events);
         try {
-            StepVerifier
-                .create(runtime.answerStream(ExecutionMetadata.forAgent("assistant"), "question", Map.of(), prompt -> {
-                }, () -> {
-                    lifecycleCalls.incrementAndGet();
-                    return new AgentExecutionLifecycle<>() {
-                    };
-                }))
+            StepVerifier.create(runtime.answerStream(
+                    AgentRequest.builder("question").metadata(ExecutionMetadata.forAgent("assistant")).build(), () -> {
+                        lifecycleCalls.incrementAndGet();
+                        return new AgentExecutionLifecycle<>() {
+                        };
+                    }))
                 .expectError(TimeoutException.class)
                 .verify(Duration.ofSeconds(5));
             assertThat(finished.await(5, TimeUnit.SECONDS)).isTrue();
@@ -252,8 +258,9 @@ class AgentRuntimeTest {
             return Optional.of(definition);
         }, properties(2000, Duration.ofSeconds(10)), events);
         var error = new AtomicReference<Throwable>();
-        var subscription = runtime.answerStream("assistant", "question", Map.of()).subscribe(ignored -> {
-        }, error::set);
+        var subscription = runtime.answerStream(AgentRequest.builder("question").agentId("assistant").build())
+            .subscribe(ignored -> {
+            }, error::set);
         try {
             assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
             subscription.dispose();
@@ -274,8 +281,8 @@ class AgentRuntimeTest {
         ChatModel model = mock(ChatModel.class);
         when(model.call(any(Prompt.class)))
             .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage("来自注册 Agent")))));
-        AgentProperties properties = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "",
-                Duration.ZERO);
+        AgentProperties properties = new AgentProperties(2000, 32000, "", Duration.ofMinutes(3), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
         AgentRequestExecutor executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
         AgentChatServiceFactory factory = new AgentChatServiceFactory(executor, properties);
@@ -285,20 +292,23 @@ class AgentRuntimeTest {
 
         AgentRuntime runtime = new AgentRuntime(registry, factory);
 
-        assertThat(runtime.answer("lingclaw", "你好", Map.of()).answer()).isEqualTo("来自注册 Agent");
+        assertThat(runtime.answer(AgentRequest.builder("你好").agentId("lingclaw").build()).answer())
+            .isEqualTo("来自注册 Agent");
     }
 
     @Test
     void missingAgentFailsAtRuntimeBoundary() {
-        AgentProperties properties = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofMinutes(3), 32000, "",
-                Duration.ZERO);
+        AgentProperties properties = new AgentProperties(2000, 32000, "", Duration.ofMinutes(3), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
         AgentRequestExecutor executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
         AgentRuntime runtime = new AgentRuntime(new InMemoryAgentRegistry(),
                 new AgentChatServiceFactory(executor, properties));
 
-        assertThatThrownBy(() -> runtime.answer("missing", "你好", Map.of())).isInstanceOf(AgentNotFoundException.class)
-            .hasMessage("agent not found: missing");
+        assertThatThrownBy(() -> runtime.answer(AgentRequest.builder("你好").agentId("missing").build()))
+            .isInstanceOf(AgentNotFoundException.class)
+            .hasMessageContaining("agent not found: missing", "AgentDefinition", "AgentRegistry",
+                    "ChatClient beans are not registered automatically");
     }
 
     @Test

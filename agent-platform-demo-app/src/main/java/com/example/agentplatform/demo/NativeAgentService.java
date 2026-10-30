@@ -1,5 +1,6 @@
 package com.example.agentplatform.demo;
 
+import com.example.agentplatform.springai.AgentRequest;
 import com.example.agentplatform.springai.AgentChatService;
 import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentRequestValidationException;
@@ -112,17 +113,22 @@ public class NativeAgentService {
         if (question.conversationId() == null || question.conversationId().isBlank()) {
             throw new AgentRequestValidationException("conversationId 不能为空");
         }
+        if (question.memoryConversationId() == null || question.memoryConversationId().isBlank()) {
+            throw new AgentRequestValidationException("memoryConversationId 不能为空");
+        }
         List<Message> history = question.history() == null ? List.of() : question.history()
             .stream()
             .flatMap(turn -> Stream.<Message>of(new UserMessage(turn.user()), new AssistantMessage(turn.assistant())))
             .toList();
         // 历史和会话归属由业务管理；示例未接认证，不能将请求体中的 ID 当作授权。
-        return text.answer(question.message(), java.util.Map.of(),
-                request -> request.system("结合会话内容简洁回答；工具证据状态由实际执行决定。")
-                    .messages(history)
-                    .options(ChatOptions.builder().temperature(0.1).maxTokens(256).build())
-                    .advisors(MessageChatMemoryAdvisor.builder(memory).build(), new MemoryPolicyAdvisor(evidencePolicy))
-                    .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, question.conversationId())));
+        return text.answer(AgentRequest.builder(question.message())
+            .conversationId(question.conversationId())
+            .memoryConversationId(question.memoryConversationId())
+            .configure(request -> request.system("结合会话内容简洁回答；工具证据状态由实际执行决定。")
+                .messages(history)
+                .options(ChatOptions.builder().temperature(0.1).maxTokens(256).build())
+                .advisors(MessageChatMemoryAdvisor.builder(memory).build(), new MemoryPolicyAdvisor(evidencePolicy)))
+            .build());
     }
 
     public record Summary(String title, String summary) {
@@ -131,7 +137,7 @@ public class NativeAgentService {
     public record Turn(String user, String assistant) {
     }
 
-    public record Conversation(String message, String conversationId, List<Turn> history) {
+    public record Conversation(String message, String conversationId, String memoryConversationId, List<Turn> history) {
     }
 
 }

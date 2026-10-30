@@ -27,6 +27,81 @@ import static org.mockito.Mockito.*;
 class AgentBindingTest {
 
     @Test
+    void definitionBuilderKeepsToolsAndPolicyWhenSharedByFactoryAndRuntime() {
+        var model = mock(ChatModel.class);
+        when(model.call(any(Prompt.class)))
+            .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage("未经查询的回答")))));
+        when(model.stream(any(Prompt.class)))
+            .thenReturn(Flux.just(new ChatResponse(List.of(new Generation(new AssistantMessage("未经查询的回答"))))));
+        var settings = new AgentProperties(2000, 32000, "", Duration.ofSeconds(5), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
+        var executor = new AgentRequestExecutor(request -> List.of(tool("unbound.query")), new ObjectMapper(), settings,
+                ObservationRegistry.NOOP);
+        var factory = new AgentChatServiceFactory(executor, settings);
+        var builder = AgentDefinition.builder("customer", ChatClient.builder(model).build())
+            .tools(ToolCallbackProvider.from(tool("customer.query")))
+            .evidencePolicy(new StrictEvidencePolicy());
+        var definition = builder.build();
+        var registry = new InMemoryAgentRegistry();
+        registry.register(definition);
+        var runtime = new AgentRuntime(registry, factory);
+
+        assertThat(factory.create(definition).answer(AgentRequest.builder("查询").build()).evidenceStatus())
+            .isEqualTo(AnswerEvidenceStatus.BLOCKED);
+        var events = runtime.answerStream(AgentRequest.builder("查询").agentId("customer").build())
+            .collectList()
+            .block(Duration.ofSeconds(5));
+        assertThat(events).noneMatch(AgentStreamEvent.Delta.class::isInstance);
+        assertThat(events.getLast()).isInstanceOfSatisfying(AgentStreamEvent.Complete.class,
+                complete -> assertThat(complete.result().evidenceStatus()).isEqualTo(AnswerEvidenceStatus.BLOCKED));
+
+        var plain = builder.tools().evidencePolicy(new EvidencePolicy()).build();
+        assertThat(factory.create(plain).answer(AgentRequest.builder("你好").build()).evidenceStatus())
+            .isEqualTo(AnswerEvidenceStatus.NO_SOURCE);
+        assertThat(runtime.answer(AgentRequest.builder("查询").agentId("customer").build()).evidenceStatus())
+            .isEqualTo(AnswerEvidenceStatus.BLOCKED);
+        var prompts = org.mockito.ArgumentCaptor.forClass(Prompt.class);
+        verify(model, times(3)).call(prompts.capture());
+        assertThat(prompts.getAllValues()).satisfiesExactly(
+                prompt -> assertThat(((ToolCallingChatOptions) prompt.getOptions()).getToolCallbacks())
+                    .extracting(callback -> callback.getToolDefinition().name())
+                    .containsExactly("customer.query"),
+                prompt -> assertThat(((ToolCallingChatOptions) prompt.getOptions()).getToolCallbacks()).isEmpty(),
+                prompt -> assertThat(((ToolCallingChatOptions) prompt.getOptions()).getToolCallbacks())
+                    .extracting(callback -> callback.getToolDefinition().name())
+                    .containsExactly("customer.query"));
+    }
+
+    @Test
+    void definitionBuilderDefaultsToNoToolsAndSupportsRequestBasedSelection() {
+        var model = mock(ChatModel.class);
+        when(model.call(any(Prompt.class)))
+            .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage("回答")))));
+        var settings = new AgentProperties(2000, 32000, "", Duration.ofSeconds(5), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
+        var executor = new AgentRequestExecutor(request -> List.of(tool("unbound.query")), new ObjectMapper(), settings,
+                ObservationRegistry.NOOP);
+        var factory = new AgentChatServiceFactory(executor, settings);
+        var client = ChatClient.builder(model).build();
+        var plain = AgentDefinition.builder("plain", client).build();
+        var dynamic = AgentDefinition.builder("dynamic", client)
+            .toolResolver(request -> Boolean.TRUE.equals(request.context().get("query"))
+                    ? List.of(tool("selected.query")) : List.of())
+            .build();
+        factory.create(plain).answer(AgentRequest.builder("你好").build());
+        factory.create(dynamic).answer(AgentRequest.builder("查询").toolContext(Map.of("query", true)).build());
+        factory.create(dynamic).answer(AgentRequest.builder("你好").build());
+        var prompts = org.mockito.ArgumentCaptor.forClass(Prompt.class);
+        verify(model, times(3)).call(prompts.capture());
+        assertThat(prompts.getAllValues()).satisfiesExactly(
+                prompt -> assertThat(((ToolCallingChatOptions) prompt.getOptions()).getToolCallbacks()).isEmpty(),
+                prompt -> assertThat(((ToolCallingChatOptions) prompt.getOptions()).getToolCallbacks())
+                    .extracting(callback -> callback.getToolDefinition().name())
+                    .containsExactly("selected.query"),
+                prompt -> assertThat(((ToolCallingChatOptions) prompt.getOptions()).getToolCallbacks()).isEmpty());
+    }
+
+    @Test
     void independentlyBoundAgentsKeepClientToolsContextPolicyAndEvidenceIsolated() {
         var model = mock(ChatModel.class);
         var prompts = new CopyOnWriteArrayList<Prompt>();
@@ -39,8 +114,8 @@ class AgentBindingTest {
         when(model.call(any(Prompt.class))).thenAnswer(call -> respond.apply(call.getArgument(0)));
         when(model.stream(any(Prompt.class)))
             .thenAnswer(call -> Flux.defer(() -> Flux.just(respond.apply(call.getArgument(0)))));
-        var settings = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofSeconds(5), 32000, "",
-                Duration.ZERO);
+        var settings = new AgentProperties(2000, 32000, "", Duration.ofSeconds(5), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(request -> List.of(tool("default.query")), new ObjectMapper(), settings,
                 ObservationRegistry.NOOP);
         var factory = new AgentChatServiceFactory(executor, settings);
@@ -52,13 +127,20 @@ class AgentBindingTest {
             .defaultSystem("second")
             .defaultOptions(ChatOptions.builder().temperature(0.8).build())
             .build();
-        var first = factory.create(firstClient, ToolCallbackProvider.from(tool("first.query")));
-        var second = factory.create(secondClient, ToolCallbackProvider.from(tool("second.query")));
-        var plain = factory.create(secondClient);
-        var strict = factory.create(secondClient, request -> List.of(), new StrictEvidencePolicy());
+        var first = factory.create(AgentDefinition.builder("test", firstClient)
+            .tools(ToolCallbackProvider.from(tool("first.query")))
+            .build());
+        var second = factory.create(AgentDefinition.builder("test", secondClient)
+            .tools(ToolCallbackProvider.from(tool("second.query")))
+            .build());
+        var plain = factory.create(AgentDefinition.builder("test", secondClient).build());
+        var strict = factory.create(AgentDefinition.builder("test", secondClient)
+            .toolResolver(request -> List.of())
+            .evidencePolicy(new StrictEvidencePolicy())
+            .build());
 
-        var a = first.answer("question", Map.of("tenant", "a"));
-        var b = second.answerStream("question", Map.of("tenant", "b"))
+        var a = first.answer(AgentRequest.builder("question").toolContext(Map.of("tenant", "a")).build());
+        var b = second.answerStream(AgentRequest.builder("question").toolContext(Map.of("tenant", "b")).build())
             .ofType(AgentStreamEvent.Complete.class)
             .blockLast(Duration.ofSeconds(5))
             .result();
@@ -75,9 +157,11 @@ class AgentBindingTest {
                 "a");
         assertThat(((ToolCallingChatOptions) prompts.get(1).getOptions()).getToolContext()).containsEntry("tenant",
                 "b");
-        assertThat(plain.answer("question", Map.of()).evidence()).isEmpty();
-        assertThat(strict.answer("question", Map.of()).evidenceStatus()).isEqualTo(AnswerEvidenceStatus.BLOCKED);
-        assertThat(plain.answer("question", Map.of()).evidenceStatus()).isEqualTo(AnswerEvidenceStatus.NO_SOURCE);
+        assertThat(plain.answer(AgentRequest.builder("question").build()).evidence()).isEmpty();
+        assertThat(strict.answer(AgentRequest.builder("question").build()).evidenceStatus())
+            .isEqualTo(AnswerEvidenceStatus.BLOCKED);
+        assertThat(plain.answer(AgentRequest.builder("question").build()).evidenceStatus())
+            .isEqualTo(AnswerEvidenceStatus.NO_SOURCE);
     }
 
     @Test
@@ -93,14 +177,18 @@ class AgentBindingTest {
             Prompt prompt = call.getArgument(0);
             return Flux.defer(() -> Flux.just(respond.apply(prompt))).delaySubscription(Duration.ofMillis(10));
         });
-        var settings = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofSeconds(5), 32000, "",
-                Duration.ZERO);
+        var settings = new AgentProperties(2000, 32000, "", Duration.ofSeconds(5), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(request -> List.of(tool("default.query")), new ObjectMapper(), settings,
                 ObservationRegistry.NOOP);
         var factory = new AgentChatServiceFactory(executor, settings);
         var client = ChatClient.builder(model).build();
-        var agents = List.of(factory.create(client, ToolCallbackProvider.from(tool("first.query"))),
-                factory.create(client, ToolCallbackProvider.from(tool("second.query"))), factory.create(client));
+        var agents = List.of(factory.create(
+                AgentDefinition.builder("test", client).tools(ToolCallbackProvider.from(tool("first.query"))).build()),
+                factory.create(AgentDefinition.builder("test", client)
+                    .tools(ToolCallbackProvider.from(tool("second.query")))
+                    .build()),
+                factory.create(AgentDefinition.builder("test", client).build()));
         var expectedTools = List.of(List.of("first.query"), List.of("second.query"), List.<String>of());
         var executionIds = new CopyOnWriteArrayList<String>();
         var streams = new java.util.ArrayList<Flux<AgentStreamEvent>>();
@@ -122,10 +210,8 @@ class AgentBindingTest {
                         .containsExactlyElementsOf(names);
                 }
             };
-            agent.answer("question", Map.of(), request -> {
-            }, lifecycle);
-            streams.add(agent.answerStream("question", Map.of(), request -> {
-            }, lifecycle).repeat(1));
+            agent.answer(AgentRequest.builder("question").build(), lifecycle);
+            streams.add(agent.answerStream(AgentRequest.builder("question").build(), lifecycle).repeat(1));
         }
         var completed = Flux.merge(streams)
             .ofType(AgentStreamEvent.Complete.class)

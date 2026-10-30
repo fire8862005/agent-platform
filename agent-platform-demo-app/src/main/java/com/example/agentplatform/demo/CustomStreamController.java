@@ -1,5 +1,6 @@
 package com.example.agentplatform.demo;
 
+import com.example.agentplatform.springai.AgentRequest;
 import com.example.agentplatform.springai.AgentChatService;
 import com.example.agentplatform.web.AgentSseSupport;
 import org.springframework.http.MediaType;
@@ -26,7 +27,8 @@ public class CustomStreamController {
 
     @PostMapping(value = "/api/examples/text/custom-stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<DemoSseEventMapper.BusinessEvent>> stream(@RequestBody AgentQuestion question) {
-        return sse.adapt(agent.answerStream(question.message(), question.toolContext()), mapper);
+        return sse.adapt(agent.answerStream(
+                AgentRequest.builder(question.message()).toolContext(question.toolContext()).build()), mapper);
     }
 
 }

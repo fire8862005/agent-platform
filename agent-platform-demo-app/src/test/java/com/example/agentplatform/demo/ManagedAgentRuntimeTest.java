@@ -25,6 +25,70 @@ import static org.mockito.ArgumentMatchers.any;
 
 class ManagedAgentRuntimeTest {
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({ "false,false", "true,false", "false,true", "true,true" })
+    void textEntrypointsUseManagedDelegationWithoutInheritingParentMemory(boolean streaming, boolean ownMemory) {
+        var root = mock(ChatModel.class);
+        var child = mock(ChatModel.class);
+        var childMemory = new AtomicReference<Object>();
+        var childClient = ChatClient.builder(child)
+            .defaultAdvisors(new org.springframework.ai.chat.client.advisor.api.BaseAdvisor() {
+                public org.springframework.ai.chat.client.ChatClientRequest before(
+                        org.springframework.ai.chat.client.ChatClientRequest request,
+                        org.springframework.ai.chat.client.advisor.api.AdvisorChain chain) {
+                    childMemory
+                        .set(request.context().get(org.springframework.ai.chat.memory.ChatMemory.CONVERSATION_ID));
+                    return request;
+                }
+
+                public org.springframework.ai.chat.client.ChatClientResponse after(
+                        org.springframework.ai.chat.client.ChatClientResponse response,
+                        org.springframework.ai.chat.client.advisor.api.AdvisorChain chain) {
+                    return response;
+                }
+
+                public int getOrder() {
+                    return 0;
+                }
+
+                public String getName() {
+                    return "child-memory-observer";
+                }
+            })
+            .build();
+        registry.register(AgentDefinition.builder("worker", childClient).build());
+        when(child.call(any(Prompt.class))).thenReturn(response("worker-answer"));
+        var contexts = new CopyOnWriteArrayList<com.example.agentplatform.core.ExecutionMetadata>();
+        var childRequest = AgentRequest.builder("subtask").agentId("worker");
+        if (ownMemory)
+            childRequest.memoryConversationId("worker-memory");
+        registry.register(AgentDefinition.builder("root", ChatClient.builder(root).build())
+            .toolResolver(ignored -> List
+                .of(delegation(parent -> parent.callAgent(childRequest.build(), () -> new AgentExecutionLifecycle<>() {
+                    public void onStart(AgentRequestContext context) {
+                        contexts.add(context.executionContext().metadata());
+                    }
+                }).chatResponse().getResult().getOutput().getText())))
+            .build());
+        when(root.call(any(Prompt.class))).thenAnswer(call -> response(invoke(call.getArgument(0), 0)));
+        when(root.stream(any(Prompt.class))).thenAnswer(call -> Flux.just(response(invoke(call.getArgument(0), 0))));
+        var runtime = runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(10));
+        var request = AgentRequest.builder("question")
+            .agentId("root")
+            .conversationId("parent-correlation")
+            .memoryConversationId("parent-memory")
+            .build();
+        var answer = streaming ? runtime.answerStream(request)
+            .ofType(AgentStreamEvent.Complete.class)
+            .blockLast(Duration.ofSeconds(5))
+            .result() : runtime.answer(request);
+        assertThat(answer.answer()).isEqualTo("worker-answer");
+        assertThat(childMemory).hasValue(ownMemory ? "worker-memory" : null);
+        assertThat(contexts.getFirst().conversationId()).isEqualTo("parent-correlation");
+        assertThat(contexts.getFirst().agentId()).isEqualTo("worker");
+        assertThat(events.stream().filter(event -> event instanceof AgentExecutionEvent.Completed)).hasSize(2);
+    }
+
     private final List<AgentExecutionEvent> events = new CopyOnWriteArrayList<>();
 
     private final CountDownLatch cancelledEvents = new CountDownLatch(2);
@@ -35,7 +99,7 @@ class ManagedAgentRuntimeTest {
             "work");
 
     private AgentRuntime runtime(AgentExecutionLimits limits, Duration duration) {
-        var properties = new AgentProperties(20000, Duration.ofSeconds(5), duration, 32000, "", Duration.ZERO);
+        var properties = new AgentProperties(20000, 32000, "", duration, Duration.ofSeconds(5), Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP, event -> {
                     events.add(event);
@@ -100,10 +164,11 @@ class ManagedAgentRuntimeTest {
             return Flux.just(raw);
         });
         var runtime = runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(10));
-        var stream = runtime.chatStream(metadata, "question", Map.of(), request -> {
-            configured.set(true);
-            request.user("business question");
-        });
+        var stream = runtime
+            .chatResponseStream(AgentRequest.builder("question").metadata(metadata).configure(request -> {
+                configured.set(true);
+                request.user("business question");
+            }).build());
         assertThat(events).isEmpty();
         assertThat(stream.blockLast().chatResponse()).isSameAs(raw);
         assertThat(seen.get().metadata()).isEqualTo(metadata);
@@ -153,8 +218,10 @@ class ManagedAgentRuntimeTest {
         });
         var delegate = delegation(parent -> {
             contexts.add(parent.executionContext());
-            var answer = parent.callAgent("worker", "subtask", Map.of("selected", "context"), request -> {
-            });
+            var answer = parent.callAgent(AgentRequest.builder("subtask")
+                .agentId("worker")
+                .toolContext(Map.of("selected", "context"))
+                .build());
             assertThat(parent.evidence()).isEmpty();
             return answer.chatResponse().getResult().getOutput().getText();
         });
@@ -162,8 +229,16 @@ class ManagedAgentRuntimeTest {
                 new EvidencePolicy()));
         when(root.stream(any(Prompt.class))).thenAnswer(call -> Flux.just(response(invoke(call.getArgument(0), 0))));
         var runtime = runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(10));
-        assertThat(runtime.chatStream(metadata, "question", Map.of("private-memory", "secret"), request -> {
-        }).blockLast().chatResponse().getResult().getOutput().getText()).isEqualTo("child-answer");
+        assertThat(runtime
+            .chatResponseStream(AgentRequest.builder("question")
+                .metadata(metadata)
+                .toolContext(Map.of("private-memory", "secret"))
+                .build())
+            .blockLast()
+            .chatResponse()
+            .getResult()
+            .getOutput()
+            .getText()).isEqualTo("child-answer");
         assertThat(contexts).hasSize(2);
         assertThat(contexts.get(1).parentExecutionId()).isEqualTo(contexts.getFirst().executionId());
         assertThat(contexts.get(1).rootExecutionId()).isEqualTo(contexts.getFirst().executionId());
@@ -183,12 +258,17 @@ class ManagedAgentRuntimeTest {
         })));
         when(child.call(any(Prompt.class))).thenAnswer(call -> response(invoke(call.getArgument(0), 0)));
         registry.register(new AgentDefinition("root", ChatClient.builder(root).build(),
-                ignored -> List.of(delegation(parent -> parent.callAgent("worker", "task", Map.of(), request -> {
-                }).chatResponse().getResult().getOutput().getText())), new EvidencePolicy()));
+                ignored -> List
+                    .of(delegation(parent -> parent.callAgent(AgentRequest.builder("task").agentId("worker").build())
+                        .chatResponse()
+                        .getResult()
+                        .getOutput()
+                        .getText())),
+                new EvidencePolicy()));
         when(root.stream(any(Prompt.class))).thenAnswer(call -> Flux.just(response(invoke(call.getArgument(0), 0))));
         var runtime = runtime(new AgentExecutionLimits(1, 1, 1), Duration.ofSeconds(10));
-        assertThatThrownBy(() -> runtime.chatStream(metadata, "question", Map.of(), request -> {
-        }).blockLast()).hasStackTraceContaining("shared tool budget exhausted");
+        assertThatThrownBy(() -> runtime.chatResponseStream(AgentRequest.builder("question").metadata(metadata).build())
+            .blockLast()).hasStackTraceContaining("shared tool budget exhausted");
         assertThat(calls).hasValue(0);
     }
 
@@ -215,24 +295,29 @@ class ManagedAgentRuntimeTest {
             return response("late");
         });
         registry.register(new AgentDefinition("root", ChatClient.builder(root).build(),
-                ignored -> List.of(delegation(parent -> parent.callAgent("worker", "task", Map.of(), request -> {
-                }, () -> new AgentExecutionLifecycle<>() {
-                    public void onStart(AgentRequestContext context) {
-                        assertThat(context.executionContext().depth()).isEqualTo(1);
-                    }
+                ignored -> List
+                    .of(delegation(parent -> parent.callAgent(AgentRequest.builder("task").agentId("worker").build(),
+                            () -> new AgentExecutionLifecycle<>() {
+                                public void onStart(AgentRequestContext context) {
+                                    assertThat(context.executionContext().depth()).isEqualTo(1);
+                                }
 
-                    public void onCancel() {
-                        childCancelled.incrementAndGet();
-                    }
+                                public void onCancel() {
+                                    childCancelled.incrementAndGet();
+                                }
 
-                    public void close() {
-                        childClosed.countDown();
-                    }
-                }).chatResponse().getResult().getOutput().getText())), new EvidencePolicy()));
+                                public void close() {
+                                    childClosed.countDown();
+                                }
+                            })
+                        .chatResponse()
+                        .getResult()
+                        .getOutput()
+                        .getText())),
+                new EvidencePolicy()));
         when(root.stream(any(Prompt.class))).thenAnswer(call -> Flux.just(response(invoke(call.getArgument(0), 0))));
         var subscription = runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(10))
-            .chatStream(metadata, "question", Map.of(), request -> {
-            })
+            .chatResponseStream(AgentRequest.builder("question").metadata(metadata).build())
             .subscribe(ignored -> {
             }, ignored -> {
             });
@@ -269,9 +354,8 @@ class ManagedAgentRuntimeTest {
             .defaultAdvisors(org.springframework.ai.chat.client.advisor.ToolCallAdvisor.builder().build())
             .build();
         registry.register(new AgentDefinition("root", client, ignored -> List.of(selected), new EvidencePolicy()));
-        var answer = runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(10)).chat(metadata, "question", Map.of(),
-                request -> {
-                });
+        var answer = runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(10))
+            .chatResponse(AgentRequest.builder("question").metadata(metadata).build());
         assertThat(answer.chatResponse().getResult().getOutput().getText()).isEqualTo("final-answer");
         assertThat(effects).hasValue(1);
         var prompts = org.mockito.ArgumentCaptor.forClass(Prompt.class);
@@ -294,13 +378,11 @@ class ManagedAgentRuntimeTest {
         when(model.call(any(Prompt.class))).thenAnswer(call -> {
             var options = (ToolCallingChatOptions) ((Prompt) call.getArgument(0)).getOptions();
             var context = AgentRequestContext.fromContext(options.getToolContext());
-            context.callAgent("worker", "task", Map.of(), request -> {
-            });
+            context.callAgent(AgentRequest.builder("task").agentId("worker").build());
             return response("unreachable");
         });
-        assertThatThrownBy(() -> runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(10)).chat(metadata,
-                "question", Map.of(), request -> {
-                }))
+        assertThatThrownBy(() -> runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(10))
+            .chatResponse(AgentRequest.builder("question").metadata(metadata).build()))
             .hasStackTraceContaining("delegation target not selected");
         verify(child, never()).call(any(Prompt.class));
         verify(child, never()).stream(any(Prompt.class));
@@ -314,14 +396,19 @@ class ManagedAgentRuntimeTest {
             var model = mock(ChatModel.class);
             var child = mock(ChatModel.class);
             worker(child, List.of());
-            registry.register(new AgentDefinition("root", ChatClient.builder(model).build(),
-                    ignored -> List.of(delegation(parent -> parent.callAgent("worker", "task", Map.of(), request -> {
-                    }).chatResponse().getResult().getOutput().getText())), new EvidencePolicy()));
+            registry
+                .register(
+                        new AgentDefinition("root", ChatClient.builder(model).build(),
+                                ignored -> List.of(delegation(parent -> parent
+                                    .callAgent(AgentRequest.builder("task").agentId("worker").build())
+                                    .chatResponse()
+                                    .getResult()
+                                    .getOutput()
+                                    .getText())),
+                                new EvidencePolicy()));
             when(model.call(any(Prompt.class))).thenAnswer(call -> response(invoke(call.getArgument(0), 0)));
-            assertThatThrownBy(
-                    () -> runtime(limits, Duration.ofSeconds(10)).chat(metadata, "question", Map.of(), request -> {
-                    }))
-                .hasStackTraceContaining(
+            assertThatThrownBy(() -> runtime(limits, Duration.ofSeconds(10))
+                .chatResponse(AgentRequest.builder("question").metadata(metadata).build())).hasStackTraceContaining(
                         limits.maxDepth() == 0 ? "delegation depth exhausted" : "shared child budget exhausted");
             verify(child, never()).call(any(Prompt.class));
             verify(child, never()).stream(any(Prompt.class));
@@ -346,15 +433,19 @@ class ManagedAgentRuntimeTest {
             return response("late");
         });
         registry.register(new AgentDefinition("root", ChatClient.builder(root).build(),
-                ignored -> List.of(delegation(parent -> parent.callAgent("worker", "task", Map.of(), request -> {
-                }).chatResponse().getResult().getOutput().getText())), new EvidencePolicy()));
+                ignored -> List
+                    .of(delegation(parent -> parent.callAgent(AgentRequest.builder("task").agentId("worker").build())
+                        .chatResponse()
+                        .getResult()
+                        .getOutput()
+                        .getText())),
+                new EvidencePolicy()));
         when(root.stream(any(Prompt.class))).thenAnswer(call -> {
             new CountDownLatch(1).await(300, TimeUnit.MILLISECONDS);
             return Flux.just(response(invoke(call.getArgument(0), 0)));
         });
         assertThatThrownBy(() -> runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(2))
-            .chatStream(metadata, "question", Map.of(), request -> {
-            })
+            .chatResponseStream(AgentRequest.builder("question").metadata(metadata).build())
             .blockLast(Duration.ofSeconds(4))).hasStackTraceContaining("TimeoutException");
         assertThat(entered.getCount()).isZero();
         assertThat(stopped.await(2, TimeUnit.SECONDS)).isTrue();

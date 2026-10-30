@@ -1,12 +1,12 @@
 package com.example.agentplatform.demo;
 
+import com.example.agentplatform.springai.AgentDefinition;
+import com.example.agentplatform.springai.AgentRequest;
 import com.example.agentplatform.springai.AgentChatService;
 import com.example.agentplatform.springai.AgentChatServiceFactory;
 import com.example.agentplatform.springai.EvidencePolicy;
 import com.example.agentplatform.web.AgentSseSupport;
 import com.example.agentplatform.web.defaultprotocol.AgentSsePayload;
-import java.util.List;
-import java.util.Map;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
 import org.springframework.http.MediaType;
@@ -30,19 +30,21 @@ public class RagExamplesController {
 
     public RagExamplesController(AgentChatServiceFactory factory, ChatClient client, EvidencePolicy policy,
             RetrievalAugmentationAdvisor rag, AgentSseSupport sse) {
-        this.agent = factory.create(client, request -> List.of(), policy);
+        this.agent = factory.create(AgentDefinition.builder("rag", client).evidencePolicy(policy).build());
         this.rag = rag;
         this.sse = sse;
     }
 
     @PostMapping
     public AgentChatService.Answer answer(@RequestBody AgentQuestion question) {
-        return agent.answer(question.message(), Map.of(), request -> request.advisors(rag));
+        return agent
+            .answer(AgentRequest.builder(question.message()).configure(request -> request.advisors(rag)).build());
     }
 
     @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<AgentSsePayload>> stream(@RequestBody AgentQuestion question) {
-        return sse.adapt(agent.answerStream(question.message(), Map.of(), request -> request.advisors(rag)));
+        return sse.adapt(agent.answerStream(
+                AgentRequest.builder(question.message()).configure(request -> request.advisors(rag)).build()));
     }
 
 }

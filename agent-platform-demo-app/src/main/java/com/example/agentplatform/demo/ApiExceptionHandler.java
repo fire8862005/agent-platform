@@ -2,7 +2,7 @@ package com.example.agentplatform.demo;
 
 import com.example.agentplatform.springai.AgentExecutionException;
 import com.example.agentplatform.springai.AgentRequestValidationException;
-
+import com.example.agentplatform.springai.AgentNotFoundException;
 import java.io.IOException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -13,6 +13,11 @@ import org.springframework.web.util.DisconnectedClientHelper;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+
+    @ExceptionHandler(AgentNotFoundException.class)
+    public ProblemDetail agentNotFound() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "未找到可用的 Agent，请检查已注册的 Agent ID。");
+    }
 
     @ExceptionHandler(AgentExecutionException.class)
     public ProblemDetail executionFailed(AgentExecutionException error) {

@@ -1,6 +1,6 @@
 # 多 Agent 能力设计草案
 
-状态：部分落地，2026-10-29。已实现注册表、原生请求托管、父子执行、共享预算/deadline、取消传播、执行事件及有界续传，详见 [当前实现与职责边界](runtime-context-events.md)。下文的独立 Coordinator/Invoker、通用存储、并行调度及结构化 AgentResult 仍是设计方向；当前通过 AgentRuntime、AgentDelegationTool 和原生响应实现受限委派，深度默认 4，可由 AgentExecutionLimits 覆盖。
+状态：历史设计草案；当前 API 已于 2026-10-31 收敛为 AgentDefinition + AgentRequest，使用方式以 [API 快速上手](api-quickstart.md) 为准。已实现注册表、原生请求托管、父子执行、共享预算/deadline、取消传播、执行事件及有界续传，详见 [当前实现与职责边界](runtime-context-events.md)。下文的独立 Coordinator/Invoker、通用存储、并行调度及结构化 AgentResult 仍是设计方向；当前通过 AgentRuntime、AgentDelegationTool 和原生响应实现受限委派，深度默认 4，可由 AgentExecutionLimits 覆盖。
 
 ## 目标
 
@@ -12,11 +12,11 @@
 
 平台已有 `AgentRequestExecutor`、`AgentRequestContext`、`AgentChatService`、`AgentToolResolver`、工具分组、`EvidencePolicy` 和 `AgentSseSupport`。工具组根据请求选择 `ToolCallback` 集合，不表示 Agent 注册、Agent 路由或 Agent 间委派。
 
-`AgentChatServiceFactory` 已支持为不同 Agent 显式创建服务，各自绑定 `ChatClient`、`AgentToolResolver` 和 `EvidencePolicy`；省略工具时为空，省略策略时使用新的通用策略。自动配置不汇总容器全部 provider；仅在 Client 有单一候选时提供默认文本服务。业务若需要请求级证据策略，应在自己的 ChatClient 或 Agent Advisor 中显式注册；平台通过 `AgentRequestContext.from(request)` 暴露本次执行状态，不替所有 Agent 创建业务 Advisor。
+`AgentChatServiceFactory` 已支持为不同 Agent 显式创建服务，各自绑定 `ChatClient`、`AgentToolResolver` 和 `EvidencePolicy`；省略工具时为空，省略策略时使用新的通用策略。自动配置不汇总容器全部 provider；定义 Bean 自动注册，有单一候选定义时提供默认服务。无定义且有单一候选 Client 时创建 default 定义。业务若需要请求级证据策略，应在自己的 ChatClient 或 Agent Advisor 中显式注册；平台通过 `AgentRequestContext.from(request)` 暴露本次执行状态，不替所有 Agent 创建业务 Advisor。
 
 learning 目前将 `WeatherAgent` 直接注入 `AgentApplicationService`，由 `ChatTaskLifecycle` 接入可选的 `AgentExecutionLifecycle<Answer>`。平台管理订阅、结果回调和终态清理；应用实现任务表更新，并通过 `ConversationGuard` 控制进程内同会话并发。同一 `conversationId` 绑定单份 `ChatMemory`，一个 task 对应一次同步或流式 Agent 调用。任务表、会话归属和匿名身份属于业务应用，不能迁入 platform-core。无需任务或记忆的 Agent 可完全省略这些业务扩展。
 
-当前测试已覆盖两个 Agent 的 Client 选项、工具、请求上下文、证据与策略隔离，以及无数据库、无记忆的结构化结果和原生流。新增 Runtime 测试覆盖 Agent 路由、配置替换及元数据和事件隔离；委派、共享预算和根/子执行关系尚未实现。
+当前测试已覆盖两个 Agent 的 Client 选项、工具、请求上下文、证据与策略隔离，以及无数据库、无记忆的结构化结果和原生流。新增 Runtime 测试覆盖 Agent 路由、配置替换及元数据和事件隔离；委派、共享预算、根/子执行关系和取消传播已有确定性测试覆盖。下文未落地设计仅供后续评估。
 
 ## 领域对象边界
 

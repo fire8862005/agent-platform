@@ -34,7 +34,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** 用确定性的 Ollama 协议替身验证真实 Spring AI 自动工具循环，不依赖模型随机决策。 */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@org.springframework.test.context.ActiveProfiles("strict-evidence")
+@org.springframework.test.context.ActiveProfiles({ "strict-evidence", "runtime-examples" })
 @org.junit.jupiter.api.extension.ExtendWith(OutputCaptureExtension.class)
 class AgentFlowTest {
 
@@ -104,6 +104,122 @@ class AgentFlowTest {
         assertThat(meters.find("agent.execution").tag("mode", "sync").tag("outcome", "succeeded").timer()).isNotNull();
         assertThat(meters.find("gen_ai.client.operation").timers()).isNotEmpty();
         assertThat(meters.find("spring.ai.tool").timers()).isNotEmpty();
+    }
+
+    @Test
+    void runtimeExampleRoutesToolsAndPoliciesByAgentId() throws Exception {
+        RESPONSES.add(toolCall("crm.customer.query", "C1001"));
+        RESPONSES.add(answer("客户查询完成"));
+        var customer = http.postForObject("/api/examples/runtime/customer", Map.of("message", "查询 C1001"),
+                JsonNode.class);
+        assertThat(customer.path("evidenceStatus").asText()).isEqualTo("TOOL_RESULT_AVAILABLE");
+        assertThat(customer.path("evidence").get(0).path("tool").asText()).isEqualTo("crm.customer.query");
+        assertThat(REQUESTS.getFirst().path("tools").toString()).contains("crm.customer.query")
+            .doesNotContain("legacy.customer.query");
+
+        RESPONSES.add(answer("你好"));
+        var assistant = http.postForObject("/api/examples/runtime/assistant", Map.of("message", "你好"), JsonNode.class);
+        assertThat(assistant.path("evidenceStatus").asText()).isEqualTo("NO_SOURCE");
+        assertThat(assistant.path("answer").asText()).isEqualTo("你好");
+        assertThat(assistant.path("evidence")).isEmpty();
+        assertThat(REQUESTS.getLast().path("tools")).isEmpty();
+        assertThat(customer.path("executionId").asText()).isNotEqualTo(assistant.path("executionId").asText());
+    }
+
+    @Test
+    void runtimeExampleStreamingUsesItsExplicitTextPolicy() throws Exception {
+        RESPONSES.add(answer("没有查询的客户信息"));
+        var blocked = http.postForEntity("/api/examples/runtime/customer/stream", Map.of("message", "你好"),
+                String.class);
+        assertThat(blocked.getBody()).contains("event:start", "event:complete", "BLOCKED")
+            .doesNotContain("event:delta", "event:error", "没有查询的客户信息");
+
+        RESPONSES.add(answer("通用问答"));
+        var allowed = http.postForEntity("/api/examples/runtime/assistant/stream", Map.of("message", "你好"),
+                String.class);
+        assertThat(allowed.getBody()).contains("event:start", "event:delta", "event:complete", "NO_SOURCE", "通用问答")
+            .doesNotContain("event:error");
+    }
+
+    @Test
+    void runtimeExampleNativeResponseDoesNotApplyTextPolicy() throws Exception {
+        RESPONSES.add(answer("原生响应"));
+        var response = http.postForEntity("/api/examples/runtime/customer/native", Map.of("message", "你好"),
+                JsonNode.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getBody().path("result").path("output").path("text").asText()).isEqualTo("原生响应");
+        assertThat(response.getBody().has("evidenceStatus")).isFalse();
+        assertThat(REQUESTS.getFirst().path("tools").toString()).contains("crm.customer.query")
+            .doesNotContain("legacy.customer.query");
+    }
+
+    @Test
+    void runtimeExampleReportsUnknownAgentWithoutCallingModel() {
+        var response = http.postForEntity("/api/examples/runtime/missing", Map.of("message", "你好"), JsonNode.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(404);
+        assertThat(response.getBody().path("detail").asText()).contains("Agent ID");
+        assertThat(response.getBody().has("executionId")).isFalse();
+        assertThat(REQUESTS).isEmpty();
+    }
+
+    @Test
+    void coordinatorExampleCompletesTheParentAndChildToolLoops() throws Exception {
+        RESPONSES.add(toolCall("delegate_customer_query", "C1001"));
+        RESPONSES.add(toolCall("crm.customer.query", "C1001"));
+        RESPONSES.add(answer("子助手已查询 C1001"));
+        RESPONSES.add(answer("协调助手汇总完成"));
+        var response = http.postForEntity("/api/examples/runtime/coordinator", Map.of("message", "查询客户 C1001"),
+                JsonNode.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getBody().path("answer").asText()).isEqualTo("协调助手汇总完成");
+        assertThat(response.getBody().path("evidenceStatus").asText()).isEqualTo("NO_SOURCE");
+        assertThat(REQUESTS).hasSize(4);
+        assertThat(REQUESTS.get(0).path("tools").toString()).contains("delegate_customer_query")
+            .doesNotContain("crm.customer.query", "legacy.customer.query");
+        assertThat(REQUESTS.get(1).path("tools").toString()).contains("crm.customer.query")
+            .doesNotContain("delegate_customer_query", "legacy.customer.query");
+        assertThat(REQUESTS.get(2).path("messages").toString()).contains("tool", "C1001");
+        assertThat(REQUESTS.get(3).path("messages").toString()).contains("子助手已查询 C1001");
+        assertThat(REMOTE_CALLS).hasValue(0);
+    }
+
+    @Test
+    void runtimeNativeStreamKeepsToolManagementWithoutTextPolicy() throws Exception {
+        RESPONSES.add(toolCall("crm.customer.query", "C1001"));
+        RESPONSES.add(answer("原生托管流正文"));
+        var response = http.postForEntity("/api/examples/runtime/customer/native/stream", Map.of("message", "查询客户"),
+                String.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getBody()).contains("data:", "原生托管流正文", "metadata")
+            .doesNotContain("event:start", "event:complete", "evidenceStatus");
+        assertThat(REQUESTS).hasSize(2);
+        assertThat(REQUESTS.getFirst().path("tools").toString()).contains("crm.customer.query")
+            .doesNotContain("legacy.customer.query");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "", "/stream" })
+    void runtimeLifecycleExampleLogsTheResultAndClosesAfterCompletion(String suffix, CapturedOutput output)
+            throws Exception {
+        RESPONSES.add(answer("生命周期回答"));
+        var response = http.postForEntity("/api/examples/runtime/assistant/lifecycle" + suffix, Map.of("message", "你好"),
+                String.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getBody()).contains("生命周期回答");
+        assertThat(output.getAll())
+            .contains("demo.task.started", "demo.task.result", "demo.task.completed", "demo.task.closed")
+            .doesNotContain("demo.task.failed", "demo.task.cancelled");
+    }
+
+    @Test
+    void runtimeLifecycleExampleClosesOnToolFailure(CapturedOutput output) throws Exception {
+        RESPONSES.add(toolCall("crm.customer.query", "unknown"));
+        var response = http.postForEntity("/api/examples/runtime/customer/lifecycle", Map.of("message", "查询客户"),
+                JsonNode.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(500);
+        assertThat(response.getBody().path("executionId").asText()).isNotBlank();
+        assertThat(output.getAll()).contains("demo.task.started", "demo.task.failed", "demo.task.closed")
+            .doesNotContain("demo.task.result", "demo.task.completed");
     }
 
     @Test
@@ -295,21 +411,25 @@ class AgentFlowTest {
     @Test
     void configuredTextExampleUsesHistoryRequestOptionsAndConversationMemory() throws Exception {
         RESPONSES.add(answer("第一次会话回答"));
-        var first = http.postForEntity("/api/examples/text/configured", Map.of("message", "继续回答", "conversationId",
-                "conversation-a", "history", List.of(Map.of("user", "历史问题", "assistant", "历史回答"))), JsonNode.class);
+        var first = http.postForEntity("/api/examples/text/configured",
+                Map.of("message", "继续回答", "conversationId", "conversation-a", "memoryConversationId", "memory-a",
+                        "history", List.of(Map.of("user", "历史问题", "assistant", "历史回答"))),
+                JsonNode.class);
         assertThat(first.getStatusCode().value()).isEqualTo(200);
         assertThat(first.getBody().path("answer").asText()).contains("没有取得工具查询结果");
         assertThat(REQUESTS.getFirst().path("messages").toString()).contains("历史问题", "历史回答", "继续回答", "结合会话内容");
         assertThat(REQUESTS.getFirst().path("options").path("temperature").asDouble()).isEqualTo(0.1);
         assertThat(REQUESTS.getFirst().path("options").path("num_predict").asInt()).isEqualTo(256);
         RESPONSES.add(answer("第二次会话回答"));
-        http.postForEntity("/api/examples/text/configured", Map.of("message", "追问", "conversationId", "conversation-a"),
+        http.postForEntity("/api/examples/text/configured",
+                Map.of("message", "追问", "conversationId", "conversation-b", "memoryConversationId", "memory-a"),
                 JsonNode.class);
         assertThat(REQUESTS.get(1).path("messages").toString()).contains("本次没有取得工具查询结果", "追问")
             .doesNotContain("第一次会话回答");
         RESPONSES.add(answer("另一个会话"));
         http.postForEntity("/api/examples/text/configured",
-                Map.of("message", "新问题", "conversationId", "conversation-b"), JsonNode.class);
+                Map.of("message", "新问题", "conversationId", "conversation-b", "memoryConversationId", "memory-b"),
+                JsonNode.class);
         assertThat(REQUESTS.get(2).path("messages").toString()).doesNotContain("历史问题", "本次没有取得工具查询结果", "第一次会话回答", "追问");
     }
 
@@ -317,6 +437,15 @@ class AgentFlowTest {
     void configuredTextRejectsMissingConversationIdentityBeforeCallingModel() {
         var response = http.postForEntity("/api/examples/text/configured", Map.of("message", "问候"), JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(400);
+        assertThat(REQUESTS).isEmpty();
+    }
+
+    @Test
+    void configuredTextRequiresAnExplicitMemoryIdentityBeforeCallingModel() {
+        var response = http.postForEntity("/api/examples/text/configured",
+                Map.of("message", "问候", "conversationId", "correlation-only"), JsonNode.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(400);
+        assertThat(response.getBody().path("detail").asText()).contains("memoryConversationId");
         assertThat(REQUESTS).isEmpty();
     }
 

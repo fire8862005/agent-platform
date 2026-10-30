@@ -1,5 +1,6 @@
 package com.example.agentplatform.demo;
 
+import com.example.agentplatform.springai.AgentRequest;
 import com.example.agentplatform.springai.AgentChatService;
 import com.example.agentplatform.web.defaultprotocol.AgentSsePayload;
 import com.example.agentplatform.web.AgentSseSupport;
@@ -24,12 +25,13 @@ public class AgentChatController {
     @PostMapping
     public AgentChatService.Answer answer(@RequestBody AgentQuestion question) {
         // 演示不接认证；正式应用可从认证主体构造服务端 ToolContext。
-        return agent.answer(question.message(), question.toolContext());
+        return agent.answer(AgentRequest.builder(question.message()).toolContext(question.toolContext()).build());
     }
 
     @PostMapping(value = AgentApiPaths.STREAM, produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<AgentSsePayload>> stream(@RequestBody AgentQuestion question) {
-        return sse.adapt(agent.answerStream(question.message(), question.toolContext()));
+        return sse.adapt(agent
+            .answerStream(AgentRequest.builder(question.message()).toolContext(question.toolContext()).build()));
     }
 
 }

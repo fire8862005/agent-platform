@@ -1,5 +1,6 @@
 package com.example.agentplatform.demo;
 
+import com.example.agentplatform.springai.AgentRequest;
 import com.example.agentplatform.demo.config.DemoClientConfiguration;
 import com.example.agentplatform.demo.config.DemoEvidenceConfiguration;
 import com.example.agentplatform.demo.config.DemoToolRoutingConfiguration;
@@ -51,7 +52,7 @@ class DemoProfilesTest {
                 .containsExactlyInAnyOrder("local.query", "remote.query");
             var model = application.getBean(ChatModel.class);
             when(model.call(any(Prompt.class))).thenReturn(response());
-            var answer = application.getBean(AgentChatService.class).answer("问候", Map.of());
+            var answer = application.getBean(AgentChatService.class).answer(AgentRequest.builder("问候").build());
             assertThat(answer.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.NO_SOURCE);
             assertThat(answer.answer()).isEqualTo("模型回答");
         });
@@ -66,8 +67,9 @@ class DemoProfilesTest {
                 when(model.call(any(Prompt.class))).thenReturn(response());
                 when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response()));
                 var agent = application.getBean(AgentChatService.class);
-                assertThat(agent.answer("问候", Map.of()).evidenceStatus()).isEqualTo(AnswerEvidenceStatus.BLOCKED);
-                var chunks = agent.answerStream("问候", Map.of()).collectList().block();
+                assertThat(agent.answer(AgentRequest.builder("问候").build()).evidenceStatus())
+                    .isEqualTo(AnswerEvidenceStatus.BLOCKED);
+                var chunks = agent.answerStream(AgentRequest.builder("问候").build()).collectList().block();
                 assertThat(chunks).hasSize(2).noneMatch(event -> event instanceof AgentStreamEvent.Delta);
                 assertThat(chunks.getLast()).isInstanceOfSatisfying(AgentStreamEvent.Complete.class,
                         complete -> assertThat(complete.result().evidenceStatus())
@@ -114,9 +116,11 @@ class DemoProfilesTest {
                 var model = application.getBean(ChatModel.class);
                 when(model.call(any(Prompt.class))).thenReturn(response());
                 var agent = application.getBean(AgentChatService.class);
-                agent.answer("默认", Map.of());
-                agent.answer("覆盖", Map.of(), request -> request.system("本次 system")
-                    .options(org.springframework.ai.chat.prompt.ChatOptions.builder().temperature(0.1).build()));
+                agent.answer(AgentRequest.builder("默认").build());
+                agent.answer(AgentRequest.builder("覆盖")
+                    .configure(request -> request.system("本次 system")
+                        .options(org.springframework.ai.chat.prompt.ChatOptions.builder().temperature(0.1).build()))
+                    .build());
                 var captor = ArgumentCaptor.forClass(Prompt.class);
                 verify(model, times(2)).call(captor.capture());
                 assertThat(captor.getAllValues().getFirst().getSystemMessage().getText()).contains("演示业务助手");

@@ -35,8 +35,8 @@ import static org.mockito.Mockito.*;
 
 class ExecutionContextEventsTest {
 
-    private final AgentProperties properties = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofSeconds(10),
-            32000, "", Duration.ZERO);
+    private final AgentProperties properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(10),
+            Duration.ofSeconds(5), Duration.ofSeconds(5));
 
     private final List<AgentExecutionEvent> events = new CopyOnWriteArrayList<>();
 
@@ -99,13 +99,14 @@ class ExecutionContextEventsTest {
                 }, new EvidencePolicy()));
         var runtime = new AgentRuntime(registry,
                 new AgentChatServiceFactory(executor(properties, events::add), properties));
-        var result = runtime.answer(metadata, "question",
-                Map.of("business", "value", AgentRequestContext.ADVISOR_CONTEXT_KEY, "untrusted"), prompt -> {
-                }, () -> new AgentExecutionLifecycle<>() {
-                    public void onStart(AgentRequestContext context) {
-                        seen.add(context.executionContext());
-                    }
-                });
+        var result = runtime.answer(AgentRequest.builder("question")
+            .metadata(metadata)
+            .toolContext(Map.of("business", "value", AgentRequestContext.ADVISOR_CONTEXT_KEY, "untrusted"))
+            .build(), () -> new AgentExecutionLifecycle<>() {
+                public void onStart(AgentRequestContext context) {
+                    seen.add(context.executionContext());
+                }
+            });
 
         assertThat(seen).hasSize(4).allSatisfy(context -> {
             assertThat(context.metadata()).isEqualTo(metadata);
@@ -130,7 +131,8 @@ class ExecutionContextEventsTest {
                 new AgentChatServiceFactory(executor(properties, events::add), properties));
         var input = new java.util.HashMap<String, Object>();
         input.put("business", "snapshot");
-        var stream = runtime.answerStream(metadata, "question", input);
+        var stream = runtime
+            .answerStream(AgentRequest.builder("question").metadata(metadata).toolContext(input).build());
         input.put("business", "changed");
         assertThat(events).isEmpty();
         registry.register(new AgentDefinition("assistant", ChatClient.builder(model).build(), request -> {
@@ -156,8 +158,10 @@ class ExecutionContextEventsTest {
         var model = mock(ChatModel.class);
         when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response("private draft")));
         var service = new AgentChatServiceFactory(executor(properties, events::add), properties)
-            .create(ChatClient.builder(model).build(), ignored -> List.of(), new StrictEvidencePolicy());
-        service.answerStream("question", Map.of()).collectList().block(Duration.ofSeconds(5));
+            .create(AgentDefinition.builder("strict", ChatClient.builder(model).build())
+                .evidencePolicy(new StrictEvidencePolicy())
+                .build());
+        service.answerStream(AgentRequest.builder("question").build()).collectList().block(Duration.ofSeconds(5));
         assertThat(events).extracting(Object::getClass)
             .containsExactly(AgentExecutionEvent.Started.class, AgentExecutionEvent.Completed.class);
         assertThat(((AgentExecutionEvent.Completed) events.getLast()).blocked()).isTrue();
@@ -194,8 +198,8 @@ class ExecutionContextEventsTest {
         assertThat(((AgentExecutionEvent.Failed) events.getLast()).timedOut()).isFalse();
         assertThat(events.toString()).doesNotContain("secret");
         events.clear();
-        var settings = new AgentProperties(2000, Duration.ofMillis(40), Duration.ofSeconds(5), 32000, "",
-                Duration.ZERO);
+        var settings = new AgentProperties(2000, 32000, "", Duration.ofSeconds(5), Duration.ofMillis(40),
+                Duration.ofMillis(40));
         StepVerifier.create(executor(settings, events::add).stream(context -> Flux.never()))
             .expectError(AgentExecutionException.class)
             .verify(Duration.ofSeconds(5));
@@ -315,8 +319,8 @@ class ExecutionContextEventsTest {
 
     @Test
     void synchronousDeadlineCarriesExplicitContextAcrossThreadsAndReportsTimeout() {
-        var settings = new AgentProperties(2000, Duration.ofSeconds(5), Duration.ofSeconds(10), 32000, "",
-                Duration.ofMillis(100));
+        var settings = new AgentProperties(2000, 32000, "", Duration.ofMillis(100), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
         var executor = executor(settings, events::add);
         var caller = Thread.currentThread();
         var result = executor.call(metadata, context -> {

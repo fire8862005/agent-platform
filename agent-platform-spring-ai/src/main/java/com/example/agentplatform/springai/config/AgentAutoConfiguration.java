@@ -10,6 +10,7 @@ import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentRegistry;
 import com.example.agentplatform.springai.AgentRuntime;
 import com.example.agentplatform.springai.AgentExecutionLimits;
+import com.example.agentplatform.springai.AgentDefinition;
 import com.example.agentplatform.springai.InMemoryAgentRegistry;
 import com.example.agentplatform.springai.ToolResultPolicy;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -75,8 +76,10 @@ public class AgentAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(AgentRegistry.class)
-    InMemoryAgentRegistry agentRegistry() {
-        return new InMemoryAgentRegistry();
+    InMemoryAgentRegistry agentRegistry(ObjectProvider<AgentDefinition> definitions) {
+        var registry = new InMemoryAgentRegistry();
+        definitions.orderedStream().forEach(registry::register);
+        return registry;
     }
 
     @Bean
@@ -87,12 +90,19 @@ public class AgentAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnBean({ ChatClient.class, AgentChatServiceFactory.class })
+    @ConditionalOnBean(ChatClient.class)
     @ConditionalOnSingleCandidate(ChatClient.class)
+    @ConditionalOnMissingBean(AgentDefinition.class)
+    AgentDefinition defaultAgentDefinition(ChatClient client, AgentToolResolver resolver, EvidencePolicy policy) {
+        return AgentDefinition.builder("default", client).toolResolver(resolver).evidencePolicy(policy).build();
+    }
+
+    @Bean
+    @ConditionalOnBean({ AgentDefinition.class, AgentChatServiceFactory.class })
+    @ConditionalOnSingleCandidate(AgentDefinition.class)
     @ConditionalOnMissingBean
-    AgentChatService agentChatService(ChatClient client, AgentChatServiceFactory factory, AgentToolResolver resolver,
-            EvidencePolicy evidencePolicy) {
-        return factory.create(client, resolver, evidencePolicy);
+    AgentChatService agentChatService(AgentDefinition definition, AgentChatServiceFactory factory) {
+        return factory.create(definition);
     }
 
 }
