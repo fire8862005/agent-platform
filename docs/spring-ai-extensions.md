@@ -13,7 +13,7 @@ Spring AI 不只有 Tool 和 RAG。平台为 Agent 请求提供执行治理，�
 
 不使用工具、检索或数据库时，无须配置这些组件。业务需要任务持久化、准入和清理时，可选实现 `AgentExecutionLifecycle<T>`；平台不定义业务表或会话权限规则。
 
-`AgentRequestExecutor` 是原生请求和文本入口共同使用的治理组件。默认文本服务、`AgentChatServiceFactory` 创建的服务复用注入的执行器，业务提供执行器 Bean 后不会被 factory 内部另建实例绕过。共享的是治理配置；Agent 专属 resolver 绑定到本次上下文，executionId、来源轨迹及生命周期实例在每次调用或订阅时独立创建。
+`AgentRequestExecutor` 是原生请求和文本入口共同使用的治理组件。默认文本服务、`AgentClientFactory` 创建的服务复用注入的执行器，业务提供执行器 Bean 后不会被 factory 内部另建实例绕过。共享的是治理配置；Agent 专属 resolver 绑定到本次上下文，executionId、来源轨迹及生命周期实例在每次调用或订阅时独立创建。
 
 ## 统一来源记录
 

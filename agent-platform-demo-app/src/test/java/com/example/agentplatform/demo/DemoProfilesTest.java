@@ -4,7 +4,7 @@ import com.example.agentplatform.springai.AgentRequest;
 import com.example.agentplatform.demo.config.DemoClientConfiguration;
 import com.example.agentplatform.demo.config.DemoEvidenceConfiguration;
 import com.example.agentplatform.demo.config.DemoToolRoutingConfiguration;
-import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentClient;
 import com.example.agentplatform.springai.AgentStreamEvent;
 import com.example.agentplatform.springai.AgentToolRequest;
 import com.example.agentplatform.springai.AgentToolResolver;
@@ -52,7 +52,7 @@ class DemoProfilesTest {
                 .containsExactlyInAnyOrder("local.query", "remote.query");
             var model = application.getBean(ChatModel.class);
             when(model.call(any(Prompt.class))).thenReturn(response());
-            var answer = application.getBean(AgentChatService.class).answer(AgentRequest.builder("问候").build());
+            var answer = application.getBean(AgentClient.class).answer(AgentRequest.builder("问候").build());
             assertThat(answer.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.NO_SOURCE);
             assertThat(answer.answer()).isEqualTo("模型回答");
         });
@@ -66,7 +66,7 @@ class DemoProfilesTest {
                 var model = application.getBean(ChatModel.class);
                 when(model.call(any(Prompt.class))).thenReturn(response());
                 when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response()));
-                var agent = application.getBean(AgentChatService.class);
+                var agent = application.getBean(AgentClient.class);
                 assertThat(agent.answer(AgentRequest.builder("问候").build()).evidenceStatus())
                     .isEqualTo(AnswerEvidenceStatus.BLOCKED);
                 var chunks = agent.answerStream(AgentRequest.builder("问候").build()).collectList().block();
@@ -115,7 +115,7 @@ class DemoProfilesTest {
                 assertThat(application).hasNotFailed().doesNotHaveBean("agentChatClient");
                 var model = application.getBean(ChatModel.class);
                 when(model.call(any(Prompt.class))).thenReturn(response());
-                var agent = application.getBean(AgentChatService.class);
+                var agent = application.getBean(AgentClient.class);
                 agent.answer(AgentRequest.builder("默认").build());
                 agent.answer(AgentRequest.builder("覆盖")
                     .configure(request -> request.system("本次 system")

@@ -1,7 +1,7 @@
 package com.example.agentplatform.demo;
 
 import com.example.agentplatform.springai.AgentRequest;
-import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentClient;
 import com.example.agentplatform.web.defaultprotocol.AgentSsePayload;
 import com.example.agentplatform.web.AgentSseSupport;
 import org.springframework.web.bind.annotation.*;
@@ -13,17 +13,17 @@ import reactor.core.publisher.Flux;
 @RequestMapping(AgentApiPaths.BASE)
 public class AgentChatController {
 
-    private final AgentChatService agent;
+    private final AgentClient agent;
 
     private final AgentSseSupport sse;
 
-    public AgentChatController(AgentChatService agent, AgentSseSupport sse) {
+    public AgentChatController(AgentClient agent, AgentSseSupport sse) {
         this.agent = agent;
         this.sse = sse;
     }
 
     @PostMapping
-    public AgentChatService.Answer answer(@RequestBody AgentQuestion question) {
+    public AgentClient.Answer answer(@RequestBody AgentQuestion question) {
         // 演示不接认证；正式应用可从认证主体构造服务端 ToolContext。
         return agent.answer(AgentRequest.builder(question.message()).toolContext(question.toolContext()).build());
     }

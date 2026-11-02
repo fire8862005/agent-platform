@@ -2,8 +2,8 @@ package com.example.agentplatform.demo;
 
 import com.example.agentplatform.springai.AgentDefinition;
 import com.example.agentplatform.springai.AgentRequest;
-import com.example.agentplatform.springai.AgentChatService;
-import com.example.agentplatform.springai.AgentChatServiceFactory;
+import com.example.agentplatform.springai.AgentClient;
+import com.example.agentplatform.springai.AgentClientFactory;
 import com.example.agentplatform.springai.EvidencePolicy;
 import com.example.agentplatform.web.AgentSseSupport;
 import com.example.agentplatform.web.defaultprotocol.AgentSsePayload;
@@ -22,13 +22,13 @@ import reactor.core.publisher.Flux;
 @RequestMapping("/api/examples/rag")
 public class RagExamplesController {
 
-    private final AgentChatService agent;
+    private final AgentClient agent;
 
     private final RetrievalAugmentationAdvisor rag;
 
     private final AgentSseSupport sse;
 
-    public RagExamplesController(AgentChatServiceFactory factory, ChatClient client, EvidencePolicy policy,
+    public RagExamplesController(AgentClientFactory factory, ChatClient client, EvidencePolicy policy,
             RetrievalAugmentationAdvisor rag, AgentSseSupport sse) {
         this.agent = factory.create(AgentDefinition.builder("rag", client).evidencePolicy(policy).build());
         this.rag = rag;
@@ -36,7 +36,7 @@ public class RagExamplesController {
     }
 
     @PostMapping
-    public AgentChatService.Answer answer(@RequestBody AgentQuestion question) {
+    public AgentClient.Answer answer(@RequestBody AgentQuestion question) {
         return agent
             .answer(AgentRequest.builder(question.message()).configure(request -> request.advisors(rag)).build());
     }

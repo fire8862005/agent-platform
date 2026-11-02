@@ -1,6 +1,6 @@
 package com.example.agentplatform.demo;
 
-import com.example.agentplatform.springai.AgentChatServiceFactory;
+import com.example.agentplatform.springai.AgentClientFactory;
 import com.example.agentplatform.springai.AgentDefinition;
 import com.example.agentplatform.springai.AgentRequest;
 import com.example.agentplatform.springai.AgentRequestExecutor;
@@ -51,7 +51,7 @@ class AgentToolResolverTest {
         var properties = new AgentProperties(2000, 32000, "测试", Duration.ofMinutes(3), Duration.ofSeconds(5),
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(resolver, new ObjectMapper(), properties, ObservationRegistry.NOOP);
-        var agent = new AgentChatServiceFactory(executor, properties).create(AgentDefinition.builder("test", client)
+        var agent = new AgentClientFactory(executor, properties).create(AgentDefinition.builder("test", client)
             .toolResolver(resolver)
             .evidencePolicy(new EvidencePolicy())
             .build());
@@ -73,7 +73,7 @@ class AgentToolResolverTest {
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(request -> List.of(customer, customer), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        var agent = new AgentChatServiceFactory(executor, properties).create(AgentDefinition.builder("test", client)
+        var agent = new AgentClientFactory(executor, properties).create(AgentDefinition.builder("test", client)
             .toolResolver(request -> List.of(customer, customer))
             .evidencePolicy(new EvidencePolicy())
             .build());

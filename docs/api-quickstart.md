@@ -19,12 +19,12 @@ AgentDefinition orderAgent(ChatClient.Builder builder,
 
 定义 Bean 自动进入默认注册表；重复 ID 会在启动时失败。省略工具就是无工具，省略策略使用通用 `EvidencePolicy`。需要按请求选择工具时用 `.toolResolver(resolver)`，需要严格来源时用 `.evidencePolicy(new StrictEvidencePolicy())`。`tools` 与 `toolResolver` 后设置者替换前者。
 
-有唯一或 `@Primary` 定义时，平台自动提供绑定它的 `AgentChatService`。没有定义且有唯一或 `@Primary` ChatClient 时，平台生成 ID 为 `default` 的定义，绑定容器的 resolver 和 EvidencePolicy。多个定义没有主候选时使用 Runtime，或自行 `factory.create(definition)`；不需要重新构造执行器。
+有唯一或 `@Primary` 定义时，平台自动提供绑定它的 `AgentClient`。没有定义且有唯一或 `@Primary` ChatClient 时，平台生成 ID 为 `default` 的定义，绑定容器的 resolver 和 EvidencePolicy。多个定义没有主候选时使用 Runtime，或自行 `factory.create(definition)`；不需要重新构造执行器。
 
 ## 2. 发起调用
 
 ```java
-// 注入 AgentChatService：已绑定定义，无须再次指定 ID。
+// 注入 AgentClient：已绑定定义，无须再次指定 ID。
 var answer = agent.answer(AgentRequest.of("查询订单 123"));
 var events = agent.answerStream(AgentRequest.of("查询订单 123"));
 

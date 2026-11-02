@@ -30,8 +30,8 @@ class AgentRequestIntegrationTest {
     private final AgentProperties settings = new AgentProperties(2000, 32000, "", Duration.ofSeconds(10),
             Duration.ofSeconds(5), Duration.ofSeconds(5));
 
-    private AgentChatServiceFactory factory() {
-        return new AgentChatServiceFactory(
+    private AgentClientFactory factory() {
+        return new AgentClientFactory(
                 new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), settings, ObservationRegistry.NOOP),
                 settings);
     }

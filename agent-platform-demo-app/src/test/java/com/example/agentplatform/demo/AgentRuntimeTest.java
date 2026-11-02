@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import com.example.agentplatform.core.AgentExecutionEvent;
 import com.example.agentplatform.core.ExecutionMetadata;
-import com.example.agentplatform.springai.AgentChatServiceFactory;
+import com.example.agentplatform.springai.AgentClientFactory;
 import com.example.agentplatform.springai.AgentDefinition;
 import com.example.agentplatform.springai.AgentNotFoundException;
 import com.example.agentplatform.springai.AgentRequestExecutor;
@@ -90,7 +90,7 @@ class AgentRuntimeTest {
     private AgentRuntime runtime(AgentRegistry registry, AgentProperties properties, List<AgentExecutionEvent> events) {
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP, events::add);
-        return new AgentRuntime(registry, new AgentChatServiceFactory(executor, properties));
+        return new AgentRuntime(registry, new AgentClientFactory(executor, properties));
     }
 
     @Test
@@ -285,7 +285,7 @@ class AgentRuntimeTest {
                 Duration.ofSeconds(5));
         AgentRequestExecutor executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        AgentChatServiceFactory factory = new AgentChatServiceFactory(executor, properties);
+        AgentClientFactory factory = new AgentClientFactory(executor, properties);
         InMemoryAgentRegistry registry = new InMemoryAgentRegistry();
         registry.register(new AgentDefinition("lingclaw", ChatClient.builder(model).build(), ignored -> List.of(),
                 new EvidencePolicy()));
@@ -303,7 +303,7 @@ class AgentRuntimeTest {
         AgentRequestExecutor executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
         AgentRuntime runtime = new AgentRuntime(new InMemoryAgentRegistry(),
-                new AgentChatServiceFactory(executor, properties));
+                new AgentClientFactory(executor, properties));
 
         assertThatThrownBy(() -> runtime.answer(AgentRequest.builder("你好").agentId("missing").build()))
             .isInstanceOf(AgentNotFoundException.class)

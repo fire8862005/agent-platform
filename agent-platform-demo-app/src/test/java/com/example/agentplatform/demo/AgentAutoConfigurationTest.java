@@ -3,8 +3,8 @@ package com.example.agentplatform.demo;
 import com.example.agentplatform.springai.AgentRequest;
 import com.example.agentplatform.core.AgentExecutionEvent;
 import com.example.agentplatform.core.ExecutionEventSink;
-import com.example.agentplatform.springai.AgentChatService;
-import com.example.agentplatform.springai.AgentChatServiceFactory;
+import com.example.agentplatform.springai.AgentClient;
+import com.example.agentplatform.springai.AgentClientFactory;
 import com.example.agentplatform.springai.AgentStreamEvent;
 import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentToolResolver;
@@ -95,7 +95,7 @@ class AgentAutoConfigurationTest {
             .run(application -> {
                 assertThat(application).hasNotFailed()
                     .hasSingleBean(AgentRuntime.class)
-                    .doesNotHaveBean(AgentChatService.class);
+                    .doesNotHaveBean(AgentClient.class);
                 var registry = application.getBean(AgentRegistry.class);
                 assertThat(registry.find("first")).contains(first);
                 assertThat(registry.find("second")).contains(second);
@@ -138,9 +138,9 @@ class AgentAutoConfigurationTest {
                 return response();
             });
             when(model.stream(any(Prompt.class))).thenReturn(Flux.never());
-            var explicit = application.getBean(AgentChatServiceFactory.class)
+            var explicit = application.getBean(AgentClientFactory.class)
                 .create(application.getBean(AgentDefinition.class));
-            for (var agent : List.of(application.getBean(AgentChatService.class), explicit)) {
+            for (var agent : List.of(application.getBean(AgentClient.class), explicit)) {
                 assertThatThrownBy(() -> agent.answer(AgentRequest.builder("查询").build()))
                     .isInstanceOf(AgentExecutionException.class)
                     .hasRootCauseInstanceOf(java.util.concurrent.TimeoutException.class);
@@ -163,8 +163,8 @@ class AgentAutoConfigurationTest {
             .withBean(ChatClient.class, () -> ChatClient.builder(mock(ChatModel.class)).build())
             .run(application -> assertThat(application).hasNotFailed()
                 .doesNotHaveBean(ObjectMapper.class)
-                .hasSingleBean(AgentChatServiceFactory.class)
-                .hasSingleBean(AgentChatService.class));
+                .hasSingleBean(AgentClientFactory.class)
+                .hasSingleBean(AgentClient.class));
     }
 
     @Test
@@ -179,15 +179,15 @@ class AgentAutoConfigurationTest {
                     .build());
             return org.springframework.ai.tool.ToolCallbackProvider.from(callback);
         }).run(application -> {
-            assertThat(application).hasSingleBean(AgentChatServiceFactory.class);
+            assertThat(application).hasSingleBean(AgentClientFactory.class);
             assertThat(application.getBean(AgentToolResolver.class)
                 .resolve(new com.example.agentplatform.springai.AgentToolRequest("question", Map.of()))).isEmpty();
         });
         context.withBean("firstClient", ChatClient.class, () -> ChatClient.builder(mock(ChatModel.class)).build())
             .withBean("secondClient", ChatClient.class, () -> ChatClient.builder(mock(ChatModel.class)).build())
             .run(application -> assertThat(application).hasNotFailed()
-                .doesNotHaveBean(AgentChatService.class)
-                .hasSingleBean(AgentChatServiceFactory.class));
+                .doesNotHaveBean(AgentClient.class)
+                .hasSingleBean(AgentClientFactory.class));
     }
 
     private final ApplicationContextRunner context = new ApplicationContextRunner()
@@ -201,11 +201,11 @@ class AgentAutoConfigurationTest {
         assertThat(candidates).contains(AgentAutoConfiguration.class.getName());
         context.withPropertyValues("agent.system-prompt=platform-default").run(application -> {
             assertThat(application).hasSingleBean(ChatClient.class)
-                .hasSingleBean(AgentChatService.class)
+                .hasSingleBean(AgentClient.class)
                 .hasSingleBean(ToolExecutionExceptionProcessor.class);
             ChatModel model = application.getBean(ChatModel.class);
             when(model.call(any(Prompt.class))).thenReturn(response());
-            application.getBean(AgentChatService.class).answer(AgentRequest.builder("查询").build());
+            application.getBean(AgentClient.class).answer(AgentRequest.builder("查询").build());
             var prompt = ArgumentCaptor.forClass(Prompt.class);
             verify(model).call(prompt.capture());
             assertThat(prompt.getValue().getSystemMessage().getText()).isEqualTo("platform-default");
@@ -221,7 +221,7 @@ class AgentAutoConfigurationTest {
                 ChatModel model = application.getBean(ChatModel.class);
                 when(model.call(any(Prompt.class))).thenReturn(response());
                 when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response()));
-                AgentChatService agent = application.getBean(AgentChatService.class);
+                AgentClient agent = application.getBean(AgentClient.class);
                 assertThat(agent.answer(AgentRequest.builder("查询").build()).evidenceStatus().name())
                     .isEqualTo("NO_SOURCE");
                 var chunks = agent.answerStream(AgentRequest.builder("查询").build()).collectList().block();
@@ -244,12 +244,11 @@ class AgentAutoConfigurationTest {
     @Test
     void applicationServiceAndExceptionProcessorTakePrecedence() {
         context.withUserConfiguration(BusinessServiceConfiguration.class).run(application -> {
-            assertThat(application).hasSingleBean(AgentChatService.class)
-                .doesNotHaveBean("agentChatService")
+            assertThat(application).hasSingleBean(AgentClient.class)
+                .doesNotHaveBean("agentClient")
                 .hasSingleBean(ToolExecutionExceptionProcessor.class)
                 .doesNotHaveBean("toolExecutionExceptionProcessor");
-            assertThat(application.getBean(AgentChatService.class))
-                .isSameAs(application.getBean("businessAgentService"));
+            assertThat(application.getBean(AgentClient.class)).isSameAs(application.getBean("businessAgentService"));
         });
     }
 
@@ -269,7 +268,7 @@ class AgentAutoConfigurationTest {
             ChatModel model = application.getBean(ChatModel.class);
             when(model.call(any(Prompt.class))).thenReturn(response());
             when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response()));
-            var agent = application.getBean(AgentChatService.class);
+            var agent = application.getBean(AgentClient.class);
             var sync = agent.answer(AgentRequest.builder("查询").build());
             var stream = agent.answerStream(AgentRequest.builder("查询").build())
                 .ofType(AgentStreamEvent.Complete.class)
@@ -291,7 +290,7 @@ class AgentAutoConfigurationTest {
             .withConfiguration(AutoConfigurations.of(AgentAutoConfiguration.class, JacksonAutoConfiguration.class))
             .run(application -> assertThat(application).hasNotFailed()
                 .doesNotHaveBean(ChatClient.class)
-                .doesNotHaveBean(AgentChatService.class)
+                .doesNotHaveBean(AgentClient.class)
                 .hasSingleBean(AgentRequestExecutor.class));
     }
 
@@ -313,7 +312,7 @@ class AgentAutoConfigurationTest {
         context.run(application -> {
             ChatModel model = application.getBean(ChatModel.class);
             when(model.call(any(Prompt.class))).thenReturn(response());
-            application.getBean(AgentChatService.class).answer(AgentRequest.builder("问候").build());
+            application.getBean(AgentClient.class).answer(AgentRequest.builder("问候").build());
             var prompt = ArgumentCaptor.forClass(Prompt.class);
             verify(model).call(prompt.capture());
             assertThat(prompt.getValue().getSystemMessage().getText()).isEmpty();
@@ -341,9 +340,9 @@ class AgentAutoConfigurationTest {
         EvidencePolicy businessEvidencePolicy() {
             return new EvidencePolicy() {
                 @Override
-                public AgentChatService.Answer evaluate(String answer,
-                        com.example.agentplatform.core.EvidenceTrace trace, String executionId) {
-                    return new AgentChatService.Answer("业务审核未通过",
+                public AgentClient.Answer evaluate(String answer, com.example.agentplatform.core.EvidenceTrace trace,
+                        String executionId) {
+                    return new AgentClient.Answer("业务审核未通过",
                             com.example.agentplatform.springai.AnswerEvidenceStatus.BLOCKED, "自定义审核策略",
                             trace.snapshot(), executionId);
                 }
@@ -356,8 +355,8 @@ class AgentAutoConfigurationTest {
     static class BusinessServiceConfiguration {
 
         @Bean
-        AgentChatService businessAgentService() {
-            return mock(AgentChatService.class);
+        AgentClient businessAgentService() {
+            return mock(AgentClient.class);
         }
 
         @Bean

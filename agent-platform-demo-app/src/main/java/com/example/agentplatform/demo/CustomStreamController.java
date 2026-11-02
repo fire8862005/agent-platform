@@ -1,7 +1,7 @@
 package com.example.agentplatform.demo;
 
 import com.example.agentplatform.springai.AgentRequest;
-import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentClient;
 import com.example.agentplatform.web.AgentSseSupport;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.ServerSentEvent;
@@ -13,13 +13,13 @@ import reactor.core.publisher.Flux;
 @RestController
 public class CustomStreamController {
 
-    private final AgentChatService agent;
+    private final AgentClient agent;
 
     private final AgentSseSupport sse;
 
     private final DemoSseEventMapper mapper;
 
-    public CustomStreamController(AgentChatService agent, AgentSseSupport sse, DemoSseEventMapper mapper) {
+    public CustomStreamController(AgentClient agent, AgentSseSupport sse, DemoSseEventMapper mapper) {
         this.agent = agent;
         this.sse = sse;
         this.mapper = mapper;

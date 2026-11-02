@@ -1,13 +1,13 @@
 package com.example.agentplatform.demo;
 
-import com.example.agentplatform.springai.AgentChatServiceFactory;
+import com.example.agentplatform.springai.AgentClientFactory;
 import com.example.agentplatform.springai.AgentDefinition;
 import com.example.agentplatform.springai.AgentRequest;
 import com.example.agentplatform.core.EvidenceRecord;
 import com.example.agentplatform.core.EvidenceTrace;
 import com.example.agentplatform.core.RetrievalSource;
 import com.example.agentplatform.core.ToolEvidence;
-import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentClient;
 import com.example.agentplatform.springai.AgentStreamEvent;
 import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AnswerEvidenceStatus;
@@ -84,7 +84,7 @@ class EvidencePolicyTest {
         for (EvidencePolicy policy : List.of(new EvidencePolicy(), new StrictEvidencePolicy())) {
             var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                     ObservationRegistry.NOOP);
-            var agent = new AgentChatServiceFactory(executor, properties)
+            var agent = new AgentClientFactory(executor, properties)
                 .create(AgentDefinition.builder("test", ChatClient.builder(model).build())
                     .toolResolver(ignored -> List.of())
                     .evidencePolicy(policy)
@@ -130,9 +130,9 @@ class EvidencePolicyTest {
             .thenAnswer(invocation -> Flux.just(invoke.apply(invocation.getArgument(0))));
         var policy = new EvidencePolicy() {
             @Override
-            public AgentChatService.Answer evaluate(String answer, EvidenceTrace trace, String executionId) {
+            public AgentClient.Answer evaluate(String answer, EvidenceTrace trace, String executionId) {
                 assertThat(trace.hasSuccessfulToolEvidence()).isTrue();
-                return new AgentChatService.Answer("审核拦截", AnswerEvidenceStatus.BLOCKED, "业务审核", trace.snapshot(),
+                return new AgentClient.Answer("审核拦截", AnswerEvidenceStatus.BLOCKED, "业务审核", trace.snapshot(),
                         executionId);
             }
         };
@@ -140,7 +140,7 @@ class EvidencePolicyTest {
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(ignored -> List.of(tool), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        var agent = new AgentChatServiceFactory(executor, properties).create(AgentDefinition.builder("test", client)
+        var agent = new AgentClientFactory(executor, properties).create(AgentDefinition.builder("test", client)
             .toolResolver(ignored -> List.of(tool))
             .evidencePolicy(policy)
             .build());

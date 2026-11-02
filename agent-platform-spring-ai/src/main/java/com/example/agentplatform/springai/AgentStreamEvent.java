@@ -20,7 +20,7 @@ public sealed interface AgentStreamEvent {
         }
     }
 
-    record Complete(AgentChatService.Answer result) implements AgentStreamEvent {
+    record Complete(AgentClient.Answer result) implements AgentStreamEvent {
         public Complete {
             Objects.requireNonNull(result, "result");
         }

@@ -1,7 +1,7 @@
 package com.example.agentplatform.demo;
 
 import com.example.agentplatform.springai.AgentRequest;
-import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentClient;
 import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentRequestValidationException;
 import com.example.agentplatform.springai.AgentToolRequest;
@@ -29,7 +29,7 @@ public class NativeAgentService {
 
     private final AgentRequestExecutor executor;
 
-    private final AgentChatService text;
+    private final AgentClient agentClient;
 
     private final ToolCallbackProvider localTools;
 
@@ -39,13 +39,13 @@ public class NativeAgentService {
 
     private final EvidencePolicy evidencePolicy;
 
-    public NativeAgentService(ChatClient client, AgentRequestExecutor executor, AgentChatService text,
+    public NativeAgentService(ChatClient client, AgentRequestExecutor executor, AgentClient agentClient,
             @Qualifier("localCustomerTools") ToolCallbackProvider localTools,
             @Qualifier("remoteCustomerTools") ToolCallbackProvider remoteTools, ChatMemory memory,
             EvidencePolicy evidencePolicy) {
         this.client = client;
         this.executor = executor;
-        this.text = text;
+        this.agentClient = agentClient;
         this.localTools = localTools;
         this.remoteTools = remoteTools;
         this.memory = memory;
@@ -109,7 +109,7 @@ public class NativeAgentService {
         });
     }
 
-    public AgentChatService.Answer configured(Conversation question) {
+    public AgentClient.Answer configured(Conversation question) {
         if (question.conversationId() == null || question.conversationId().isBlank()) {
             throw new AgentRequestValidationException("conversationId 不能为空");
         }
@@ -121,7 +121,7 @@ public class NativeAgentService {
             .flatMap(turn -> Stream.<Message>of(new UserMessage(turn.user()), new AssistantMessage(turn.assistant())))
             .toList();
         // 历史和会话归属由业务管理；示例未接认证，不能将请求体中的 ID 当作授权。
-        return text.answer(AgentRequest.builder(question.message())
+        return agentClient.answer(AgentRequest.builder(question.message())
             .conversationId(question.conversationId())
             .memoryConversationId(question.memoryConversationId())
             .configure(request -> request.system("结合会话内容简洁回答；工具证据状态由实际执行决定。")

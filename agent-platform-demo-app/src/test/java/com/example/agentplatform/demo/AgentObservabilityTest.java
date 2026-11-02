@@ -1,9 +1,9 @@
 package com.example.agentplatform.demo;
 
-import com.example.agentplatform.springai.AgentChatServiceFactory;
+import com.example.agentplatform.springai.AgentClientFactory;
 import com.example.agentplatform.springai.AgentDefinition;
 import com.example.agentplatform.springai.AgentRequest;
-import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentClient;
 import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentExecutionException;
 import com.example.agentplatform.springai.StrictEvidencePolicy;
@@ -45,7 +45,7 @@ class AgentObservabilityTest {
 
     private final List<Observation.Context> stopped = new CopyOnWriteArrayList<>();
 
-    private AgentChatService service(Flux<String> content, Duration timeout) {
+    private AgentClient service(Flux<String> content, Duration timeout) {
         observations.observationConfig()
             .observationHandler(new DefaultMeterObservationHandler(meters))
             .observationHandler(new ObservationHandler<Observation.Context>() {
@@ -65,7 +65,7 @@ class AgentObservabilityTest {
         when(request.call()).thenReturn(call);
         var properties = new AgentProperties(2000, 32000, "secret-system", Duration.ofMinutes(3), timeout, timeout);
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties, observations);
-        return new AgentChatServiceFactory(executor, properties).create(AgentDefinition.builder("test", client)
+        return new AgentClientFactory(executor, properties).create(AgentDefinition.builder("test", client)
             .toolResolver(ignored -> List.of())
             .evidencePolicy(new StrictEvidencePolicy())
             .build());
@@ -76,7 +76,7 @@ class AgentObservabilityTest {
         var agent = service(Flux.empty(), Duration.ofSeconds(5));
         when(call.content()).thenReturn("secret-model-answer");
         var parent = Observation.start("test.http", observations);
-        AgentChatService.Answer result;
+        AgentClient.Answer result;
         try (var scope = parent.openScope()) {
             result = agent.answer(
                     AgentRequest.builder("secret-question").toolContext(Map.of("credential", "secret-token")).build());

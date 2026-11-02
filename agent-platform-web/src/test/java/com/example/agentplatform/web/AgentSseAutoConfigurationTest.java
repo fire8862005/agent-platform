@@ -1,6 +1,6 @@
 package com.example.agentplatform.web;
 
-import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentClient;
 import com.example.agentplatform.web.config.AgentSseAutoConfiguration;
 import com.example.agentplatform.web.config.AgentSseProperties;
 import java.time.Duration;
@@ -24,7 +24,7 @@ class AgentSseAutoConfigurationTest {
         context.run(application -> {
             assertThat(application).hasNotFailed()
                 .hasSingleBean(AgentSseSupport.class)
-                .doesNotHaveBean(AgentChatService.class);
+                .doesNotHaveBean(AgentClient.class);
             assertThat(application.getBean(AgentSseProperties.class).heartbeatInterval())
                 .isEqualTo(Duration.ofSeconds(2));
         });

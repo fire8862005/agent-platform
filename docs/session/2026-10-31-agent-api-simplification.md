@@ -7,7 +7,7 @@
 ## 最终接口
 
 - AgentDefinition 是完整配置的唯一来源；builder 默认无工具、通用 EvidencePolicy，业务策略显式绑定。
-- factory 只保留 create(definition)，AgentChatService 构造器不再公开。
+- factory 只保留 create(definition)，AgentClient 构造器不再公开。
 - Service 与 Runtime 都提供 answer/answerStream/chat/chatStream，统一接收 AgentRequest，生命周期为可选第二参。
 - Runtime 请求必须指定 agentId；绑定 Service 可省略 ID，收到其他 ID 时执行前拒绝。
 - 两者移除 execute/executeStream，自建原生操作直接使用 AgentRequestExecutor.call/stream。

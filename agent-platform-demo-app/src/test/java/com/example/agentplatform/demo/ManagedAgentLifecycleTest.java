@@ -42,7 +42,7 @@ class ManagedAgentLifecycleTest {
                 new EvidencePolicy()));
         when(model.call(any(Prompt.class))).thenReturn(response);
         when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response));
-        return new AgentRuntime(registry, new AgentChatServiceFactory(executor, properties));
+        return new AgentRuntime(registry, new AgentClientFactory(executor, properties));
     }
 
     @Test

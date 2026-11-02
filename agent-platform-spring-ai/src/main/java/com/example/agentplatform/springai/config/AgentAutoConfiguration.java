@@ -1,8 +1,8 @@
 package com.example.agentplatform.springai.config;
 
 import com.example.agentplatform.core.ExecutionEventSink;
-import com.example.agentplatform.springai.AgentChatService;
-import com.example.agentplatform.springai.AgentChatServiceFactory;
+import com.example.agentplatform.springai.AgentClient;
+import com.example.agentplatform.springai.AgentClientFactory;
 import com.example.agentplatform.springai.AgentToolResolver;
 import com.example.agentplatform.springai.DefaultAgentToolResolver;
 import com.example.agentplatform.springai.EvidencePolicy;
@@ -70,8 +70,8 @@ public class AgentAutoConfiguration {
     @Bean
     @ConditionalOnBean(AgentRequestExecutor.class)
     @ConditionalOnMissingBean
-    AgentChatServiceFactory agentChatServiceFactory(AgentRequestExecutor executor, AgentProperties properties) {
-        return new AgentChatServiceFactory(executor, properties);
+    AgentClientFactory agentClientFactory(AgentRequestExecutor executor, AgentProperties properties) {
+        return new AgentClientFactory(executor, properties);
     }
 
     @Bean
@@ -83,9 +83,9 @@ public class AgentAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnBean({ AgentRegistry.class, AgentChatServiceFactory.class })
+    @ConditionalOnBean({ AgentRegistry.class, AgentClientFactory.class })
     @ConditionalOnMissingBean
-    AgentRuntime agentRuntime(AgentRegistry registry, AgentChatServiceFactory factory) {
+    AgentRuntime agentRuntime(AgentRegistry registry, AgentClientFactory factory) {
         return new AgentRuntime(registry, factory);
     }
 
@@ -98,10 +98,10 @@ public class AgentAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnBean({ AgentDefinition.class, AgentChatServiceFactory.class })
+    @ConditionalOnBean({ AgentDefinition.class, AgentClientFactory.class })
     @ConditionalOnSingleCandidate(AgentDefinition.class)
     @ConditionalOnMissingBean
-    AgentChatService agentChatService(AgentDefinition definition, AgentChatServiceFactory factory) {
+    AgentClient agentClient(AgentDefinition definition, AgentClientFactory factory) {
         return factory.create(definition);
     }
 

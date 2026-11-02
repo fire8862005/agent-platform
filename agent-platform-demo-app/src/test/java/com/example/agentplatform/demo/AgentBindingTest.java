@@ -37,7 +37,7 @@ class AgentBindingTest {
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(request -> List.of(tool("unbound.query")), new ObjectMapper(), settings,
                 ObservationRegistry.NOOP);
-        var factory = new AgentChatServiceFactory(executor, settings);
+        var factory = new AgentClientFactory(executor, settings);
         var builder = AgentDefinition.builder("customer", ChatClient.builder(model).build())
             .tools(ToolCallbackProvider.from(tool("customer.query")))
             .evidencePolicy(new StrictEvidencePolicy());
@@ -81,7 +81,7 @@ class AgentBindingTest {
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(request -> List.of(tool("unbound.query")), new ObjectMapper(), settings,
                 ObservationRegistry.NOOP);
-        var factory = new AgentChatServiceFactory(executor, settings);
+        var factory = new AgentClientFactory(executor, settings);
         var client = ChatClient.builder(model).build();
         var plain = AgentDefinition.builder("plain", client).build();
         var dynamic = AgentDefinition.builder("dynamic", client)
@@ -118,7 +118,7 @@ class AgentBindingTest {
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(request -> List.of(tool("default.query")), new ObjectMapper(), settings,
                 ObservationRegistry.NOOP);
-        var factory = new AgentChatServiceFactory(executor, settings);
+        var factory = new AgentClientFactory(executor, settings);
         var firstClient = ChatClient.builder(model)
             .defaultSystem("first")
             .defaultOptions(ChatOptions.builder().temperature(0.1).build())
@@ -181,7 +181,7 @@ class AgentBindingTest {
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(request -> List.of(tool("default.query")), new ObjectMapper(), settings,
                 ObservationRegistry.NOOP);
-        var factory = new AgentChatServiceFactory(executor, settings);
+        var factory = new AgentClientFactory(executor, settings);
         var client = ChatClient.builder(model).build();
         var agents = List.of(factory.create(
                 AgentDefinition.builder("test", client).tools(ToolCallbackProvider.from(tool("first.query"))).build()),
@@ -195,7 +195,7 @@ class AgentBindingTest {
         for (int i = 0; i < agents.size(); i++) {
             var agent = agents.get(i);
             var names = expectedTools.get(i);
-            java.util.function.Supplier<AgentExecutionLifecycle<AgentChatService.Answer>> lifecycle = () -> new AgentExecutionLifecycle<>() {
+            java.util.function.Supplier<AgentExecutionLifecycle<AgentClient.Answer>> lifecycle = () -> new AgentExecutionLifecycle<>() {
                 @Override
                 public void onStart(AgentRequestContext context) {
                     executionIds.add(context.executionId());
@@ -205,7 +205,7 @@ class AgentBindingTest {
                 }
 
                 @Override
-                public void onResult(AgentChatService.Answer answer) {
+                public void onResult(AgentClient.Answer answer) {
                     assertThat(answer.evidence()).extracting(item -> ((ToolEvidence) item).tool())
                         .containsExactlyElementsOf(names);
                 }

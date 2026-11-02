@@ -1,7 +1,7 @@
 package com.example.agentplatform.demo.config;
 
 import com.example.agentplatform.core.EvidenceTrace;
-import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentClient;
 import com.example.agentplatform.springai.AnswerEvidenceStatus;
 import com.example.agentplatform.springai.EvidencePolicy;
 import com.example.agentplatform.springai.StrictEvidencePolicy;
@@ -24,8 +24,8 @@ public class DemoEvidenceConfiguration {
     EvidencePolicy reviewEvidencePolicy() {
         return new EvidencePolicy() {
             @Override
-            public AgentChatService.Answer evaluate(String answer, EvidenceTrace trace, String executionId) {
-                return new AgentChatService.Answer("此演示策略统一拦截回答。", AnswerEvidenceStatus.BLOCKED, "示例业务审核策略，未接入实际审核服务。",
+            public AgentClient.Answer evaluate(String answer, EvidenceTrace trace, String executionId) {
+                return new AgentClient.Answer("此演示策略统一拦截回答。", AnswerEvidenceStatus.BLOCKED, "示例业务审核策略，未接入实际审核服务。",
                         trace.snapshot(), executionId);
             }
 

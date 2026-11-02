@@ -1,13 +1,13 @@
 package com.example.agentplatform.demo;
 
-import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentClient;
 import com.example.agentplatform.springai.AgentExecutionLifecycle;
 import com.example.agentplatform.springai.AgentRequestContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /** 每次执行独立创建；用日志演示业务回调，实际业务可在对应阶段管理任务记录和资源。 */
-public final class DemoAnswerLifecycle implements AgentExecutionLifecycle<AgentChatService.Answer> {
+public final class DemoAnswerLifecycle implements AgentExecutionLifecycle<AgentClient.Answer> {
 
     private static final Logger log = LoggerFactory.getLogger(DemoAnswerLifecycle.class);
 
@@ -20,7 +20,7 @@ public final class DemoAnswerLifecycle implements AgentExecutionLifecycle<AgentC
     }
 
     @Override
-    public void onResult(AgentChatService.Answer result) {
+    public void onResult(AgentClient.Answer result) {
         log.info("demo.task.result executionId={} evidenceStatus={}", executionId, result.evidenceStatus());
     }
 

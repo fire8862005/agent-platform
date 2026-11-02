@@ -91,9 +91,9 @@
 | 全量构建 | JDK 22 执行 `mvn verify` | 通过；共 43 项测试（含格式检查），与上文数字一致 |
 | 配置元数据 | 检查编译产物 | spring-ai、remote-sample、demo-app 均生成 `spring-configuration-metadata.json` |
 | 配置默认值与非法值 | 对照 `AgentProperties`、`DemoWebProperties`、`RemoteToolProperties` 与 README 配置表 | 默认值一致；非正值和非 HTTP(S) 地址在启动时失败 |
-| 生成限制语义 | 对照 `AgentChatService.answerStream` 与 `GenerationLimitsTest` | 总时长超限为 TimeoutException（`timed_out`），长度超限为 `failed`；丢弃文本也计数；与 README 一致 |
+| 生成限制语义 | 对照 `AgentClient.answerStream` 与 `GenerationLimitsTest` | 总时长超限为 TimeoutException（`timed_out`），长度超限为 `failed`；丢弃文本也计数；与 README 一致 |
 
-注意：单独执行 `mvn -pl agent-platform-demo-app test`（不带 `-am`）会使用本地仓库中旧版兄弟模块，出现 `NoClassDefFoundError: AgentChatService$Answer`。这是构建用法问题，不是源码缺陷；README 的命令已带 `-am`。
+注意：单独执行 `mvn -pl agent-platform-demo-app test`（不带 `-am`）会使用本地仓库中旧版兄弟模块，出现 `NoClassDefFoundError: AgentClient$Answer`。这是构建用法问题，不是源码缺陷；README 的命令已带 `-am`。
 
 ### 新发现的问题
 
@@ -170,7 +170,7 @@ README 第 90 行和 spring-ai README 第 13 行把 `agent.stream-max-duration` 
 - `AgentExecution` 在所有终态都设置 `error.type`，无异常为 `none`；新增 Prometheus 注册表测试，验证成功、失败和取消共享同一组标签键。
 - 远程 HTTP sample 使用 `RestClient.ResponseSpec.onStatus` 在读取响应体前抛出只含状态码的异常；集成测试通过 `OutputCaptureExtension` 验证下游错误正文不会进入测试日志。
 - demo 的直接工具接口捕获工具异常并返回 `FAILED` 证据，新增本地和远程失败路径测试。该接口仍是学习用途，不与 Agent 问答生命周期共享执行 ID，文档已说明。
-- `AgentChatService` 使用专用 `AgentRequestValidationException`，应用全局异常处理器只对该类型返回详细输入提示；其他 `IllegalArgumentException` 返回通用 400 文案。
+- `AgentClient` 使用专用 `AgentRequestValidationException`，应用全局异常处理器只对该类型返回详细输入提示；其他 `IllegalArgumentException` 返回通用 400 文案。
 - `agent.stream-max-duration` 的文档改为 Agent 流程总时长，明确包含工具选择和工具执行。
 
 验证：JDK 22 执行 `mvn clean verify` 通过，共 45 项测试；JDK 17 的 `mvn validate` 仍在版本门禁处拒绝。未重复引入工具 Observation、MDC 或 ToolContext 白名单。
@@ -183,11 +183,11 @@ README 第 90 行和 spring-ai README 第 13 行把 `agent.stream-max-duration` 
 
 | 修复项 | 验证方式 | 结论 |
 | --- | --- | --- |
-| `error.type` 在所有终态保持一致 | 仓库外程序直接调用编译产物 `AgentChatService`，接 `PrometheusMeterRegistry`，先 blocked 后 failed；在 worktree 中回退该行后运行 `AgentMetricsTest` | 两条序列都能导出，blocked 带 `error_type="none"`、`error="none"`，failed 带 `error="SanitizedExecutionFailure"`；回退后 `AgentMetricsTest` 失败，说明测试能拦住回归 |
+| `error.type` 在所有终态保持一致 | 仓库外程序直接调用编译产物 `AgentClient`，接 `PrometheusMeterRegistry`，先 blocked 后 failed；在 worktree 中回退该行后运行 `AgentMetricsTest` | 两条序列都能导出，blocked 带 `error_type="none"`、`error="none"`，failed 带 `error="SanitizedExecutionFailure"`；回退后 `AgentMetricsTest` 失败，说明测试能拦住回归 |
 | 远程样例不再在异常中携带响应体 | JDK 22 `mvn verify` 完整日志 | 45 项测试通过；日志中下游正文出现 0 次；`MessageAggregator` 的 ERROR 只剩“远程客户系统返回 HTTP 500”和未注册工具两类消息 |
 | 直接工具接口返回 FAILED 证据 | `directEndpointsReturnFailedEvidenceForBusinessErrors` | 通过；README 已说明返回 HTTP 200，执行 ID 与问答链路独立 |
 | 专用输入校验异常 | 源码核对 | `ExceptionHandler` 按异常继承深度选择更具体的处理器，输入校验仍返回原提示；其他 `IllegalArgumentException` 返回通用文案 |
-| `stream-max-duration` 文档范围 | 对照 `AgentChatService.answerStream` | 两份 README 已写明包含工具选择与执行 |
+| `stream-max-duration` 文档范围 | 对照 `AgentClient.answerStream` | 两份 README 已写明包含工具选择与执行 |
 
 ### 仍存在的缺口：日志泄露的回归测试放错了路径
 

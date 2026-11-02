@@ -1,6 +1,6 @@
 package com.example.agentplatform.demo;
 
-import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentClient;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -50,7 +50,7 @@ public class NativeAgentController {
     }
 
     @PostMapping("/text/configured")
-    public AgentChatService.Answer configured(@RequestBody NativeAgentService.Conversation question) {
+    public AgentClient.Answer configured(@RequestBody NativeAgentService.Conversation question) {
         return examples.configured(question);
     }
 

@@ -6,11 +6,11 @@ import com.example.agentplatform.core.EvidenceTrace;
 public final class StrictEvidencePolicy extends EvidencePolicy {
 
     @Override
-    public AgentChatService.Answer evaluate(String answer, EvidenceTrace trace, String executionId) {
+    public AgentClient.Answer evaluate(String answer, EvidenceTrace trace, String executionId) {
         if (trace.hasAnySuccessfulEvidence()) {
             return super.evaluate(answer, trace, executionId);
         }
-        return new AgentChatService.Answer("本次没有取得工具查询结果或检索来源，不能把模型生成内容当作企业数据。", AnswerEvidenceStatus.BLOCKED,
+        return new AgentClient.Answer("本次没有取得工具查询结果或检索来源，不能把模型生成内容当作企业数据。", AnswerEvidenceStatus.BLOCKED,
                 "没有成功工具或检索来源，原始模型回答已拦截。", trace.snapshot(), executionId);
     }
 

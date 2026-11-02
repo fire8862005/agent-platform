@@ -106,7 +106,7 @@ class ManagedAgentRuntimeTest {
                     if (event instanceof AgentExecutionEvent.Cancelled)
                         cancelledEvents.countDown();
                 }, limits);
-        return new AgentRuntime(registry, new AgentChatServiceFactory(executor, properties));
+        return new AgentRuntime(registry, new AgentClientFactory(executor, properties));
     }
 
     private ChatResponse response(String text) {

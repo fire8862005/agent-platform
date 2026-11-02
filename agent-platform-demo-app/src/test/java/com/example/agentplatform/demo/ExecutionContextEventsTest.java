@@ -97,8 +97,7 @@ class ExecutionContextEventsTest {
                     seen.add(AgentRequestContext.fromContext(request.context()).executionContext());
                     return List.of(tool);
                 }, new EvidencePolicy()));
-        var runtime = new AgentRuntime(registry,
-                new AgentChatServiceFactory(executor(properties, events::add), properties));
+        var runtime = new AgentRuntime(registry, new AgentClientFactory(executor(properties, events::add), properties));
         var result = runtime.answer(AgentRequest.builder("question")
             .metadata(metadata)
             .toolContext(Map.of("business", "value", AgentRequestContext.ADVISOR_CONTEXT_KEY, "untrusted"))
@@ -127,8 +126,7 @@ class ExecutionContextEventsTest {
         var model = mock(ChatModel.class);
         when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response("first")));
         var registry = new InMemoryAgentRegistry();
-        var runtime = new AgentRuntime(registry,
-                new AgentChatServiceFactory(executor(properties, events::add), properties));
+        var runtime = new AgentRuntime(registry, new AgentClientFactory(executor(properties, events::add), properties));
         var input = new java.util.HashMap<String, Object>();
         input.put("business", "snapshot");
         var stream = runtime
@@ -157,7 +155,7 @@ class ExecutionContextEventsTest {
     void blockedTextNeverEntersTheExecutionEventStream() {
         var model = mock(ChatModel.class);
         when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response("private draft")));
-        var service = new AgentChatServiceFactory(executor(properties, events::add), properties)
+        var service = new AgentClientFactory(executor(properties, events::add), properties)
             .create(AgentDefinition.builder("strict", ChatClient.builder(model).build())
                 .evidencePolicy(new StrictEvidencePolicy())
                 .build());

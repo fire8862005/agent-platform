@@ -1,9 +1,9 @@
 package com.example.agentplatform.demo;
 
-import com.example.agentplatform.springai.AgentChatServiceFactory;
+import com.example.agentplatform.springai.AgentClientFactory;
 import com.example.agentplatform.springai.AgentDefinition;
 import com.example.agentplatform.springai.AgentRequest;
-import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentClient;
 import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.EvidencePolicy;
 import com.example.agentplatform.springai.config.AgentProperties;
@@ -26,14 +26,14 @@ class StreamLifecycleTest {
 
     private final ChatClient.StreamResponseSpec response = mock(ChatClient.StreamResponseSpec.class);
 
-    private AgentChatService service(Flux<String> content, Duration timeout) {
+    private AgentClient service(Flux<String> content, Duration timeout) {
         when(client.prompt()).thenReturn(request);
         when(request.stream()).thenReturn(response);
         when(response.content()).thenReturn(content);
         var properties = new AgentProperties(2000, 32000, "测试提示词", Duration.ofMinutes(3), timeout, timeout);
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 io.micrometer.observation.ObservationRegistry.NOOP);
-        return new AgentChatServiceFactory(executor, properties).create(AgentDefinition.builder("test", client).toolResolver(ignored -> List.of()).evidencePolicy(new EvidencePolicy()).build());
+        return new AgentClientFactory(executor, properties).create(AgentDefinition.builder("test", client).toolResolver(ignored -> List.of()).evidencePolicy(new EvidencePolicy()).build());
     }
 
     @Test

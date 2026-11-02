@@ -53,7 +53,7 @@ public final class AgentRequestContext {
 
     private volatile boolean streamBlocked;
 
-    private volatile AgentChatService.Answer answerOverride;
+    private volatile AgentClient.Answer answerOverride;
 
     private AgentRequestContext parent;
 
@@ -261,7 +261,7 @@ public final class AgentRequestContext {
     }
 
     /** 应用 Advisor 可提交本次调用的最终回答；平台只负责在执行结束时发布它。 */
-    public void setAnswerOverride(AgentChatService.Answer answer) {
+    public void setAnswerOverride(AgentClient.Answer answer) {
         answerOverride = Objects.requireNonNull(answer, "answer");
         if (answer.evidenceStatus() == AnswerEvidenceStatus.BLOCKED) {
             blocked = true;
@@ -276,7 +276,7 @@ public final class AgentRequestContext {
         return streamBlocked;
     }
 
-    AgentChatService.Answer answerOverride() {
+    AgentClient.Answer answerOverride() {
         return answerOverride;
     }
 

@@ -1,9 +1,9 @@
 package com.example.agentplatform.demo;
 
-import com.example.agentplatform.springai.AgentChatServiceFactory;
+import com.example.agentplatform.springai.AgentClientFactory;
 import com.example.agentplatform.springai.AgentDefinition;
 import com.example.agentplatform.springai.AgentRequest;
-import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentClient;
 import com.example.agentplatform.springai.AgentStreamEvent;
 import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentRequestContext;
@@ -68,7 +68,7 @@ class AgentPromptConfigurationTest {
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        var agent = new AgentChatServiceFactory(executor, properties).create(AgentDefinition.builder("test", client)
+        var agent = new AgentClientFactory(executor, properties).create(AgentDefinition.builder("test", client)
             .toolResolver(ignored -> List.of())
             .evidencePolicy(new StrictEvidencePolicy())
             .build());
@@ -107,7 +107,7 @@ class AgentPromptConfigurationTest {
         }
     };
 
-    private AgentChatService service() {
+    private AgentClient service() {
         var client = ChatClient.builder(model)
             .defaultSystem("default-system")
             .defaultOptions(ChatOptions.builder().temperature(0.7).maxTokens(1024).build())
@@ -122,7 +122,7 @@ class AgentPromptConfigurationTest {
             assertThat(request.context()).containsEntry("tenant", "tenant-a");
             return List.of(tool);
         }, new ObjectMapper(), properties, ObservationRegistry.NOOP);
-        return new AgentChatServiceFactory(executor, properties)
+        return new AgentClientFactory(executor, properties)
             .create(AgentDefinition.builder("test", client).toolResolver(request -> {
                 assertThat(request.context()).containsEntry("tenant", "tenant-a");
                 return List.of(tool);

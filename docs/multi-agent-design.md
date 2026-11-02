@@ -10,9 +10,9 @@
 
 ## 当前基础与缺口
 
-平台已有 `AgentRequestExecutor`、`AgentRequestContext`、`AgentChatService`、`AgentToolResolver`、工具分组、`EvidencePolicy` 和 `AgentSseSupport`。工具组根据请求选择 `ToolCallback` 集合，不表示 Agent 注册、Agent 路由或 Agent 间委派。
+平台已有 `AgentRequestExecutor`、`AgentRequestContext`、`AgentClient`、`AgentToolResolver`、工具分组、`EvidencePolicy` 和 `AgentSseSupport`。工具组根据请求选择 `ToolCallback` 集合，不表示 Agent 注册、Agent 路由或 Agent 间委派。
 
-`AgentChatServiceFactory` 已支持为不同 Agent 显式创建服务，各自绑定 `ChatClient`、`AgentToolResolver` 和 `EvidencePolicy`；省略工具时为空，省略策略时使用新的通用策略。自动配置不汇总容器全部 provider；定义 Bean 自动注册，有单一候选定义时提供默认服务。无定义且有单一候选 Client 时创建 default 定义。业务若需要请求级证据策略，应在自己的 ChatClient 或 Agent Advisor 中显式注册；平台通过 `AgentRequestContext.from(request)` 暴露本次执行状态，不替所有 Agent 创建业务 Advisor。
+`AgentClientFactory` 已支持为不同 Agent 显式创建服务，各自绑定 `ChatClient`、`AgentToolResolver` 和 `EvidencePolicy`；省略工具时为空，省略策略时使用新的通用策略。自动配置不汇总容器全部 provider；定义 Bean 自动注册，有单一候选定义时提供默认服务。无定义且有单一候选 Client 时创建 default 定义。业务若需要请求级证据策略，应在自己的 ChatClient 或 Agent Advisor 中显式注册；平台通过 `AgentRequestContext.from(request)` 暴露本次执行状态，不替所有 Agent 创建业务 Advisor。
 
 learning 目前将 `WeatherAgent` 直接注入 `AgentApplicationService`，由 `ChatTaskLifecycle` 接入可选的 `AgentExecutionLifecycle<Answer>`。平台管理订阅、结果回调和终态清理；应用实现任务表更新，并通过 `ConversationGuard` 控制进程内同会话并发。同一 `conversationId` 绑定单份 `ChatMemory`，一个 task 对应一次同步或流式 Agent 调用。任务表、会话归属和匿名身份属于业务应用，不能迁入 platform-core。无需任务或记忆的 Agent 可完全省略这些业务扩展。
 

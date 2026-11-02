@@ -35,9 +35,9 @@ class AgentTimeoutPolicyTest {
         return new ChatResponse(List.of(new Generation(new AssistantMessage("answer"))));
     }
 
-    private AgentChatServiceFactory factory(AgentProperties properties) {
-        return new AgentChatServiceFactory(new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(),
-                properties, ObservationRegistry.NOOP), properties);
+    private AgentClientFactory factory(AgentProperties properties) {
+        return new AgentClientFactory(new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
+                ObservationRegistry.NOOP), properties);
     }
 
     @ParameterizedTest

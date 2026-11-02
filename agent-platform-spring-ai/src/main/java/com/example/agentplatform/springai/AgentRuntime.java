@@ -12,22 +12,22 @@ public final class AgentRuntime {
 
     private final AgentRegistry registry;
 
-    private final AgentChatServiceFactory factory;
+    private final AgentClientFactory factory;
 
-    public AgentRuntime(AgentRegistry registry, AgentChatServiceFactory factory) {
+    public AgentRuntime(AgentRegistry registry, AgentClientFactory factory) {
         this.registry = Objects.requireNonNull(registry, "registry");
         this.factory = Objects.requireNonNull(factory, "factory");
     }
 
-    public AgentChatService.Answer answer(AgentRequest request) {
+    public AgentClient.Answer answer(AgentRequest request) {
         return answer(request, null);
     }
 
-    public AgentChatService.Answer answer(AgentRequest request,
-            Supplier<? extends AgentExecutionLifecycle<AgentChatService.Answer>> lifecycle) {
+    public AgentClient.Answer answer(AgentRequest request,
+            Supplier<? extends AgentExecutionLifecycle<AgentClient.Answer>> lifecycle) {
         validate(request);
         var resolved = Objects.requireNonNull(resolve(request).block());
-        return resolved.service().answer(resolved.request(), lifecycle, this::callChild);
+        return resolved.client().answer(resolved.request(), lifecycle, this::callChild);
     }
 
     public Flux<AgentStreamEvent> answerStream(AgentRequest request) {
@@ -35,10 +35,10 @@ public final class AgentRuntime {
     }
 
     public Flux<AgentStreamEvent> answerStream(AgentRequest request,
-            Supplier<? extends AgentExecutionLifecycle<AgentChatService.Answer>> lifecycle) {
+            Supplier<? extends AgentExecutionLifecycle<AgentClient.Answer>> lifecycle) {
         validate(request);
         return resolve(request)
-            .flatMapMany(resolved -> resolved.service().answerStream(resolved.request(), lifecycle, this::callChild));
+            .flatMapMany(resolved -> resolved.client().answerStream(resolved.request(), lifecycle, this::callChild));
     }
 
     public ChatClientResponse chatResponse(AgentRequest request) {
@@ -49,7 +49,7 @@ public final class AgentRuntime {
             Supplier<? extends AgentExecutionLifecycle<ChatClientResponse>> lifecycle) {
         validate(request);
         var resolved = Objects.requireNonNull(resolve(request).block());
-        return resolved.service().chatResponse(resolved.request(), null, lifecycle, this::callChild);
+        return resolved.client().chatResponse(resolved.request(), null, lifecycle, this::callChild);
     }
 
     public Flux<ChatClientResponse> chatResponseStream(AgentRequest request) {
@@ -60,12 +60,12 @@ public final class AgentRuntime {
             Supplier<? extends AgentExecutionLifecycle<ChatClientResponse>> lifecycle) {
         validate(request);
         return resolve(request).flatMapMany(
-                resolved -> resolved.service().chatResponseStream(resolved.request(), lifecycle, this::callChild));
+                resolved -> resolved.client().chatResponseStream(resolved.request(), lifecycle, this::callChild));
     }
 
     private void validate(AgentRequest request) {
         Objects.requireNonNull(request, "request");
-        AgentChatService.validateMessage(request.message(), factory.properties().maxMessageLength());
+        AgentClient.validateMessage(request.message(), factory.properties().maxMessageLength());
         String id = request.metadata().agentId();
         if (id == null || id.isBlank())
             throw new AgentRequestValidationException("Runtime 请求必须指定 agentId");
@@ -94,10 +94,10 @@ public final class AgentRuntime {
             .timeout(parent.remaining())
             .block();
         var value = Objects.requireNonNull(resolved);
-        return value.service().chatResponse(value.request(), parent, lifecycle, this::callChild);
+        return value.client().chatResponse(value.request(), parent, lifecycle, this::callChild);
     }
 
-    private record Resolved(AgentChatService service, AgentRequest request) {
+    private record Resolved(AgentClient client, AgentRequest request) {
     }
 
 }

@@ -1,7 +1,7 @@
 package com.example.agentplatform.demo;
 
 import com.example.agentplatform.springai.AgentRequest;
-import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentClient;
 import com.example.agentplatform.springai.AgentRuntime;
 import com.example.agentplatform.web.AgentSseSupport;
 import com.example.agentplatform.web.defaultprotocol.AgentSsePayload;
@@ -32,7 +32,7 @@ public class RuntimeExamplesController {
     }
 
     @PostMapping("/{agentId}")
-    public AgentChatService.Answer answer(@PathVariable String agentId, @RequestBody AgentQuestion question) {
+    public AgentClient.Answer answer(@PathVariable String agentId, @RequestBody AgentQuestion question) {
         return runtime.answer(AgentRequest.builder(question.message()).agentId(agentId).build());
     }
 
@@ -54,7 +54,7 @@ public class RuntimeExamplesController {
     }
 
     @PostMapping("/{agentId}/lifecycle")
-    public AgentChatService.Answer lifecycle(@PathVariable String agentId, @RequestBody AgentQuestion question) {
+    public AgentClient.Answer lifecycle(@PathVariable String agentId, @RequestBody AgentQuestion question) {
         return runtime.answer(AgentRequest.builder(question.message()).agentId(agentId).build(),
                 DemoAnswerLifecycle::new);
     }

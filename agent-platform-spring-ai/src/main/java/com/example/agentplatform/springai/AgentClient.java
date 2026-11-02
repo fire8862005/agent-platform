@@ -11,7 +11,7 @@ import org.springframework.ai.chat.client.ChatClientResponse;
 import reactor.core.publisher.Flux;
 
 /** 一个已绑定定义的 Agent；文本和原生响应共用请求、工具治理及生命周期。 */
-public final class AgentChatService {
+public final class AgentClient {
 
     private final AgentDefinition definition;
 
@@ -21,7 +21,7 @@ public final class AgentChatService {
 
     private final EvidencePolicy evidencePolicy;
 
-    AgentChatService(AgentDefinition definition, AgentRequestExecutor executor, AgentProperties properties) {
+    AgentClient(AgentDefinition definition, AgentRequestExecutor executor, AgentProperties properties) {
         this.definition = Objects.requireNonNull(definition, "definition");
         this.executor = Objects.requireNonNull(executor, "executor");
         this.properties = Objects.requireNonNull(properties, "properties");

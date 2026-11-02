@@ -34,9 +34,9 @@ Web 应用引入此模块；只需执行增强的应用引入 `agent-platform-sp
 </dependency>
 ```
 
-Boot 通过 AutoConfiguration.imports 装配 `AgentSseSupport` 和 `AgentSseProperties`。适配器不要求存在模型或 AgentChatService；业务提供同类型适配器 Bean 时默认装配退让。
+Boot 通过 AutoConfiguration.imports 装配 `AgentSseSupport` 和 `AgentSseProperties`。适配器不要求存在模型或 AgentClient；业务提供同类型适配器 Bean 时默认装配退让。
 
-Controller 注入 AgentChatService 和 AgentSseSupport 后只负责业务输入与路由：
+Controller 注入 AgentClient 和 AgentSseSupport 后只负责业务输入与路由：
 
 ```java
 import com.example.agentplatform.web.AgentSseSupport;

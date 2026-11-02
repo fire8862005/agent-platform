@@ -2,7 +2,7 @@ package com.example.agentplatform.web;
 
 import com.example.agentplatform.core.EvidenceRecord;
 import com.example.agentplatform.core.ToolEvidence;
-import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentClient;
 import com.example.agentplatform.springai.AgentExecutionException;
 import com.example.agentplatform.springai.AgentStreamEvent;
 import com.example.agentplatform.springai.AnswerEvidenceStatus;
@@ -228,9 +228,8 @@ class AgentSseSupportTest {
             .verify();
     }
 
-    private AgentChatService.Answer answer(String executionId) {
-        return new AgentChatService.Answer("最终回答", AnswerEvidenceStatus.NO_SOURCE, "未记录成功工具证据。", List.of(),
-                executionId);
+    private AgentClient.Answer answer(String executionId) {
+        return new AgentClient.Answer("最终回答", AnswerEvidenceStatus.NO_SOURCE, "未记录成功工具证据。", List.of(), executionId);
     }
 
 }

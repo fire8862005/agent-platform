@@ -8,8 +8,8 @@
 | --- | --- |
 | AgentDefinition | ID、ChatClient、工具 resolver 与文本 EvidencePolicy |
 | AgentRequest | 消息、关联元数据、工具上下文与原生配置 |
-| AgentChatServiceFactory | `create(definition)`，复用已注入的执行器 |
-| AgentChatService | 绑定一个定义的文本及原生聊天入口 |
+| AgentClientFactory | `create(definition)`，复用已注入的执行器 |
+| AgentClient | 绑定一个定义的文本及原生聊天入口 |
 | AgentRegistry / AgentRuntime | 定义查询、按 ID 路由与受限子委派 |
 | AgentRequestExecutor | 任意业务类型的通用执行边界 |
 | AgentRequestContext | 本次执行、工具治理、来源与证据快照 |
@@ -18,7 +18,7 @@
 
 自动配置通过 AutoConfiguration.imports 发现，无须扫描平台包。提供同类型 Bean 时相应默认配置退让。ObjectMapper 存在时可装配默认执行器，无须 ChatClient/ChatModel；已有执行器时可装配 factory。无观测注册表时用 NOOP。模型 starter 和 Web starter 由应用选择。
 
-默认注册表汇总 AgentDefinition Bean，重复 ID 启动失败；自定义 AgentRegistry 时默认注册表退让。没有定义且有单一候选 ChatClient 时创建 ID 为 default 的定义，使用容器 resolver 和 EvidencePolicy。单一候选指唯一或有 @Primary。有单一候选定义时创建默认 AgentChatService；多个定义没有主候选时使用 Runtime 或显式 factory.create(definition)。
+默认注册表汇总 AgentDefinition Bean，重复 ID 启动失败；自定义 AgentRegistry 时默认注册表退让。没有定义且有单一候选 ChatClient 时创建 ID 为 default 的定义，使用容器 resolver 和 EvidencePolicy。单一候选指唯一或有 @Primary。有单一候选定义时创建默认 AgentClient；多个定义没有主候选时使用 Runtime 或显式 factory.create(definition)。
 
 默认 resolver 返回空集合，不扫描容器 ToolCallbackProvider。定义 builder 的 tools/provider 与 toolResolver 后设置者替换前者；省略工具为空，省略策略使用新的通用 EvidencePolicy，不隐式继承容器策略。默认 Client 仅在 agent.system-prompt 非空时设置 system；业务声明 Client 后该属性不再自动应用。
 
@@ -117,4 +117,4 @@ RAG 来源由业务 Advisor 使用 AgentRequestContext.from(request).record(new 
 
 选择日志仅覆盖 selectTools；直接 wrap 不产生选择日志。聊天入口的工具集合受 ManagedToolsAdvisor 管理；通用执行器只记录显式装饰的回调。模型及工具观测继续使用 Spring AI 原生机制；存储、脱敏、审计重试由业务和部署设施提供。
 
-手动装配使用 new AgentChatServiceFactory(executor, properties).create(definition)，Service 构造器不再公开。AgentProperties 六字段依次为 maxMessageLength、maxOutputLength、systemPrompt、executionTimeout、streamIdleTimeout、registryLookupTimeout；没有兼容版长参数入口。
+手动装配使用 new AgentClientFactory(executor, properties).create(definition)，Client 构造器不再公开。AgentProperties 六字段依次为 maxMessageLength、maxOutputLength、systemPrompt、executionTimeout、streamIdleTimeout、registryLookupTimeout；没有兼容版长参数入口。

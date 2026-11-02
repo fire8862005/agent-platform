@@ -21,7 +21,7 @@ Spring AI 原生能力、RAG 来源采集与可选扩展的职责说明见 [Spri
 
 ```text
 POST /api/agent
-  -> AgentChatService（文本便捷入口）
+  -> AgentClient（文本便捷入口）
   -> AgentRequestExecutor（本次独立生命周期、证据和超时）
   -> ChatClient（向模型发送问题与工具描述）
   -> 模型可能返回工具调用请求
@@ -199,11 +199,11 @@ Spring Boot 装配与注册约定：
 | `LocalToolConfiguration` | 装配本地业务 Bean，通过 `ToolCallbacks.from(bean)` 暴露原生 `ToolCallbackProvider` |
 | `RemoteToolConfiguration` | 通过 Boot 的 `RestClient.Builder` 装配 HTTP 适配器，再暴露原生 provider |
 
-工具注册复用 Spring AI 原生 provider。自动配置的默认 `AgentToolResolver` 返回空集合，不汇总容器里的全部工具。应用用 `AgentChatServiceFactory.create(client, providers...)` 显式绑定每个 Agent 的 Client 和工具；不传 provider 即无工具。需要场景选择时，使用 `create(client, resolver, policy)` 绑定该 Agent 的选择器和策略，也可组合 `AgentToolGroupRegistry` 与 `AgentToolGroupResolver`。factory 默认使用通用策略，不自动继承其他 Agent 的业务策略或 Advisor。
+工具注册复用 Spring AI 原生 provider。自动配置的默认 `AgentToolResolver` 返回空集合，不汇总容器里的全部工具。应用用 `AgentDefinition.builder(id, client).tools(provider).build()` 定义每个 Agent 的 Client 和工具，再由 `AgentClientFactory.create(definition)` 创建客户端；不设置工具即无工具。需要场景选择时，改用 `.toolResolver(resolver).evidencePolicy(policy)` 绑定该 Agent 的选择器和策略，也可组合 `AgentToolGroupRegistry` 与 `AgentToolGroupResolver`。factory 默认使用通用策略，不自动继承其他 Agent 的业务策略或 Advisor。
 
 默认文本服务和 factory 创建的 Agent 都复用容器中的 `AgentRequestExecutor`；业务提供的执行器 Bean 对两者均生效。factory 不另外创建执行器，各 Agent 的工具选择器按本次上下文绑定，每次调用或订阅独立创建执行状态与来源轨迹。
 
-选择器只负责工具集合，`AgentRequestContext` 负责本次工具的证据包装，`AgentChatService` 组合文本请求；工具自身及下游负责业务校验与最终授权。demo 显式绑定本地和远程样例 provider，直接调用接口用 Spring AI 的 `StaticToolCallbackResolver` 按名定位。新增工具需显式加入目标 Agent 的绑定；同次工具集合中的名称必须唯一。不需要的样例模块从应用依赖中移除。
+选择器只负责工具集合，`AgentRequestContext` 负责本次工具的证据包装，`AgentClient` 组合文本请求；工具自身及下游负责业务校验与最终授权。demo 显式绑定本地和远程样例 provider，直接调用接口用 Spring AI 的 `StaticToolCallbackResolver` 按名定位。新增工具需显式加入目标 Agent 的绑定；同次工具集合中的名称必须唯一。不需要的样例模块从应用依赖中移除。
 
 平台使用 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 注册自动配置，不要求接入应用扫描平台包，也不需要逐模块 `@Import`。demo 和 sample 的配置类仍由演示应用的根包扫描发现；接入方自己的业务配置由自己的应用管理。
 
@@ -225,11 +225,11 @@ Flux<ChatResponse> stream = executor.stream(execution -> client.prompt()
 
 通用执行器不补写消息或 context、不转换返回值、不筛选原生流，不依赖 ChatClient/ChatModel。工具选择与证据采集可以独立使用：`execution.selectTools(new AgentToolRequest(message, context))` 返回按场景选择并包装的工具；`execution.wrap(callback/provider)` 仅采集原生回调证据，不调用 resolver。`execution.executionId()`、`execution.evidence()` 可组合进业务结果；`markBlocked()` 可标记业务拦截终态。装饰结果只供本次执行使用，不缓存为默认工具。未装饰的动态/默认工具不会自动产生平台证据。
 
-同步执行函数需完成原生终端操作，不返回延迟的 Publisher/RequestSpec/ResponseSpec；响应式调用用 `stream`。文本 `AgentChatService` 只是这一增强层的便捷组合。接入示例、覆盖范围、线程和超时说明见 [Spring AI 请求增强](agent-platform-spring-ai/README.md)。
+同步执行函数需完成原生终端操作，不返回延迟的 Publisher/RequestSpec/ResponseSpec；响应式调用用 `stream`。文本 `AgentClient` 只是这一增强层的便捷组合。接入示例、覆盖范围、线程和超时说明见 [Spring AI 请求增强](agent-platform-spring-ai/README.md)。
 
 应用需要任务持久化、准入或资源清理时，可通过 `AgentExecutionLifecycle<T>` 接入：原生 `call/stream` 接受生命周期工厂作为第二参，所有聊天方法接受它作为第二参。每次调用或订阅独立创建实例，资源在 `onStart` 获取；平台管理完成、异常、取消及清理，业务不必重复编写 Reactor 终态编排。文本生命周期只收到最终 Answer，保存失败不发布对应的 Complete。该扩展可省略，不要求 Agent 使用数据库或记忆；阻塞资源需自行设置超时，取消和清理不保证回滚已发生的操作。详细语义见模块文档。
 
-默认文本接入：应用引入 `agent-platform-spring-ai`、所选模型的 Spring AI starter，以及提供 Jackson `ObjectMapper` 的配置或依赖，即可注入 `AgentChatService`。需要默认 SSE 时改为引入传递依赖 spring-ai 模块的 `agent-platform-web`，并自行选择应用的 Web starter。模型 starter 由应用选择；本项目只有 demo 引入 Ollama starter，平台不绑定模型供应商。`ObjectMapper` 通常由 Web starter 自动提供；无模型时仍可装配通用执行器，无 ObjectMapper 时不装配默认执行器，无 ChatClient 或执行器时不装配默认问答服务。完整装配条件见 [Spring AI 请求增强](agent-platform-spring-ai/README.md)。
+默认文本接入：应用引入 `agent-platform-spring-ai`、所选模型的 Spring AI starter，以及提供 Jackson `ObjectMapper` 的配置或依赖，即可注入 `AgentClient`。需要默认 SSE 时改为引入传递依赖 spring-ai 模块的 `agent-platform-web`，并自行选择应用的 Web starter。模型 starter 由应用选择；本项目只有 demo 引入 Ollama starter，平台不绑定模型供应商。`ObjectMapper` 通常由 Web starter 自动提供；无模型时仍可装配通用执行器，无 ObjectMapper 时不装配默认执行器，无 ChatClient 或执行器时不装配默认问答服务。完整装配条件见 [Spring AI 请求增强](agent-platform-spring-ai/README.md)。
 
 应用需要定制 Agent 的 Client 时，声明 Spring Bean 即可，不需要开启 `spring.main.allow-bean-definition-overriding`：
 
@@ -268,7 +268,7 @@ conversationId 与 metadata 只设置执行关联；memoryConversationId 独立�
 
 当前支持受限子 Agent 委派、共享预算、deadline 与取消传播。子调用使用 context.callAgent(AgentRequest)，工具、记忆和额外上下文显式提供，不继承父工具或父记忆。完整示例见 [API 快速上手](docs/api-quickstart.md) 与 [Runtime](docs/runtime-context-events.md)。本次已移除旧长参数聊天方法，调用方应统一迁移请求对象。
 
-`EvidencePolicy`、`AgentRequestExecutor`、`AgentChatService` 采用缺失时装配；工具异常处理器由 Spring AI 和业务配置。demo 默认使用原生 `spring.ai.tools.throw-exception-on-error=true`，`tool-recovery` profile 展示 false 的恢复行为，接入方自行决定工具异常应终止操作还是返回模型继续处理。
+`EvidencePolicy`、`AgentRequestExecutor`、`AgentClient` 采用缺失时装配；工具异常处理器由 Spring AI 和业务配置。demo 默认使用原生 `spring.ai.tools.throw-exception-on-error=true`，`tool-recovery` profile 展示 false 的恢复行为，接入方自行决定工具异常应终止操作还是返回模型继续处理。
 
 同步与流式复用同一服务、Client、工具和最终结果契约，业务工具不需要识别交付方式；HTTP JSON 与 SSE 保留两个薄入口。平台不自动暴露业务 Controller；应用负责路由、认证和业务输入，可选 Web 模块提供默认 SSE 协议、错误转换及心跳，业务按需替换协议映射，demo 提供默认和自定义示例。
 

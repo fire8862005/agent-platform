@@ -11,7 +11,7 @@
 | 组件 | 使用的模式 | 平台职责 | 应用职责 |
 | --- | --- | --- | --- |
 | `AgentRegistry` | 注册表、查询端口 | 按 ID 取得定义 | 从数据库构建、缓存和更新定义；校验访问权限 |
-| `AgentChatServiceFactory` | 工厂 | 绑定 Client、工具 resolver、回答策略 | 创建带模型、MCP、Advisor 配置的 Client |
+| `AgentClientFactory` | 工厂 | 绑定 Client、工具 resolver、回答策略 | 创建带模型、MCP、Advisor 配置的 Client |
 | `AgentToolResolver` / `EvidencePolicy` | 策略 | 在执行链中应用可替换策略 | 按可信主体选择工具、解释业务返回值 |
 | `ToolResultPolicy` | 结果判定 SPI | 将状态统一用于工具证据与 ToolCompleted | 解释自身工具的业务失败约定；原始返回值不变 |
 | `ExecutionMetadata` / `ExecutionContext` | 不可变上下文 | 生成执行 ID，显式传递关联信息 | 提供可信会话、主体、租户与工作目录 |

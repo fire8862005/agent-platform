@@ -1,9 +1,9 @@
 package com.example.agentplatform.demo;
 
-import com.example.agentplatform.springai.AgentChatServiceFactory;
+import com.example.agentplatform.springai.AgentClientFactory;
 import com.example.agentplatform.springai.AgentDefinition;
 import com.example.agentplatform.springai.AgentRequest;
-import com.example.agentplatform.springai.AgentChatService;
+import com.example.agentplatform.springai.AgentClient;
 import com.example.agentplatform.springai.AgentStreamEvent;
 import com.example.agentplatform.springai.AgentRequestExecutor;
 import com.example.agentplatform.springai.AgentExecutionException;
@@ -41,7 +41,7 @@ class GenerationLimitsTest {
 
     private final AtomicBoolean cancelled = new AtomicBoolean();
 
-    private AgentChatService service(Flux<String> content, Duration maxDuration, int maxLength, boolean evidence) {
+    private AgentClient service(Flux<String> content, Duration maxDuration, int maxLength, boolean evidence) {
         var tool = mock(ToolCallback.class);
         when(tool.getToolDefinition())
             .thenReturn(ToolDefinition.builder().name("test.query").description("查询").inputSchema("{}").build());
@@ -61,7 +61,7 @@ class GenerationLimitsTest {
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(ignored -> List.of(tool), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        return new AgentChatServiceFactory(executor, properties).create(AgentDefinition.builder("test", client)
+        return new AgentClientFactory(executor, properties).create(AgentDefinition.builder("test", client)
             .toolResolver(ignored -> List.of(tool))
             .evidencePolicy(new StrictEvidencePolicy())
             .build());
