@@ -67,7 +67,7 @@ public final class AgentExecutionScope implements AutoCloseable {
             throw new IllegalStateException("scope already has an active root");
         }
         if (rounds >= maxRounds) {
-            throw new IllegalStateException("scope round budget exhausted");
+            throw new ExecutionLimitException(ExecutionLimitException.Reason.SCOPE_ROUND_BUDGET_EXHAUSTED);
         }
         rounds++;
         active = true;
@@ -81,17 +81,17 @@ public final class AgentExecutionScope implements AutoCloseable {
     void beforeTool() {
         ensureActive();
         if (tools.incrementAndGet() > limits.maxToolCalls()) {
-            throw new IllegalStateException("scope tool budget exhausted");
+            throw new ExecutionLimitException(ExecutionLimitException.Reason.SCOPE_TOOL_BUDGET_EXHAUSTED);
         }
     }
 
     void beforeChild(int parentDepth) {
         ensureActive();
         if (parentDepth >= limits.maxDepth()) {
-            throw new IllegalStateException("scope delegation depth exhausted");
+            throw new ExecutionLimitException(ExecutionLimitException.Reason.SCOPE_DEPTH_EXHAUSTED);
         }
         if (children.incrementAndGet() > limits.maxChildCalls()) {
-            throw new IllegalStateException("scope child budget exhausted");
+            throw new ExecutionLimitException(ExecutionLimitException.Reason.SCOPE_CHILD_BUDGET_EXHAUSTED);
         }
     }
 

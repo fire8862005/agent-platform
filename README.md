@@ -131,7 +131,8 @@ SSE 协议：
 - `AgentRequestExecutor` 为通用原生操作或文本问答记录一次 `agent.execution` 计时，低基数标签为 `mode=sync/stream`、`outcome=succeeded/blocked/failed/timed_out/cancelled`。执行 ID 只用于日志与高基数观测字段，不作为指标标签。
 - `agent.execution` 的低基数标签集合在所有终态保持一致，`error.type=none` 表示没有执行异常；失败时仍通过标准 Observation error 标记失败，具体异常类型保存在 `error.type`。这样接入 Prometheus 时不会因标签键集合变化而丢失某一类指标。
 - `executionId` 由脚手架生成。同步 Answer、执行失败的 ProblemDetail、SSE 的 start/delta/complete/error 均携带该 ID。流式每次实际订阅独立生成 ID 和观测状态，未订阅不算开始。输入校验失败发生在执行前，仍返回 400，不生成执行 ID。
-- 生命周期日志为 `agent.execution.start/end`，包含模式、终态、耗时、工具次数和检索来源数；执行失败还记录异常类型、根因类型和代码位置。工具选择使用 `agent.tools.select.start/end`，成功记录选中数量及名称，空集合也会记录，失败仅记录异常类型。
+- 生命周期日志为 `agent.execution.start/end`，包含模式、终态、耗时、工具次数和检索来源数，并以 `rootExecutionId / parentExecutionId / depth` 还原父子执行链；根执行的 parent 为 null。准备资源和生命周期取消清理失败也携带 `executionId`。执行失败记录异常类型、根因类型和代码位置。工具选择使用 `agent.tools.select.start/end`，成功记录选中数量及名称，空集合也会记录，失败仅记录异常类型。
+- 执行、工具和清理失败的 `diagnostics` 仅记录异常类型、cause/suppressed 关系与栈位置，不读取异常消息或 `Throwable.toString()`；最多展开 8 个异常，每个异常最多 6 帧，栈字段最多 128 字符并替换控制字符，截断及循环引用有标记。预算错误使用固定 `reason` 区分本轮或 scope 的工具、子调用、深度与轮次限制，不根据业务异常消息猜测原因。执行前的校验和 scope 准入失败仍没有执行 ID；诊断不是完整堆栈，原始异常及 suppressed 信息继续由异常链和生命周期回调提供。
 - 工具执行使用 `agent.tool.start/end`，与本次问答共用 `executionId`；每次实际调用生成独立的 `toolCallId`，用于配对开始和结束，区分同一工具的重复及并发调用。结束记录状态、耗时，失败以 WARN 记录异常类型和根因类型；即使 Spring AI 或业务恢复后继续生成，工具失败日志仍保留。该 ID 只用于平台日志，不等同于模型的 tool-call ID，不注入业务 ToolContext，也不增加证据响应字段。
 - 默认日志不打印问题、Prompt、生成内容、工具参数、工具结果、检索正文或原始异常消息；完整来源记录仍在回答响应中，不会自动入日志或数据库。该约定针对脚手架新增日志，第三方框架自己的异常堆栈仍可能包含下游响应，适配真实业务时应在异常产生边界控制敏感正文，不能把它当作全局脱敏。
 - `spring.reactor.context-propagation=auto` 配合 Micrometer 上下文传播，让模型、工具观测在流式切换线程后仍关联本次执行；不手工复制 MDC 或依赖 ThreadLocal 传递业务身份。

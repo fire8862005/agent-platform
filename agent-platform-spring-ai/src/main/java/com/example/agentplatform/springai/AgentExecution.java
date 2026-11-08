@@ -51,7 +51,8 @@ final class AgentExecution {
             // 执行 ID 不能作为指标标签，避免无限增长的时间序列。
             .highCardinalityKeyValue("execution.id", id)
             .start();
-        log.info("agent.execution.start executionId={} mode={}", id, mode);
+        log.info("agent.execution.start executionId={} mode={} rootExecutionId={} parentExecutionId={} depth={}", id,
+                mode, context.rootExecutionId(), context.parentExecutionId(), context.depth());
         events.publish((sequence, time) -> new AgentExecutionEvent.Started(context, sequence, time, mode), false);
     }
 
@@ -91,18 +92,21 @@ final class AgentExecution {
         observation.lowCardinalityKeyValue("outcome", outcome);
         observation.lowCardinalityKeyValue("error.type", error == null ? "none" : error.getClass().getName());
         if (error != null) {
-            Throwable cause = org.springframework.core.NestedExceptionUtils.getMostSpecificCause(error);
+            Throwable cause = ExecutionDiagnostics.rootCause(error);
             // 观测后端也只接收异常类型，避免异常消息携带下游响应正文。
             observation.error(new SanitizedExecutionFailure(error.getClass().getName()));
             log.warn(
-                    "agent.execution.end executionId={} outcome={} durationMs={} toolCount={} retrievalSourceCount={} errorType={} causeType={} errorAt={}",
+                    "agent.execution.end executionId={} outcome={} durationMs={} toolCount={} retrievalSourceCount={} errorType={} causeType={} errorAt={} rootExecutionId={} parentExecutionId={} depth={} diagnostics={}",
                     id, outcome, elapsedMs(), trace.toolEvidence().size(), trace.retrievalSources().size(),
-                    error.getClass().getName(), cause.getClass().getName(),
-                    cause.getStackTrace().length == 0 ? "unknown" : cause.getStackTrace()[0]);
+                    error.getClass().getName(), cause.getClass().getName(), ExecutionDiagnostics.location(cause),
+                    context.rootExecutionId(), context.parentExecutionId(), context.depth(),
+                    ExecutionDiagnostics.describe(error));
         }
         else {
-            log.info("agent.execution.end executionId={} outcome={} durationMs={} toolCount={} retrievalSourceCount={}",
-                    id, outcome, elapsedMs(), trace.toolEvidence().size(), trace.retrievalSources().size());
+            log.info(
+                    "agent.execution.end executionId={} outcome={} durationMs={} toolCount={} retrievalSourceCount={} rootExecutionId={} parentExecutionId={} depth={}",
+                    id, outcome, elapsedMs(), trace.toolEvidence().size(), trace.retrievalSources().size(),
+                    context.rootExecutionId(), context.parentExecutionId(), context.depth());
         }
         observation.stop();
         events.publish((sequence, time) -> switch (outcome) {

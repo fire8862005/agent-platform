@@ -16,12 +16,15 @@ final class AgentLifecycleScope<T> {
 
     private boolean closed;
 
+    private String executionId;
+
     AgentLifecycleScope(Supplier<? extends AgentExecutionLifecycle<T>> factory) {
         this.factory = factory;
     }
 
     synchronized void start(AgentRequestContext context) {
         if (!ended) {
+            executionId = context.executionId();
             lifecycle = Objects.requireNonNull(factory.get(), "lifecycle factory returned null");
             // 工厂可能迟到返回；终止状态不依赖本对象的回调锁。
             context.ensureActive();
@@ -97,9 +100,10 @@ final class AgentLifecycleScope<T> {
                     ExecutionFailures.suppress(failure, error);
                 }
             }
-            // 取消后没有可交付的错误通道；只记录类型，应用可在回调中实现持久化重试。
+            // 取消后没有可交付的错误通道；保留关联与安全位置，业务可在回调中实现持久化重试。
             if (failure != null) {
-                log.warn("agent.lifecycle.cancel.failed errorType={}", failure.getClass().getName());
+                log.warn("agent.lifecycle.cancel.failed executionId={} errorType={} diagnostics={}", executionId,
+                        failure.getClass().getName(), ExecutionDiagnostics.describe(failure));
             }
         }
     }

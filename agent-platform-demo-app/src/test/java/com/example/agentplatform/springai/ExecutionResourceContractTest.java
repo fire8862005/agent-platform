@@ -123,7 +123,8 @@ class ExecutionResourceContractTest {
         scope.cancel();
         scope.cancel();
         assertThat(closes).hasValue(1);
-        assertThat(output.getOut()).contains("agent.lifecycle.cancel.failed errorType=java.lang.IllegalStateException")
+        assertThat(output.getOut())
+            .contains("agent.lifecycle.cancel.failed executionId=resources errorType=java.lang.IllegalStateException")
             .doesNotContain("private-cleanup");
     }
 

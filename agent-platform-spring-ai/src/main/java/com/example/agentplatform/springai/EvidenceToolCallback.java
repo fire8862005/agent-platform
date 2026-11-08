@@ -133,11 +133,11 @@ public final class EvidenceToolCallback implements ToolCallback {
                     toolCallId, tool, status, durationMs);
         }
         else {
-            Throwable cause = org.springframework.core.NestedExceptionUtils.getMostSpecificCause(error);
+            Throwable cause = ExecutionDiagnostics.rootCause(error);
             log.warn(
-                    "agent.tool.end executionId={} toolCallId={} tool={} status={} durationMs={} errorType={} causeType={}",
+                    "agent.tool.end executionId={} toolCallId={} tool={} status={} durationMs={} errorType={} causeType={} diagnostics={}",
                     executionId, toolCallId, tool, status, durationMs, error.getClass().getName(),
-                    cause.getClass().getName());
+                    cause.getClass().getName(), ExecutionDiagnostics.describe(error));
         }
     }
 

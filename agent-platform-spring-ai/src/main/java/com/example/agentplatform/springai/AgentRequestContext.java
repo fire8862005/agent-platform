@@ -106,7 +106,8 @@ public final class AgentRequestContext {
                 primary.addSuppressed(error);
             }
             else {
-                log.warn("agent.preparation.cleanup.failed errorType={}", error.getClass().getName());
+                log.warn("agent.preparation.cleanup.failed executionId={} errorType={} diagnostics={}", executionId,
+                        error.getClass().getName(), ExecutionDiagnostics.describe(error));
             }
         }
     }
@@ -161,7 +162,7 @@ public final class AgentRequestContext {
         }
         for (AgentRequestContext current = this; current != null; current = current.parent) {
             if (current.toolCalls.incrementAndGet() > current.limits.maxToolCalls()) {
-                throw new IllegalStateException("shared tool budget exhausted");
+                throw new ExecutionLimitException(ExecutionLimitException.Reason.TOOL_BUDGET_EXHAUSTED);
             }
         }
     }
@@ -219,10 +220,10 @@ public final class AgentRequestContext {
         }
         for (AgentRequestContext current = this; current != null; current = current.parent) {
             if (executionContext.depth() - current.executionContext.depth() >= current.limits.maxDepth()) {
-                throw new IllegalStateException("delegation depth exhausted");
+                throw new ExecutionLimitException(ExecutionLimitException.Reason.DELEGATION_DEPTH_EXHAUSTED);
             }
             if (current.childCalls.incrementAndGet() > current.limits.maxChildCalls()) {
-                throw new IllegalStateException("shared child budget exhausted");
+                throw new ExecutionLimitException(ExecutionLimitException.Reason.CHILD_BUDGET_EXHAUSTED);
             }
         }
     }

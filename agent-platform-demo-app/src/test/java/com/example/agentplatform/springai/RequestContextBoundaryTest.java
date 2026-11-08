@@ -100,7 +100,8 @@ class RequestContextBoundaryTest {
         assertThatCode(() -> context.abort(samePrimary ? cleanup : null)).doesNotThrowAnyException();
         assertThat(cleanup.getSuppressed()).isEmpty();
         assertThat(output.getOut())
-            .contains("agent.preparation.cleanup.failed errorType=java.lang.IllegalStateException")
+            .contains("agent.preparation.cleanup.failed executionId=" + context.executionId(),
+                    "errorType=java.lang.IllegalStateException")
             .doesNotContain("private-cleanup");
     }
 
