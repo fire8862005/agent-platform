@@ -95,6 +95,13 @@ public final class AgentExecutionScope implements AutoCloseable {
         }
     }
 
+    private void ensureBeforeDeadline() {
+        if (remaining().isZero()) {
+            throw reactor.core.Exceptions
+                .propagate(new java.util.concurrent.TimeoutException("scope deadline exceeded"));
+        }
+    }
+
     <T> Flux<T> guard(Flux<T> source) {
         return Flux.defer(() -> {
             ensureActive();
@@ -109,10 +116,27 @@ public final class AgentExecutionScope implements AutoCloseable {
             BoundedExecutionLoop.Continuation<T> continuation) {
         Objects.requireNonNull(requests, "requests");
         Objects.requireNonNull(execute, "execute");
+        Objects.requireNonNull(continuation, "continuation");
+        var guardedContinuation = new BoundedExecutionLoop.Continuation<T>() {
+            @Override
+            public boolean shouldContinue(int round, T result) {
+                ensureBeforeDeadline();
+                boolean again = continuation.shouldContinue(round, result);
+                ensureBeforeDeadline();
+                return again;
+            }
+
+            @Override
+            public void prepareNext(int nextRound, T previousResult) {
+                ensureBeforeDeadline();
+                continuation.prepareNext(nextRound, previousResult);
+                ensureBeforeDeadline();
+            }
+        };
         return BoundedExecutionLoop.run(maxRounds - 1, this::isCancelled, round -> {
             ensureActive();
             return execute.apply(requests.apply(round).inScope(this));
-        }, continuation);
+        }, guardedContinuation);
     }
 
     @Override

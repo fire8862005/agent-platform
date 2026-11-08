@@ -93,6 +93,51 @@ class ExecutionScopeTest {
     }
 
     @Test
+    void runRejectsCompletionWhenContinuationDecisionCrossesScopeDeadline() throws Exception {
+        try (var scope = new AgentExecutionScope(Duration.ofMillis(100), AgentExecutionLimits.DEFAULT, 1)) {
+            assertThatThrownBy(() -> scope.run(round -> AgentRequest.of("round"), request -> "done",
+                    new BoundedExecutionLoop.Continuation<String>() {
+                        public boolean shouldContinue(int round, String value) {
+                            try {
+                                Thread.sleep(150);
+                            }
+                            catch (InterruptedException error) {
+                                Thread.currentThread().interrupt();
+                            }
+                            return false;
+                        }
+
+                        public void prepareNext(int round, String value) {
+                            fail("unexpected continuation");
+                        }
+                    }))
+                .hasStackTraceContaining("scope deadline exceeded");
+        }
+    }
+
+    @Test
+    void runRejectsNextRoundWhenPreparationCrossesScopeDeadline() throws Exception {
+        try (var scope = new AgentExecutionScope(Duration.ofMillis(100), AgentExecutionLimits.DEFAULT, 2)) {
+            assertThatThrownBy(() -> scope.run(round -> AgentRequest.of("round"), request -> "done",
+                    new BoundedExecutionLoop.Continuation<String>() {
+                        public boolean shouldContinue(int round, String value) {
+                            return true;
+                        }
+
+                        public void prepareNext(int round, String value) {
+                            try {
+                                Thread.sleep(150);
+                            }
+                            catch (InterruptedException error) {
+                                Thread.currentThread().interrupt();
+                            }
+                        }
+                    }))
+                .hasStackTraceContaining("scope deadline exceeded");
+        }
+    }
+
+    @Test
     void continuationSharesToolBudgetAndNeverStartsAnotherToolAfterExhaustion() {
         var agent = agent(true);
         try (var scope = new AgentExecutionScope(Duration.ofSeconds(5), new AgentExecutionLimits(2, 1, 2), 4)) {
