@@ -1,6 +1,7 @@
 package com.example.agentplatform.springai;
 
 import java.util.List;
+import java.util.Comparator;
 import java.util.Objects;
 import java.util.concurrent.CancellationException;
 import reactor.core.publisher.Flux;
@@ -23,8 +24,8 @@ final class AgentParallelCalls {
         inputs.forEach(owner::validateChild);
         owner.ensureActive();
         return Flux.range(0, inputs.size())
-            .flatMapSequential(index -> invoke(owner, inputs.get(index), index, failureMode), maxConcurrency, 1)
-            .collectList()
+            .flatMap(index -> invoke(owner, inputs.get(index), index, failureMode), maxConcurrency, 1)
+            .collectSortedList(Comparator.comparingInt(AgentChildResult::index))
             .timeout(owner.remaining())
             .timeout(owner.termination().thenReturn(0L),
                     Mono.error(new CancellationException("parent execution ended")))

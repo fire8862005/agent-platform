@@ -5,12 +5,16 @@ import com.example.agentplatform.springai.*;
 import com.example.agentplatform.springai.config.AgentProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
+import io.micrometer.observation.Observation;
+import io.micrometer.observation.ObservationHandler;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.*;
@@ -28,6 +32,76 @@ class ParallelAgentTest {
     private final InMemoryAgentRegistry registry = new InMemoryAgentRegistry();
 
     private final AtomicReference<List<AgentChildResult>> results = new AtomicReference<>();
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void childrenKeepTheirParentObservationAcrossWorkerThreads(boolean parallel) {
+        var observations = ObservationRegistry.create();
+        var completed = new CopyOnWriteArrayList<Observation.Context>();
+        observations.observationConfig().observationHandler(new ObservationHandler<Observation.Context>() {
+            public boolean supportsContext(Observation.Context context) {
+                return true;
+            }
+
+            public void onStop(Observation.Context context) {
+                completed.add(context);
+            }
+        });
+        worker("worker", prompt -> prompt.getUserMessage().getText());
+        var runtime = runtime(context -> parallel
+                ? context.callAgents(List.of(request("one", "worker"), request("two", "worker")), 2,
+                        AgentChildFailureMode.COLLECT)
+                : List.of(new AgentChildResult.Success(0, "worker", context.callAgent(request("one", "worker"))),
+                        new AgentChildResult.Success(1, "worker", context.callAgent(request("two", "worker")))),
+                AgentExecutionLimits.DEFAULT, observations, "worker");
+        var business = Observation.start("business.request", observations);
+        try (var scope = business.openScope()) {
+            runtime.chatResponse(AgentRequest.builder("root").agentId("root").build());
+        }
+        finally {
+            business.stop();
+        }
+        var executions = completed.stream().filter(context -> context.getName().equals("agent.execution")).toList();
+        assertThat(executions).hasSize(3);
+        var root = executions.getLast();
+        assertThat(root.getParentObservation()).isSameAs(business);
+        assertThat(executions.subList(0, 2)).allSatisfy(child -> {
+            assertThat(child.getParentObservation()).isNotNull();
+            assertThat(child.getParentObservation().getContextView()).isSameAs(root);
+        });
+    }
+
+    @Test
+    void completedLaterChildFreesItsSlotWhileFirstChildIsStillRunning() {
+        var firstStarted = new CountDownLatch(1);
+        var thirdStarted = new CountDownLatch(1);
+        var filledFreeSlot = new AtomicBoolean();
+        worker("worker", prompt -> {
+            String message = prompt.getUserMessage().getText();
+            try {
+                if (message.equals("first")) {
+                    firstStarted.countDown();
+                    filledFreeSlot.set(thirdStarted.await(2, TimeUnit.SECONDS));
+                }
+                else if (message.equals("second")) {
+                    assertThat(firstStarted.await(2, TimeUnit.SECONDS)).isTrue();
+                }
+                else {
+                    thirdStarted.countDown();
+                }
+                return message;
+            }
+            catch (InterruptedException error) {
+                throw new RuntimeException(error);
+            }
+        });
+        run(context -> context.callAgents(
+                List.of(request("first", "worker"), request("second", "worker"), request("third", "worker")), 2,
+                AgentChildFailureMode.COLLECT), AgentExecutionLimits.DEFAULT, "worker");
+        assertThat(filledFreeSlot).as("the third child starts before the first child finishes").isTrue();
+        assertThat(results.get()).extracting(AgentChildResult::index).containsExactly(0, 1, 2);
+        assertThat(results.get()).allSatisfy(result -> assertThat(result).isInstanceOf(AgentChildResult.Success.class));
+    }
 
     @Test
     void boundsConcurrencyPreservesInputOrderAndIsolatesChildContexts() {
@@ -317,6 +391,11 @@ class ParallelAgentTest {
 
     private AgentRuntime runtime(Function<AgentRequestContext, List<AgentChildResult>> operation,
             AgentExecutionLimits limits, String... targets) {
+        return runtime(operation, limits, ObservationRegistry.NOOP, targets);
+    }
+
+    private AgentRuntime runtime(Function<AgentRequestContext, List<AgentChildResult>> operation,
+            AgentExecutionLimits limits, ObservationRegistry observations, String... targets) {
         var model = mock(ChatModel.class);
         when(model.call(any(Prompt.class))).thenAnswer(call -> {
             var options = (ToolCallingChatOptions) ((Prompt) call.getArgument(0)).getOptions();
@@ -329,8 +408,8 @@ class ParallelAgentTest {
             .build());
         var properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(5), Duration.ofSeconds(5),
                 Duration.ofSeconds(5));
-        var executor = new AgentRequestExecutor(input -> List.of(), new ObjectMapper(), properties,
-                ObservationRegistry.NOOP, events::add, limits);
+        var executor = new AgentRequestExecutor(input -> List.of(), new ObjectMapper(), properties, observations,
+                events::add, limits);
         return new AgentRuntime(registry, new AgentClientFactory(executor, properties));
     }
 

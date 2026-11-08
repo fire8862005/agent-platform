@@ -158,13 +158,15 @@ public final class AgentRequestExecutor {
         }, lease -> Flux.deferContextual(contextView -> {
             if (parent != null)
                 parent.ensureActive();
+            // 子执行观测显式跟随父执行，避免异步线程中的 NOOP 覆盖关联。
             var execution = new AgentExecution(mode, observations,
-                    contextView.getOrDefault(ObservationThreadLocalAccessor.KEY,
+                    parent == null ? contextView.getOrDefault(ObservationThreadLocalAccessor.KEY,
                             observations.getCurrentObservation() == null ? callerObservation
-                                    : observations.getCurrentObservation()),
+                                    : observations.getCurrentObservation())
+                            : parent.observation(),
                     metadata, events, parent == null ? null : parent.executionContext());
             var context = new AgentRequestContext(execution.context(), toolResolver, json, execution.events(),
-                    toolResultPolicy);
+                    toolResultPolicy, execution.observation());
             context.govern(parent, policy.executionTimeout(), policy.limits(), scope);
             var source = executionSource(operation, execution.observation(), context, parent, policy.executionTimeout(),
                     idleTimeout);

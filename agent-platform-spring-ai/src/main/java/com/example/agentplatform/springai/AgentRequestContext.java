@@ -7,6 +7,7 @@ import com.example.agentplatform.core.ExecutionContext;
 import com.example.agentplatform.core.ExecutionMetadata;
 import com.example.agentplatform.core.ExecutionEventSink;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.observation.Observation;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,6 +50,8 @@ public final class AgentRequestContext {
     private final ObjectMapper json;
 
     private final ToolResultPolicy toolResultPolicy;
+
+    private final Observation observation;
 
     private volatile boolean blocked;
 
@@ -239,12 +242,22 @@ public final class AgentRequestContext {
 
     AgentRequestContext(ExecutionContext executionContext, AgentToolResolver resolver, ObjectMapper json,
             ExecutionEventPublisher events, ToolResultPolicy toolResultPolicy) {
+        this(executionContext, resolver, json, events, toolResultPolicy, Observation.NOOP);
+    }
+
+    AgentRequestContext(ExecutionContext executionContext, AgentToolResolver resolver, ObjectMapper json,
+            ExecutionEventPublisher events, ToolResultPolicy toolResultPolicy, Observation observation) {
         this.executionContext = executionContext;
         this.executionId = executionContext.executionId();
         this.events = events == null ? new ExecutionEventPublisher(executionContext, ExecutionEventSink.NOOP) : events;
         this.resolver = resolver;
         this.json = json;
         this.toolResultPolicy = Objects.requireNonNull(toolResultPolicy, "toolResultPolicy");
+        this.observation = Objects.requireNonNull(observation, "observation");
+    }
+
+    Observation observation() {
+        return observation;
     }
 
     public ExecutionContext executionContext() {
