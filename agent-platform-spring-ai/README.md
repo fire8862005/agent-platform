@@ -8,6 +8,7 @@
 | --- | --- |
 | AgentDefinition | ID、ChatClient、工具 resolver 与文本 EvidencePolicy |
 | AgentRequest | 消息、关联元数据、工具上下文与原生配置 |
+| AgentExecutionPolicy | 定义与请求可收紧的执行/空闲期限及子树调用上限 |
 | AgentRequestPreparer / AgentPreparationInput | 可选的同步准备策略及本次只读输入 |
 | AgentPreparationResult / AgentPreparationContext | 显式配置结果、剩余期限、活动门禁与资源取消登记 |
 | AgentClientFactory | `create(definition)`，复用已注入的执行器 |
@@ -43,9 +44,12 @@ var answer = agent.answer(request);
 var events = agent.answerStream(request);
 var response = agent.chatResponse(request);
 var responses = agent.chatResponseStream(request);
+var summary = agent.entity(request, Summary.class);
 ```
 
-Runtime 提供同样四个方法，请求必须含 agentId；AgentClient 可省略 ID，显式不匹配时拒绝。所有入口都校验消息、选择并托管工具。answer/answerStream 额外应用文本长度和 EvidencePolicy；chatResponse/chatResponseStream 保留 ChatClientResponse，不应用文本输出限制或策略。
+Runtime 提供相同的聊天方法，请求必须含 agentId；AgentClient 可省略 ID，显式不匹配时拒绝。所有入口都校验消息、选择并托管工具。answer/answerStream 额外应用文本长度和 EvidencePolicy；chatResponse/chatResponseStream 保留 ChatClientResponse，不应用文本输出限制或策略。
+
+Runtime 与 Client 还提供 `entity(request, Class<T>/ParameterizedTypeReference<T>, lifecycle)`，保留原生 Schema 提示，并在同一治理边界内完成转换。转换后才交给类型化生命周期，转换失败进入失败终态；结构化入口同样不应用文本 EvidencePolicy 或文本长度限制。定义和请求可通过 `executionPolicy` 逐字段收紧全局执行期限、流空闲期限及调用预算；子树计数与所有祖先共享约束，详见 [快速上手](../docs/api-quickstart.md#按-agent-和请求收紧期限预算)。
 
 每次执行依次完成生命周期 onStart、可选 prepare、onPrepared，再新建 RequestSpec：设置 user(message)、应用 configure、显式准备结果和最终记忆参数，最后选择工具并挂载本次上下文与 ManagedToolsAdvisor。配置函数只构造请求，不调用 call/stream，也不缓存 RequestSpec。未使用 prepare 时保持原生配置方式。ManagedToolsAdvisor 在工具循环前替换 callbacks 并清空 toolNames，未被 resolver 选中的默认/追加工具不能执行；工具实际副作用授权仍由业务处理。
 
@@ -59,7 +63,7 @@ answerStream 返回 Start/Delta/Complete，Complete 携带最终 Answer；错误
 
 ## 原生请求与独立工具增强
 
-任意返回类型、entity、多模态或手动工具循环直接使用通用执行器：
+需要自主装配请求、自定义转换器、多模态或手动工具循环时，使用通用执行器；普通 DTO 优先使用上面的托管 entity：
 
 ```java
 OrderSummary result = executor.call(execution -> client.prompt()
@@ -85,8 +89,7 @@ RAG、结构化输出和原生扩展方式见 [Spring AI 扩展指南](../docs/s
 ```java
 return agent.answerStream(request, () -> new TaskLifecycle(taskId));
 
-OrderSummary result = executor.call(execution -> client.prompt()
-    .user(message).call().entity(OrderSummary.class),
+OrderSummary result = agent.entity(request, OrderSummary.class,
     () -> new SummaryLifecycle(repository));
 ```
 

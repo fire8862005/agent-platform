@@ -57,8 +57,6 @@ public final class AgentRequestContext {
 
     private AgentRequestContext parent;
 
-    private AgentRequestContext root = this;
-
     private AgentExecutionLimits limits = AgentExecutionLimits.DEFAULT;
 
     private long deadline = Long.MAX_VALUE;
@@ -113,9 +111,9 @@ public final class AgentRequestContext {
 
     void govern(AgentRequestContext parent, Duration duration, AgentExecutionLimits limits) {
         this.parent = parent;
-        this.root = parent == null ? this : parent.root;
         this.limits = limits;
-        this.deadline = parent == null ? System.nanoTime() + duration.toNanos() : parent.deadline;
+        long localDeadline = System.nanoTime() + duration.toNanos();
+        this.deadline = parent == null ? localDeadline : Math.min(localDeadline, parent.deadline);
     }
 
     Duration remaining() {
@@ -143,8 +141,10 @@ public final class AgentRequestContext {
 
     void beforeTool() {
         ensureActive();
-        if (root.toolCalls.incrementAndGet() > root.limits.maxToolCalls()) {
-            throw new IllegalStateException("shared tool budget exhausted");
+        for (AgentRequestContext current = this; current != null; current = current.parent) {
+            if (current.toolCalls.incrementAndGet() > current.limits.maxToolCalls()) {
+                throw new IllegalStateException("shared tool budget exhausted");
+            }
         }
     }
 
@@ -176,13 +176,21 @@ public final class AgentRequestContext {
         ensureActive();
         if (!delegationTargets.contains(agentId))
             throw new IllegalArgumentException("delegation target not selected: " + agentId);
-        if (executionContext.depth() >= root.limits.maxDepth())
-            throw new IllegalStateException("delegation depth exhausted");
-        if (root.childCalls.incrementAndGet() > root.limits.maxChildCalls())
-            throw new IllegalStateException("shared child budget exhausted");
+        checkChildBudget();
         if (childInvoker == null)
             throw new IllegalStateException("runtime delegation unavailable");
         return childInvoker.call(this, request, lifecycle);
+    }
+
+    private void checkChildBudget() {
+        for (AgentRequestContext current = this; current != null; current = current.parent) {
+            if (executionContext.depth() - current.executionContext.depth() >= current.limits.maxDepth()) {
+                throw new IllegalStateException("delegation depth exhausted");
+            }
+            if (current.childCalls.incrementAndGet() > current.limits.maxChildCalls()) {
+                throw new IllegalStateException("shared child budget exhausted");
+            }
+        }
     }
 
     AgentRequestContext(String executionId, AgentToolResolver resolver, ObjectMapper json) {

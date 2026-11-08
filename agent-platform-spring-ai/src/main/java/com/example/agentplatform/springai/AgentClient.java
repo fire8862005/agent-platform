@@ -6,8 +6,10 @@ import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Objects;
 import java.util.function.Supplier;
+import java.util.function.Function;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClientResponse;
+import org.springframework.core.ParameterizedTypeReference;
 import reactor.core.publisher.Flux;
 
 /** 一个已绑定定义的 Agent；文本和原生响应共用请求、工具治理及生命周期。 */
@@ -45,7 +47,7 @@ public final class AgentClient {
             String text = prompt(prepared, execution).call().content();
             validateOutputLength(text == null ? 0 : text.length());
             return finish(text, execution);
-        }, lifecycle, definition.toolResolver(), null);
+        }, lifecycle, definition.toolResolver(), null, executionPolicy(prepared));
     }
 
     public Flux<AgentStreamEvent> answerStream(AgentRequest request) {
@@ -78,7 +80,8 @@ public final class AgentClient {
                         .defer(() -> Flux.just(new AgentStreamEvent.Complete(finish(answer.toString(), execution)))));
                 return Flux.<AgentStreamEvent>just(new AgentStreamEvent.Start(execution.executionId()))
                     .concatWith(content);
-            }, lifecycle == null ? null : () -> answerLifecycle(lifecycle.get()), definition.toolResolver());
+            }, lifecycle == null ? null : () -> answerLifecycle(lifecycle.get()), definition.toolResolver(), null,
+                    executionPolicy(prepared));
         });
     }
 
@@ -93,12 +96,43 @@ public final class AgentClient {
 
     ChatClientResponse chatResponse(AgentRequest request, AgentRequestContext parent,
             Supplier<? extends AgentExecutionLifecycle<ChatClientResponse>> lifecycle, AgentChildInvoker invoker) {
+        return call(request, parent, lifecycle, invoker, ChatClient.CallResponseSpec::chatClientResponse);
+    }
+
+    /** 结构化转换在托管边界内完成；转换失败不会提交成功生命周期。 */
+    public <T> T entity(AgentRequest request, Class<T> type) {
+        return entity(request, type, null);
+    }
+
+    public <T> T entity(AgentRequest request, Class<T> type, Supplier<? extends AgentExecutionLifecycle<T>> lifecycle) {
+        Objects.requireNonNull(type, "type");
+        return entity(request, ParameterizedTypeReference.forType(type), lifecycle);
+    }
+
+    public <T> T entity(AgentRequest request, ParameterizedTypeReference<T> type) {
+        return entity(request, type, null);
+    }
+
+    public <T> T entity(AgentRequest request, ParameterizedTypeReference<T> type,
+            Supplier<? extends AgentExecutionLifecycle<T>> lifecycle) {
+        return entity(request, type, lifecycle, null);
+    }
+
+    <T> T entity(AgentRequest request, ParameterizedTypeReference<T> type,
+            Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentChildInvoker invoker) {
+        Objects.requireNonNull(type, "type");
+        return call(request, null, lifecycle, invoker, response -> response.entity(type));
+    }
+
+    private <T> T call(AgentRequest request, AgentRequestContext parent,
+            Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentChildInvoker invoker,
+            Function<ChatClient.CallResponseSpec, T> result) {
         validate(request);
         var prepared = request.materializeContext().bind(definition.id());
         return executor.managedCall(prepared.metadata(), execution -> {
             execution.childInvoker(invoker);
-            return prompt(prepared, execution).call().chatClientResponse();
-        }, lifecycle, definition.toolResolver(), parent);
+            return result.apply(prompt(prepared, execution).call());
+        }, lifecycle, definition.toolResolver(), parent, executionPolicy(prepared));
     }
 
     public Flux<ChatClientResponse> chatResponseStream(AgentRequest request) {
@@ -118,7 +152,7 @@ public final class AgentClient {
             return executor.stream(prepared.metadata(), execution -> {
                 execution.childInvoker(invoker);
                 return prompt(prepared, execution).stream().chatClientResponse();
-            }, lifecycle, definition.toolResolver());
+            }, lifecycle, definition.toolResolver(), null, executionPolicy(prepared));
         });
     }
 
@@ -130,6 +164,10 @@ public final class AgentClient {
 
     private ChatClient.ChatClientRequestSpec prompt(AgentRequest request, AgentRequestContext execution) {
         return PreparedRequestAssembly.assemble(definition, request, execution);
+    }
+
+    private AgentExecutionPolicy executionPolicy(AgentRequest request) {
+        return definition.executionPolicy().restrict(request.executionPolicy());
     }
 
     private AgentExecutionLifecycle<AgentStreamEvent> answerLifecycle(AgentExecutionLifecycle<Answer> delegate) {

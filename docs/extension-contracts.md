@@ -38,11 +38,11 @@ var request = AgentRequest.builder("问题")
 var response = runtime.chatResponse(request);
 ```
 
-固定顺序为校验、上下文工厂与注册表解析、绑定目标、生命周期 onStart、prepare、onPrepared、基础 configure、显式结果、保留身份/记忆参数、工具 resolver、模型执行、准备资源释放、成功终态回调及生命周期资源关闭。准备资源释放失败时执行进入失败终态，不调用生命周期 onComplete；生命周期 onComplete 失败时仍触发已登记的异常终止通知。Runtime 和已绑定 AgentClient 的文本/原生、同步/流式八个入口共用装配；每次订阅重新准备。无 prepare 时使用空结果，仍触发 onPrepared；准备失败不调用 onPrepared 或模型。onPrepared 只接收结果与治理视图，不能换目标或直接启动原生请求。
+固定顺序为校验、上下文工厂与注册表解析、绑定目标、生命周期 onStart、prepare、onPrepared、基础 configure、显式结果、保留身份/记忆参数、工具 resolver、模型执行、准备资源释放、成功终态回调及生命周期资源关闭。准备资源释放失败时执行进入失败终态，不调用生命周期 onComplete；生命周期 onComplete 失败时仍触发已登记的异常终止通知。Runtime 和已绑定 AgentClient 的文本、原生及结构化入口共用装配；每次订阅重新准备。无 prepare 时使用空结果，仍触发 onPrepared；准备失败不调用 onPrepared 或模型。onPrepared 只接收结果与治理视图，不能换目标或直接启动原生请求。
 
 `AgentPreparationInput` 提供绑定后的 metadata、原始 message 和只读 context Map。其值可含可信应用运行绑定，并非深度不可变。准备结果显式提供 system/user/options/advisors/toolContext/memoryConversationId：未设消息、options、memory 表示保留，空结果不表示禁用工具；工具始终由 resolver 决定，返回空工具集合会覆盖默认工具。准备 options 不接受直接挂载工具或 toolContext。
 
-准备消息替换本轮槽，保留历史和工具消息；它们是成品文本，不再解释模板占位符。options 以请求副本替换基础 options，不做字段合并；当前显式复制支持标准 DefaultChatOptions、DefaultToolCallingChatOptions 和可选 OpenAiChatOptions，不支持的 provider/嵌套值明确拒绝。消息 metadata、媒体字节及 options 可变字段复制，Advisor 与 toolContext 中的可信运行引用按请求归属传递。同实例 Advisor 去重，不按类型合并，保持 Spring AI 的 order。Spring AI 默认 RequestSpec 的内部槽适配封装在平台内；自定义 RequestSpec 使用消息替换时明确拒绝。
+准备消息替换本轮槽，保留历史和工具消息；它们是成品文本，不再解释模板占位符。options 以请求副本替换基础 options，不做字段合并；内置复制支持标准 DefaultChatOptions、DefaultToolCallingChatOptions 和可选 OpenAiChatOptions。不支持的 provider 可通过 `options(value, copier)` 显式提供线程安全深复制函数；build 和每次读取均验证返回值非空、非原对象且保持具体类型，并执行相同工具门禁。嵌套可变值的深复制由复制器负责，框架无法通用验证整个对象图。无复制器的未知类型仍拒绝。消息 metadata、媒体字节及内置 options 可变字段复制，Advisor 与 toolContext 中的可信运行引用按请求归属传递。同实例 Advisor 去重，不按类型合并，保持 Spring AI 的 order。Spring AI 默认 RequestSpec 的内部槽适配封装在平台内；自定义 RequestSpec 使用消息替换时明确拒绝。
 
 context 顺序为静态值、factory 覆盖、准备值覆盖，平台执行上下文最后写入；请求与准备上下文不得占用平台保留键。记忆优先级为准备 memory、请求 memory，再保留 configure；执行 conversationId 不隐式成为记忆 ID。
 
@@ -71,6 +71,12 @@ context 顺序为静态值、factory 覆盖、准备值覆盖，平台执行上�
 钩子串行执行，清理最多一次；取消走 `onCancel` 和 `close`，清理可能晚于取消通知。业务应在清理中核对资源所有权，只释放自己申请成功的资源。模型执行的超时计时不覆盖 `onStart` 和终态清理等待；阻塞式存储/资源调用应由应用设置自身超时，不能把取消视为远端事务回滚。
 
 框架不规定业务资源类型，也不存储钩子的业务状态。应用可用同一机制管理会话、追踪关联、结果入库或事务，观察通知继续使用 `ExecutionEventSink`。
+
+## 结构化结果与局部执行上限
+
+`AgentClient/AgentRuntime.entity(request, Class<T> 或 ParameterizedTypeReference<T>, lifecycle)` 复用托管同步请求装配及工具治理。类型化生命周期接收转换后的 T；转换异常仍携带执行 ID 和已收集证据，成功提交前完成转换。与原生响应相同，不应用文本 EvidencePolicy 或文本输出长度限制，不把 JSON 解析成功当作业务字段校验。没有将不完整 JSON 片段当作 DTO 的 entityStream 接口。
+
+`AgentDefinition` 与 `AgentRequest` 的可选 executionPolicy 共用不可变 `AgentExecutionPolicy`，字段为空表示继承。全局执行器、定义、请求上限逐字段取最严格值；子执行再受父剩余 deadline、所有祖先调用预算及相对深度约束。每个执行的工具和子调用计数涵盖该执行的全部后代，拒绝的尝试不退还已经扣减的计数。此机制不会改变注册表查询或生命周期启动/清理的原有期限边界，也不提供跨轮总预算。局部策略由可信业务代码提供，不直接绑定外部请求体。
 
 ## 扩展原则
 

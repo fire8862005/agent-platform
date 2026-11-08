@@ -27,6 +27,8 @@ public final class AgentRequest {
 
     private final AgentRequestPreparer preparer;
 
+    private final AgentExecutionPolicy executionPolicy;
+
     private AgentRequest(Builder builder) {
         metadata = new ExecutionMetadata(builder.agentId, builder.conversationId, builder.subjectId, builder.tenantId,
                 builder.workDir);
@@ -36,6 +38,7 @@ public final class AgentRequest {
         configure = builder.configure;
         memoryConversationId = builder.memoryConversationId;
         preparer = builder.preparer;
+        executionPolicy = builder.executionPolicy;
     }
 
     public static AgentRequest of(String message) {
@@ -52,6 +55,10 @@ public final class AgentRequest {
 
     public String message() {
         return message;
+    }
+
+    public AgentExecutionPolicy executionPolicy() {
+        return executionPolicy;
     }
 
     public String memoryConversationId() {
@@ -95,6 +102,7 @@ public final class AgentRequest {
         builder.memoryConversationId = memoryConversationId;
         builder.toolContextFactory = toolContextFactory;
         builder.preparer = preparer;
+        builder.executionPolicy = executionPolicy;
         return builder;
     }
 
@@ -138,6 +146,8 @@ public final class AgentRequest {
         private String memoryConversationId;
 
         private AgentRequestPreparer preparer;
+
+        private AgentExecutionPolicy executionPolicy = AgentExecutionPolicy.INHERIT;
 
         private Map<String, Object> toolContext = Map.of();
 
@@ -213,6 +223,11 @@ public final class AgentRequest {
 
         public Builder prepare(AgentRequestPreparer value) {
             preparer = Objects.requireNonNull(value, "preparer");
+            return this;
+        }
+
+        public Builder executionPolicy(AgentExecutionPolicy value) {
+            executionPolicy = Objects.requireNonNull(value, "executionPolicy");
             return this;
         }
 

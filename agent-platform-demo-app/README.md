@@ -49,6 +49,7 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profil
 | 任意 Flux 的 SSE 交付 | `/api/examples/governance/idle`、`/ticks` | 泛型映射保留业务 tick/error 协议，由 AgentSseSupport 管理交付生命周期 |
 | 完整原生响应与结果自定义 | `POST /api/examples/native/response` | 业务的 ExecutionResult 包含原生 ChatResponse，保留 metadata/usage |
 | 原生结构化输出 | `POST /api/examples/native/entity` | `.entity(Summary.class)`，响应 value 为 title/summary DTO |
+| 托管结构化输出 | `runtime-examples` + `POST /api/examples/runtime/{agentId}/entity` | `runtime.entity(request, Summary.class)`，复用定义、准备、工具治理与类型化生命周期 |
 | 原生响应流 | `POST /api/examples/native/stream` | `Flux<ChatResponse>` 直接交付；不补文本协议事件，不做证据过滤 |
 | demo 工具选择 | `POST /api/examples/tools/selected` | demo 显式绑定本地和远程 provider；返回实际执行的证据，选中集合查看 select 日志 |
 | 工具分组与 context 选择 | `grouped-tools` + `/api/agent` 或 `/api/examples/tools/selected` | body 中 toolGroup=local/remote；未知或缺失组为空集合 |

@@ -14,7 +14,12 @@ import org.springframework.ai.tool.ToolCallbackProvider;
  * </p>
  */
 public record AgentDefinition(String id, ChatClient client, AgentToolResolver toolResolver,
-        EvidencePolicy evidencePolicy) {
+        EvidencePolicy evidencePolicy, AgentExecutionPolicy executionPolicy) {
+
+    public AgentDefinition(String id, ChatClient client, AgentToolResolver toolResolver,
+            EvidencePolicy evidencePolicy) {
+        this(id, client, toolResolver, evidencePolicy, AgentExecutionPolicy.INHERIT);
+    }
 
     public AgentDefinition {
         if (id == null || id.isBlank()) {
@@ -23,6 +28,7 @@ public record AgentDefinition(String id, ChatClient client, AgentToolResolver to
         Objects.requireNonNull(client, "client");
         Objects.requireNonNull(toolResolver, "toolResolver");
         Objects.requireNonNull(evidencePolicy, "evidencePolicy");
+        Objects.requireNonNull(executionPolicy, "executionPolicy");
     }
 
     /** 默认无工具，使用通用文本来源策略；业务策略通过 evidencePolicy 显式绑定。 */
@@ -39,6 +45,8 @@ public record AgentDefinition(String id, ChatClient client, AgentToolResolver to
         private AgentToolResolver toolResolver = new DefaultAgentToolResolver(List.of());
 
         private EvidencePolicy evidencePolicy = new EvidencePolicy();
+
+        private AgentExecutionPolicy executionPolicy = AgentExecutionPolicy.INHERIT;
 
         private Builder(String id, ChatClient client) {
             if (id == null || id.isBlank()) {
@@ -66,8 +74,13 @@ public record AgentDefinition(String id, ChatClient client, AgentToolResolver to
             return this;
         }
 
+        public Builder executionPolicy(AgentExecutionPolicy value) {
+            executionPolicy = Objects.requireNonNull(value, "executionPolicy");
+            return this;
+        }
+
         public AgentDefinition build() {
-            return new AgentDefinition(id, client, toolResolver, evidencePolicy);
+            return new AgentDefinition(id, client, toolResolver, evidencePolicy, executionPolicy);
         }
 
     }

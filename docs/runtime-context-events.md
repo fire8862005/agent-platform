@@ -79,7 +79,7 @@ BusinessTaskLifecycle 由业务实现。conversationId 与 metadata 只设置执
 
 ## 原生请求托管与子 Agent
 
-Runtime 的 answer/answerStream/chatResponse/chatResponseStream 查询注册表后由平台创建请求，调用业务 configure 配置 Prompt、记忆及资源，再执行 resolver。`AgentRegistry.find(id, request)` 默认委托静态查询，数据库适配器可以按可信请求快照选择模型变体。业务不自行调用 `.call()` 或 `.stream()`。
+Runtime 的 answer/answerStream/chatResponse/chatResponseStream/entity 查询注册表后由平台创建请求，调用业务 configure 配置 Prompt、记忆及资源，再执行 resolver。`AgentRegistry.find(id, request)` 默认委托静态查询，数据库适配器可以按可信请求快照选择模型变体。业务不自行调用 `.call()` 或 `.stream()`。entity 还在执行边界内完成 Spring AI 原生结构化转换，支持 Class 与 ParameterizedTypeReference，类型化生命周期接收转换后的值。
 
 托管同步/流式入口及 `context.callAgent` 支持原有 `AgentExecutionLifecycle<ChatClientResponse>` 工厂。业务资源在 `onStart` 申请，在 `onResult` 读取原生响应并保存业务结果，在 `close` 释放；钩子失败进入该执行的失败路径。子执行授权、预算或定义查询拒绝时不启动业务生命周期。取消清理可异步完成，钩子的阻塞式存储调用需自行限时，完整契约见 [extension-contracts.md](extension-contracts.md)。
 
@@ -87,7 +87,7 @@ Runtime 的 answer/answerStream/chatResponse/chatResponseStream 查询注册表�
 
 选中的 `AgentDelegationTool` 显式声明可委派目标。工具通过当前 `AgentRequestContext.callAgent` 发起子执行，未选目标、超出深度或调用预算均在子模型执行前拒绝。平台生成 `rootExecutionId / parentExecutionId / depth`，子执行继承父身份和会话关联、根 deadline 和共享预算，不继承父记忆参数、工具或额外上下文；子请求可显式指定自己的记忆参数与 toolContext。子回答作为委派结果返回，不计入父工具事实证据。
 
-`AgentExecutionLimits` Bean 可覆盖默认的 256 次工具调用、32 次子调用、4 层深度；一次委派也占用一次工具预算。取消根订阅会结束执行上下文并取消阻塞子调用，取消不保证不可中断远程操作的副作用回滚。所有同步 Agent 入口在 boundedElastic 执行，使用 `sync` 事件模式，与流式和 executor.call 统一受 `execution-timeout` 限制。子调用还受到父剩余期限限制，不能重置根期限。业务自建请求使用 `AgentRequestExecutor.call/stream`。
+`AgentExecutionLimits` Bean 可覆盖默认的 256 次工具调用、32 次子调用、4 层深度；一次委派也占用一次工具预算。定义和请求的可选 `AgentExecutionPolicy` 可进一步收紧执行/空闲期限及调用上限，字段为空表示继承，全局、定义、请求逐字段取最严格值。子执行同时扣减自身和所有祖先的子树预算，深度按相对该执行的后代层数判断；期限取自身和父剩余期限的较小值，不能重新获得预算或重置根期限。取消根订阅会结束执行上下文并取消阻塞子调用，取消不保证不可中断远程操作的副作用回滚。所有同步 Agent 入口在 boundedElastic 执行，使用 `sync` 事件模式，与流式和 executor.call 统一受执行期限限制。业务自建请求使用 `AgentRequestExecutor.call/stream`。
 
 所有 Runtime 注册表查询均在 boundedElastic 独立限时（registry-lookup-timeout）；子查询进一步受父剩余期限及取消约束。
 

@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.UnaryOperator;
+import java.util.function.Supplier;
 import org.springframework.ai.chat.client.advisor.api.Advisor;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
@@ -17,7 +19,7 @@ public final class AgentPreparationResult {
 
     private final UserMessage user;
 
-    private final ChatOptions options;
+    private final OptionsSnapshot options;
 
     private final List<Advisor> advisors;
 
@@ -28,7 +30,22 @@ public final class AgentPreparationResult {
     private AgentPreparationResult(Builder builder) {
         system = PreparationSnapshots.system(builder.system);
         user = PreparationSnapshots.user(builder.user);
-        options = PreparationSnapshots.options(builder.options);
+        options = builder.options.get();
+        advisors = List.copyOf(builder.advisors);
+        toolContext = Collections.unmodifiableMap(new LinkedHashMap<>(builder.toolContext));
+        memoryConversationId = builder.memoryConversationId;
+    }
+
+    private static <T extends ChatOptions> T copyOptions(T source, UnaryOperator<T> copier) {
+        T copy = Objects.requireNonNull(copier.apply(source), "options copier returned null");
+        if (copy == source || copy.getClass() != source.getClass()) {
+            throw new IllegalArgumentException("options copier must return an independent copy of the same type");
+        }
+        validateOptions(copy);
+        return copy;
+    }
+
+    private static void validateOptions(ChatOptions options) {
         if (options instanceof org.springframework.ai.model.tool.ToolCallingChatOptions toolOptions
                 && (!toolOptions.getToolCallbacks().isEmpty() || !toolOptions.getToolNames().isEmpty()
                         || !toolOptions.getToolContext().isEmpty())) {
@@ -38,9 +55,6 @@ public final class AgentPreparationResult {
         if (options != null && options.getClass().getName().equals("org.springframework.ai.openai.OpenAiChatOptions")) {
             OpenAiPreparationOptions.validate(options);
         }
-        advisors = List.copyOf(builder.advisors);
-        toolContext = Collections.unmodifiableMap(new LinkedHashMap<>(builder.toolContext));
-        memoryConversationId = builder.memoryConversationId;
     }
 
     public static AgentPreparationResult empty() {
@@ -60,7 +74,7 @@ public final class AgentPreparationResult {
     }
 
     public ChatOptions options() {
-        return PreparationSnapshots.options(options);
+        return options.copy();
     }
 
     public List<Advisor> advisors() {
@@ -81,7 +95,7 @@ public final class AgentPreparationResult {
 
         private UserMessage user;
 
-        private ChatOptions options;
+        private Supplier<OptionsSnapshot> options = () -> () -> null;
 
         private List<Advisor> advisors = List.of();
 
@@ -103,7 +117,17 @@ public final class AgentPreparationResult {
         }
 
         public Builder options(ChatOptions value) {
-            options = Objects.requireNonNull(value, "options");
+            return options(value, PreparationSnapshots::options);
+        }
+
+        /** 其他供应商显式提供保持类型的深复制；复制器须线程安全且不得复用可变值。 */
+        public <T extends ChatOptions> Builder options(T value, UnaryOperator<T> copier) {
+            Objects.requireNonNull(value, "options");
+            Objects.requireNonNull(copier, "copier");
+            options = () -> {
+                T snapshot = copyOptions(value, copier);
+                return () -> copyOptions(snapshot, copier);
+            };
             return this;
         }
 
@@ -129,6 +153,12 @@ public final class AgentPreparationResult {
         public AgentPreparationResult build() {
             return new AgentPreparationResult(this);
         }
+
+    }
+
+    private interface OptionsSnapshot {
+
+        ChatOptions copy();
 
     }
 

@@ -38,10 +38,38 @@ var nativeResponse = runtime.chatResponse(request); // ChatClientResponse
 | --- | --- | --- |
 | 文本、来源状态及证据 | `answer(request)` → Answer | `answerStream(request)` → Start/Delta/Complete |
 | 原生完整响应 | `chatResponse(request)` → ChatClientResponse | `chatResponseStream(request)` → Flux&lt;ChatClientResponse&gt; |
+| 结构化结果 | `entity(request, Summary.class)` → Summary | 使用原生响应流交付片段，完成后再转换 |
 
-AgentClient 与 Runtime 使用相同的四个方法；都托管工具选择和生命周期，文本入口额外应用 EvidencePolicy。Runtime 还提供注册表路由与受限子 Agent 委派。绑定 AgentClient 收到其他 Agent ID 时直接拒绝。
+AgentClient 与 Runtime 使用相同的聊天和结构化方法；都托管工具选择和生命周期，文本入口额外应用 EvidencePolicy。Runtime 还提供注册表路由与受限子 Agent 委派。绑定 AgentClient 收到其他 Agent ID 时直接拒绝。
 
-默认 SSE：`return sse.adapt(agent.answerStream(request));`。任意 DTO、结构化输出或完全自主的 Spring AI 调用，直接用 `AgentRequestExecutor.call/stream`，在执行函数内完成整个操作。
+默认 SSE：`return sse.adapt(agent.answerStream(request));`。结构化输出直接复用同一个定义和请求：
+
+```java
+var summary = agent.entity(request, Summary.class);
+var summaries = runtime.entity(request,
+    new ParameterizedTypeReference<List<Summary>>() {});
+var saved = runtime.entity(request, Summary.class, SummaryLifecycle::new);
+```
+
+`Summary` 与 `SummaryLifecycle` 由应用定义。转换使用 Spring AI 原生 entity，自动提供类型 Schema 提示；转换在执行期限内，转换或类型化 `onResult` 失败时走 `onError/close`，不会提交成功。生命周期回调中的 I/O 仍须业务自行限时。结构化入口与原生响应一样，不应用文本 EvidencePolicy 或文本长度限制，业务自行验证 DTO 字段含义。需要自定义转换器、手动工具循环或完全自主调用时，再使用 `AgentRequestExecutor.call/stream`。
+
+### 按 Agent 和请求收紧期限、预算
+
+```java
+var policy = AgentExecutionPolicy.builder()
+    .executionTimeout(Duration.ofSeconds(30))
+    .streamIdleTimeout(Duration.ofSeconds(10))
+    .limits(new AgentExecutionLimits(12, 3, 2))
+    .build();
+var definition = AgentDefinition.builder("order", client)
+    .executionPolicy(policy).tools(orderTools).build();
+var request = AgentRequest.builder(message).agentId("order")
+    .executionPolicy(AgentExecutionPolicy.builder()
+        .executionTimeout(Duration.ofSeconds(5)).build())
+    .build();
+```
+
+未设置的字段继承外层上限。执行器全局配置、定义、请求逐字段取最严格值；局部配置不能放宽外层，短查询可设置更短期限，长分析需要先在应用配置中允许更长的全局上限。子执行 deadline 取自身期限与父剩余期限的较小值；每个执行的工具/子调用预算覆盖自身及全部后代，同时扣减所有祖先预算。深度表示从该执行起允许的后代层数，0 禁止继续委派。预算每次调用/订阅独立，重用请求不会复用消耗。注册表查询仍单独受 registry-lookup-timeout 控制，生命周期启动和终态清理仍需业务自行限时。
 
 ## 3. 会话、工具上下文与原生配置
 
@@ -87,6 +115,19 @@ var response = runtime.chatResponse(request);
 固定流程为 `onStart → prepare → onPrepared → configure → 应用准备结果 → resolver → 模型/工具 → 终态 → close`。准备结果中的 system/user 替换本轮消息槽，保留历史；options 是副本替换，未设置则保留。context 按静态、factory、准备结果依次覆盖；平台上下文最后写入，保留键禁止使用。记忆优先级为准备 ID、请求 ID、configure。Advisor 按同实例去重并遵循 Spring AI order。
 
 准备、`onPrepared`、模型和工具共享执行期限；流式同时受空闲期限限制。准备中的实际 I/O 必须使用剩余期限并登记取消句柄：`context.register(resource)` 移交关闭所有权，`context.onTermination(action)` 仅在异常终止通知。完整空值、复制类型和清理规则见 [扩展边界](extension-contracts.md#请求准备与固定顺序)。
+
+准备结果的 `options(value)` 使用内置安全复制。其他供应商可显式提供复制函数，无须修改框架或安装全局注册表：
+
+```java
+var options = OllamaChatOptions.builder().model("qwen3:1.7b").numCtx(4096).build();
+var prepared = AgentPreparationResult.builder()
+    .options(options, OllamaChatOptions::copy)
+    .build();
+```
+
+复制函数须线程安全，返回同一具体类型的新对象，并复制其中的可变嵌套值；框架会在 build 和每次读取时调用，拒绝 null、原对象及直接挂载工具的结果。不能仅因 SDK 方法名是 copy 就假定它深复制了自定义集合；应用须验证所使用的字段。现有 OpenAI 兼容处理继续生效。
+
+常规接入将固定 Prompt、Advisor 放在 ChatClient，将本次历史和选项放在 configure；只有动态检索、准备资源或按准备结果选工具时才使用 prepare。每项配置尽量只选一个入口；同时设置时按文档中的覆盖顺序处理。
 
 ## 4. 可选生命周期与子调用
 

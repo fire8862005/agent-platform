@@ -102,23 +102,41 @@ public final class AgentRequestExecutor {
     <T> Flux<T> stream(ExecutionMetadata metadata, Function<AgentRequestContext, Flux<T>> operation,
             Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentToolResolver toolResolver,
             AgentRequestContext parent) {
-        return governed(metadata, operation, lifecycle, toolResolver, parent, "stream", properties.executionTimeout(),
-                properties.streamIdleTimeout());
+        return stream(metadata, operation, lifecycle, toolResolver, parent, AgentExecutionPolicy.INHERIT);
+    }
+
+    <T> Flux<T> stream(ExecutionMetadata metadata, Function<AgentRequestContext, Flux<T>> operation,
+            Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentToolResolver toolResolver,
+            AgentRequestContext parent, AgentExecutionPolicy policy) {
+        var effective = executionPolicy(policy);
+        return governed(metadata, operation, lifecycle, toolResolver, parent, "stream", effective,
+                effective.streamIdleTimeout());
     }
 
     <T> T managedCall(ExecutionMetadata metadata, Function<AgentRequestContext, T> operation,
             Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentToolResolver toolResolver,
             AgentRequestContext parent) {
-        var duration = properties.executionTimeout();
+        return managedCall(metadata, operation, lifecycle, toolResolver, parent, AgentExecutionPolicy.INHERIT);
+    }
+
+    <T> T managedCall(ExecutionMetadata metadata, Function<AgentRequestContext, T> operation,
+            Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentToolResolver toolResolver,
+            AgentRequestContext parent, AgentExecutionPolicy policy) {
+        var effective = executionPolicy(policy);
         return governed(metadata, context -> Mono.justOrEmpty(operation.apply(context)).flux(), lifecycle, toolResolver,
-                parent, "sync", duration, duration)
+                parent, "sync", effective, effective.executionTimeout())
             .singleOrEmpty()
             .block();
     }
 
+    private AgentExecutionPolicy executionPolicy(AgentExecutionPolicy policy) {
+        return new AgentExecutionPolicy(properties.executionTimeout(), properties.streamIdleTimeout(), limits)
+            .restrict(policy);
+    }
+
     private <T> Flux<T> governed(ExecutionMetadata metadata, Function<AgentRequestContext, Flux<T>> operation,
             Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentToolResolver toolResolver,
-            AgentRequestContext parent, String mode, java.time.Duration maxDuration, java.time.Duration idleTimeout) {
+            AgentRequestContext parent, String mode, AgentExecutionPolicy policy, java.time.Duration idleTimeout) {
         Objects.requireNonNull(metadata, "metadata");
         Objects.requireNonNull(operation, "operation");
         Objects.requireNonNull(toolResolver, "toolResolver");
@@ -133,8 +151,9 @@ public final class AgentRequestExecutor {
                     metadata, events, parent == null ? null : parent.executionContext());
             var context = new AgentRequestContext(execution.context(), toolResolver, json, execution.events(),
                     toolResultPolicy);
-            context.govern(parent, maxDuration, limits);
-            var source = executionSource(operation, execution.observation(), context, parent, maxDuration, idleTimeout);
+            context.govern(parent, policy.executionTimeout(), policy.limits());
+            var source = executionSource(operation, execution.observation(), context, parent, policy.executionTimeout(),
+                    idleTimeout);
             source = withLifecycle(source, lifecycle, context);
             return observeTermination(source, context, execution);
         }).subscribeOn(Schedulers.boundedElastic());

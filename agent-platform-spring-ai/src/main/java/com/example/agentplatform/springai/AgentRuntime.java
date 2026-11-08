@@ -3,6 +3,7 @@ package com.example.agentplatform.springai;
 import java.util.Objects;
 import java.util.function.Supplier;
 import org.springframework.ai.chat.client.ChatClientResponse;
+import org.springframework.core.ParameterizedTypeReference;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
@@ -61,6 +62,27 @@ public final class AgentRuntime {
         validate(request);
         return resolve(request).flatMapMany(
                 resolved -> resolved.client().chatResponseStream(resolved.request(), lifecycle, this::callChild));
+    }
+
+    public <T> T entity(AgentRequest request, Class<T> type) {
+        return entity(request, type, null);
+    }
+
+    public <T> T entity(AgentRequest request, Class<T> type, Supplier<? extends AgentExecutionLifecycle<T>> lifecycle) {
+        Objects.requireNonNull(type, "type");
+        return entity(request, ParameterizedTypeReference.forType(type), lifecycle);
+    }
+
+    public <T> T entity(AgentRequest request, ParameterizedTypeReference<T> type) {
+        return entity(request, type, null);
+    }
+
+    public <T> T entity(AgentRequest request, ParameterizedTypeReference<T> type,
+            Supplier<? extends AgentExecutionLifecycle<T>> lifecycle) {
+        validate(request);
+        Objects.requireNonNull(type, "type");
+        var resolved = Objects.requireNonNull(resolve(request).block());
+        return resolved.client().entity(resolved.request(), type, lifecycle, this::callChild);
     }
 
     private void validate(AgentRequest request) {

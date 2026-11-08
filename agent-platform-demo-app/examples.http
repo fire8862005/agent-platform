@@ -87,7 +87,13 @@ Content-Type: application/json
 
 {"message":"简单解释什么是 Agent"}
 
-### 原生结构化结果：entity(Summary.class)
+### 托管结构化结果：启用 runtime-examples，保留准备、路由、工具与生命周期治理
+POST {{baseUrl}}/api/examples/runtime/assistant/entity
+Content-Type: application/json
+
+{"message":"将今天的工作概括为 title 和 summary 两个字段"}
+
+### 原生结构化结果：executor + entity(Summary.class)
 POST {{baseUrl}}/api/examples/native/entity
 Content-Type: application/json
 

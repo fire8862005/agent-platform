@@ -47,6 +47,12 @@ public class RuntimeExamplesController {
         return runtime.chatResponse(AgentRequest.builder(question.message()).agentId(agentId).build()).chatResponse();
     }
 
+    @PostMapping("/{agentId}/entity")
+    public NativeAgentService.Summary entity(@PathVariable String agentId, @RequestBody AgentQuestion question) {
+        return runtime.entity(AgentRequest.builder(question.message()).agentId(agentId).build(),
+                NativeAgentService.Summary.class);
+    }
+
     @PostMapping(value = "/{agentId}/native/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ChatResponse> nativeStream(@PathVariable String agentId, @RequestBody AgentQuestion question) {
         return runtime.chatResponseStream(AgentRequest.builder(question.message()).agentId(agentId).build())
