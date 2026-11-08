@@ -89,6 +89,69 @@ class ManagedAgentRuntimeTest {
         assertThat(events.stream().filter(event -> event instanceof AgentExecutionEvent.Completed)).hasSize(2);
     }
 
+    @Test
+    void childPreparationUsesTheParentsRemainingDeadlineAndCancelsItsOwnedResource() throws Exception {
+        var root = mock(ChatModel.class);
+        var child = mock(ChatModel.class);
+        worker(child, List.of());
+        var parentEntered = new CountDownLatch(1);
+        var releaseParent = new CountDownLatch(1);
+        var childEntered = new CountDownLatch(1);
+        var releaseChild = new CountDownLatch(1);
+        var childClosed = new CountDownLatch(1);
+        var remaining = new AtomicReference<Duration>();
+        var childRequest = AgentRequest.builder("task").agentId("worker").prepare((input, context) -> {
+            remaining.set(context.remaining());
+            context.register(() -> {
+                childClosed.countDown();
+                releaseChild.countDown();
+            });
+            childEntered.countDown();
+            try {
+                releaseChild.await(5, TimeUnit.SECONDS);
+            }
+            catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            }
+            context.ensureActive();
+            return AgentPreparationResult.empty();
+        }).build();
+        registry.register(AgentDefinition.builder("root", ChatClient.builder(root).build())
+            .toolResolver(ignored -> List.of(delegation(parent -> parent.callAgent(childRequest).toString())))
+            .build());
+        when(root.stream(any(Prompt.class))).thenAnswer(call -> Flux.just(response(invoke(call.getArgument(0), 0))));
+        var request = AgentRequest.builder("question").metadata(metadata).prepare((input, context) -> {
+            parentEntered.countDown();
+            try {
+                if (!releaseParent.await(5, TimeUnit.SECONDS))
+                    throw new AssertionError("release parent");
+            }
+            catch (InterruptedException error) {
+                throw new AssertionError(error);
+            }
+            return AgentPreparationResult.empty();
+        }).build();
+        try (var worker = Executors.newSingleThreadExecutor()) {
+            var running = worker
+                .submit(() -> runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(2)).chatResponseStream(request)
+                    .blockLast(Duration.ofSeconds(4)));
+            try {
+                assertThat(parentEntered.await(3, TimeUnit.SECONDS)).isTrue();
+                assertThatThrownBy(() -> running.get(1100, TimeUnit.MILLISECONDS)).isInstanceOf(TimeoutException.class);
+                releaseParent.countDown();
+                assertThat(childEntered.await(2, TimeUnit.SECONDS)).isTrue();
+                assertThat(remaining.get()).isLessThan(Duration.ofMillis(1200));
+                assertThatThrownBy(() -> running.get(3, TimeUnit.SECONDS)).hasStackTraceContaining("TimeoutException");
+                assertThat(childClosed.await(2, TimeUnit.SECONDS)).isTrue();
+                verify(child, never()).call(any(Prompt.class));
+            }
+            finally {
+                releaseParent.countDown();
+                releaseChild.countDown();
+            }
+        }
+    }
+
     private final List<AgentExecutionEvent> events = new CopyOnWriteArrayList<>();
 
     private final CountDownLatch cancelledEvents = new CountDownLatch(2);

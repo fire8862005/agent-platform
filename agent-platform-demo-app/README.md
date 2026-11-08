@@ -40,6 +40,8 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profil
 | Runtime 按 ID 路由 | `runtime-examples` + `POST /api/examples/runtime/{agentId}`、`/{agentId}/stream` | customer/assistant 的工具与文本策略独立，流式复用默认 SSE |
 | Runtime 原生托管 | `runtime-examples` + `POST /api/examples/runtime/{agentId}/native`、`/{agentId}/native/stream` | 保留 ChatResponse；仍托管工具，不应用文本 EvidencePolicy，原生流不生成 start/complete |
 | Runtime 子 Agent 委派 | `runtime-examples` + `POST /api/examples/runtime/coordinator`；CustomerAgentDelegationTool | 固定委派 customer，再由子 Agent 查询本地工具；子模型摘要不视为父执行的事实证据，父回答仍为 NO_SOURCE |
+| 受治理准备与动态工具 | `PreparedAgentExample` / `PreparationExampleTest`，离线 Java 示例 | 本地资料匹配后生成显式准备结果，resolver 读取本轮上下文选工具；输出 `system=Use permitted references; tools=[lookup]` |
+| 准备治理及八入口一致性 | `PreparationContractTest` / `PreparationGovernanceTest` | 固定阶段、每订阅独立、共享期限、实际资源取消、阻塞/迟到生命周期、配置复制与工具门禁 |
 | 业务生命周期 | `runtime-examples` + `POST /api/examples/runtime/{agentId}/lifecycle`、`/{agentId}/lifecycle/stream`；DemoAnswerLifecycle | 每次执行独立实例，demo.task.* 展示启动、结果、成功、失败、取消与清理；customer/unknown 演示失败 |
 | 原生 RAG Advisor 与统一来源 | `POST /api/examples/rag`、`/api/examples/rag/stream` | 提问“如何退货”；本地语料经过原生 DocumentRetriever 与增强器，返回 RETRIEVAL_SOURCE_AVAILABLE |
 | 文本流、最终策略与交付错误 | `POST /api/agent/stream` | start/delta/complete/error，失败不发送 complete；心跳位于执行器之外 |

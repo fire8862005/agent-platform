@@ -25,15 +25,15 @@ public final class EvidenceTrace {
     }
 
     public synchronized boolean hasSuccessfulToolEvidence() {
-        return evidences.stream()
-            .anyMatch(e -> e.getKind() == EvidenceRecord.Kind.TOOL_RESULT
-                    && e.status() == EvidenceRecord.Status.SUCCEEDED);
+        return hasSuccessful(EvidenceRecord.Kind.TOOL_RESULT);
     }
 
     public synchronized boolean hasRetrievalSources() {
-        return evidences.stream()
-            .anyMatch(e -> e.getKind() == EvidenceRecord.Kind.RETRIEVAL_SOURCE
-                    && e.status() == EvidenceRecord.Status.SUCCEEDED);
+        return hasSuccessful(EvidenceRecord.Kind.RETRIEVAL_SOURCE);
+    }
+
+    private boolean hasSuccessful(EvidenceRecord.Kind kind) {
+        return evidences.stream().anyMatch(e -> e.getKind() == kind && e.status() == EvidenceRecord.Status.SUCCEEDED);
     }
 
     public synchronized boolean hasAnySuccessfulEvidence() {

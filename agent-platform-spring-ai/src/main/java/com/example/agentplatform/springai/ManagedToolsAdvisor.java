@@ -29,6 +29,9 @@ final class ManagedToolsAdvisor implements CallAdvisor, StreamAdvisor {
         ToolCallingChatOptions options = original.copy();
         options.setToolCallbacks(tools);
         options.setToolNames(Set.of());
+        if (options.getClass().getName().equals("org.springframework.ai.openai.OpenAiChatOptions")) {
+            OpenAiPreparationOptions.clearNativeTools(options);
+        }
         return request.mutate().prompt(new Prompt(request.prompt().getInstructions(), options)).build();
     }
 

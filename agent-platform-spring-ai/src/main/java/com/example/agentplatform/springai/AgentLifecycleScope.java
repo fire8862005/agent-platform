@@ -23,8 +23,18 @@ final class AgentLifecycleScope<T> {
     synchronized void start(AgentRequestContext context) {
         if (!ended) {
             lifecycle = Objects.requireNonNull(factory.get(), "lifecycle factory returned null");
+            // 工厂可能迟到返回；终止状态不依赖本对象的回调锁。
+            context.ensureActive();
             lifecycle.onStart(context);
         }
+    }
+
+    synchronized void prepared(AgentPreparationResult result, AgentPreparationContext context) {
+        context.ensureActive();
+        if (!ended && lifecycle != null) {
+            lifecycle.onPrepared(result, context);
+        }
+        context.ensureActive();
     }
 
     synchronized void result(T value) {
@@ -53,13 +63,13 @@ final class AgentLifecycleScope<T> {
                 }
             }
             catch (RuntimeException | Error callbackError) {
-                suppress(error, callbackError);
+                ExecutionFailures.suppress(error, callbackError);
             }
             try {
                 close();
             }
             catch (RuntimeException | Error cleanupError) {
-                suppress(error, cleanupError);
+                ExecutionFailures.suppress(error, cleanupError);
             }
         }
     }
@@ -84,7 +94,7 @@ final class AgentLifecycleScope<T> {
                     failure = error;
                 }
                 else {
-                    suppress(failure, error);
+                    ExecutionFailures.suppress(failure, error);
                 }
             }
             // 取消后没有可交付的错误通道；只记录类型，应用可在回调中实现持久化重试。
@@ -100,12 +110,6 @@ final class AgentLifecycleScope<T> {
             if (lifecycle != null) {
                 lifecycle.close();
             }
-        }
-    }
-
-    private static void suppress(Throwable primary, Throwable secondary) {
-        if (primary != secondary) {
-            primary.addSuppressed(secondary);
         }
     }
 

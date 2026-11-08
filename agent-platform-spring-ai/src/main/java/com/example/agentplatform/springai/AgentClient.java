@@ -39,7 +39,7 @@ public final class AgentClient {
     Answer answer(AgentRequest request, Supplier<? extends AgentExecutionLifecycle<Answer>> lifecycle,
             AgentChildInvoker invoker) {
         validate(request);
-        var prepared = request.prepare().bind(definition.id());
+        var prepared = request.materializeContext().bind(definition.id());
         return executor.managedCall(prepared.metadata(), execution -> {
             execution.childInvoker(invoker);
             String text = prompt(prepared, execution).call().content();
@@ -61,7 +61,7 @@ public final class AgentClient {
             Supplier<? extends AgentExecutionLifecycle<Answer>> lifecycle, AgentChildInvoker invoker) {
         validate(request);
         return Flux.defer(() -> {
-            var prepared = request.prepare().bind(definition.id());
+            var prepared = request.materializeContext().bind(definition.id());
             return executor.stream(prepared.metadata(), execution -> {
                 execution.childInvoker(invoker);
                 var answer = new StringBuilder();
@@ -94,7 +94,7 @@ public final class AgentClient {
     ChatClientResponse chatResponse(AgentRequest request, AgentRequestContext parent,
             Supplier<? extends AgentExecutionLifecycle<ChatClientResponse>> lifecycle, AgentChildInvoker invoker) {
         validate(request);
-        var prepared = request.prepare().bind(definition.id());
+        var prepared = request.materializeContext().bind(definition.id());
         return executor.managedCall(prepared.metadata(), execution -> {
             execution.childInvoker(invoker);
             return prompt(prepared, execution).call().chatClientResponse();
@@ -114,7 +114,7 @@ public final class AgentClient {
             Supplier<? extends AgentExecutionLifecycle<ChatClientResponse>> lifecycle, AgentChildInvoker invoker) {
         validate(request);
         return Flux.defer(() -> {
-            var prepared = request.prepare().bind(definition.id());
+            var prepared = request.materializeContext().bind(definition.id());
             return executor.stream(prepared.metadata(), execution -> {
                 execution.childInvoker(invoker);
                 return prompt(prepared, execution).stream().chatClientResponse();
@@ -129,14 +129,7 @@ public final class AgentClient {
     }
 
     private ChatClient.ChatClientRequestSpec prompt(AgentRequest request, AgentRequestContext execution) {
-        var toolContext = new LinkedHashMap<String, Object>(request.toolContext());
-        toolContext.put(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution);
-        var prompt = definition.client().prompt().user(request.message());
-        request.configure(prompt);
-        var callbacks = execution.selectTools(new AgentToolRequest(request.message(), toolContext));
-        return prompt.toolContext(toolContext)
-            .advisors(spec -> spec.param(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution)
-                .advisors(new ManagedToolsAdvisor(callbacks)));
+        return PreparedRequestAssembly.assemble(definition, request, execution);
     }
 
     private AgentExecutionLifecycle<AgentStreamEvent> answerLifecycle(AgentExecutionLifecycle<Answer> delegate) {
@@ -145,6 +138,11 @@ public final class AgentClient {
             @Override
             public void onStart(AgentRequestContext context) {
                 delegate.onStart(context);
+            }
+
+            @Override
+            public void onPrepared(AgentPreparationResult result, AgentPreparationContext context) {
+                delegate.onPrepared(result, context);
             }
 
             @Override

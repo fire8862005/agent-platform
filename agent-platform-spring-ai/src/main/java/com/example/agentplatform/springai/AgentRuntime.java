@@ -73,7 +73,7 @@ public final class AgentRuntime {
 
     private Mono<Resolved> resolve(AgentRequest request) {
         return Mono.fromCallable(() -> {
-            var prepared = request.prepare();
+            var prepared = request.materializeContext();
             var id = prepared.metadata().agentId();
             var definition = registry.find(id, prepared.toolRequest())
                 .orElseThrow(() -> new AgentNotFoundException(id));

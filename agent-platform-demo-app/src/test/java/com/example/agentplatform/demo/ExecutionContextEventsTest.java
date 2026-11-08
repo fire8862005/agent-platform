@@ -100,7 +100,9 @@ class ExecutionContextEventsTest {
         var runtime = new AgentRuntime(registry, new AgentClientFactory(executor(properties, events::add), properties));
         var result = runtime.answer(AgentRequest.builder("question")
             .metadata(metadata)
-            .toolContext(Map.of("business", "value", AgentRequestContext.ADVISOR_CONTEXT_KEY, "untrusted"))
+            .toolContext(Map.of("business", "value"))
+            .configure(
+                    prompt -> prompt.advisors(spec -> spec.param(AgentRequestContext.ADVISOR_CONTEXT_KEY, "untrusted")))
             .build(), () -> new AgentExecutionLifecycle<>() {
                 public void onStart(AgentRequestContext context) {
                     seen.add(context.executionContext());

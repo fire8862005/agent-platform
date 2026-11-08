@@ -9,7 +9,7 @@ agent-platform 提供可复用的 Agent 执行机制。接入项目用于验证�
 | 变化点 | 框架提供 | 应用实现 |
 | --- | --- | --- |
 | Agent 定义来源 | AgentRegistry 查询 SPI | 数据库、缓存、版本、模型变体与访问校验 |
-| 请求内容 | 原生 ChatClientRequestSpec configure 钩子、Spring AI Advisor | Prompt、RAG、记忆、领域上下文 |
+| 请求内容 | 受治理的 AgentRequestPreparer、显式准备结果、原生 configure、Spring AI Advisor | Prompt、RAG、记忆、领域上下文 |
 | 工具可见性 | AgentToolResolver 策略 | 类别筛选、租户范围、角色能力、允许委派的目标 |
 | 工具副作用授权 | 原生 ToolCallback、工具调用管理器的接入能力 | 业务鉴权、参数校验、沙盒、审批、执行前拒绝 |
 | 工具返回含义 | ToolResultPolicy SPI | 自有错误码、结果标签与业务失败约定 |
@@ -19,6 +19,40 @@ agent-platform 提供可复用的 Agent 执行机制。接入项目用于验证�
 | 交付协议 | 原生响应、通用事件和可选 web 适配 | 既有 SSE 标签、卡片、业务结果收据 |
 
 执行上下文、父子关联、预算、deadline 和取消传播属于通用机制。业务可配置其参数，普通扩展钩子不能绕过执行限制。业务会话、任务实体和恢复决策由应用持有。
+
+## 请求准备与固定顺序
+
+普通调用仍可直接 `runtime.chatResponse(AgentRequest.builder("问题").agentId("assistant").build())`。需要动态内容时，通过 `AgentRequest.Builder.prepare((input, context) -> result)` 组合准备策略，不继承模板基类，不自行驱动执行步骤。
+
+```java
+var request = AgentRequest.builder("问题")
+    .agentId("assistant")
+    .prepare((input, context) -> {
+        context.ensureActive();
+        return AgentPreparationResult.builder()
+            .system(new SystemMessage("使用本轮允许的参考资料"))
+            .toolContext(Map.of("lookupAllowed", true))
+            .build();
+    })
+    .build();
+var response = runtime.chatResponse(request);
+```
+
+固定顺序为校验、上下文工厂与注册表解析、绑定目标、生命周期 onStart、prepare、onPrepared、基础 configure、显式结果、保留身份/记忆参数、工具 resolver、模型执行、准备资源释放、成功终态回调及生命周期资源关闭。准备资源释放失败时执行进入失败终态，不调用生命周期 onComplete；生命周期 onComplete 失败时仍触发已登记的异常终止通知。Runtime 和已绑定 AgentClient 的文本/原生、同步/流式八个入口共用装配；每次订阅重新准备。无 prepare 时使用空结果，仍触发 onPrepared；准备失败不调用 onPrepared 或模型。onPrepared 只接收结果与治理视图，不能换目标或直接启动原生请求。
+
+`AgentPreparationInput` 提供绑定后的 metadata、原始 message 和只读 context Map。其值可含可信应用运行绑定，并非深度不可变。准备结果显式提供 system/user/options/advisors/toolContext/memoryConversationId：未设消息、options、memory 表示保留，空结果不表示禁用工具；工具始终由 resolver 决定，返回空工具集合会覆盖默认工具。准备 options 不接受直接挂载工具或 toolContext。
+
+准备消息替换本轮槽，保留历史和工具消息；它们是成品文本，不再解释模板占位符。options 以请求副本替换基础 options，不做字段合并；当前显式复制支持标准 DefaultChatOptions、DefaultToolCallingChatOptions 和可选 OpenAiChatOptions，不支持的 provider/嵌套值明确拒绝。消息 metadata、媒体字节及 options 可变字段复制，Advisor 与 toolContext 中的可信运行引用按请求归属传递。同实例 Advisor 去重，不按类型合并，保持 Spring AI 的 order。Spring AI 默认 RequestSpec 的内部槽适配封装在平台内；自定义 RequestSpec 使用消息替换时明确拒绝。
+
+context 顺序为静态值、factory 覆盖、准备值覆盖，平台执行上下文最后写入；请求与准备上下文不得占用平台保留键。记忆优先级为准备 memory、请求 memory，再保留 configure；执行 conversationId 不隐式成为记忆 ID。
+
+准备、onPrepared、模型和工具共享 execution-timeout；流式另受 stream-idle-timeout，普通同步调用不受流空闲限制。子调用沿用父剩余 deadline/预算。没有额外 preparation-timeout，准备不重置期限。onStart 与终态清理等待沿用原有期限边界。
+
+`AgentPreparationContext.remaining/ensureActive` 提供期限和活动门禁；`register(AutoCloseable)` 移交唯一关闭所有权，返回句柄提前 close 会解除并关闭，同一资源按实例最多关闭一次；迟到登记立即关闭。`onTermination(Runnable)` 只在取消、错误或超时通知，返回句柄只解除通知，正常完成不触发。用户回调锁不阻止终止标记及资源关闭；工厂迟到返回的对象仍有唯一清理所有者。一个资源关闭失败仍关闭其余资源，失败作为主错误的 suppressed 信息保留。
+
+应用须登记实际 I/O 取消句柄或设置不超过 remaining 的下游期限，不能以 Future.cancel、Reactor timeout 或工作线程中断当作实际 I/O 已停止的证明。应用节点排空 scope 应仅接异常终止桥接，不能放入会在正常模型完成时关闭的资源列表；会话提交和交付继续由应用负责。
+
+离线可运行示例：`PreparedAgentExample`；验证命令 `mvn -o -B -ntp -pl agent-platform-demo-app -am test -Dtest=PreparationExampleTest -Dsurefire.failIfNoSpecifiedTests=false`。输出 `system=Use permitted references; tools=[lookup]`，展示无需 Lingclaw 类型的准备与动态工具选择。
 
 ## 工具结果 SPI
 

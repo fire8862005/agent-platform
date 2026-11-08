@@ -25,6 +25,8 @@ public final class AgentRequest {
 
     private final String memoryConversationId;
 
+    private final AgentRequestPreparer preparer;
+
     private AgentRequest(Builder builder) {
         metadata = new ExecutionMetadata(builder.agentId, builder.conversationId, builder.subjectId, builder.tenantId,
                 builder.workDir);
@@ -33,6 +35,7 @@ public final class AgentRequest {
         toolContextFactory = builder.toolContextFactory;
         configure = builder.configure;
         memoryConversationId = builder.memoryConversationId;
+        preparer = builder.preparer;
     }
 
     public static AgentRequest of(String message) {
@@ -63,7 +66,7 @@ public final class AgentRequest {
         return Collections.unmodifiableMap(new LinkedHashMap<>(Objects.requireNonNull(values, "toolContext")));
     }
 
-    AgentRequest prepare() {
+    AgentRequest materializeContext() {
         if (toolContextFactory == null)
             return this;
         var values = new LinkedHashMap<>(toolContext);
@@ -91,7 +94,19 @@ public final class AgentRequest {
         var builder = builder(message).metadata(metadata).toolContext(toolContext).configure(configure);
         builder.memoryConversationId = memoryConversationId;
         builder.toolContextFactory = toolContextFactory;
+        builder.preparer = preparer;
         return builder;
+    }
+
+    AgentPreparationResult prepare(AgentRequestContext execution) {
+        execution.ensureActive();
+        var result = preparer == null ? AgentPreparationResult.empty() : Objects.requireNonNull(
+                preparer.prepare(new AgentPreparationInput(metadata, message, toolContext), execution.preparation()),
+                "preparer returned null");
+        execution.ensureActive();
+        execution.prepared(result);
+        execution.ensureActive();
+        return result;
     }
 
     AgentToolRequest toolRequest() {
@@ -100,10 +115,10 @@ public final class AgentRequest {
 
     /** 将本次记忆参数和原生配置应用到请求；执行、工具挂载和治理仍由 Agent 入口管理。 */
     public void configure(ChatClient.ChatClientRequestSpec prompt) {
+        configure.accept(prompt);
         if (memoryConversationId != null) {
             prompt.advisors(spec -> spec.param(ChatMemory.CONVERSATION_ID, memoryConversationId));
         }
-        configure.accept(prompt);
     }
 
     public static final class Builder {
@@ -121,6 +136,8 @@ public final class AgentRequest {
         private String workDir;
 
         private String memoryConversationId;
+
+        private AgentRequestPreparer preparer;
 
         private Map<String, Object> toolContext = Map.of();
 
@@ -140,16 +157,14 @@ public final class AgentRequest {
 
         /** 仅设置执行会话关联，不启用或修改模型记忆。 */
         public Builder conversationId(String value) {
-            if (value == null || value.isBlank())
-                throw new IllegalArgumentException("conversationId must not be blank");
+            org.springframework.util.Assert.hasText(value, "conversationId must not be blank");
             conversationId = value;
             return this;
         }
 
         /** 独立设置原生记忆会话参数；Client 仍需显式安装记忆 Advisor。 */
         public Builder memoryConversationId(String value) {
-            if (value == null || value.isBlank())
-                throw new IllegalArgumentException("memoryConversationId must not be blank");
+            org.springframework.util.Assert.hasText(value, "memoryConversationId must not be blank");
             memoryConversationId = value;
             return this;
         }
@@ -193,6 +208,11 @@ public final class AgentRequest {
 
         public Builder configure(Consumer<ChatClient.ChatClientRequestSpec> value) {
             configure = Objects.requireNonNull(value, "configure");
+            return this;
+        }
+
+        public Builder prepare(AgentRequestPreparer value) {
+            preparer = Objects.requireNonNull(value, "preparer");
             return this;
         }
 

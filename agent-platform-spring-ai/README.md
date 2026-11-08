@@ -8,6 +8,8 @@
 | --- | --- |
 | AgentDefinition | ID、ChatClient、工具 resolver 与文本 EvidencePolicy |
 | AgentRequest | 消息、关联元数据、工具上下文与原生配置 |
+| AgentRequestPreparer / AgentPreparationInput | 可选的同步准备策略及本次只读输入 |
+| AgentPreparationResult / AgentPreparationContext | 显式配置结果、剩余期限、活动门禁与资源取消登记 |
 | AgentClientFactory | `create(definition)`，复用已注入的执行器 |
 | AgentClient | 绑定一个定义的文本及原生聊天入口 |
 | AgentRegistry / AgentRuntime | 定义查询、按 ID 路由与受限子委派 |
@@ -43,11 +45,13 @@ var response = agent.chatResponse(request);
 var responses = agent.chatResponseStream(request);
 ```
 
-Runtime 提供同样四个方法，请求必须含 agentId；Service 可省略 ID，显式不匹配时拒绝。所有入口都校验消息、选择并托管工具。answer/answerStream 额外应用文本长度和 EvidencePolicy；chatResponse/chatResponseStream 保留 ChatClientResponse，不应用文本输出限制或策略。
+Runtime 提供同样四个方法，请求必须含 agentId；AgentClient 可省略 ID，显式不匹配时拒绝。所有入口都校验消息、选择并托管工具。answer/answerStream 额外应用文本长度和 EvidencePolicy；chatResponse/chatResponseStream 保留 ChatClientResponse，不应用文本输出限制或策略。
 
-每次执行新建 RequestSpec，先设置 user(message)，再应用记忆参数和 configure，最后挂载本次上下文与 ManagedToolsAdvisor。配置函数只构造请求，不调用 call/stream，也不缓存 RequestSpec。system、options、历史及业务 Advisor 保持原生语义。ManagedToolsAdvisor 在工具循环前替换 callbacks 并清空 toolNames，未被 resolver 选中的默认/追加工具不能执行；工具实际副作用授权仍由业务处理。
+每次执行依次完成生命周期 onStart、可选 prepare、onPrepared，再新建 RequestSpec：设置 user(message)、应用 configure、显式准备结果和最终记忆参数，最后选择工具并挂载本次上下文与 ManagedToolsAdvisor。配置函数只构造请求，不调用 call/stream，也不缓存 RequestSpec。未使用 prepare 时保持原生配置方式。ManagedToolsAdvisor 在工具循环前替换 callbacks 并清空 toolNames，未被 resolver 选中的默认/追加工具不能执行；工具实际副作用授权仍由业务处理。
 
-静态 toolContext 做浅层只读快照，嵌套对象稳定性由业务保证；toolContextFactory 每次调用或订阅求值一次，适合预算等可变状态。同名键以 factory 为准，平台保留的 AgentRequestContext 键由平台覆盖。resolver 使用 AgentRequest 中的工具上下文，不读取 configure 临时增加的字段。ToolContext 不自动跨 HTTP/MCP 传播。
+准备策略通过 `AgentRequest.builder(message).prepare((input, context) -> result)` 组合。结果不含原生执行函数，不返回另一个 AgentRequest；准备、onPrepared、模型和工具共享执行期限。结果字段、复制支持范围、context 合并和资源唯一所有者的完整契约见 [请求准备与固定顺序](../docs/extension-contracts.md#请求准备与固定顺序)，可运行离线示例见 [PreparedAgentExample](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/PreparedAgentExample.java)。
+
+静态 toolContext 做浅层只读快照，嵌套对象稳定性由业务保证；toolContextFactory 每次调用或订阅求值一次，适合预算等可变状态。同名键依次由 factory、准备结果覆盖，平台保留键禁止应用写入。resolver 使用合并后的工具上下文，不读取 configure 临时增加的字段。ToolContext 不自动跨 HTTP/MCP 传播。
 
 conversationId 与 metadata 只设置执行关联，memoryConversationId 独立设置 ChatMemory.CONVERSATION_ID；两类参数互不清除。Client 必须安装记忆 Advisor，并按其要求显式提供记忆 ID。关联字段不是授权凭据，不自动注入 Prompt 或下游工具。子调用继承父关联，不继承父记忆；自己的记忆和上下文显式提供。详见 [Runtime](../docs/runtime-context-events.md)。
 

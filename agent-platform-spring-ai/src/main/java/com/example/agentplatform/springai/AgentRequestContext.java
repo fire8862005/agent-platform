@@ -75,6 +75,42 @@ public final class AgentRequestContext {
 
     private AgentChildInvoker childInvoker;
 
+    private final AgentPreparationContext preparation = new AgentPreparationContext(this);
+
+    private java.util.function.Consumer<AgentPreparationResult> prepared = ignored -> {
+    };
+
+    AgentPreparationContext preparation() {
+        return preparation;
+    }
+
+    void prepared(AgentPreparationResult result) {
+        prepared.accept(result);
+    }
+
+    void onPrepared(java.util.function.Consumer<AgentPreparationResult> callback) {
+        prepared = callback;
+    }
+
+    void abort(Throwable primary) {
+        end();
+        try {
+            preparation.end(true);
+        }
+        catch (RuntimeException | Error error) {
+            if (primary != null && primary != error) {
+                primary.addSuppressed(error);
+            }
+            else {
+                log.warn("agent.preparation.cleanup.failed errorType={}", error.getClass().getName());
+            }
+        }
+    }
+
+    void completeResources() {
+        preparation.end(false);
+    }
+
     void govern(AgentRequestContext parent, Duration duration, AgentExecutionLimits limits) {
         this.parent = parent;
         this.root = parent == null ? this : parent.root;
@@ -94,6 +130,15 @@ public final class AgentRequestContext {
         if (remaining().isZero())
             throw reactor.core.Exceptions
                 .propagate(new java.util.concurrent.TimeoutException("execution deadline exceeded"));
+    }
+
+    boolean inactive() {
+        for (AgentRequestContext current = this; current != null; current = current.parent) {
+            if (current.ended.get()) {
+                return true;
+            }
+        }
+        return remaining().isZero();
     }
 
     void beforeTool() {
