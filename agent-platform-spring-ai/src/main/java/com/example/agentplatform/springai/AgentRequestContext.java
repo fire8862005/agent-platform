@@ -19,6 +19,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import org.springframework.ai.chat.client.ChatClientResponse;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
 import java.util.concurrent.TimeUnit;
@@ -56,6 +57,8 @@ public final class AgentRequestContext {
     private volatile AgentClient.Answer answerOverride;
 
     private AgentRequestContext parent;
+
+    private AgentExecutionScope scope;
 
     private AgentExecutionLimits limits = AgentExecutionLimits.DEFAULT;
 
@@ -110,17 +113,26 @@ public final class AgentRequestContext {
     }
 
     void govern(AgentRequestContext parent, Duration duration, AgentExecutionLimits limits) {
+        govern(parent, duration, limits, null);
+    }
+
+    void govern(AgentRequestContext parent, Duration duration, AgentExecutionLimits limits, AgentExecutionScope scope) {
         this.parent = parent;
+        this.scope = parent == null ? scope : parent.scope;
         this.limits = limits;
         long localDeadline = System.nanoTime() + duration.toNanos();
         this.deadline = parent == null ? localDeadline : Math.min(localDeadline, parent.deadline);
     }
 
     Duration remaining() {
-        return Duration.ofNanos(Math.max(0, deadline - System.nanoTime()));
+        Duration local = Duration.ofNanos(Math.max(0, deadline - System.nanoTime()));
+        return scope == null || local.compareTo(scope.remaining()) <= 0 ? local : scope.remaining();
     }
 
     void ensureActive() {
+        if (scope != null) {
+            scope.ensureActive();
+        }
         for (AgentRequestContext current = this; current != null; current = current.parent) {
             if (current.ended.get())
                 throw new CancellationException("execution ended");
@@ -141,6 +153,9 @@ public final class AgentRequestContext {
 
     void beforeTool() {
         ensureActive();
+        if (scope != null) {
+            scope.beforeTool();
+        }
         for (AgentRequestContext current = this; current != null; current = current.parent) {
             if (current.toolCalls.incrementAndGet() > current.limits.maxToolCalls()) {
                 throw new IllegalStateException("shared tool budget exhausted");
@@ -168,7 +183,24 @@ public final class AgentRequestContext {
 
     public ChatClientResponse callAgent(AgentRequest request,
             Supplier<? extends AgentExecutionLifecycle<ChatClientResponse>> lifecycle) {
+        validateChild(request);
+        checkChildBudget();
+        if (childInvoker == null)
+            throw new IllegalStateException("runtime delegation unavailable");
+        return childInvoker.call(this, request, lifecycle);
+    }
+
+    /** 批次并发上限由可信调用方指定，结果按输入顺序返回；子请求自行创建可变上下文。 */
+    public List<AgentChildResult> callAgents(List<AgentRequest> requests, int maxConcurrency,
+            AgentChildFailureMode failureMode) {
+        return AgentParallelCalls.call(this, requests, maxConcurrency, failureMode);
+    }
+
+    void validateChild(AgentRequest request) {
         Objects.requireNonNull(request, "request");
+        if (request.executionScope() != null && request.executionScope() != scope) {
+            throw new IllegalArgumentException("child cannot replace execution scope");
+        }
         String agentId = request.metadata().agentId();
         if (agentId == null || agentId.isBlank()) {
             throw new AgentRequestValidationException("子 Agent 请求必须指定 agentId");
@@ -176,13 +208,12 @@ public final class AgentRequestContext {
         ensureActive();
         if (!delegationTargets.contains(agentId))
             throw new IllegalArgumentException("delegation target not selected: " + agentId);
-        checkChildBudget();
-        if (childInvoker == null)
-            throw new IllegalStateException("runtime delegation unavailable");
-        return childInvoker.call(this, request, lifecycle);
     }
 
     private void checkChildBudget() {
+        if (scope != null) {
+            scope.beforeChild(executionContext.depth());
+        }
         for (AgentRequestContext current = this; current != null; current = current.parent) {
             if (executionContext.depth() - current.executionContext.depth() >= current.limits.maxDepth()) {
                 throw new IllegalStateException("delegation depth exhausted");
@@ -191,6 +222,10 @@ public final class AgentRequestContext {
                 throw new IllegalStateException("shared child budget exhausted");
             }
         }
+    }
+
+    <T> Flux<T> guardScope(Flux<T> source) {
+        return scope == null ? source : scope.guard(source);
     }
 
     AgentRequestContext(String executionId, AgentToolResolver resolver, ObjectMapper json) {

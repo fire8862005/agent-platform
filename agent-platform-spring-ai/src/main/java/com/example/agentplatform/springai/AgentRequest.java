@@ -29,6 +29,8 @@ public final class AgentRequest {
 
     private final AgentExecutionPolicy executionPolicy;
 
+    private final AgentExecutionScope executionScope;
+
     private AgentRequest(Builder builder) {
         metadata = new ExecutionMetadata(builder.agentId, builder.conversationId, builder.subjectId, builder.tenantId,
                 builder.workDir);
@@ -39,6 +41,7 @@ public final class AgentRequest {
         memoryConversationId = builder.memoryConversationId;
         preparer = builder.preparer;
         executionPolicy = builder.executionPolicy;
+        executionScope = builder.executionScope;
     }
 
     public static AgentRequest of(String message) {
@@ -59,6 +62,17 @@ public final class AgentRequest {
 
     public AgentExecutionPolicy executionPolicy() {
         return executionPolicy;
+    }
+
+    public AgentExecutionScope executionScope() {
+        return executionScope;
+    }
+
+    AgentRequest inScope(AgentExecutionScope scope) {
+        if (executionScope != null && executionScope != scope) {
+            throw new IllegalArgumentException("request belongs to another execution scope");
+        }
+        return copy().executionScope(scope).build();
     }
 
     public String memoryConversationId() {
@@ -103,6 +117,7 @@ public final class AgentRequest {
         builder.toolContextFactory = toolContextFactory;
         builder.preparer = preparer;
         builder.executionPolicy = executionPolicy;
+        builder.executionScope = executionScope;
         return builder;
     }
 
@@ -148,6 +163,8 @@ public final class AgentRequest {
         private AgentRequestPreparer preparer;
 
         private AgentExecutionPolicy executionPolicy = AgentExecutionPolicy.INHERIT;
+
+        private AgentExecutionScope executionScope;
 
         private Map<String, Object> toolContext = Map.of();
 
@@ -228,6 +245,11 @@ public final class AgentRequest {
 
         public Builder executionPolicy(AgentExecutionPolicy value) {
             executionPolicy = Objects.requireNonNull(value, "executionPolicy");
+            return this;
+        }
+
+        public Builder executionScope(AgentExecutionScope value) {
+            executionScope = Objects.requireNonNull(value, "executionScope");
             return this;
         }
 

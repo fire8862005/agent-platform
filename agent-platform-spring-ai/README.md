@@ -51,6 +51,8 @@ Runtime 提供相同的聊天方法，请求必须含 agentId；AgentClient 可�
 
 Runtime 与 Client 还提供 `entity(request, Class<T>/ParameterizedTypeReference<T>, lifecycle)`，保留原生 Schema 提示，并在同一治理边界内完成转换。转换后才交给类型化生命周期，转换失败进入失败终态；结构化入口同样不应用文本 EvidencePolicy 或文本长度限制。定义和请求可通过 `executionPolicy` 逐字段收紧全局执行期限、流空闲期限及调用预算；子树计数与所有祖先共享约束，详见 [快速上手](../docs/api-quickstart.md#按-agent-和请求收紧期限预算)。
 
+`context.callAgents(requests, maxConcurrency, failureMode)` 在已授权目标内受控并行，按输入顺序返回成功或失败；`AgentExecutionScope` 为顺序根执行叠加跨轮期限、轮次及累计调用预算。官方 MCP Client/provider 的配置、元数据白名单及离线组合示例见 [场景接入指南](../docs/agent-scenarios.md)。
+
 每次执行依次完成生命周期 onStart、可选 prepare、onPrepared，再新建 RequestSpec：设置 user(message)、应用 configure、显式准备结果和最终记忆参数，最后选择工具并挂载本次上下文与 ManagedToolsAdvisor。配置函数只构造请求，不调用 call/stream，也不缓存 RequestSpec。未使用 prepare 时保持原生配置方式。ManagedToolsAdvisor 在工具循环前替换 callbacks 并清空 toolNames，未被 resolver 选中的默认/追加工具不能执行；工具实际副作用授权仍由业务处理。
 
 准备策略通过 `AgentRequest.builder(message).prepare((input, context) -> result)` 组合。结果不含原生执行函数，不返回另一个 AgentRequest；准备、onPrepared、模型和工具共享执行期限。结果字段、复制支持范围、context 合并和资源唯一所有者的完整契约见 [请求准备与固定顺序](../docs/extension-contracts.md#请求准备与固定顺序)，可运行离线示例见 [PreparedAgentExample](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/PreparedAgentExample.java)。

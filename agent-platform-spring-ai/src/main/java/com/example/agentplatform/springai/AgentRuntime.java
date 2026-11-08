@@ -94,7 +94,7 @@ public final class AgentRuntime {
     }
 
     private Mono<Resolved> resolve(AgentRequest request) {
-        return Mono.fromCallable(() -> {
+        var source = Mono.fromCallable(() -> {
             var prepared = request.materializeContext();
             var id = prepared.metadata().agentId();
             var definition = registry.find(id, prepared.toolRequest())
@@ -102,6 +102,7 @@ public final class AgentRuntime {
             prepared = prepared.bind(definition.id());
             return new Resolved(factory.create(definition), prepared);
         }).subscribeOn(Schedulers.boundedElastic()).timeout(factory.properties().registryLookupTimeout());
+        return request.executionScope() == null ? source : request.executionScope().guard(source.flux()).single();
     }
 
     private ChatClientResponse callChild(AgentRequestContext parent, AgentRequest request,

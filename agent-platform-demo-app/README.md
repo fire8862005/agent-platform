@@ -40,6 +40,8 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profil
 | Runtime 按 ID 路由 | `runtime-examples` + `POST /api/examples/runtime/{agentId}`、`/{agentId}/stream` | customer/assistant 的工具与文本策略独立，流式复用默认 SSE |
 | Runtime 原生托管 | `runtime-examples` + `POST /api/examples/runtime/{agentId}/native`、`/{agentId}/native/stream` | 保留 ChatResponse；仍托管工具，不应用文本 EvidencePolicy，原生流不生成 start/complete |
 | Runtime 子 Agent 委派 | `runtime-examples` + `POST /api/examples/runtime/coordinator`；CustomerAgentDelegationTool | 固定委派 customer，再由子 Agent 查询本地工具；子模型摘要不视为父执行的事实证据，父回答仍为 NO_SOURCE |
+| 并行子 Agent 与跨轮 scope | `ParallelAgentExample` / `ParallelExampleTest`，离线运行 | 每轮最多两个子调用，累计两轮，共享工具/子调用预算及截止时间；边界由 ParallelAgentTest、ExecutionScopeTest 验证 |
+| MCP 官方 Client | `mcp-example,runtime-examples` + `POST /api/examples/runtime/mcp` | 配置 sample.mcp.base-url；官方 Streamable HTTP Client/provider，元数据白名单；本地协议替身由 McpIntegrationTest 验证 |
 | 受治理准备与动态工具 | `PreparedAgentExample` / `PreparationExampleTest`，离线 Java 示例 | 本地资料匹配后生成显式准备结果，resolver 读取本轮上下文选工具；输出 `system=Use permitted references; tools=[lookup]` |
 | 准备治理及八入口一致性 | `PreparationContractTest` / `PreparationGovernanceTest` | 固定阶段、每订阅独立、共享期限、实际资源取消、阻塞/迟到生命周期、配置复制与工具门禁 |
 | 业务生命周期 | `runtime-examples` + `POST /api/examples/runtime/{agentId}/lifecycle`、`/{agentId}/lifecycle/stream`；DemoAnswerLifecycle | 每次执行独立实例，demo.task.* 展示启动、结果、成功、失败、取消与清理；customer/unknown 演示失败 |
@@ -83,6 +85,7 @@ Spring AI 原生多模态、特定模型 options、手动工具循环等仍直�
 | --- | --- |
 | 无 | 框架默认 Client 和回答策略；demo resolver 显式绑定两个样例 provider，并配置业务模型和工具异常传播 |
 | `runtime-examples` | 显式注册 customer/assistant/coordinator，开放文本、SSE、原生同步/流、生命周期与子 Agent 委派示例 |
+| `mcp-example` | 配置 sample.mcp.base-url 后连接可信 MCP `/mcp`；与 runtime-examples 组合开放 mcp 路由，默认不连接远端 |
 | `strict-evidence` | StrictEvidencePolicy 与工具事实查询 system prompt |
 | `review-policy` | 业务自定义最终审核及流式过滤示例 |
 | `grouped-tools` | 按 toolGroup 选择 local/remote 组 |

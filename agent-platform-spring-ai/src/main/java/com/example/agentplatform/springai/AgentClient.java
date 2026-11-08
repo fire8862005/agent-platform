@@ -47,7 +47,7 @@ public final class AgentClient {
             String text = prompt(prepared, execution).call().content();
             validateOutputLength(text == null ? 0 : text.length());
             return finish(text, execution);
-        }, lifecycle, definition.toolResolver(), null, executionPolicy(prepared));
+        }, lifecycle, definition.toolResolver(), null, executionPolicy(prepared), prepared.executionScope());
     }
 
     public Flux<AgentStreamEvent> answerStream(AgentRequest request) {
@@ -81,7 +81,7 @@ public final class AgentClient {
                 return Flux.<AgentStreamEvent>just(new AgentStreamEvent.Start(execution.executionId()))
                     .concatWith(content);
             }, lifecycle == null ? null : () -> answerLifecycle(lifecycle.get()), definition.toolResolver(), null,
-                    executionPolicy(prepared));
+                    executionPolicy(prepared), prepared.executionScope());
         });
     }
 
@@ -132,7 +132,7 @@ public final class AgentClient {
         return executor.managedCall(prepared.metadata(), execution -> {
             execution.childInvoker(invoker);
             return result.apply(prompt(prepared, execution).call());
-        }, lifecycle, definition.toolResolver(), parent, executionPolicy(prepared));
+        }, lifecycle, definition.toolResolver(), parent, executionPolicy(prepared), prepared.executionScope());
     }
 
     public Flux<ChatClientResponse> chatResponseStream(AgentRequest request) {
@@ -152,12 +152,15 @@ public final class AgentClient {
             return executor.stream(prepared.metadata(), execution -> {
                 execution.childInvoker(invoker);
                 return prompt(prepared, execution).stream().chatClientResponse();
-            }, lifecycle, definition.toolResolver(), null, executionPolicy(prepared));
+            }, lifecycle, definition.toolResolver(), null, executionPolicy(prepared), prepared.executionScope());
         });
     }
 
     private void validate(AgentRequest request) {
         Objects.requireNonNull(request, "request");
+        if (request.executionScope() != null) {
+            request.executionScope().ensureActive();
+        }
         validateMessage(request.message(), properties.maxMessageLength());
         request.bind(definition.id());
     }

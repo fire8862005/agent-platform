@@ -118,7 +118,7 @@ SSE 协议：
 
 样例没有接入认证或租户系统，也没有通用脱敏、确认单、证据持久化和结果过期策略。会话记忆仅在 demo 的 `/api/examples/text/configured` 入口显式安装原生记忆 Advisor，使用进程内存储；普通入口不自动启用。会话归属和可信历史由业务管理，详见 [demo 会话示例](agent-platform-demo-app/README.md#请求与错误边界)。工具参数与返回值会进入响应，接入真实系统前应在应用或业务适配器中定义允许公开的字段；通用基座无法替业务系统猜测敏感字段。异常记录只返回通用错误，不公开原始异常细节。
 
-**远程 HTTP 不等于 MCP**。当前只实现本地 Java 和既有 HTTP 系统样例，尚未配置或联调真实 MCP 服务。后续使用 Spring AI MCP Client 提供的 `ToolCallbackProvider`，不另写 MCP 协议、Schema 转换或工具循环。MCP 服务端自身仍负责业务授权；原生 ToolContext 的透传不等于自动将身份凭据发送给远端。
+**远程 HTTP 不等于 MCP**。可选 `mcp-example` profile 使用官方 MCP Client 和 Spring AI provider，显式白名单转换远端元数据；默认不连接 MCP 服务。受控并行子 Agent 和跨轮共享 scope 的 API、离线示例及边界见 [场景接入指南](docs/agent-scenarios.md)。MCP 服务端自身仍负责业务授权，外部服务仍需部署联调。
 
 链路测试使用本地随机端口的 Ollama 协议替身与远程 HTTP 替身，覆盖真实 Spring AI 自动工具循环、成功证据、无工具回答拦截、失败证据和请求隔离；它验证程序行为，不衡量真实模型调用工具的准确率。
 

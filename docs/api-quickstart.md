@@ -146,6 +146,8 @@ var child = context.callAgent(AgentRequest.builder("处理子任务")
 
 子调用只允许已选委派工具声明的目标，共享父 deadline、预算和取消。子执行继承父身份与会话关联，不继承父记忆参数、工具或额外工具上下文；子请求可显式设置自己的 memoryConversationId 记忆参数及 toolContext。默认上限为 256 次工具调用、32 次子调用、4 层深度。
 
+批量子任务使用 `context.callAgents(requests, maxConcurrency, AgentChildFailureMode.COLLECT)`，按输入顺序返回成功或失败；FAIL_FAST 会在单项失败时取消其余等待。跨轮任务用 `AgentExecutionScope` 共享期限、轮次及调用预算，`scope.run` 自动绑定每轮请求。完整 API 和离线运行示例见 [MCP、并行委派与跨轮任务](agent-scenarios.md)。
+
 完整委派实现见 [CustomerAgentDelegationTool](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/CustomerAgentDelegationTool.java) 和 [DemoRuntimeConfiguration](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/config/DemoRuntimeConfiguration.java)：固定目标为 customer，解析 customerId，取得本次上下文，再调用子 Agent。子模型摘要返回父模型继续回答；子证据不自动成为父执行的事实证据，coordinator 的回答仍为 NO_SOURCE。
 
 ## 5. 运行示例与推荐顺序

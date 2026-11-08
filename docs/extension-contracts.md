@@ -76,7 +76,7 @@ context 顺序为静态值、factory 覆盖、准备值覆盖，平台执行上�
 
 `AgentClient/AgentRuntime.entity(request, Class<T> 或 ParameterizedTypeReference<T>, lifecycle)` 复用托管同步请求装配及工具治理。类型化生命周期接收转换后的 T；转换异常仍携带执行 ID 和已收集证据，成功提交前完成转换。与原生响应相同，不应用文本 EvidencePolicy 或文本输出长度限制，不把 JSON 解析成功当作业务字段校验。没有将不完整 JSON 片段当作 DTO 的 entityStream 接口。
 
-`AgentDefinition` 与 `AgentRequest` 的可选 executionPolicy 共用不可变 `AgentExecutionPolicy`，字段为空表示继承。全局执行器、定义、请求上限逐字段取最严格值；子执行再受父剩余 deadline、所有祖先调用预算及相对深度约束。每个执行的工具和子调用计数涵盖该执行的全部后代，拒绝的尝试不退还已经扣减的计数。此机制不会改变注册表查询或生命周期启动/清理的原有期限边界，也不提供跨轮总预算。局部策略由可信业务代码提供，不直接绑定外部请求体。
+`AgentDefinition` 与 `AgentRequest` 的可选 executionPolicy 共用不可变 `AgentExecutionPolicy`，字段为空表示继承。全局执行器、定义、请求上限逐字段取最严格值；子执行再受父剩余 deadline、所有祖先调用预算及相对深度约束。每个执行的工具和子调用计数涵盖该执行的全部后代，拒绝的尝试不退还已经扣减的计数。局部策略不改变注册表查询或生命周期启动/清理的原有期限边界；可选 `AgentExecutionScope` 另行叠加跨轮总预算及覆盖查询的绝对期限，保留阻塞生命周期钩子的等待边界。策略与 scope 由可信业务代码提供，不直接绑定外部请求体。并行批次及作用域的具体契约见 [场景接入指南](agent-scenarios.md)。
 
 ## 扩展原则
 
