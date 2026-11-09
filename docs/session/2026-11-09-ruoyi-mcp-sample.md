@@ -17,6 +17,7 @@
 5. 初始化账号登录后运行真实链路测试；补充错误 clientid 的真实失败测试及配置校验测试。增加 Compose、启动脚本和不保存 token 的登录脚本，实际验证登录脚本返回 10 个部门。
 6. 根 POM 纳入 sample 模块；根 README、场景指南链接到样例说明。复用已有 Agent demo profile，未增加通用代理、原生 API 包装或新的框架抽象。
 7. 执行下述验证，将工具 `.metrics` 输出移入 ignored `target/ruoyi-review/metrics/`。打包后的独立适配服务启动在 18081；RuoYi 和本例容器保留运行，在线模型 Agent HTTP 服务未启动。
+8. 复核适配服务结构后，将 RuoYi HTTP Client、认证边界和 MCP ToolCallback Bean 从启动类移到 `RuoyiMcpAdapterConfiguration`；`RuoyiMcpAdapterApplication` 只保留 Spring Boot 启动入口。这样保留 Spring 的依赖注入，同时隔离启动、配置装配和业务工具职责。
 
 ## 验证证据
 
@@ -26,6 +27,7 @@
 - `dryer --root samples/ruoyi-mcp-adapter --threshold 0.8`：无重复候选。
 - `mutator` 实际只执行 HTTP 非成功状态判断的 **1 个定向位点，1 个检出、0 存活**。基线通过；独立 javac 输出置于 classpath 首位，JUnit launcher 校验实际 CodeSource，未重写正常构建 class。日志：`target/ruoyi-mutation.log`，逐轮记录：`target/ruoyi-mutation-runs/`。其余扫描位点未执行，不将扫描总数当成变异通过数。
 - PowerShell 语法检查、真实登录脚本调用及容器内 `sh -n` 通过；交付对本次 17 个文件执行全局 `encoding_guard.py --check-question-runs`，15 个文本通过，工具按扩展名跳过 2 个 `.ps1`，另对全部 17 个文件严格 UTF-8 解码通过。`git diff --check` 通过。打包后的独立 MCP 服务也通过实际协议请求返回真实 RuoYi 的 10 个部门。
+- 结构重构后再次执行 sample 测试 22 项、真实 RuoYi 测试 2 项、打包启动和 MCP 协议请求；全部通过。重建 JaCoCo 后 `crapper` 最高 CRAP 7.0，`dryer` 无重复候选。
 
 ## 复现与运行状态
 
