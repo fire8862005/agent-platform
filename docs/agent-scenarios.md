@@ -4,6 +4,8 @@
 
 ## MCP 官方客户端
 
+普通业务系统无需引入 AI 组件。完整的 `Agent → MCP 适配服务 → RuoYi HTTP API` sample、独立 MySQL/Redis 启动及真实联调见 [RuoYi 接入样例](../samples/ruoyi-mcp-adapter/README.md)。RuoYi 只保留现有业务接口，MCP 适配位于独立进程。
+
 demo 依赖 Spring AI 1.1.8 的 `spring-ai-mcp`，使用官方 MCP Java SDK Client 和 `SyncMcpToolCallbackProvider`。平台没有自行实现 MCP 协议、Schema 转换或工具循环。
 
 在仓库根目录安装模块，再启用 profile；替换为自己的可信服务地址，服务需提供 Streamable HTTP `/mcp` 端点：

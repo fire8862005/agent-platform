@@ -1,0 +1,20 @@
+server:
+  address: 127.0.0.1
+  port: 18081
+spring:
+  application:
+    name: ruoyi-mcp-adapter-sample
+  ai:
+    mcp:
+      server:
+        name: ruoyi-rest-adapter
+        version: 0.1.0
+        type: SYNC
+        protocol: STREAMABLE
+        streamable-http:
+          mcp-endpoint: /mcp
+sample:
+  ruoyi:
+    base-url: ${RUOYI_BASE_URL:http://127.0.0.1:8080}
+    authorization: ${RUOYI_AUTHORIZATION:}
+    client-id: ${RUOYI_CLIENT_ID:}

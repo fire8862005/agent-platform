@@ -1,0 +1,95 @@
+# 普通 RuoYi 业务服务接入 MCP sample
+
+本例验证 `Agent 服务 → MCP 适配服务 → RuoYi REST API → 数据库`。RuoYi 保持普通业务服务，只调用现有部门 API；适配服务独立运行，不加载模型，也不依赖平台核心。模型及 Agent 治理仍在 Agent 服务中。
+
+```mermaid
+flowchart LR
+  User[用户] --> Agent[平台 AgentClient / Runtime]
+  Agent -->|Streamable HTTP /mcp| Adapter[独立 RuoYi MCP 适配服务]
+  Adapter -->|HTTP + Authorization + clientid| Ruoyi[普通 RuoYi 业务服务]
+  Ruoyi --> DB[(MySQL / Redis)]
+```
+
+两个固定只读工具映射到项目 `SysDeptController` 的既有接口：
+
+| MCP 工具 | HTTP 接口 | 原有业务权限 |
+| --- | --- | --- |
+| `ruoyi_list_departments(deptName?)` | `GET /system/dept/list` | `system:dept:list` |
+| `ruoyi_get_department(deptId)` | `GET /system/dept/{deptId}` | `system:dept:query`，并检查部门数据范围 |
+
+凭据和目标地址由适配服务配置，不作为模型参数。输出仅含 `deptId / parentId / deptName / status`，不透传电话、邮箱或完整 VO。列表最多交付 50 条，返回 `total / truncated` 明示截断；该接口本身不分页，适配服务仍会读取上游完整列表。HTTP 错误、重定向、HTTP 200 中的业务失败、缺失数据和结构异常均作为 MCP 工具失败处理。
+
+## 启动已有 RuoYi
+
+已有普通 RuoYi 服务可直接跳到认证步骤，只需调整 URL 和账号。本例不使用 RuoYi 自带的 AI/MCP 功能，不要求 RuoYi 与平台使用相同 Spring AI/Boot 版本。
+
+在平台根目录运行，Java/Maven 使用 JDK 21+。本机可用 JDK 22：
+
+```powershell
+$env:JAVA_HOME = 'C:/Users/roggie/.jdks/corretto-22.0.2'
+$env:Path = "$env:JAVA_HOME/bin;$env:Path"
+$env:RUOYI_PROJECT_ROOT = 'D:/code/java/personal/RuoYi-Vue-Plus'
+docker compose -f samples/ruoyi-mcp-adapter/compose.yml up -d --wait
+mvn -f "$env:RUOYI_PROJECT_ROOT/pom.xml" -pl ruoyi-admin -am package '-DskipTests'
+./samples/ruoyi-mcp-adapter/start-ruoyi.ps1 -RuoyiRoot $env:RUOYI_PROJECT_ROOT
+```
+
+Compose 创建本例专用 MySQL `13306` 和 Redis `16379`，仅绑定本机，使用独立数据卷。原项目 SQL 只读挂载，以 UTF-8 导入；不使用已有 PostgreSQL 容器。启动脚本让 RuoYi 监听 `127.0.0.1:18080`，关闭它的 MCP Server/Client、Snail AI、任务及工作流定时扫描。日志位于平台 `target/ruoyi-live/`。所有覆盖仅针对本例进程，不修改 RuoYi 源码或配置。
+
+该实例关闭验证码和接口加密以便本机脚本登录，保留登录、`clientid`、权限与数据范围检查。样例数据库使用固定测试凭据 `ruoyi_sample`，仅用于此独立本机环境。
+
+## 认证并运行适配服务
+
+在另一个终端配置 JDK，使用初始化数据的 `admin / admin123` 登录；也可选择自己的账号和客户端：
+
+```powershell
+$password = Read-Host 'RuoYi password' -AsSecureString
+./samples/ruoyi-mcp-adapter/connect-ruoyi.ps1 -Password $password
+mvn -pl samples/ruoyi-mcp-adapter -am package '-DskipTests'
+java -jar samples/ruoyi-mcp-adapter/target/ruoyi-mcp-adapter-sample-0.1.0-SNAPSHOT.jar
+```
+
+登录脚本仅在当前终端设置 `RUOYI_BASE_URL / RUOYI_AUTHORIZATION / RUOYI_CLIENT_ID`，不打印或保存 token。已有凭据也可自行设置这些环境变量；`RUOYI_AUTHORIZATION` 是完整 Authorization 头值，例如 `Bearer …`。空凭据启动失败。token 到期后重新登录并重启适配服务。
+
+适配服务在 `127.0.0.1:18081/mcp` 提供官方 Streamable HTTP MCP Server。这个 sample 用于单个可信本机操作者，工具均使用配置账号的权限；不提供多用户身份委托或公开 MCP 鉴权入口。跨用户部署应在应用认证及凭据管理中完成身份映射，不把前端声明的用户身份或模型参数当成授权。
+
+## 接入平台 Agent 服务
+
+在平台根目录安装 demo 依赖，再复用已有 MCP profile：
+
+```powershell
+mvn -pl agent-platform-demo-app -am install '-DskipTests'
+mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profiles=runtime-examples,mcp-example' '-Dspring-boot.run.arguments=--sample.mcp.base-url=http://127.0.0.1:18081'
+```
+
+demo 使用既有 Ollama 模型配置，按本机环境设置模型地址和名称。调用：
+
+```powershell
+$body = @{message = '使用工具查询研发部门，说明查询结果'} | ConvertTo-Json
+Invoke-RestMethod http://127.0.0.1:18180/api/examples/runtime/mcp -Method Post `
+  -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body))
+```
+
+成功调用应包含 `executionId`、`TOOL_RESULT_AVAILABLE` 和成功的 `ToolEvidence`；是否实际调用工具取决于模型。没有调用工具时不会伪造成功证据。
+
+## 确定性验证
+
+不需要在线大模型。以下契约测试使用普通 RuoYi HTTP 替身和固定模型 HTTP 响应，MCP Server/Client、Spring AI 模型客户端、工具循环与平台治理都是真实实现：
+
+```powershell
+mvn -pl samples/ruoyi-mcp-adapter -am test '-Dtest=RuoyiMcpAdapterTest,RuoyiAdapterConfigurationTest' '-Dsurefire.failIfNoSpecifiedTests=false'
+```
+
+真实 RuoYi 启动后，在已运行 `connect-ruoyi.ps1` 的终端执行：
+
+```powershell
+mvn -pl samples/ruoyi-mcp-adapter -am test '-Dtest=RuoyiLiveIntegrationTest' '-Dsurefire.failIfNoSpecifiedTests=false'
+```
+
+真实测试读取 `RUOYI_BASE_URL` 和认证环境变量，验证真实部门查询以及错误 `clientid` 不能绕过业务认证。仅模型 HTTP 响应使用替身，不评估真实模型的理解和工具选择能力。未设置 `RUOYI_BASE_URL` 时真实测试跳过；设置后连接、认证或查询失败均报告测试失败。
+
+停止 Java 服务使用其终端 `Ctrl+C`。停止 sample 容器并保留数据库：
+
+```powershell
+docker compose -f samples/ruoyi-mcp-adapter/compose.yml stop
+```

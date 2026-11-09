@@ -1,0 +1,115 @@
+package com.example.agentplatform.sample.ruoyi;
+
+import com.example.agentplatform.springai.AgentClient;
+import com.example.agentplatform.springai.AgentClientFactory;
+import com.example.agentplatform.springai.AgentDefinition;
+import com.example.agentplatform.springai.AgentRequestExecutor;
+import com.example.agentplatform.springai.config.AgentProperties;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.net.httpserver.HttpServer;
+import io.micrometer.observation.ObservationRegistry;
+import io.modelcontextprotocol.client.McpClient;
+import io.modelcontextprotocol.client.McpSyncClient;
+import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.mcp.SyncMcpToolCallbackProvider;
+import org.springframework.ai.mcp.ToolContextToMcpMetaConverter;
+import org.springframework.ai.model.tool.DefaultToolCallingManager;
+import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.ai.openai.api.OpenAiApi;
+import org.springframework.ai.tool.ToolCallbackProvider;
+import org.springframework.ai.tool.execution.DefaultToolExecutionExceptionProcessor;
+
+/** 仅替换模型 HTTP 响应；工具循环、MCP 传输和平台执行均使用真实实现。 */
+final class McpAgentProbe implements AutoCloseable {
+
+    private final ObjectMapper json = new ObjectMapper();
+
+    private final HttpServer modelServer;
+
+    final List<JsonNode> requests = new CopyOnWriteArrayList<>();
+
+    McpAgentProbe(String toolName, String arguments) throws IOException {
+        modelServer = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        modelServer.createContext("/v1/chat/completions", exchange -> {
+            JsonNode request = json.readTree(exchange.getRequestBody());
+            requests.add(request);
+            JsonNode last = request.path("messages").get(request.path("messages").size() - 1);
+            boolean finished = "tool".equals(last.path("role").asText());
+            Map<String, Object> message = finished
+                    ? Map.of("role", "assistant", "content", "RuoYi result: " + last.path("content").asText())
+                    : Map.of("role", "assistant", "content", "", "tool_calls", List.of(Map.of("id", "probe-call",
+                            "type", "function", "function", Map.of("name", toolName, "arguments", arguments))));
+            byte[] bytes = json.writeValueAsBytes(Map
+                .of("id", "probe", "object", "chat.completion", "created", 0, "model", "probe", "choices", List
+                    .of(Map.of("index", 0, "message", message, "finish_reason", finished ? "stop" : "tool_calls"))));
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (var output = exchange.getResponseBody()) {
+                output.write(bytes);
+            }
+        });
+        modelServer.start();
+    }
+
+    static McpSyncClient connect(int port) {
+        var transport = HttpClientStreamableHttpTransport.builder("http://127.0.0.1:" + port)
+            .endpoint("/mcp")
+            .connectTimeout(Duration.ofSeconds(3))
+            .build();
+        var client = McpClient.sync(transport).requestTimeout(Duration.ofSeconds(10)).build();
+        try {
+            client.initialize();
+            return client;
+        }
+        catch (RuntimeException error) {
+            client.close();
+            throw error;
+        }
+    }
+
+    AgentClient agent(McpSyncClient client, String toolName) {
+        var provider = SyncMcpToolCallbackProvider.builder()
+            .mcpClients(client)
+            .toolContextToMcpMetaConverter(ToolContextToMcpMetaConverter.noOp())
+            .build();
+        var selected = List.of(provider.getToolCallbacks())
+            .stream()
+            .filter(tool -> tool.getToolDefinition().name().equals(toolName))
+            .findFirst()
+            .orElseThrow();
+        var api = OpenAiApi.builder()
+            .baseUrl("http://127.0.0.1:" + modelServer.getAddress().getPort())
+            .apiKey("local-probe-key")
+            .build();
+        var manager = DefaultToolCallingManager.builder()
+            .toolExecutionExceptionProcessor(new DefaultToolExecutionExceptionProcessor(true))
+            .build();
+        var model = OpenAiChatModel.builder()
+            .openAiApi(api)
+            .toolCallingManager(manager)
+            .defaultOptions(OpenAiChatOptions.builder().model("probe").build())
+            .build();
+        var properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(15), Duration.ofSeconds(15),
+                Duration.ofSeconds(15));
+        var executor = new AgentRequestExecutor(ignored -> List.of(), json, properties, ObservationRegistry.NOOP);
+        return new AgentClientFactory(executor, properties)
+            .create(AgentDefinition.builder("ruoyi", ChatClient.builder(model).build())
+                .tools(ToolCallbackProvider.from(selected))
+                .build());
+    }
+
+    @Override
+    public void close() {
+        modelServer.stop(0);
+    }
+
+}

@@ -120,6 +120,8 @@ SSE 协议：
 
 **远程 HTTP 不等于 MCP**。可选 `mcp-example` profile 使用官方 MCP Client 和 Spring AI provider，显式白名单转换远端元数据；默认不连接 MCP 服务。受控并行子 Agent 和跨轮共享 scope 的 API、离线示例及边界见 [场景接入指南](docs/agent-scenarios.md)。MCP 服务端自身仍负责业务授权，外部服务仍需部署联调。
 
+普通业务服务通过独立 MCP 适配层接入的完整样例见 [RuoYi REST 接入](samples/ruoyi-mcp-adapter/README.md)，包含 Docker 运行依赖、原业务认证与平台 evidence 的真实联调。
+
 链路测试使用本地随机端口的 Ollama 协议替身与远程 HTTP 替身，覆盖真实 Spring AI 自动工具循环、成功证据、无工具回答拦截、失败证据和请求隔离；它验证程序行为，不衡量真实模型调用工具的准确率。
 
 流式测试还覆盖 SSE 增量到达（模型结束前收到 delta）、严格证据策略下的无证据文本过滤、默认策略放行正文、失败证据保留、取消传播及等待超时。
