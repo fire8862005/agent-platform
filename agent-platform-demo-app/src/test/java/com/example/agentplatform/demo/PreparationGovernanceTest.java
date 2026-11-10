@@ -71,6 +71,7 @@ class PreparationGovernanceTest {
         var resourcesClosed = new CountDownLatch(1);
         var lifecycleClosed = new CountDownLatch(1);
         var terminal = new CountDownLatch(1);
+        var terminationNotified = new CountDownLatch(1);
         var closeCount = new AtomicInteger();
         var notifications = new AtomicInteger();
         var callbackActive = new AtomicBoolean();
@@ -81,7 +82,10 @@ class PreparationGovernanceTest {
                 closeCount.incrementAndGet();
                 resourcesClosed.countDown();
             });
-            context.onTermination(notifications::incrementAndGet);
+            context.onTermination(() -> {
+                notifications.incrementAndGet();
+                terminationNotified.countDown();
+            });
             return AgentPreparationResult.empty();
         }).configure(prompt -> configured.incrementAndGet()).build();
         var subscription = client(timeout ? Duration.ofSeconds(1) : Duration.ofSeconds(8))
@@ -107,6 +111,7 @@ class PreparationGovernanceTest {
             if (!timeout)
                 subscription.dispose();
             await(resourcesClosed);
+            await(terminationNotified);
             assertThat(callbackActive).isTrue();
             assertThat(lifecycleClosed.getCount()).isEqualTo(1);
             assertThat(configured).hasValue(0);
