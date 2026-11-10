@@ -2,7 +2,7 @@ package quick.start.boot.agentplatform.mcp;
 
 import org.springframework.security.core.Authentication;
 
-/** 只接收服务端认证结果；实现可接凭据库、OAuth token exchange 或企业授权服务。 */
+/** Spring Security 默认认证路径的凭据扩展；其他认证框架使用 McpRequestAuthenticator。 */
 @FunctionalInterface
 public interface BusinessCredentialResolver {
 

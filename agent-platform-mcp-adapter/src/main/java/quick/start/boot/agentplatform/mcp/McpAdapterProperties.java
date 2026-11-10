@@ -13,7 +13,7 @@ public record McpAdapterProperties(Mode mode, String resource,
         URI brokerUri, String brokerToken) {
     public enum Mode {
 
-        LOCAL, PRODUCTION
+        LOCAL, PRODUCTION, CUSTOM
 
     }
 
@@ -24,7 +24,7 @@ public record McpAdapterProperties(Mode mode, String resource,
         if (mode == Mode.LOCAL) {
             Assert.notNull(delegationsFile, "Local delegation file is required");
         }
-        else {
+        else if (mode == Mode.PRODUCTION) {
             requireHttps(issuer);
             Assert.hasText(audience, "MCP JWT audience is required");
         }

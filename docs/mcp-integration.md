@@ -154,6 +154,10 @@ McpSyncClient create(String connection, ExecutionMetadata caller, AgentPreparati
 
 框架不生成“全部接口自动变工具”的万能网关，也不复制角色表或定义新的用户权限体系。
 
+原业务服务采用 Sa-Token/Shiro 不影响 HTTP 接入。如果 MCP 适配服务自身要复用这些认证入口，使用 `mode: custom` 与 `McpRequestAuthenticator` Bean：每个 HTTP 请求由业务完成认证和 MCP 调用授权，再返回捕获可信身份快照的延迟凭据解析函数。工具仍使用 `BusinessCredentials.from(context)`；不必把原生身份包装为 Spring `Authentication`。详细合约、Spring Boot 默认安全自动配置的处理和示例见 [适配模块自定义认证说明](../agent-platform-mcp-adapter/README.md#使用-sa-tokenshiro-或已有认证入口)。
+
+自定义入口替换本模块整组默认认证与委托装配；原 `BusinessCredentialResolver(Authentication)` 继续服务 Spring Security 路径。没有增加统一用户/角色模型，也不自动实现各认证框架的登录。业务负责认证、固定资源及租户授权、凭据服务与安全诊断；不要在延迟解析函数中重新读取认证 ThreadLocal。
+
 ## 本机与生产两条链路
 
 本机完整操作见 [RuoYi sample](../samples/ruoyi-mcp-adapter/README.md)。登录脚本向当前终端设置 `SAMPLE_MCP_TOKEN / MCP_SUBJECT_ID / MCP_TENANT_ID / MCP_TOKEN_EXPIRES_AT`，demo 用同一公共模块按次创建连接。`mcp-example` 只监听 loopback，`POST /api/examples/mcp` 和 `/stream` 只接受问题，固定操作者来自服务端配置；它不是多用户登录示范。

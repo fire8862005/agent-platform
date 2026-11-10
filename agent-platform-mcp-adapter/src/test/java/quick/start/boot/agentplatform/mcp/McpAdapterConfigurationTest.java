@@ -23,7 +23,7 @@ class McpAdapterConfigurationTest {
     @Test
     void productionCreatesHttpResolverWithoutReadingLocalFile() {
         var properties = production(URI.create("https://credentials.example/resolve"));
-        assertThat(new McpAdapterConfiguration().businessCredentialResolver(properties))
+        assertThat(new McpSpringSecurityConfiguration(properties).businessCredentialResolver(properties))
             .isInstanceOf(HttpBusinessCredentialResolver.class);
         assertThat(properties.toString()).doesNotContain("service-secret");
     }
@@ -33,7 +33,7 @@ class McpAdapterConfigurationTest {
     @ValueSource(strings = { "http://credentials.example", "https://user@credentials.example",
             "https://credentials.example?secret=x", "https://credentials.example#fragment", "https:/broken" })
     void defaultProductionBrokerRejectsInsecureOrMissingEndpoint(String endpoint) {
-        assertThatThrownBy(() -> new McpAdapterConfiguration()
+        assertThatThrownBy(() -> new McpSpringSecurityConfiguration(production(null))
             .businessCredentialResolver(production(endpoint == null ? null : URI.create(endpoint))))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("HTTPS");
