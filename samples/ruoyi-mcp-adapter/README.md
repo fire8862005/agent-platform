@@ -2,6 +2,8 @@
 
 本例验证 `Agent 服务 → MCP 适配服务 → RuoYi REST API → 数据库`。RuoYi 保持普通业务服务，只调用现有部门 API；适配服务独立运行，不加载模型，也不依赖平台核心。模型及 Agent 治理仍在 Agent 服务中。
 
+适配服务端用 `MethodToolCallbackProvider` 发布本地业务工具；Agent 服务端用官方 `SyncMcpToolCallbackProvider` 接收远程 MCP 工具。两者处在协议两端，不能互换。适配服务将所有 RuoYi HTTP 调用收敛到 `RuoyiApiClient`，业务工具只保留业务参数和输出白名单。
+
 ```mermaid
 flowchart LR
   User[用户] --> Agent[平台 AgentClient / Runtime]
@@ -18,6 +20,8 @@ flowchart LR
 | `ruoyi_get_department(deptId)` | `GET /system/dept/{deptId}` | `system:dept:query`，并检查部门数据范围 |
 
 凭据和目标地址由适配服务配置，不作为模型参数。输出仅含 `deptId / parentId / deptName / status`，不透传电话、邮箱或完整 VO。列表最多交付 50 条，返回 `total / truncated` 明示截断；该接口本身不分页，适配服务仍会读取上游完整列表。HTTP 错误、重定向、HTTP 200 中的业务失败、缺失数据和结构异常均作为 MCP 工具失败处理。
+
+扩展时按业务域增加工具类，共用 `RuoyiApiClient`；不要增加一个接收任意 URI 的通用工具。多个接口的组合应建模为有业务含义的组合工具，固定允许调用的接口、输入输出和预算，再由服务端完成编排。
 
 ## 启动已有 RuoYi
 

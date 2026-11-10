@@ -11,7 +11,7 @@ class RuoyiAdapterConfigurationTest {
 
     @Test
     void emptyBusinessCredentialFailsBeforeAnyToolCanBeUsed() {
-        assertThatThrownBy(() -> new RuoyiMcpAdapterConfiguration().ruoyiDepartmentTools(RestClient.builder(),
+        assertThatThrownBy(() -> new RuoyiMcpAdapterConfiguration().ruoyiApiClient(RestClient.builder(),
                 URI.create("http://localhost:8080"), " ", ""))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("authorization is required");
@@ -21,7 +21,7 @@ class RuoyiAdapterConfigurationTest {
     @ValueSource(strings = { "ftp://localhost", "http:/broken", "https://user@localhost", "https://localhost?q=x",
             "https://localhost#fragment" })
     void invalidServiceBaseUrlsAreRejected(String baseUrl) {
-        assertThatThrownBy(() -> new RuoyiMcpAdapterConfiguration().ruoyiDepartmentTools(RestClient.builder(),
+        assertThatThrownBy(() -> new RuoyiMcpAdapterConfiguration().ruoyiApiClient(RestClient.builder(),
                 URI.create(baseUrl), "sample-token", ""))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("service base URL");

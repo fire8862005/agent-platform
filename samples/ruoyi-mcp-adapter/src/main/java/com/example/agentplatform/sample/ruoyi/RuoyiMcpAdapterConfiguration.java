@@ -18,8 +18,7 @@ import org.springframework.web.client.RestClient;
 public class RuoyiMcpAdapterConfiguration {
 
     @Bean
-    RuoyiDepartmentTools ruoyiDepartmentTools(RestClient.Builder builder,
-            @Value("${sample.ruoyi.base-url}") URI baseUrl,
+    RuoyiApiClient ruoyiApiClient(RestClient.Builder builder, @Value("${sample.ruoyi.base-url}") URI baseUrl,
             @Value("${sample.ruoyi.authorization}") String authorization,
             @Value("${sample.ruoyi.client-id:}") String clientId) {
         Assert.isTrue(
@@ -39,7 +38,12 @@ public class RuoyiMcpAdapterConfiguration {
         if (!clientId.isBlank()) {
             client.defaultHeader("clientid", clientId);
         }
-        return new RuoyiDepartmentTools(client.build());
+        return new RuoyiApiClient(client.build());
+    }
+
+    @Bean
+    RuoyiDepartmentTools ruoyiDepartmentTools(RuoyiApiClient client) {
+        return new RuoyiDepartmentTools(client);
     }
 
     @Bean

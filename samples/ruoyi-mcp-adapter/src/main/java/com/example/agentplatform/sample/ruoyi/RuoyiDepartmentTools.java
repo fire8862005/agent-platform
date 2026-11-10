@@ -5,28 +5,26 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
-import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientException;
 
 /** 固定的只读业务接口映射；凭据、目标地址和任意 HTTP 路径均不进入工具参数。 */
 public final class RuoyiDepartmentTools {
 
-    private final RestClient client;
+    private final RuoyiApiClient client;
 
-    public RuoyiDepartmentTools(RestClient client) {
+    public RuoyiDepartmentTools(RuoyiApiClient client) {
         this.client = client;
     }
 
     @Tool(name = "ruoyi_list_departments", description = "查询当前业务凭据有权访问的 RuoYi 部门，最多返回 50 条；只读")
     public DepartmentList listDepartments(@ToolParam(description = "部门名称筛选，可省略", required = false) String deptName) {
-        JsonNode data = data(client.get().uri(uri -> {
+        JsonNode data = client.get(uri -> {
             var path = uri.path("/system/dept/list");
             if (deptName != null && !deptName.isBlank()) {
                 path.queryParam("deptName", "{name}");
                 return path.build(deptName);
             }
             return path.build();
-        }));
+        });
         if (!data.isArray()) {
             throw new IllegalStateException("RuoYi department list has an invalid shape");
         }
@@ -42,25 +40,7 @@ public final class RuoyiDepartmentTools {
         if (deptId <= 0) {
             throw new IllegalArgumentException("deptId must be positive");
         }
-        return department(data(client.get().uri("/system/dept/{deptId}", deptId)));
-    }
-
-    private JsonNode data(RestClient.RequestHeadersSpec<?> request) {
-        JsonNode response;
-        try {
-            response = request.retrieve().onStatus(status -> !status.is2xxSuccessful(), (req, res) -> {
-                throw new IllegalStateException("RuoYi HTTP request failed: status=" + res.getStatusCode().value());
-            }).body(JsonNode.class);
-        }
-        catch (RestClientException error) {
-            throw new IllegalStateException("RuoYi API unavailable or response invalid", error);
-        }
-        if (response == null || response.path("code").asInt(-1) != 200) {
-            // RuoYi 可能在 HTTP 200 中返回业务失败；不把下游 msg、响应体或凭据交给模型。
-            int code = response == null ? -1 : response.path("code").asInt(-1);
-            throw new IllegalStateException("RuoYi business request failed: code=" + code);
-        }
-        return response.path("data");
+        return department(client.get("/system/dept/{deptId}", deptId));
     }
 
     private Department department(JsonNode data) {

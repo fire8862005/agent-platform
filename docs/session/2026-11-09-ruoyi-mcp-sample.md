@@ -18,6 +18,7 @@
 6. 根 POM 纳入 sample 模块；根 README、场景指南链接到样例说明。复用已有 Agent demo profile，未增加通用代理、原生 API 包装或新的框架抽象。
 7. 执行下述验证，将工具 `.metrics` 输出移入 ignored `target/ruoyi-review/metrics/`。打包后的独立适配服务启动在 18081；RuoYi 和本例容器保留运行，在线模型 Agent HTTP 服务未启动。
 8. 复核适配服务结构后，将 RuoYi HTTP Client、认证边界和 MCP ToolCallback Bean 从启动类移到 `RuoyiMcpAdapterConfiguration`；`RuoyiMcpAdapterApplication` 只保留 Spring Boot 启动入口。这样保留 Spring 的依赖注入，同时隔离启动、配置装配和业务工具职责。
+9. 进一步将出站 REST 协议处理收敛到 `RuoyiApiClient`。部门工具不再直接操作 `RestClient`，以后可按业务域新增工具类并复用同一认证、超时、错误和响应信封治理。没有引入任意 URI 代理，也没有把异步 MCP Provider 用在同步 Agent 执行链中。
 
 ## 验证证据
 
