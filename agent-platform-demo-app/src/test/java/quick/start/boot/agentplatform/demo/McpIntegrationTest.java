@@ -30,6 +30,8 @@ class McpIntegrationTest {
     @Test
     void exampleProfileIsOptInAndUsesItsMetadataWhitelist() throws Exception {
         var runner = new org.springframework.boot.test.context.runner.ApplicationContextRunner()
+            .withConfiguration(org.springframework.boot.autoconfigure.AutoConfigurations
+                .of(quick.start.boot.agentplatform.mcp.client.McpClientAutoConfiguration.class))
             .withUserConfiguration(quick.start.boot.agentplatform.demo.config.DemoMcpConfiguration.class);
         runner.run(context -> assertThat(context).doesNotHaveBean(McpSyncClient.class));
         try (var server = new ProtocolServer()) {
@@ -40,22 +42,42 @@ class McpIntegrationTest {
                         options.getToolCallbacks().getFirst().call("{}", new ToolContext(options.getToolContext())));
             });
             runner
-                .withPropertyValues("spring.profiles.active=mcp-example",
-                        "sample.mcp.base-url=http://127.0.0.1:" + server.server.getAddress().getPort(),
-                        "sample.mcp.token=adapter-only-token")
+                .withPropertyValues("spring.profiles.active=mcp-example", "agent.platform.mcp.client.enabled=true",
+                        "agent.platform.mcp.client.connections.business.base-url=http://127.0.0.1:"
+                                + server.server.getAddress().getPort(),
+                        "agent.platform.mcp.client.connections.business.tools=lookup",
+                        "agent.platform.mcp.client.connections.business.metadata-keys=requestRef",
+                        "sample.mcp.token=adapter-only-token", "sample.mcp.subject-id=operator",
+                        "sample.mcp.tenant-id=local",
+                        "sample.mcp.expires-at=" + java.time.Instant.now().plusSeconds(60))
                 .withBean(ChatClient.Builder.class, () -> ChatClient.builder(model))
-                .run(context -> {
-                    assertThat(context).hasNotFailed().hasSingleBean(McpSyncClient.class);
-                    var definition = context.getBean(AgentDefinition.class);
+                .withBean(AgentClientFactory.class, () -> {
                     var properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(3), Duration.ofSeconds(3),
                             Duration.ofSeconds(3));
-                    var executor = new AgentRequestExecutor(input -> List.of(), new ObjectMapper(), properties,
-                            ObservationRegistry.NOOP);
-                    var agent = new AgentClientFactory(executor, properties).create(definition);
+                    return new AgentClientFactory(new AgentRequestExecutor(input -> List.of(), new ObjectMapper(),
+                            properties, ObservationRegistry.NOOP), properties);
+                })
+                .run(context -> {
+                    assertThat(context).hasNotFailed()
+                        .doesNotHaveBean(McpSyncClient.class)
+                        .doesNotHaveBean(AgentClient.class);
+                    assertThat(server.requests).isEmpty();
+                    var agent = context
+                        .getBean(quick.start.boot.agentplatform.demo.config.DemoMcpConfiguration.McpExampleAgent.class)
+                        .client();
+                    var mcp = context.getBean(quick.start.boot.agentplatform.mcp.client.McpAgentTools.class);
                     agent.answer(AgentRequest.builder("lookup")
+                        .subjectId("operator")
+                        .tenantId("local")
+                        .prepare(mcp.prepare("business"))
                         .toolContext(Map.of("requestRef", "public-ref", "secret", "private-value"))
                         .build());
-                    agent.answer(AgentRequest.builder("lookup").toolContext(Map.of("requestRef", 42)).build());
+                    agent.answer(AgentRequest.builder("lookup")
+                        .subjectId("operator")
+                        .tenantId("local")
+                        .prepare(mcp.prepare("business"))
+                        .toolContext(Map.of("requestRef", 42))
+                        .build());
                     var calls = server.requests.stream()
                         .filter(n -> n.path("method").asText().equals("tools/call"))
                         .toList();
@@ -66,6 +88,15 @@ class McpIntegrationTest {
                     assertThat(calls).allSatisfy(body -> assertThat(body.toString()).doesNotContain("private-value",
                             "adapter-only-token", AgentRequestContext.ADVISOR_CONTEXT_KEY));
                     assertThat(server.authorizations).isNotEmpty().allMatch("Bearer adapter-only-token"::equals);
+                    var controller = new DemoMcpController(context.getBean(
+                            quick.start.boot.agentplatform.demo.config.DemoMcpConfiguration.McpExampleAgent.class), mcp,
+                            context.getEnvironment(), mock(quick.start.boot.agentplatform.web.AgentSseSupport.class));
+                    assertThat(controller.answer(new AgentQuestion("lookup", null)).answer()).contains("customer");
+                    assertThatThrownBy(() -> agent.answer(AgentRequest.builder("lookup")
+                        .subjectId("another-user")
+                        .tenantId("local")
+                        .prepare(mcp.prepare("business"))
+                        .build())).hasStackTraceContaining("stage=CREDENTIAL");
                 });
         }
     }

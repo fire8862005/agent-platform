@@ -24,9 +24,9 @@ class RuoyiLiveIntegrationTest {
 
     @Test
     void agentQueriesRealRuoyiDepartmentApiThroughMcp() throws Exception {
-        try (var client = McpAgentProbe.connect(port, System.getenv("RUOYI_MCP_TOKEN"));
-                var model = new McpAgentProbe("ruoyi_list_departments", "{}")) {
-            var answer = model.agent(client, "ruoyi_list_departments").answer(AgentRequest.of("查询我有权访问的部门"));
+        try (var model = new McpAgentProbe("business__ruoyi_list_departments", "{}")) {
+            var answer = model.managedAnswer(port, System.getenv("RUOYI_MCP_TOKEN"), "ruoyi_list_departments",
+                    System.getenv("MCP_SUBJECT_ID"));
             assertThat(answer.executionId()).isNotBlank();
             assertThat(answer.evidence()).singleElement()
                 .satisfies(evidence -> assertThat(evidence.status()).isEqualTo(EvidenceRecord.Status.SUCCEEDED));

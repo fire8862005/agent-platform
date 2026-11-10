@@ -90,15 +90,13 @@ class RuoyiMcpAdapterTest {
     void concurrentAgentsUseTheirOwnBusinessCredentials() throws Exception {
         BUSINESS.identityResponses = true;
         BUSINESS.overlap = new java.util.concurrent.CyclicBarrier(2);
-        try (var alice = McpAgentProbe.connect(port);
-                var bob = McpAgentProbe.connect(port, "sample-mcp-bob-token");
-                var aliceModel = new McpAgentProbe("ruoyi_list_departments", "{}");
-                var bobModel = new McpAgentProbe("ruoyi_list_departments", "{}");
+        try (var aliceModel = new McpAgentProbe("business__ruoyi_list_departments", "{}");
+                var bobModel = new McpAgentProbe("business__ruoyi_list_departments", "{}");
                 var workers = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
-            var first = workers
-                .submit(() -> aliceModel.agent(alice, "ruoyi_list_departments").answer(AgentRequest.of("部门")));
+            var first = workers.submit(() -> aliceModel.managedAnswer(port, DelegationTestSupport.TOKEN,
+                    "ruoyi_list_departments", "alice"));
             var second = workers
-                .submit(() -> bobModel.agent(bob, "ruoyi_list_departments").answer(AgentRequest.of("部门")));
+                .submit(() -> bobModel.managedAnswer(port, "sample-mcp-bob-token", "ruoyi_list_departments", "bob"));
             assertThat(first.get(15, java.util.concurrent.TimeUnit.SECONDS).answer()).contains("alice-department")
                 .doesNotContain("bob-department");
             assertThat(second.get(15, java.util.concurrent.TimeUnit.SECONDS).answer()).contains("bob-department")
@@ -112,9 +110,9 @@ class RuoyiMcpAdapterTest {
     @Test
     void businessPermissionDenialRemainsFailedPlatformEvidence() throws Exception {
         BUSINESS.identityResponses = true;
-        try (var client = McpAgentProbe.connect(port, "sample-mcp-denied-token");
-                var model = new McpAgentProbe("ruoyi_list_departments", "{}")) {
-            assertThatThrownBy(() -> model.agent(client, "ruoyi_list_departments").answer(AgentRequest.of("部门")))
+        try (var model = new McpAgentProbe("business__ruoyi_list_departments", "{}")) {
+            assertThatThrownBy(
+                    () -> model.managedAnswer(port, "sample-mcp-denied-token", "ruoyi_list_departments", "denied"))
                 .isInstanceOfSatisfying(AgentExecutionException.class, error -> {
                     assertThat(error.evidence()).singleElement()
                         .satisfies(evidence -> assertThat(evidence.status()).isEqualTo(EvidenceRecord.Status.FAILED));

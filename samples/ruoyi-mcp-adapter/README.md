@@ -57,7 +57,7 @@ java -jar samples/ruoyi-mcp-adapter/target/quick-start-boot-ruoyi-mcp-adapter-sa
 
 适配进程默认使用 `local` profile，读取脚本设置的 `MCP_DELEGATIONS_FILE`。身份与凭据委托由可复用的 [通用 MCP 适配模块](../../agent-platform-mcp-adapter/README.md) 提供，RuoYi 只保留登录脚本、部门接口映射和响应解析。每个 MCP HTTP 请求经 Spring Security Resource Server 校验，通过官方 transport context 绑定可信主体。缺失、未知、过期或撤销的委托返回 401；伪造 `_meta.userId/authorization` 不影响身份。出站请求逐次设置认证头，共享 `RestClient` 不保存用户凭据。
 
-委托最多有效 15 分钟，不超过登录返回的 token 有效期。到期后重新运行登录脚本；同一主体旧 MCP token 随即撤销，Agent Client 使用新 token 重建，适配服务无需重启。删除委托记录会在下一次请求生效；已在执行的请求不会被追溯撤回。RuoYi token 提前失效或权限变更时，仍以 RuoYi 当前授权结果为准，不回退管理员身份、不自动用密码重登或重试越权请求。
+委托最多有效 15 分钟，不超过登录返回的 token 有效期。到期后重新运行登录脚本；同一主体旧 MCP token 随即撤销，适配服务无需重启。demo 的环境变量在 JVM 启动时读取，重新登录后需从该终端重启 demo；生产应用的 resolver 则应从实际凭据服务按次获取新 token。删除委托记录会在下一次请求生效；已在执行的请求不会被追溯撤回。RuoYi token 提前失效或权限变更时，仍以 RuoYi 当前授权结果为准，不回退管理员身份、不自动用密码重登或重试越权请求。
 
 本机文件是受信任操作员维护的联调凭据库，不能开放给终端用户编辑。旧的 `authorization/clientId` 平铺格式已替换为通用 `resource/headers` 格式；升级后重新运行登录脚本。
 
@@ -85,20 +85,22 @@ java -jar samples/ruoyi-mcp-adapter/target/quick-start-boot-ruoyi-mcp-adapter-sa
 
 ```powershell
 mvn -pl agent-platform-demo-app -am install '-DskipTests'
-mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profiles=runtime-examples,mcp-example' '-Dspring-boot.run.arguments=--sample.mcp.base-url=http://127.0.0.1:18081'
+mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profiles=mcp-example'
 ```
 
 demo 使用既有 Ollama 模型配置，按本机环境设置模型地址和名称。调用：
 
 ```powershell
 $body = @{message = '使用工具查询研发部门，说明查询结果'} | ConvertTo-Json
-Invoke-RestMethod http://127.0.0.1:18180/api/examples/runtime/mcp -Method Post `
+Invoke-RestMethod http://127.0.0.1:18180/api/examples/mcp -Method Post `
   -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body))
 ```
 
 成功调用应包含 `executionId`、`TOOL_RESULT_AVAILABLE` 和成功的 `ToolEvidence`；是否实际调用工具取决于模型。没有调用工具时不会伪造成功证据。
 
-上面的 demo 用当前终端 `SAMPLE_MCP_TOKEN` 创建一个主体专用 Client，仍是单操作者 HTTP 示例。多用户 Agent 应用必须先认证 HTTP 用户，再按可信主体选择其专用 MCP Client/Provider，按需使用 `AgentToolResolver` 缩小工具集合，并隔离用户、租户和会话记忆；不能让所有 HTTP 用户共用 demo 的单个凭据。平台现有 `AgentRequest`、resolver 和原生工具回调足以支持，无需把 RuoYi 登录或角色表写进框架核心。
+上面的 demo 已使用公共 `quick-start-boot-mcp-client`，登录脚本同时设置 `MCP_SUBJECT_ID / MCP_TENANT_ID / MCP_TOKEN_EXPIRES_AT`，每次执行/订阅按可信主体重新获取 token 并创建连接，执行结束或取消后回收。地址默认 `http://127.0.0.1:18081`，可用 `SAMPLE_MCP_BASE_URL` 覆盖。工具白名单默认两个部门工具，名称加 `business__` 前缀；`/api/examples/mcp/stream` 提供流式交付。
+
+这是只监听本机的单操作者示例。多用户应用必须从认证入口建立身份，以自己的 `McpTokenResolver` 替换 demo 配置，并隔离会话记忆；不能向所有 HTTP 用户提供固定操作者身份。依赖、配置、生产 token exchange、每次准备及资源生命周期的统一口径见 [MCP 接入范式](../../docs/mcp-integration.md)。RuoYi 登录和角色逻辑不进入框架核心。
 
 ## 确定性验证
 

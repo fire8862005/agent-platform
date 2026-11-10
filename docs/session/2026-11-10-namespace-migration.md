@@ -1,5 +1,7 @@
 # Maven 坐标与 Java 包名迁移（2026-11-10）
 
+> 后续 MCP 通用接入与最新验证见 [统一接入范式记录](2026-11-10-mcp-integration-pattern.md)。
+
 ## 迁移规则
 
 按用户指定保留 `groupId=org.dw`，全部项目的 `artifactId` 统一为 `quick-start-boot-*`。父工程为 `quick-start-boot-parent`；子模块保留职责后缀，如 `quick-start-boot-core`、`quick-start-boot-spring-ai`、`quick-start-boot-mcp-adapter`，业务样例为 `quick-start-boot-ruoyi-mcp-adapter-sample`。完整目录/坐标映射见根 README。

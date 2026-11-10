@@ -6,7 +6,7 @@
 
 普通业务系统无需引入 AI 组件。完整的 `Agent → MCP 适配服务 → RuoYi HTTP API` sample、独立 MySQL/Redis 启动及真实联调见 [RuoYi 接入样例](../samples/ruoyi-mcp-adapter/README.md)。RuoYi 只保留现有业务接口，MCP 适配位于独立进程。
 
-demo 依赖 Spring AI 1.1.8 的 `spring-ai-mcp`，使用官方 MCP Java SDK Client 和 `SyncMcpToolCallbackProvider`。平台没有自行实现 MCP 协议、Schema 转换或工具循环。这里的 Provider 位于 Agent 侧：它把远程 MCP Server 发现到的工具转换成 Spring AI ToolCallback，再交给平台 Agent 治理。
+业务统一接入请先看 [MCP 接入范式](mcp-integration.md)。demo 依赖公共 `quick-start-boot-mcp-client`，由其使用官方 MCP Java SDK Client 和 `SyncMcpToolCallbackProvider`。平台没有自行实现 MCP 协议、Schema 转换或工具循环；公共模块负责配置、可信主体凭据、每次执行准备和回收，原生工具继续进入平台治理。
 
 适配服务侧的职责不同。RuoYi sample 使用 MCP Server 自动配置和 `MethodToolCallbackProvider`，把本地定义的、带业务语义的工具发布成 MCP 工具；它不是用来替代 Agent 侧的 `SyncMcpToolCallbackProvider`。Sync/Async Provider 应按所用原生 MCP Client 选择；两者最终都适配 Spring AI 工具回调，切换 Provider 不会自动让下游阻塞 REST 调用变成非阻塞。平台同时提供同步和流式执行入口。
 
@@ -14,16 +14,16 @@ demo 依赖 Spring AI 1.1.8 的 `spring-ai-mcp`，使用官方 MCP Java SDK Clie
 
 ```powershell
 mvn -pl agent-platform-demo-app -am install '-DskipTests'
-mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profiles=runtime-examples,mcp-example' '-Dspring-boot.run.arguments=--sample.mcp.base-url=http://127.0.0.1:18080'
+mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profiles=mcp-example'
 ```
 
-调用 `POST /api/examples/runtime/mcp`，JSON 请求体为 `{"message":"使用可用工具回答问题"}`。需要在线模型和 MCP 服务；默认启动不创建 MCP Client、不连接远端。Client 初始化失败关闭连接，应用退出时关闭 Client。连接超时 5 秒、请求超时 10 秒，Agent 自身仍受执行期限约束。
+先配置 `SAMPLE_MCP_BASE_URL / SAMPLE_MCP_TOOLS / SAMPLE_MCP_TOKEN / MCP_SUBJECT_ID / MCP_TOKEN_EXPIRES_AT`；RuoYi 登录脚本会设置凭据和身份，地址与工具可使用其默认值。调用 `POST /api/examples/mcp` 或 `/stream`，JSON 为 `{"message":"使用可用工具回答问题"}`。需要在线模型和 MCP 服务；默认启动不连接远端，启用后也在每次执行才创建 Client，结束、失败或取消时关闭。连接超时 5 秒、请求超时 10 秒，并受 Agent 执行期限约束。
 
-完整实现见 [DemoMcpConfiguration](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/config/DemoMcpConfiguration.java)。生产应用应根据可信调用主体在 resolver 中过滤 provider 的候选工具，并按部署配置原生 Client 的认证、TLS 和超时。多个远程 MCP 服务按服务端点建立 Client/Provider，再作为多个工具组交给 resolver；不需要为每个远程工具或业务 URI 手写一套 MCP 包装。
+完整实现见 [DemoMcpConfiguration](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/config/DemoMcpConfiguration.java)。连接、工具与元数据统一在 `agent.platform.mcp.client.connections` 配置。多个服务使用 `mcp.prepare("business", "knowledge")`，resolver 绑定 `mcp::resolve`；不需要为每个远程工具或业务 URI 手写一套 MCP 包装。
 
-demo 可通过 `SAMPLE_MCP_TOKEN` 为当前单主体 Client 配置 Bearer 凭据。多用户应用须由认证入口选择对应主体的 Client/Provider，不能共用这个固定 demo 身份。MCP token 与下游业务 token 必须分别校验和管理，不把业务 token 直接当成另一个服务的访问凭据。RuoYi sample 的逐请求绑定、过期撤销和真实角色/数据范围验证见其说明。
+demo 是本机单操作者入口，主体来自服务端配置。生产应用先认证用户，再按可信主体/租户实现 `McpTokenResolver`，每次执行使用独立连接；不能向所有用户提供固定 demo 身份。MCP token 与下游业务 token 必须分别校验和管理，不把业务 token 直接当成另一个服务的访问凭据。
 
-必须显式配置 `toolContextToMcpMetaConverter`。官方默认转换器会尝试转发整个 ToolContext，其中的平台执行上下文无法直接序列化，也可能包含不应发送的业务字段。示例仅允许字符串 `requestRef` 进入 MCP `_meta`；不需要元数据时使用 `ToolContextToMcpMetaConverter.noOp()`。身份认证使用原生传输的认证机制，不依靠把整个 ToolContext 发给服务端。
+公共模块默认不发送元数据，只发送 `metadata-keys` 白名单中不超过 512 字符的字符串。直接使用原生 Provider 时也需显式配置 `toolContextToMcpMetaConverter` 或 `noOp()`，避免默认发送整个 ToolContext。身份认证不依靠 `_meta`。
 
 [McpIntegrationTest](../agent-platform-demo-app/src/test/java/quick/start/boot/agentplatform/demo/McpIntegrationTest.java) 使用真实官方 Client、HTTP 传输及 provider，对接随机本地端口的 JSON-RPC 协议替身，验证初始化、发现与 Schema、工具筛选、参数、元数据白名单、重复执行证据、协议错误及取消本地等待。它没有验证外部服务的 OAuth、SSE 重连、服务端会话恢复或远端副作用撤销。
 

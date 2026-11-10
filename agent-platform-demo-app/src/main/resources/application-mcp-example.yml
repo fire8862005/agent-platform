@@ -1,0 +1,19 @@
+# 仅本机单操作者联调；生产入口必须先认证请求用户。
+server:
+  address: 127.0.0.1
+agent:
+  platform:
+    mcp:
+      client:
+        enabled: true
+        connections:
+          business:
+            base-url: ${SAMPLE_MCP_BASE_URL:http://127.0.0.1:18081}
+            tools: ${SAMPLE_MCP_TOOLS:ruoyi_list_departments,ruoyi_get_department}
+            metadata-keys: [requestRef]
+sample:
+  mcp:
+    subject-id: ${MCP_SUBJECT_ID}
+    tenant-id: ${MCP_TENANT_ID:local}
+    token: ${SAMPLE_MCP_TOKEN}
+    expires-at: ${MCP_TOKEN_EXPIRES_AT}

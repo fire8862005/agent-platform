@@ -4,6 +4,11 @@ import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
+import quick.start.boot.agentplatform.springai.AgentRequest;
+import quick.start.boot.agentplatform.springai.AgentToolResolver;
+import quick.start.boot.agentplatform.mcp.client.McpAccessToken;
+import quick.start.boot.agentplatform.mcp.client.McpAgentTools;
+import quick.start.boot.agentplatform.mcp.client.McpClientProperties;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -25,7 +30,6 @@ import org.springframework.ai.model.tool.DefaultToolCallingManager;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.api.OpenAiApi;
-import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.tool.execution.DefaultToolExecutionExceptionProcessor;
 
 /** 仅替换模型 HTTP 响应；工具循环、MCP 传输和平台执行均使用真实实现。 */
@@ -91,6 +95,19 @@ final class McpAgentProbe implements AutoCloseable {
             .filter(tool -> tool.getToolDefinition().name().equals(toolName))
             .findFirst()
             .orElseThrow();
+        return agent(ignored -> List.of(selected));
+    }
+
+    AgentClient.Answer managedAnswer(int port, String token, String toolName, String subject) {
+        var connection = new McpClientProperties.Connection(java.net.URI.create("http://127.0.0.1:" + port), "/mcp",
+                Duration.ofSeconds(3), Duration.ofSeconds(10), java.util.Set.of(toolName), java.util.Set.of());
+        var tools = new McpAgentTools(new McpClientProperties(Map.of("business", connection)),
+                (name, caller) -> new McpAccessToken(token, java.time.Instant.now().plusSeconds(60)));
+        return agent(tools::resolve)
+            .answer(AgentRequest.builder("查询部门").subjectId(subject).prepare(tools.prepare("business")).build());
+    }
+
+    private AgentClient agent(AgentToolResolver resolver) {
         var api = OpenAiApi.builder()
             .baseUrl("http://127.0.0.1:" + modelServer.getAddress().getPort())
             .apiKey("local-probe-key")
@@ -107,9 +124,7 @@ final class McpAgentProbe implements AutoCloseable {
                 Duration.ofSeconds(15));
         var executor = new AgentRequestExecutor(ignored -> List.of(), json, properties, ObservationRegistry.NOOP);
         return new AgentClientFactory(executor, properties)
-            .create(AgentDefinition.builder("ruoyi", ChatClient.builder(model).build())
-                .tools(ToolCallbackProvider.from(selected))
-                .build());
+            .create(AgentDefinition.builder("ruoyi", ChatClient.builder(model).build()).toolResolver(resolver).build());
     }
 
     @Override
