@@ -2,7 +2,7 @@ package quick.start.boot.agentplatform.springai;
 
 import quick.start.boot.agentplatform.core.EvidenceTrace;
 
-/** 企业数据必须来自工具的可选策略，不作用于通用原生执行入口。 */
+/** 文本入口的可选来源门禁：要求至少一条成功工具或检索来源，不做逐项事实核验，也不作用于原生响应或结构化入口。 */
 public final class StrictEvidencePolicy extends EvidencePolicy {
 
     @Override

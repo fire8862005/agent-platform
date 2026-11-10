@@ -62,6 +62,14 @@ context 顺序为静态值、factory 覆盖、准备值覆盖，平台执行上�
 
 策略抛错或返回 null 时，本次执行失败，工具记为 FAILED；已发生的工具副作用不会回滚，平台不重试。调用前授权应由工具或调用管理器处理，不能通过事后的结果判定补做授权。
 
+## 来源记录与交付边界
+
+`StrictEvidencePolicy` 只要求本次存在至少一条成功工具或检索来源，不判断来源是否支持回答中的每个事实，也不判断来源与问题是否相关。逐项事实判断由业务通过 `EvidencePolicy` 等接入；默认的工具成功状态仅表示回调正常返回，业务失败协议由 `ToolResultPolicy` 解释。
+
+`EvidenceToolCallback` 会把工具参数和正常返回结果记录到来源轨迹，文本 Answer 和默认 SSE 的完成/执行错误结果可以携带这些记录。工具上下文不会因此整份写入证据，但参数和正常结果中的敏感字段不会自动脱敏。应用应在工具输出边界只返回允许模型读取的数据，并在自定义结果映射或 SSE mapper 中按接收者权限裁剪来源记录；公开错误文案不代表已有来源记录也已脱敏。
+
+`EvidenceTrace.snapshot()` 复制列表，不深复制记录内部的 Map 或结果对象。请求内的来源轨迹不提供不可篡改审计保证；业务传入的可变对象须保持稳定，需要长期审计时应自行生成稳定的序列化副本并接入审计存储。
+
 ## 托管执行生命周期
 
 聊天入口统一接收 AgentRequest。文本 answer/answerStream 的第二参为 `Supplier<AgentExecutionLifecycle<Answer>>`；`AgentRuntime.chatResponse/chatResponseStream`、`AgentClient.chatResponse/chatResponseStream` 和 `AgentRequestContext.callAgent` 的第二参为 `Supplier<AgentExecutionLifecycle<ChatClientResponse>>`。这些入口复用执行器已有的生命周期机制；未传入时保持原有行为。
