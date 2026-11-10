@@ -96,8 +96,13 @@ class McpClientConfigurationTest {
     }
 
     private static McpClientProperties.Connection connection(String origin, String endpoint, Set<String> tools) {
-        return new McpClientProperties.Connection(URI.create(origin), endpoint, Duration.ofSeconds(1),
+        var connection = new McpClientProperties.Connection(URI.create(origin), endpoint, Duration.ofSeconds(1),
                 Duration.ofSeconds(2), tools, Set.of());
+        new DefaultMcpClientFactory(new McpClientProperties(java.util.Map.of("business", connection)),
+                (name, caller) -> {
+                    throw new AssertionError();
+                });
+        return connection;
     }
 
 }

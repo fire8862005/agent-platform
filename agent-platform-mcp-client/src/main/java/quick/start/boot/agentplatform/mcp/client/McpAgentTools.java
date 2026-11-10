@@ -1,10 +1,6 @@
 package quick.start.boot.agentplatform.mcp.client;
 
-import io.modelcontextprotocol.client.McpClient;
 import io.modelcontextprotocol.client.McpSyncClient;
-import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
-import java.net.http.HttpClient;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,11 +20,15 @@ public final class McpAgentTools {
 
     private final McpClientProperties properties;
 
-    private final McpTokenResolver tokens;
+    private final McpClientFactory clients;
 
     public McpAgentTools(McpClientProperties properties, McpTokenResolver tokens) {
+        this(properties, new DefaultMcpClientFactory(properties, tokens));
+    }
+
+    public McpAgentTools(McpClientProperties properties, McpClientFactory clients) {
         this.properties = Objects.requireNonNull(properties, "properties");
-        this.tokens = Objects.requireNonNull(tokens, "tokens");
+        this.clients = Objects.requireNonNull(clients, "clients");
     }
 
     /** 连接名由可信应用选择；凭据在每次执行/订阅的准备阶段重新获取。 */
@@ -53,11 +53,22 @@ public final class McpAgentTools {
     private List<ToolCallback> prepareConnection(String name, AgentPreparationInput input,
             AgentPreparationContext context) {
         try {
-            var token = token(name, input);
             var connection = properties.connections().get(name);
-            var client = initialize(name, connection, token, context);
+            var client = McpPreparationLogging.run(name, McpConnectionException.Stage.CREATE, context, () -> {
+                var created = Objects.requireNonNull(clients.create(name, input.metadata(), context),
+                        "MCP client factory returned null");
+                context.register(created);
+                context.ensureActive();
+                Assert.isTrue(!created.isInitialized(), "MCP client factory must return an uninitialized client");
+                return created;
+            });
+            McpPreparationLogging.run(name, McpConnectionException.Stage.INITIALIZE, context, client::initialize);
             context.ensureActive();
-            return discover(name, connection, client);
+            var tools = McpPreparationLogging.run(name, McpConnectionException.Stage.DISCOVER, context,
+                    () -> discover(name, connection, client));
+            log.info("agent.mcp.tools.discovered executionId={} connection={} toolCount={}", context.executionId(),
+                    name, tools.size());
+            return tools;
         }
         catch (McpConnectionException error) {
             log.warn(
@@ -77,72 +88,23 @@ public final class McpAgentTools {
         throw new IllegalStateException("MCP preparation is required for this execution");
     }
 
-    private McpAccessToken token(String name, AgentPreparationInput input) {
-        try {
-            var token = Objects.requireNonNull(tokens.resolve(name, input.metadata()),
-                    "MCP token resolver returned null");
-            token.ensureValid();
-            return token;
-        }
-        catch (RuntimeException error) {
-            throw new McpConnectionException(name, McpConnectionException.Stage.CREDENTIAL, error);
-        }
-    }
-
-    private McpSyncClient client(McpClientProperties.Connection connection, McpAccessToken token,
-            AgentPreparationContext context) {
-        Duration remaining = context.remaining();
-        Duration timeout = connection.requestTimeout().compareTo(remaining) <= 0 ? connection.requestTimeout()
-                : remaining;
-        var transport = HttpClientStreamableHttpTransport.builder(connection.baseUrl().toString())
-            .endpoint(connection.endpoint())
-            .openConnectionOnStartup(false)
-            .clientBuilder(HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER))
-            .connectTimeout(connection.connectTimeout())
-            .customizeRequest(request -> {
-                token.authorize(request);
-                request.timeout(timeout);
+    private List<ToolCallback> discover(String name, McpClientProperties.Connection connection, McpSyncClient client) {
+        var provider = SyncMcpToolCallbackProvider.builder()
+            .mcpClients(client)
+            .toolFilter((info, tool) -> connection.tools().contains(tool.name()))
+            .toolNamePrefixGenerator((info, tool) -> name + "__" + tool.name())
+            .toolContextToMcpMetaConverter(context -> {
+                var meta = new LinkedHashMap<String, Object>();
+                connection.metadataKeys().forEach(key -> {
+                    Object value = context.getContext().get(key);
+                    if (value instanceof String text && text.length() <= 512) {
+                        meta.put(key, text);
+                    }
+                });
+                return Map.copyOf(meta);
             })
             .build();
-        return McpClient.sync(transport).requestTimeout(timeout).build();
-    }
-
-    private McpSyncClient initialize(String name, McpClientProperties.Connection connection, McpAccessToken token,
-            AgentPreparationContext context) {
-        try {
-            var client = client(connection, token, context);
-            context.register(client);
-            context.ensureActive();
-            client.initialize();
-            return client;
-        }
-        catch (RuntimeException error) {
-            throw new McpConnectionException(name, McpConnectionException.Stage.INITIALIZE, error);
-        }
-    }
-
-    private List<ToolCallback> discover(String name, McpClientProperties.Connection connection, McpSyncClient client) {
-        try {
-            var provider = SyncMcpToolCallbackProvider.builder()
-                .mcpClients(client)
-                .toolFilter((info, tool) -> connection.tools().contains(tool.name()))
-                .toolNamePrefixGenerator((info, tool) -> name + "__" + tool.name())
-                .toolContextToMcpMetaConverter(context -> {
-                    var meta = new LinkedHashMap<String, Object>();
-                    connection.metadataKeys().forEach(key -> {
-                        Object value = context.getContext().get(key);
-                        if (value instanceof String text && text.length() <= 512) {
-                            meta.put(key, text);
-                        }
-                    });
-                    return Map.copyOf(meta);
-                })
-                .build();
-            return List.of(provider.getToolCallbacks());
-        }
-        catch (RuntimeException error) {
-            throw new McpConnectionException(name, McpConnectionException.Stage.DISCOVER, error);
-        }
+        return List.of(provider.getToolCallbacks());
     }
 
     private record PreparedTools(McpAgentTools owner, AgentPreparationContext context, List<ToolCallback> tools) {

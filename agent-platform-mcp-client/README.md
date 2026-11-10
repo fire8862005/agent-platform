@@ -1,6 +1,6 @@
 # MCP Agent 客户端
 
-可选制品 `org.dw:quick-start-boot-mcp-client`，包名 `quick.start.boot.agentplatform.mcp.client`。面向已有 Streamable HTTP MCP 服务，统一连接配置、每次执行的身份凭据、工具范围、元数据和资源生命周期；底层仍使用官方 MCP Java SDK 与 Spring AI `SyncMcpToolCallbackProvider`。
+可选制品 `org.dw:quick-start-boot-mcp-client`，包名 `quick.start.boot.agentplatform.mcp.client`。统一连接配置、每次执行的身份凭据、工具范围、元数据和资源生命周期；默认接入 Streamable HTTP/Bearer，也可用工厂扩展原生同步 Client 的创建。底层仍使用官方 MCP Java SDK 与 Spring AI `SyncMcpToolCallbackProvider`。
 
 完整范式、可复制的装配代码、本机与生产链路见 [统一 MCP 接入指南](../docs/mcp-integration.md)。普通 HTTP 业务系统的服务端边界见 [MCP 适配模块](../agent-platform-mcp-adapter/README.md)。两个模块可分别使用，客户端不依赖适配模块或 RuoYi。
 
@@ -9,11 +9,19 @@
 | `agent.platform.mcp.client` | 可信连接地址、超时、工具和元数据白名单，`enabled=true` 显式启用 |
 | `McpTokenResolver` | 按连接名及可信执行主体获取短期 MCP token，业务应用实现 |
 | `McpAccessToken` | Bearer 格式与到期校验，诊断脱敏 |
+| `McpClientFactory` | Spring Bean 扩展入口，按连接和可信主体创建本次执行独占、未初始化的原生 `McpSyncClient` |
+| `DefaultMcpClientFactory` | 默认 Streamable HTTP/Bearer 实现；启动时校验支持范围和地址安全 |
 | `McpAgentTools.prepare("business")` | 每次执行或订阅创建独立连接、初始化、发现工具、登记关闭所有权 |
 | `McpAgentTools.resolve` | 将本次准备的原生工具交给平台现有治理，显式绑定 Agent |
 | `McpConnectionException` | 连接名、阶段、安全失败分类、可用的结构化 HTTP 状态、外层及根异常类型，不包含原响应或 token |
 
 每次执行独立连接，正常结束、异常、超时或取消时调用 SDK 关闭，不共享跨用户会话、不缓存 token、不自动重试业务操作。SDK 异步发出会话 DELETE；远端副作用和会话过期策略由服务端负责。高频服务可评估原生 SDK 的主体隔离池，但需自己承担凭据轮换和回收责任，不把固定凭据 Client 当成多用户默认入口。
+
+`transport` 默认 `streamable-http`，`authentication` 默认 `bearer`。默认工厂对其他值在启动时明确报错，并提示提供 `McpClientFactory` Bean；未知配置字段也会绑定失败，避免把拼写错误当成默认配置继续运行。自定义工厂不强制提供 HTTP URL 或 `McpTokenResolver`，认证、传输与其专属配置由工厂负责；工具白名单、命名、元数据边界、初始化、发现和回收继续由公共层执行。此入口只接受同步 Client，不是全套协议实现或 Async Client 适配器。
+
+每阶段记录 `agent.mcp.stage.start/end`，包含 `executionId / connection / stage`；结束记录还包含 `outcome / durationMs / durationNs`。阶段为 `CREATE / CREDENTIAL / INITIALIZE / DISCOVER`；默认工厂在 `CREATE` 内执行 `CREDENTIAL`，两者耗时重叠，不能相加。自定义工厂只有公共的创建、初始化、发现阶段，不虚构凭据子阶段。成功发现另记 `agent.mcp.tools.discovered` 的白名单内 `toolCount`。用执行标识关联平台终止和工具调用日志，可区分慢在取凭据、建连握手、发现还是实际业务工具调用。
+
+开始后尚未出现结束的阶段可定位正在等待的准备动作；若外部实现一直忽略中断并不返回，只有开始日志和平台期限/取消结果，不保证立即出现结束日志。耗时使用单调时钟，日志不包含 token、用户、租户、地址、参数或原始异常内容。`CREATE` 计时包含工厂调用及移交资源的本地检查，不包含后续 `INITIALIZE`。
 
 准备失败记录 `agent.mcp.connection.failed`，携带与平台终止日志相同的 `executionId`、`connection / stage / category / httpStatus / errorType / rootCauseType`。分类为 `CREDENTIAL / HTTP / TIMEOUT / NETWORK / TLS / CANCELLED / PROTOCOL / TRANSPORT / UNKNOWN`，以有类型的 cause 为依据，最多遍历 16 层并防循环。无法识别的凭据阶段失败归为 `CREDENTIAL`，其他阶段为 `UNKNOWN`；分类仅用于排查，不改变执行结果或触发重试。
 

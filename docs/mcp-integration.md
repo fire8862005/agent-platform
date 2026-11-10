@@ -16,9 +16,10 @@ flowchart LR
 | --- | --- | --- |
 | 已有 MCP 服务 | 使用 `quick-start-boot-mcp-client` | 保持既有认证、工具 Schema 和业务授权 |
 | 普通 HTTP 业务系统 | 同一个客户端模块 | 独立适配应用使用 `quick-start-boot-mcp-adapter`，按业务域发布工具 |
-| 需要 STDIO、特殊 TLS、Async Client 或非 Bearer 协议 | 直接配置官方 SDK/Provider，再接 `AgentDefinition.tools(...)` 或 resolver | 沿用原协议与授权规则 |
+| 需要 STDIO、特殊 TLS 或非 Bearer 认证，仍使用同步 Client | 提供 `McpClientFactory` Bean，复用同一个客户端模块的发现、治理和回收 | 沿用原协议与授权规则 |
+| 需要 Async Client 或独立的原生 Provider 装配 | 直接配置官方 SDK/Provider，再接 `AgentDefinition.tools(...)` 或 resolver | 沿用原协议与授权规则 |
 
-第三种仍可复用执行期限、工具预算、证据和流式交付；连接身份与资源所有权由应用显式管理，可复用 `AgentRequestPreparer`、`AgentPreparationContext.register(...)`。不要求所有原生 API 都经过平台二次封装。
+原生 Provider 入口仍可复用执行期限、工具预算、证据和流式交付；连接身份与资源所有权由应用显式管理，可复用 `AgentRequestPreparer`、`AgentPreparationContext.register(...)`。不要求所有原生 API 都经过平台二次封装。
 
 ## Agent 侧固定四步
 
@@ -32,7 +33,7 @@ flowchart LR
 </dependency>
 ```
 
-第一步，部署配置指定连接与最大工具集合。公网连接要求 HTTPS；HTTP 仅允许本机 loopback，不跟随重定向。连接名以字母开头，最多 32 位，由字母、数字、`_`、`-` 组成，不含 `__`。`base-url` 只写 origin，路径放 `endpoint`。
+第一步，部署配置指定连接与最大工具集合。默认工厂要求公网连接使用 HTTPS，HTTP 仅允许本机 loopback，不跟随重定向。连接名以字母开头，最多 32 位，由字母、数字、`_`、`-` 组成，不含 `__`。默认 HTTP 接入的 `base-url` 只写 origin，路径放 `endpoint`。
 
 ```yaml
 agent:
@@ -42,6 +43,8 @@ agent:
         enabled: true
         connections:
           business:
+            transport: streamable-http
+            authentication: bearer
             base-url: https://mcp.example.com
             endpoint: /mcp
             connect-timeout: 5s
@@ -51,6 +54,8 @@ agent:
 ```
 
 `tools` 必填且非空，匹配远端原始工具名；不会自动暴露新发布的工具。向模型提供的名称为 `business__find_order`，远端调用仍使用 `find_order`。不同连接自动分开命名，Schema 和调用使用官方 Provider。远端名称与前缀的总长度还需符合所用模型供应商限制。
+
+`transport / authentication` 可省略，默认分别为 `streamable-http / bearer`。默认工厂不支持其他值时启动失败，错误说明支持范围和 `McpClientFactory` 扩展入口；未知字段（包括拼写错误）也会启动失败，不会静默回退默认方式。
 
 第二步，实现一个 `McpTokenResolver` Bean，按 `connection`、`caller.tenantId()`、`caller.subjectId()` 从企业 token exchange、受托凭据服务或既有 SDK 获取**面向目标 MCP audience 的短期凭据**，返回 `new McpAccessToken(accessToken, expiresAt)`。没有授权、获取失败、撤销或到期均失败，不回退匿名或管理员。resolver 必须设置自己的网络超时并遵守中断；每次执行重新调用，不在模块内跨用户缓存。一次执行中的 token 到期后拒绝后续出站请求；应用可在执行前主动刷新，不在可能产生副作用的工具调用中自动刷新重试。
 
@@ -95,6 +100,44 @@ var answer = runtime.answer(request);
 排查时以交付错误的 `executionId` 搜索 `agent.mcp.connection.failed` 和 `agent.execution.end`。前者字段为 `executionId / connection / stage / category / httpStatus / errorType / rootCauseType`，每个连接准备失败记录一次。分类只读取有类型的异常，cause 遍历最多 16 层并防循环。`CREDENTIAL` 表示未进一步识别的凭据阶段失败，不能据此断言密码错误；`HTTP` 可结合状态码区分拒绝或服务故障。当前 SDK 部分 HTTP 错误只有消息，没有状态字段，此时 `httpStatus=null`，分类可能为 `TRANSPORT` 或 `UNKNOWN`，不会解析消息猜测。业务凭据解析器使用 Spring `RestClient` 时可直接保留其有类型的异常，让模块安全提取状态与原因类型。
 
 平台继续提供 executionId、失败状态和工具 evidence；诊断分类不改变取消、期限、授权或重试策略。服务端须返回脱敏错误与必要业务结果，不要开启会输出 Authorization 或完整敏感正文的协议日志。
+
+## 准备阶段的性能排查
+
+用同一个 `executionId` 检索 `agent.mcp.stage.start`、`agent.mcp.stage.end`、`agent.mcp.connection.failed`、`agent.tool.start/end` 和 `agent.execution.end`。`stage.end` 包含 `connection / stage / outcome / durationMs / durationNs`，成功和失败都有计时；`agent.mcp.tools.discovered` 记录允许暴露的 `toolCount`。
+
+| 阶段 | 含义 |
+| --- | --- |
+| `CREATE` | 调用工厂、取得本次独占 Client，并登记关闭所有权 |
+| `CREDENTIAL` | 默认工厂解析与检查短期 Bearer 凭据，是 `CREATE` 的子阶段 |
+| `INITIALIZE` | 原生协议初始化与网络握手 |
+| `DISCOVER` | 官方 Provider 发现工具、应用工具和元数据白名单 |
+
+默认链路中 `CREATE` 已包含 `CREDENTIAL`，不要将两者相加；创建本身的开销可结合父子耗时判断。自定义工厂内部的特殊认证由业务实现观测，公共层仍记录整个 `CREATE`。耗时用单调时钟，纳秒字段便于保留不足 1ms 的动作。
+
+例如工具调用只有 20ms，而 `INITIALIZE` 反复为 800ms，可定位重复握手成本；`CREDENTIAL` 很慢则先检查凭据服务。只有 start 而没有 end 时，说明该阶段尚未返回，应结合平台的超时/取消终止记录判断。外部实现忽略中断时无法保证及时结束计时；本轮不引入连接池、凭据缓存或重试。新增日志不输出身份、凭据、地址或请求正文。
+
+## 以工厂扩展特殊接入
+
+扩展点是一个 Spring `McpClientFactory` Bean：
+
+```java
+McpSyncClient create(String connection, ExecutionMetadata caller, AgentPreparationContext context);
+```
+
+在 Bean 的 lambda 或实现类中直接使用官方 SDK 创建 transport 和 `McpClient.sync(transport)`，按 `caller` 获取企业认证材料，并用 `context.remaining()` 限制等待。返回未初始化的 Client，不调用 `initialize()`。可运行的工厂装配示例见 [工厂接入测试](../agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpClientFactoryTest.java)，其中自定义请求头只用于协议测试，不构成生产身份校验。
+
+注册自定义 Bean 后，默认工厂退让，不再要求 `McpTokenResolver` 或 HTTP `base-url`；公共层继续要求合法连接名、正超时、非空工具白名单并严格绑定已知字段。特殊传输、认证、地址、命令、证书和凭据的校验由自定义工厂负责，专属参数使用应用自己的 `@ConfigurationProperties`，不要塞入公共配置前缀。建议把公共 `transport / authentication` 写为实际采用的方式；这些字段不会自动实现新协议，自定义工厂需校验自己的支持范围。
+
+工厂合约：
+
+- 每次调用创建独占 Client；不得返回全局单例、缓存的已初始化 Client 或跨用户会话。公共层拒绝 null 和已初始化的返回值，已移交的 Client 仍会关闭。
+- 返回后公共层立即登记资源，再初始化、发现并交给平台治理；完成、异常、取消或期限均关闭。取消后才返回的 Client 也会被关闭，不继续初始化。
+- 若创建过程中已分配资源但尚未返回就失败，工厂自行释放，或立即用 `context.register(...)` 登记。公共层无法回收从未取得或登记的资源。
+- 所有网络等待都需遵守剩余期限与中断；必要时用 `context.onTermination(...)` 取消创建中的原生 I/O。不要在普通 ToolContext 或 `_meta` 中传认证凭据，不以用户输入选择任意进程命令或目标地址。
+
+多个连接仍通过同一个工厂的 `connection` 参数选择。若部分连接沿用默认方式，可对这部分连接构造 `DefaultMcpClientFactory` 并委托它，其构造参数只包含要使用默认方式的连接；无需再引入注册中心。已有 `McpAgentTools(properties, McpTokenResolver)` 和六参数 `Connection` 构造保留，现有默认接入代码可继续使用。
+
+这个扩展只负责原生同步 Client 的创建，不装饰全部 SDK API，也不提供内置 OAuth/STDIO/Async 配置驱动。业务系统仍决定用户权限；自定义认证的真实性、受众与租户绑定需由业务接入实现验证。
 
 ## 普通 HTTP 服务的适配规范
 

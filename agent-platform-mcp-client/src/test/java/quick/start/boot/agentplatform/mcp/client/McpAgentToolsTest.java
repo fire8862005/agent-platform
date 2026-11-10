@@ -418,6 +418,8 @@ class McpAgentToolsTest {
                             "{\"tools\":[{\"name\":\"lookup\",\"description\":\"lookup\",\"inputSchema\":{\"type\":\"object\"}},{\"name\":\"hidden\",\"description\":\"hidden\",\"inputSchema\":{\"type\":\"object\"}}]}");
                     case "tools/call" -> {
                         String authorization = exchange.getRequestHeaders().getFirst("Authorization");
+                        String identity = authorization == null
+                                ? exchange.getRequestHeaders().getFirst("X-Enterprise-User") : authorization;
                         calls.add(new Call(authorization, body));
                         entered.countDown();
                         if (holdCall) {
@@ -436,8 +438,8 @@ class McpAgentToolsTest {
                                 throw new java.io.IOException(error);
                             }
                         }
-                        yield json.valueToTree(Map.of("content", List.of(Map.of("type", "text", "text", authorization)),
-                                "isError", fail));
+                        yield json.valueToTree(
+                                Map.of("content", List.of(Map.of("type", "text", "text", identity)), "isError", fail));
                     }
                     default -> json.createObjectNode();
                 };

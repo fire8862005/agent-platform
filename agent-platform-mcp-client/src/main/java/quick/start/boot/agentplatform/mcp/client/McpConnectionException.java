@@ -19,7 +19,7 @@ public final class McpConnectionException extends RuntimeException {
 
     public enum Stage {
 
-        CREDENTIAL, INITIALIZE, DISCOVER
+        CREDENTIAL, CREATE, INITIALIZE, DISCOVER
 
     }
 
