@@ -104,6 +104,10 @@ Content-Type: application/json
 
 三个身份字段必须与请求完全相同。header 必须是配置白名单内的字符串，禁止 Host、Cookie、转发头等字段。缺失、过期、错配、非 2xx、解析失败均成为工具错误，不透出原始响应或凭据，不回退其他用户/服务账号。业务 token 到期/刷新、授权撤回由 broker 与业务身份设施处理；模块不保存用户密码。
 
+默认 HTTP resolver 为每次委托生成随机 `delegationId`，记录 `agent.mcp.delegation.start/end`。结束日志包含 `stage / outcome / durationMs / durationNs`，失败另含 `category / httpStatus / errorType / rootCauseType`；不记录用户、issuer、resource、URL、headers、响应正文或原始异常。阶段为 `IDENTITY / REQUEST / RESPONSE / CREDENTIALS`；`REQUEST` 包含 HTTP 等待和 JSON 解析。
+
+失败分类包括 `HTTP / TIMEOUT / NETWORK / TLS / CANCELLED / IDENTITY / EXPIRED / INVALID_RESPONSE / INVALID_CREDENTIALS`。分类读取有类型的异常，cause 最多遍历 16 层并防循环；HTTP 状态来自结构化字段，不从消息猜测。未识别的错误按当前阶段归类，不将分类作为重试或授权依据。对外仍是无原始 cause 的通用拒绝信息，附 `delegationId` 供定位；此编号独立于 Agent 的 `executionId`，不是跨服务 trace。应用自带 resolver 的诊断由其实现负责。
+
 已有 Vault、OAuth token exchange 或企业凭据 SDK 时，可注册 `BusinessCredentialResolver` Bean 替代默认 HTTP 实现，无需修改本模块或配置 broker。实现仍须从传入的已认证主体解析固定资源并校验授权/有效期。已有 `JwtDecoder` 也可注册，需保留签名和 `McpAdapterConfiguration.jwtValidator(issuer, audience)` 等效验证。
 
 部署显式选择 production profile，配置 HTTPS 入口并从 Secret 注入服务凭据；Agent 按用户提供 MCP token。本模块服务受控应用接入，不提供 OAuth 授权服务器、自动登录 UI 或公网 MCP OAuth 发现端点。企业尚无 broker 时，需要实现上述契约或接现有凭据 SDK；仅填写 URL 不能建立业务授权关系。

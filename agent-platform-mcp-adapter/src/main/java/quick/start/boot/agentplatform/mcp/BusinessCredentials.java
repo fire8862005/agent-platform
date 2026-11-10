@@ -24,7 +24,9 @@ public final class BusinessCredentials {
 
     public BusinessCredentials(Map<String, String> headers, Instant expiresAt, Set<String> allowedHeaders) {
         Assert.notEmpty(headers, "Business credential headers are required");
-        Assert.isTrue(expiresAt != null && expiresAt.isAfter(Instant.now()), "Business credentials expired");
+        if (expiresAt == null || !expiresAt.isAfter(Instant.now())) {
+            throw new ExpiredCredentialsException();
+        }
         var allowed = allowedHeaders.stream()
             .map(name -> name.toLowerCase(Locale.ROOT))
             .collect(java.util.stream.Collectors.toSet());
@@ -60,6 +62,14 @@ public final class BusinessCredentials {
     @Override
     public String toString() {
         return "BusinessCredentials[REDACTED]";
+    }
+
+    static final class ExpiredCredentialsException extends IllegalArgumentException {
+
+        ExpiredCredentialsException() {
+            super("Business credentials expired");
+        }
+
     }
 
 }

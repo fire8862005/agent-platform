@@ -12,7 +12,7 @@
 | `McpClientFactory` | Spring Bean 扩展入口，按连接和可信主体创建本次执行独占、未初始化的原生 `McpSyncClient` |
 | `DefaultMcpClientFactory` | 默认 Streamable HTTP/Bearer 实现；启动时校验支持范围和地址安全 |
 | `McpAgentTools.prepare("business")` | 每次执行或订阅创建独立连接、初始化、发现工具、登记关闭所有权 |
-| `McpAgentTools.resolve` | 将本次准备的原生工具交给平台现有治理，显式绑定 Agent |
+| `McpAgentTools.resolve` | 将本次准备的工具交给平台治理，托管调用错误在 SDK 调用边界收敛，显式绑定 Agent |
 | `McpConnectionException` | 连接名、阶段、安全失败分类、可用的结构化 HTTP 状态、外层及根异常类型，不包含原响应或 token |
 
 每次执行独立连接，正常结束、异常、超时或取消时调用 SDK 关闭，不共享跨用户会话、不缓存 token、不自动重试业务操作。SDK 异步发出会话 DELETE；远端副作用和会话过期策略由服务端负责。高频服务可评估原生 SDK 的主体隔离池，但需自己承担凭据轮换和回收责任，不把固定凭据 Client 当成多用户默认入口。
@@ -28,3 +28,9 @@
 `httpStatus` 只从 Spring `RestClientResponseException` 的状态字段提取，客户端模块显式依赖 `spring-web` 以支持常用凭据 HTTP Client 的异常；不启用 Web 服务。当前 MCP SDK 部分 HTTP 拒绝仅提供异常消息，此时状态保持 `null`，不把消息中的“401/403”等文字当成可信字段。不会保留原始 cause、正文、headers 或协议错误 data；`rootCauseType` 在超深链中表示有界遍历到的最后一个类型。
 
 测试使用真实 HTTP JSON-RPC 服务替身和平台执行器，运行 `mvn -pl agent-platform-mcp-client -am test`。包含用户/租户并发隔离、重复订阅、证据、取消、期限、部分准备失败、元数据和装配边界。
+
+托管工具调用继续使用官方 Provider 的发现结果、工具名、Schema 和 metadata 定义；实际调用由局部错误边界使用原生 SDK `callTool` 执行。原因是当前 Spring AI 1.1.8 官方回调会在抛出异常前记录远端错误正文或原始异常，外层 catch 无法收回已经写出的日志。此边界只接管工具调用，不装饰全部 SDK API，也不修改全局日志级别。
+
+失败记录 `agent.mcp.tool.failed`，包含 `executionId / connection / tool / reason / category / httpStatus / errorType / rootCauseType`。`reason` 为 `REMOTE_ERROR`（远端 `isError=true`，不读取正文）、`CLIENT_ERROR`（参数解析、调用失败或缺失结果）、`RESULT_ERROR`（成功结果序列化失败）。有原始异常时复用连接错误的安全分类；远端业务错误没有这些结构化原因，相关字段为 null。对外异常只含执行、连接、工具与原因，不保留原始异常链；平台仍记录失败 evidence。成功仍返回官方回调语义的 `content` JSON，不新增结果格式。
+
+该边界仅适用于 `McpAgentTools` 托管入口；直接使用原生 Provider 不自动获得此错误收敛。SDK transport、HTTP wire、业务自定义工厂及成功业务结果中的敏感内容不在这个错误边界的治理范围，需使用对应组件的日志和输出策略。

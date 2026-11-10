@@ -7,11 +7,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import org.springframework.ai.mcp.SyncMcpToolCallbackProvider;
+import org.springframework.ai.mcp.SyncMcpToolCallback;
+import org.springframework.ai.mcp.ToolContextToMcpMetaConverter;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.util.Assert;
 import quick.start.boot.agentplatform.springai.*;
 
-/** 每次执行独立连接；复用官方发现与回调，不维护跨用户 Client 缓存。 */
+/** 每次执行独立连接；复用官方发现并治理调用错误，不维护跨用户 Client 缓存。 */
 public final class McpAgentTools {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(McpAgentTools.class);
@@ -65,7 +67,7 @@ public final class McpAgentTools {
             McpPreparationLogging.run(name, McpConnectionException.Stage.INITIALIZE, context, client::initialize);
             context.ensureActive();
             var tools = McpPreparationLogging.run(name, McpConnectionException.Stage.DISCOVER, context,
-                    () -> discover(name, connection, client));
+                    () -> discover(name, connection, client, context));
             log.info("agent.mcp.tools.discovered executionId={} connection={} toolCount={}", context.executionId(),
                     name, tools.size());
             return tools;
@@ -88,23 +90,28 @@ public final class McpAgentTools {
         throw new IllegalStateException("MCP preparation is required for this execution");
     }
 
-    private List<ToolCallback> discover(String name, McpClientProperties.Connection connection, McpSyncClient client) {
+    private List<ToolCallback> discover(String name, McpClientProperties.Connection connection, McpSyncClient client,
+            AgentPreparationContext execution) {
+        ToolContextToMcpMetaConverter converter = context -> {
+            var meta = new LinkedHashMap<String, Object>();
+            connection.metadataKeys().forEach(key -> {
+                Object value = context.getContext().get(key);
+                if (value instanceof String text && text.length() <= 512) {
+                    meta.put(key, text);
+                }
+            });
+            return Map.copyOf(meta);
+        };
         var provider = SyncMcpToolCallbackProvider.builder()
             .mcpClients(client)
             .toolFilter((info, tool) -> connection.tools().contains(tool.name()))
             .toolNamePrefixGenerator((info, tool) -> name + "__" + tool.name())
-            .toolContextToMcpMetaConverter(context -> {
-                var meta = new LinkedHashMap<String, Object>();
-                connection.metadataKeys().forEach(key -> {
-                    Object value = context.getContext().get(key);
-                    if (value instanceof String text && text.length() <= 512) {
-                        meta.put(key, text);
-                    }
-                });
-                return Map.copyOf(meta);
-            })
+            .toolContextToMcpMetaConverter(converter)
             .build();
-        return List.of(provider.getToolCallbacks());
+        return java.util.Arrays.stream(provider.getToolCallbacks())
+            .<ToolCallback>map(callback -> new ManagedMcpToolCallback(name, client, (SyncMcpToolCallback) callback,
+                    converter, execution))
+            .toList();
     }
 
     private record PreparedTools(McpAgentTools owner, AgentPreparationContext context, List<ToolCallback> tools) {

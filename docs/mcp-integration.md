@@ -53,7 +53,7 @@ agent:
             metadata-keys: [requestRef]
 ```
 
-`tools` 必填且非空，匹配远端原始工具名；不会自动暴露新发布的工具。向模型提供的名称为 `business__find_order`，远端调用仍使用 `find_order`。不同连接自动分开命名，Schema 和调用使用官方 Provider。远端名称与前缀的总长度还需符合所用模型供应商限制。
+`tools` 必填且非空，匹配远端原始工具名；不会自动暴露新发布的工具。向模型提供的名称为 `business__find_order`，远端调用仍使用 `find_order`。不同连接自动分开命名，Schema 和发现复用官方 Provider，托管调用通过原生 SDK 并收敛错误。远端名称与前缀的总长度还需符合所用模型供应商限制。
 
 `transport / authentication` 可省略，默认分别为 `streamable-http / bearer`。默认工厂不支持其他值时启动失败，错误说明支持范围和 `McpClientFactory` 扩展入口；未知字段（包括拼写错误）也会启动失败，不会静默回退默认方式。
 
@@ -100,6 +100,10 @@ var answer = runtime.answer(request);
 排查时以交付错误的 `executionId` 搜索 `agent.mcp.connection.failed` 和 `agent.execution.end`。前者字段为 `executionId / connection / stage / category / httpStatus / errorType / rootCauseType`，每个连接准备失败记录一次。分类只读取有类型的异常，cause 遍历最多 16 层并防循环。`CREDENTIAL` 表示未进一步识别的凭据阶段失败，不能据此断言密码错误；`HTTP` 可结合状态码区分拒绝或服务故障。当前 SDK 部分 HTTP 错误只有消息，没有状态字段，此时 `httpStatus=null`，分类可能为 `TRANSPORT` 或 `UNKNOWN`，不会解析消息猜测。业务凭据解析器使用 Spring `RestClient` 时可直接保留其有类型的异常，让模块安全提取状态与原因类型。
 
 平台继续提供 executionId、失败状态和工具 evidence；诊断分类不改变取消、期限、授权或重试策略。服务端须返回脱敏错误与必要业务结果，不要开启会输出 Authorization 或完整敏感正文的协议日志。
+
+托管调用失败另记 `agent.mcp.tool.failed`，用同一个 `executionId` 关联 `connection / tool / reason` 及可用的安全异常分类。远端 `isError=true` 记为 `REMOTE_ERROR`，调用或参数错误为 `CLIENT_ERROR`，结果序列化错误为 `RESULT_ERROR`；原始正文和异常链不进入此日志或对外异常，失败 evidence 保持原语义。当前 Spring AI 官方回调会预先输出错误正文，因此托管入口只在工具调用这一处使用 SDK 错误边界，保留官方发现、Schema 和成功 `content` JSON 语义。没有全局禁用官方日志，也没有扩展为全部 API 的装饰层。直接装配原生 Provider、自定义组件、SDK 底层 wire 日志及成功结果需应用自己的策略。
+
+默认服务端 HTTP broker 的委托日志为 `agent.mcp.delegation.start/end`，结束记录阶段、结果、耗时和安全失败分类，区分 HTTP 拒绝、超时/网络/TLS、身份错配、过期凭据及无效响应/请求头。对外通用错误附随机 `delegationId`，可搜索服务端日志；日志不记录主体、凭据、目标地址或响应内容。此编号与 Agent `executionId` 独立，不表示已实现跨服务 trace，也不会通过不可信 `_meta` 建立身份关联。自定义 `BusinessCredentialResolver` 负责自己的安全诊断。
 
 ## 准备阶段的性能排查
 
