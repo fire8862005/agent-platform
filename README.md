@@ -13,6 +13,7 @@ Spring AI 原生能力、RAG 来源采集与可选扩展的职责说明见 [Spri
 - `agent-platform-core`：纯 Java 的执行上下文、事件、证据与请求内轨迹，不依赖 Spring AI 或业务权限模型。
 - `agent-platform-spring-ai`：原生请求执行增强、工具选择和证据装饰，以及可选的文本问答组合。
 - `agent-platform-web`：可选的 SSE 默认交付、业务协议映射、心跳与订阅生命周期适配。
+- `agent-platform-mcp-client`：可选的 Agent 侧通用 MCP 接入，统一可信连接配置、每次执行的用户 token、工具范围与回收。
 - `agent-platform-mcp-adapter`：可选的独立业务 MCP 服务身份与凭据委托边界，提供本机联调和生产 JWT/凭据服务接入。
 - `agent-platform-tool-local-sample`：本地 Java Bean 工具。
 - `agent-platform-tool-remote-sample`：既有系统 HTTP 工具。
@@ -27,6 +28,7 @@ Spring AI 原生能力、RAG 来源采集与可选扩展的职责说明见 [Spri
 | `agent-platform-spring-ai` | `quick-start-boot-spring-ai` |
 | `agent-platform-web` | `quick-start-boot-web` |
 | `agent-platform-mcp-adapter` | `quick-start-boot-mcp-adapter` |
+| `agent-platform-mcp-client` | `quick-start-boot-mcp-client` |
 | `agent-platform-tool-local-sample` | `quick-start-boot-tool-local-sample` |
 | `agent-platform-tool-remote-sample` | `quick-start-boot-tool-remote-sample` |
 | `agent-platform-demo-app` | `quick-start-boot-demo-app` |
@@ -135,7 +137,7 @@ SSE 协议：
 
 样例没有接入认证或租户系统，也没有通用脱敏、确认单、证据持久化和结果过期策略。会话记忆仅在 demo 的 `/api/examples/text/configured` 入口显式安装原生记忆 Advisor，使用进程内存储；普通入口不自动启用。会话归属和可信历史由业务管理，详见 [demo 会话示例](agent-platform-demo-app/README.md#请求与错误边界)。工具参数与返回值会进入响应，接入真实系统前应在应用或业务适配器中定义允许公开的字段；通用基座无法替业务系统猜测敏感字段。异常记录只返回通用错误，不公开原始异常细节。
 
-**远程 HTTP 不等于 MCP**。可选 `mcp-example` profile 使用官方 MCP Client 和 Spring AI provider，显式白名单转换远端元数据；默认不连接 MCP 服务。受控并行子 Agent 和跨轮共享 scope 的 API、离线示例及边界见 [场景接入指南](docs/agent-scenarios.md)。MCP 服务端自身仍负责业务授权，外部服务仍需部署联调。
+**远程 HTTP 不等于 MCP**。[统一 MCP 接入指南](docs/mcp-integration.md) 提供业务方统一使用的依赖、配置、凭据 resolver、执行准备和工具治理范式。可选客户端模块复用官方 MCP Client 和 Spring AI provider，按每次执行/订阅隔离连接，元数据默认不发送；默认不连接 MCP 服务。`mcp-example` 演示同一范式，受控并行子 Agent 与跨轮共享 scope 见 [场景接入指南](docs/agent-scenarios.md)。MCP 服务端自身仍负责业务授权，外部服务仍需部署联调。
 
 普通业务服务通过独立 MCP 适配层接入的完整样例见 [RuoYi REST 接入](samples/ruoyi-mcp-adapter/README.md)，包含 Docker 运行依赖、原业务认证与平台 evidence 的真实联调。可选的 [通用 MCP 适配模块](agent-platform-mcp-adapter/README.md) 提供本机委托文件和生产 JWT/凭据 broker 两条链路；业务登录、接口与响应映射留在各系统适配代码中。
 
