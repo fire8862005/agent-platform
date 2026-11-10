@@ -25,13 +25,14 @@ with tempfile.TemporaryDirectory(prefix="agent-format-guards-") as directory:
     run(["git", "init"], repo)
     run(["git", "config", "core.hooksPath", ".githooks"], repo)
     probes = [
-        "agent-platform-core/src/main/java/com/example/agentplatform/core/FormatProbe.java",
-        "agent-platform-core/src/test/java/com/example/agentplatform/core/FormatProbeTest.java",
+        "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/FormatProbe.java",
+        "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/FormatProbeTest.java",
     ]
     for relative in probes:
         name = Path(relative).stem
+        (repo / relative).parent.mkdir(parents=True, exist_ok=True)
         (repo / relative).write_text(
-            f"package com.example.agentplatform.core;\npublic class {name} {{ public void run() {{ }} }}\n",
+            f"package quick.start.boot.agentplatform.core;\npublic class {name} {{ public void run() {{ }} }}\n",
             encoding="utf-8", newline="\n")
 
     # 同一个 verify 命令必须因格式而失败，且不能偷偷修正源码。

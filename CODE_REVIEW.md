@@ -99,7 +99,7 @@
 
 #### 1. 中：`agent.execution` 标签键不一致，接入 Prometheus 后部分结果会被静默丢弃
 
-位置：`agent-platform-spring-ai/src/main/java/com/example/agentplatform/springai/AgentExecution.java:64`
+位置：`agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentExecution.java:64`
 
 `error.type` 只在失败与超时时作为低基数标签添加，成功、拦截和取消没有该键。于是同名计时器存在两组标签键：`[error, mode, outcome]` 与 `[error, error.type, mode, outcome]`。
 
@@ -119,7 +119,7 @@ agent_execution_seconds_count{error="none",mode="sync",outcome="succeeded"} 1
 
 #### 2. 中：远程样例异常携带下游响应体，流式失败时被 Spring AI 以 ERROR 级别完整打印
 
-位置：`agent-platform-tool-remote-sample/src/main/java/com/example/agentplatform/sample/remote/RemoteCustomerClient.java:23-26`
+位置：`agent-platform-tool-remote-sample/src/main/java/quick/start/boot/agentplatform/sample/remote/RemoteCustomerClient.java:23-26`
 
 `RestClient.retrieve()` 默认状态处理器生成的异常消息中包含响应体，`MethodToolCallback` 把它包装成 `ToolExecutionException`。在流式路径上，Spring AI 的 `MessageAggregator` 会以 ERROR 级别记录该异常和完整堆栈。重跑 `AgentFlowTest` 时，日志中 3 次出现：
 
@@ -134,14 +134,14 @@ org.springframework.ai.tool.execution.ToolExecutionException: 500 Internal Serve
 
 #### 3. 低：直接工具接口在失败时不返回证据，其日志执行 ID 也无法被调用方关联
 
-位置：`agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/ToolDemoController.java:39-45`
+位置：`agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/ToolDemoController.java:39-45`
 
 - `callback.call(...)` 抛出异常后，FAILED 记录已写入 trace，但没有返回给调用方，请求以默认 500 结束（例如 `/api/tools/local-customer/unknown`）。README 第 69 行称其用于学习“带证据记录的工具执行”，实际只有成功路径能看到证据；测试也只覆盖成功。
 - 这里使用三参数构造器，`EvidenceToolCallback` 自行生成随机 executionId（`EvidenceToolCallback.java:29`）。`agent.tool.end` 日志带有一个没有对应 `agent.execution.start` 的 ID，而 `ToolEvidence` 不含执行 ID，调用方无从关联。README 第 123 行“工具记录与本次问答共用执行 ID”只适用于问答链路，建议注明直接接口的情况，或者在失败时返回 FAILED 证据。
 
 #### 4. 低：全局 `IllegalArgumentException` 处理器直接返回原始消息
 
-位置：`agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/ApiExceptionHandler.java:24-27`
+位置：`agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/ApiExceptionHandler.java:24-27`
 
 目前能到达这里的只有 `validateMessage` 的固定提示：工具抛出的 `IllegalArgumentException` 已被 `MethodToolCallback` 包装为 `ToolExecutionException`，本轮堆栈也印证了这一点。所以现在没有泄露。但该处理器对整个应用生效，以后新增的任何代码抛出 `IllegalArgumentException`，其消息都会原样以 400 返回，与 README 第 109 行“只返回通用错误”的约定存在潜在冲突。建议改用专门的输入校验异常类型。
 
@@ -200,7 +200,7 @@ README 第 90 行和 spring-ai README 第 13 行把 `agent.stream-max-duration` 
 其余观察，不作为问题：
 
 - `AgentMetricsTest` 中 `doesNotContain("meterRegistrationFailed")` 不会起作用，因为 scrape 输出本来就不含这个字符串。真正起作用的是“先 succeeded 后 failed，两种 outcome 都要出现”的断言，已验证有效。
-- `AgentMetricsTest` 放在 demo-app 模块的 `com.example.agentplatform.springai` 包下，以便访问包私有的 `AgentExecution`。这与当前“平台测试集中在 demo-app”的做法一致，暂不调整。
+- `AgentMetricsTest` 放在 demo-app 模块的 `quick.start.boot.agentplatform.springai` 包下，以便访问包私有的 `AgentExecution`。这与当前“平台测试集中在 demo-app”的做法一致，暂不调整。
 
 ### 对第二轮建议的自查
 

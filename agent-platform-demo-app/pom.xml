@@ -1,7 +1,7 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
-  <parent><groupId>org.dw</groupId><artifactId>agent-platform</artifactId><version>0.1.0-SNAPSHOT</version></parent>
-  <artifactId>agent-platform-demo-app</artifactId>
+  <parent><groupId>org.dw</groupId><artifactId>quick-start-boot-parent</artifactId><version>0.1.0-SNAPSHOT</version></parent>
+  <artifactId>quick-start-boot-demo-app</artifactId>
   <dependencies>
     <dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-mcp</artifactId></dependency>
     <dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-openai</artifactId><scope>test</scope></dependency>
@@ -9,9 +9,9 @@
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
     <dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-starter-model-ollama</artifactId></dependency>
     <dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-rag</artifactId></dependency>
-    <dependency><groupId>org.dw</groupId><artifactId>agent-platform-web</artifactId><version>0.1.0-SNAPSHOT</version></dependency>
-    <dependency><groupId>org.dw</groupId><artifactId>agent-platform-tool-local-sample</artifactId><version>0.1.0-SNAPSHOT</version></dependency>
-    <dependency><groupId>org.dw</groupId><artifactId>agent-platform-tool-remote-sample</artifactId><version>0.1.0-SNAPSHOT</version></dependency>
+    <dependency><groupId>org.dw</groupId><artifactId>quick-start-boot-web</artifactId><version>0.1.0-SNAPSHOT</version></dependency>
+    <dependency><groupId>org.dw</groupId><artifactId>quick-start-boot-tool-local-sample</artifactId><version>0.1.0-SNAPSHOT</version></dependency>
+    <dependency><groupId>org.dw</groupId><artifactId>quick-start-boot-tool-remote-sample</artifactId><version>0.1.0-SNAPSHOT</version></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
     <dependency><groupId>io.projectreactor</groupId><artifactId>reactor-test</artifactId><scope>test</scope></dependency>

@@ -5,7 +5,7 @@
 ## 包与职责
 
 ```text
-com.example.agentplatform.web
+quick.start.boot.agentplatform.web
 ├── AgentSseSupport                 交付适配、心跳和订阅生命周期
 ├── AgentSseEventMapper             业务协议扩展接口
 ├── config
@@ -29,7 +29,7 @@ Web 应用引入此模块；只需执行增强的应用引入 `agent-platform-sp
 ```xml
 <dependency>
   <groupId>org.dw</groupId>
-  <artifactId>agent-platform-web</artifactId>
+  <artifactId>quick-start-boot-web</artifactId>
   <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
@@ -39,8 +39,8 @@ Boot 通过 AutoConfiguration.imports 装配 `AgentSseSupport` 和 `AgentSseProp
 Controller 注入 AgentClient 和 AgentSseSupport 后只负责业务输入与路由：
 
 ```java
-import com.example.agentplatform.web.AgentSseSupport;
-import com.example.agentplatform.web.defaultprotocol.AgentSsePayload;
+import quick.start.boot.agentplatform.web.AgentSseSupport;
+import quick.start.boot.agentplatform.web.defaultprotocol.AgentSsePayload;
 
 @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
 public Flux<ServerSentEvent<AgentSsePayload>> stream(@RequestBody Question question) {
@@ -69,7 +69,7 @@ public Flux<ServerSentEvent<AgentSsePayload>> stream(@RequestBody Question quest
 
 自定义事件名称、payload 类型或错误文案时，实现 `AgentSseEventMapper<T>`。`map(event)` 负责正常事件的协议映射，`mapError(error, executionId)` 负责失败事件的格式和允许公开的内容。
 
-可运行实现见 [DemoSseEventMapper](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/DemoSseEventMapper.java)：它将 Start、Delta、Complete 映射为 `ready / content / finished`，错误映射为 `problem`，业务 DTO 使用 `requestId / value`。事件名和文案分别维护在 [DemoSseEventNames](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/DemoSseEventNames.java) 与 [DemoSseMessages](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/DemoSseMessages.java)，mapper 引用常量，不重复编写协议字符串。Controller 注入业务 mapper 后组合调用：
+可运行实现见 [DemoSseEventMapper](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/DemoSseEventMapper.java)：它将 Start、Delta、Complete 映射为 `ready / content / finished`，错误映射为 `problem`，业务 DTO 使用 `requestId / value`。事件名和文案分别维护在 [DemoSseEventNames](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/DemoSseEventNames.java) 与 [DemoSseMessages](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/DemoSseMessages.java)，mapper 引用常量，不重复编写协议字符串。Controller 注入业务 mapper 后组合调用：
 
 ```java
 return sse.adapt(agent.answerStream(AgentRequest.builder(message).toolContext(context).build()), businessMapper);
@@ -83,7 +83,7 @@ mapper 可注册为业务 Bean 注入 Controller，也可复用无状态实例�
 return sse.adapt(responses, businessProtocol::mapResponse, businessProtocol::mapError);
 ```
 
-`businessProtocol` 是业务自己的映射对象，两个方法分别接收上游元素和 Throwable，并返回相同 payload 类型的 `ServerSentEvent<T>`；也可传入 Lambda。此重载只处理交付，不生成文本 Start/Complete、不执行回答策略。可运行示例见 [GovernanceExamplesController](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/GovernanceExamplesController.java)，其事件名同样引用业务及默认协议常量。无需 SSE 适配时，业务直接返回原生 Flux；框架不自动拦截 Controller 返回值。
+`businessProtocol` 是业务自己的映射对象，两个方法分别接收上游元素和 Throwable，并返回相同 payload 类型的 `ServerSentEvent<T>`；也可传入 Lambda。此重载只处理交付，不生成文本 Start/Complete、不执行回答策略。可运行示例见 [GovernanceExamplesController](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/GovernanceExamplesController.java)，其事件名同样引用业务及默认协议常量。无需 SSE 适配时，业务直接返回原生 Flux；框架不自动拦截 Controller 返回值。
 
 ## 心跳与生命周期
 

@@ -1,7 +1,7 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
-  <parent><groupId>org.dw</groupId><artifactId>agent-platform</artifactId><version>0.1.0-SNAPSHOT</version></parent>
-  <artifactId>agent-platform-mcp-adapter</artifactId>
+  <parent><groupId>org.dw</groupId><artifactId>quick-start-boot-parent</artifactId><version>0.1.0-SNAPSHOT</version></parent>
+  <artifactId>quick-start-boot-mcp-adapter</artifactId>
   <description>可选的业务 HTTP/MCP 身份与凭据委托边界</description>
   <dependencies>
     <dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-starter-mcp-server-webmvc</artifactId></dependency>

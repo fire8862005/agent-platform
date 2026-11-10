@@ -124,7 +124,7 @@ toolGroup 仅用于场景选择，不是身份、租户或授权。平台 contex
 
 默认 Controller 只需 `return sse.adapt(agent.answerStream(...));`。文本核心返回 Start/Delta/Complete 三种事件，业务通过类型匹配消费；SSE 的默认事件名和 payload 由 Web 模块提供。自定义示例只实现 AgentSseEventMapper 并传给适配器，既可改变事件名和 DTO，也可定制错误公开字段，无需复制流处理代码。
 
-包按职责区分：`com.example.agentplatform.web` 保留通用适配器和映射接口，默认 payload、mapper、事件名及文案位于 `com.example.agentplatform.web.defaultprotocol`。`AgentChatController` 使用默认 payload；`DemoSseEventMapper`、`DemoSseEventNames` 和 `DemoSseMessages` 继续由 demo 业务包维护，自定义接口通过通用 mapper 接口接入。
+包按职责区分：`quick.start.boot.agentplatform.web` 保留通用适配器和映射接口，默认 payload、mapper、事件名及文案位于 `quick.start.boot.agentplatform.web.defaultprotocol`。`AgentChatController` 使用默认 payload；`DemoSseEventMapper`、`DemoSseEventNames` 和 `DemoSseMessages` 继续由 demo 业务包维护，自定义接口通过通用 mapper 接口接入。
 
 `agent.sse.heartbeat-interval` 默认 `2s`，设为 `0s` 禁用。每次订阅只订阅一次上游，完成、失败和客户端取消均停止心跳，慢消费者可丢弃多余心跳。心跳不会刷新执行器的空闲超时，也不会改变其 failed/timed_out/cancelled 终态。配置和原理见 [SSE 模块文档](../agent-platform-web/README.md)。
 

@@ -9,7 +9,7 @@
 | 业务工具/API client | 固定业务操作、参数与输出白名单、组合调用、业务成功语义 |
 | 业务系统 | 最终接口权限、数据范围、租户、幂等与审计 |
 
-依赖 `org.dw:agent-platform-mcp-adapter`，在适配应用配置类显式添加 `@ImportAutoConfiguration(McpAdapterConfiguration.class)`。仅引入依赖不会接管其他应用的安全链。使用无状态 WebMVC MCP 服务：
+依赖 `org.dw:quick-start-boot-mcp-adapter`，在适配应用配置类显式添加 `@ImportAutoConfiguration(McpAdapterConfiguration.class)`。仅引入依赖不会接管其他应用的安全链。使用无状态 WebMVC MCP 服务：
 
 ```yaml
 spring:

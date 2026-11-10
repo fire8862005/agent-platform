@@ -110,7 +110,7 @@ var request = AgentRequest.builder("查找参考资料")
 var response = runtime.chatResponse(request);
 ```
 
-`reference` 定义的 resolver 根据 `lookupAllowed` 返回候选工具；准备器不直接挂载工具。完整可运行版本见 [PreparedAgentExample](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/PreparedAgentExample.java)，使用本地资料和确定性模型，无需外部服务。
+`reference` 定义的 resolver 根据 `lookupAllowed` 返回候选工具；准备器不直接挂载工具。完整可运行版本见 [PreparedAgentExample](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/PreparedAgentExample.java)，使用本地资料和确定性模型，无需外部服务。
 
 固定流程为 `onStart → prepare → onPrepared → configure → 应用准备结果 → resolver → 模型/工具 → 终态 → close`。准备结果中的 system/user 替换本轮消息槽，保留历史；options 是副本替换，未设置则保留。context 按静态、factory、准备结果依次覆盖；平台上下文最后写入，保留键禁止使用。记忆优先级为准备 ID、请求 ID、configure。Advisor 按同实例去重并遵循 Spring AI order。
 
@@ -142,13 +142,13 @@ var child = context.callAgent(AgentRequest.builder("处理子任务")
 
 生命周期是第二个参数，文本接收最终 Answer，原生入口接收 ChatClientResponse。工厂只创建对象，资源在 onStart 申请，close 释放；结果提交失败会阻止成功完成。未订阅不启动，重复订阅创建独立实例。
 
-完整实现见 [DemoAnswerLifecycle](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/DemoAnswerLifecycle.java)：分别展示启动、结果、成功、失败、取消和清理回调；同步及流式 HTTP 入口使用同一工厂。示例只记录状态日志；实际业务可在这些阶段管理任务记录和资源。流式文本的 onResult 接收最终 Answer，原生流的 onResult 接收每个 ChatClientResponse。
+完整实现见 [DemoAnswerLifecycle](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/DemoAnswerLifecycle.java)：分别展示启动、结果、成功、失败、取消和清理回调；同步及流式 HTTP 入口使用同一工厂。示例只记录状态日志；实际业务可在这些阶段管理任务记录和资源。流式文本的 onResult 接收最终 Answer，原生流的 onResult 接收每个 ChatClientResponse。
 
 子调用只允许已选委派工具声明的目标，共享父 deadline、预算和取消。子执行继承父身份与会话关联，不继承父记忆参数、工具或额外工具上下文；子请求可显式设置自己的 memoryConversationId 记忆参数及 toolContext。默认上限为 256 次工具调用、32 次子调用、4 层深度。
 
 批量子任务使用 `context.callAgents(requests, maxConcurrency, AgentChildFailureMode.COLLECT)`，按输入顺序返回成功或失败；FAIL_FAST 会在单项失败时取消其余等待。跨轮任务用 `AgentExecutionScope` 共享期限、轮次及调用预算，`scope.run` 自动绑定每轮请求。完整 API 和离线运行示例见 [MCP、并行委派与跨轮任务](agent-scenarios.md)。
 
-完整委派实现见 [CustomerAgentDelegationTool](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/CustomerAgentDelegationTool.java) 和 [DemoRuntimeConfiguration](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/config/DemoRuntimeConfiguration.java)：固定目标为 customer，解析 customerId，取得本次上下文，再调用子 Agent。子模型摘要返回父模型继续回答；子证据不自动成为父执行的事实证据，coordinator 的回答仍为 NO_SOURCE。
+完整委派实现见 [CustomerAgentDelegationTool](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/CustomerAgentDelegationTool.java) 和 [DemoRuntimeConfiguration](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/config/DemoRuntimeConfiguration.java)：固定目标为 customer，解析 customerId，取得本次上下文，再调用子 Agent。子模型摘要返回父模型继续回答；子证据不自动成为父执行的事实证据，coordinator 的回答仍为 NO_SOURCE。
 
 ## 5. 运行示例与推荐顺序
 
@@ -180,7 +180,7 @@ mvn -o -B -ntp -pl agent-platform-demo-app -am test '-Dtest=PreparationExampleTe
 
 输出：`system=Use permitted references; tools=[lookup]`。
 
-未知 ID 返回 HTTP 404。`configured` 示例要求显式提供两个 ID，不推导记忆 ID；它只使用进程内记忆。委派是否发生由模型决定；AgentFlowTest 使用协议替身确定性验证完整调用链。定义查询超时的同步/流式验证见 [AgentTimeoutPolicyTest](../agent-platform-demo-app/src/test/java/com/example/agentplatform/demo/AgentTimeoutPolicyTest.java)，不需要模型在线。
+未知 ID 返回 HTTP 404。`configured` 示例要求显式提供两个 ID，不推导记忆 ID；它只使用进程内记忆。委派是否发生由模型决定；AgentFlowTest 使用协议替身确定性验证完整调用链。定义查询超时的同步/流式验证见 [AgentTimeoutPolicyTest](../agent-platform-demo-app/src/test/java/quick/start/boot/agentplatform/demo/AgentTimeoutPolicyTest.java)，不需要模型在线。
 
 同步 Agent 与 executor.call 都在 boundedElastic 执行操作并等待结果，和流式执行统一受 execution-timeout（默认 3m）限制。stream-idle-timeout 只限制执行流相邻信号的等待；registry-lookup-timeout 单独限制 Runtime 定义查询。三项均须为正数，执行期限包含准备与 onPrepared，不包含此前的注册表查询、onStart 和终态清理等待。业务 ThreadLocal 不保证传播，请显式传递关联信息；实际连接和存储调用仍须适配剩余期限及取消。
 

@@ -50,7 +50,7 @@ Compose 创建本例专用 MySQL `13306` 和 Redis `16379`，仅绑定本机，�
 $password = Read-Host 'RuoYi password' -AsSecureString
 ./samples/ruoyi-mcp-adapter/connect-ruoyi.ps1 -Password $password
 mvn -pl samples/ruoyi-mcp-adapter -am package '-DskipTests'
-java -jar samples/ruoyi-mcp-adapter/target/ruoyi-mcp-adapter-sample-0.1.0-SNAPSHOT.jar
+java -jar samples/ruoyi-mcp-adapter/target/quick-start-boot-ruoyi-mcp-adapter-sample-0.1.0-SNAPSHOT.jar
 ```
 
 登录脚本通过 RuoYi `/auth/login` 和 `/system/user/getInfo` 建立业务身份，生成独立的随机 MCP Bearer token；**RuoYi token 不用作 MCP token**。服务端委托文件只保存 MCP token 的 SHA-256、已登录主体、对应 RuoYi 凭据及有效期，默认位于 ignored `target/ruoyi-live/delegations.json`，ACL 仅允许当前 Windows 用户访问。脚本使用互斥锁和文件替换更新记录。MCP token 只放入当前终端 `RUOYI_MCP_TOKEN / SAMPLE_MCP_TOKEN`，不会打印；RuoYi 凭据存储于这个受保护的本机文件，不进入模型。
@@ -72,7 +72,7 @@ $env:MCP_AUDIENCE = 'ruoyi-mcp'
 $env:MCP_CREDENTIAL_BROKER_URI = 'https://credentials.example/delegations/resolve'
 $env:RUOYI_BASE_URL = 'https://business.example'
 # MCP_CREDENTIAL_BROKER_TOKEN 由 Secret 注入。
-java -jar samples/ruoyi-mcp-adapter/target/ruoyi-mcp-adapter-sample-0.1.0-SNAPSHOT.jar --spring.profiles.active=production
+java -jar samples/ruoyi-mcp-adapter/target/quick-start-boot-ruoyi-mcp-adapter-sample-0.1.0-SNAPSHOT.jar --spring.profiles.active=production
 ```
 
 链路为 `用户身份 → Agent 持有面向 ruoyi-mcp 的 JWT → MCP 入口 → 凭据 broker → RuoYi 用户 token → 业务 API`。JWT 需含 `scope: mcp.invoke`。broker 的请求资源固定为 `ruoyi-api`，返回该用户对应的 `headers.Authorization / headers.clientid`、有效期及身份绑定字段；完整契约和替换企业 SDK 的扩展点见 [通用模块生产说明](../../agent-platform-mcp-adapter/README.md#生产接入)。RuoYi 最终校验接口与数据权限。

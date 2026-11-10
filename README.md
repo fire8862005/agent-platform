@@ -1,6 +1,6 @@
 # Agent 开发脚手架
 
-与 `lingclaw` 同级的多模块 Agent 开发脚手架，使用 Spring Boot 3.5.16、Spring AI 1.1.8、Java 21+。目标是为新项目提供符合 Spring 范式的默认装配、工具接入、问答交付和可观测性；按需配置或覆盖 Bean，不建设独立运营平台。仓库和模块仍沿用 `agent-platform` 命名。
+与 `lingclaw` 同级的多模块 Agent 开发脚手架，使用 Spring Boot 3.5.16、Spring AI 1.1.8、Java 21+。目标是为新项目提供符合 Spring 范式的默认装配、工具接入、问答交付和可观测性；按需配置或覆盖 Bean，不建设独立运营平台。Maven 坐标统一为 `org.dw:quick-start-boot-*`，Java 包名前缀为 `quick.start.boot.agentplatform`；仓库及模块目录仍使用现有路径。
 
 首次接入先看 [API 快速上手](docs/api-quickstart.md)：选择文本或托管入口，用 builder 显式绑定工具与策略，区分执行元数据、工具上下文和会话记忆，并依次运行路由、原生响应流、生命周期及子 Agent 委派示例。
 
@@ -17,6 +17,22 @@ Spring AI 原生能力、RAG 来源采集与可选扩展的职责说明见 [Spri
 - `agent-platform-tool-local-sample`：本地 Java Bean 工具。
 - `agent-platform-tool-remote-sample`：既有系统 HTTP 工具。
 - `agent-platform-demo-app`：组合模块的 Spring Boot 入口，提供直接工具调用和 Agent 问答接口。
+
+发布坐标（版本均为 `0.1.0-SNAPSHOT`，`groupId` 均为 `org.dw`）：
+
+| 工程目录 | artifactId |
+| --- | --- |
+| 根目录 | `quick-start-boot-parent` |
+| `agent-platform-core` | `quick-start-boot-core` |
+| `agent-platform-spring-ai` | `quick-start-boot-spring-ai` |
+| `agent-platform-web` | `quick-start-boot-web` |
+| `agent-platform-mcp-adapter` | `quick-start-boot-mcp-adapter` |
+| `agent-platform-tool-local-sample` | `quick-start-boot-tool-local-sample` |
+| `agent-platform-tool-remote-sample` | `quick-start-boot-tool-remote-sample` |
+| `agent-platform-demo-app` | `quick-start-boot-demo-app` |
+| `samples/ruoyi-mcp-adapter` | `quick-start-boot-ruoyi-mcp-adapter-sample` |
+
+升级时同步替换依赖坐标和 Java import：`com.example.agentplatform.*` → `quick.start.boot.agentplatform.*`。这是包名与发布坐标的迁移，旧版二进制调用方需重新编译；运行配置前缀和业务接口地址保持兼容。`mvn -pl` 仍可使用上表工程目录，按 artifactId 选择时使用 `-pl :quick-start-boot-core` 等新名称。
 
 统一链路：
 
