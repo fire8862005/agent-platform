@@ -1,5 +1,8 @@
 package com.example.agentplatform.sample.ruoyi;
 
+import com.example.agentplatform.mcp.McpAdapterConfiguration;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
@@ -14,6 +17,7 @@ import org.springframework.web.client.RestClient;
 
 /** 组装 RuoYi HTTP 客户端和 MCP 工具；连接配置只在适配服务边界解析一次。 */
 @Configuration(proxyBeanMethods = false)
+@ImportAutoConfiguration(McpAdapterConfiguration.class)
 public class RuoyiMcpAdapterConfiguration {
 
     @Bean

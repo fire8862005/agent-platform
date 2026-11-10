@@ -1,6 +1,7 @@
 package com.example.agentplatform.sample.ruoyi;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.example.agentplatform.mcp.LocalDelegationStore;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -22,8 +23,8 @@ final class RuoyiLiveUsers implements AutoCloseable {
         this.baseUrl = baseUrl;
         admin = RestClient.builder()
             .baseUrl(baseUrl)
-            .defaultHeader("Authorization", adminEntry.path("authorization").asText())
-            .defaultHeader("clientid", adminEntry.path("clientId").asText())
+            .defaultHeader("Authorization", adminEntry.path("headers").path("Authorization").asText())
+            .defaultHeader("clientid", adminEntry.path("headers").path("clientid").asText())
             .build();
     }
 
@@ -31,7 +32,7 @@ final class RuoyiLiveUsers implements AutoCloseable {
         return data(admin.get().uri("/system/dept/list").retrieve().body(JsonNode.class));
     }
 
-    Map<String, String> create(String department, boolean allowed, String clientId, String mcpToken) {
+    Map<String, Object> create(String department, boolean allowed, String clientId, String mcpToken) {
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 10);
         String name = "mcp_" + suffix;
         String password = "Aa1!" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
@@ -76,9 +77,10 @@ final class RuoyiLiveUsers implements AutoCloseable {
                     "tenantId", "000000"))
             .retrieve()
             .body(JsonNode.class));
-        return Map.of("subject", userId, "tokenHash", RuoyiDelegationStore.tokenHash(mcpToken), "authorization",
-                "Bearer " + login.path("access_token").asText(), "clientId", clientId, "expiresAt",
-                java.time.Instant.now().plusSeconds(300).toString());
+        return Map.of("subject", userId, "tokenHash", LocalDelegationStore.tokenHash(mcpToken), "resource", "ruoyi-api",
+                "headers",
+                Map.of("Authorization", "Bearer " + login.path("access_token").asText(), "clientid", clientId),
+                "expiresAt", java.time.Instant.now().plusSeconds(300).toString());
     }
 
     private JsonNode data(JsonNode response) {

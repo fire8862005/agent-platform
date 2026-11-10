@@ -1,4 +1,4 @@
-package com.example.agentplatform.sample.ruoyi;
+package com.example.agentplatform.mcp;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -7,35 +7,41 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.DefaultOAuth2AuthenticatedPrincipal;
 import org.springframework.security.oauth2.core.OAuth2AuthenticatedPrincipal;
 import org.springframework.security.oauth2.server.resource.introspection.BadOpaqueTokenException;
 import org.springframework.security.oauth2.server.resource.introspection.OpaqueTokenIntrospector;
+import org.springframework.util.Assert;
 
-/** 本机 sample 的受信任委托存储；生产部署替换为 IdP 校验和服务端凭据库。 */
-public final class RuoyiDelegationStore implements OpaqueTokenIntrospector {
+/** 仅供本机联调的可信文件委托；每次读取以便撤销，生产模式不装配。 */
+public final class LocalDelegationStore implements OpaqueTokenIntrospector {
 
     private final Path file;
 
     private final ObjectMapper json;
 
-    public RuoyiDelegationStore(Path file, ObjectMapper json) {
-        if (!Files.isRegularFile(file)) {
-            throw new IllegalArgumentException("Delegation file is required");
-        }
+    private final String resource;
+
+    private final Set<String> allowedHeaders;
+
+    public LocalDelegationStore(Path file, ObjectMapper json, String resource, Set<String> allowedHeaders) {
+        Assert.isTrue(Files.isRegularFile(file), "Delegation file is required");
         this.file = file;
         this.json = json;
+        this.resource = resource;
+        this.allowedHeaders = Set.copyOf(allowedHeaders);
     }
 
     @Override
     public OAuth2AuthenticatedPrincipal introspect(String token) {
         try {
             JsonNode entries = json.readTree(file.toFile());
+            Assert.isTrue(entries.isArray(), "Delegations must be an array");
             String hash = tokenHash(token);
             for (JsonNode entry : entries) {
                 if (hash.equals(entry.path("tokenHash").asText())) {
@@ -44,26 +50,21 @@ public final class RuoyiDelegationStore implements OpaqueTokenIntrospector {
             }
         }
         catch (Exception error) {
-            // 文件读取、解析和到期均拒绝；不把凭据内容放入异常或原始 cause。
             throw new BadOpaqueTokenException("Invalid or expired delegation");
         }
         throw new BadOpaqueTokenException("Invalid or expired delegation");
     }
 
     private OAuth2AuthenticatedPrincipal principal(JsonNode entry) {
-        if (!Instant.parse(entry.path("expiresAt").asText()).isAfter(Instant.now())) {
-            throw new BadOpaqueTokenException("Delegation expired");
-        }
+        Assert.isTrue(resource.equals(entry.path("resource").asText()), "Delegation resource mismatch");
         String subject = entry.path("subject").asText();
-        if (subject.isBlank()) {
-            throw new BadOpaqueTokenException("Delegation subject is required");
-        }
-        var credentials = new RuoyiCredentials(entry.path("authorization").asText(), entry.path("clientId").asText());
-        return new DefaultOAuth2AuthenticatedPrincipal(subject, Map.of(RuoyiCredentials.CONTEXT_KEY, credentials),
-                List.of(new SimpleGrantedAuthority("SCOPE_ruoyi.read")));
+        Assert.hasText(subject, "Delegation subject is required");
+        var credentials = CredentialResponse.credentials(entry, allowedHeaders);
+        return new DefaultOAuth2AuthenticatedPrincipal(subject, Map.of(BusinessCredentials.CONTEXT_KEY, credentials),
+                List.of(new SimpleGrantedAuthority("SCOPE_mcp.invoke")));
     }
 
-    static String tokenHash(String token) {
+    public static String tokenHash(String token) {
         try {
             return HexFormat.of()
                 .formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));

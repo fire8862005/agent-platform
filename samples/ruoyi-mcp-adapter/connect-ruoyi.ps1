@@ -45,8 +45,8 @@ if ($expirySeconds -le 0) { throw 'Business token has no usable expiry.' }
 $entry = @{
     tokenHash = $tokenHash
     subject = [string]$info.data.user.userId
-    authorization = $authorization
-    clientId = [string]$login.data.client_id
+    resource = 'ruoyi-api'
+    headers = @{Authorization = $authorization; clientid = [string]$login.data.client_id}
     expiresAt = [DateTimeOffset]::UtcNow.AddSeconds($expirySeconds).ToString('o')
 }
 $temporaryPath = Join-Path $parent ([IO.Path]::GetRandomFileName())
@@ -84,7 +84,7 @@ finally {
     $writer.Dispose()
 }
 $env:RUOYI_BASE_URL = $BaseUrl
-$env:RUOYI_DELEGATIONS_FILE = $registryPath
+$env:MCP_DELEGATIONS_FILE = $registryPath
 $env:RUOYI_MCP_TOKEN = $mcpToken
 $env:SAMPLE_MCP_TOKEN = $mcpToken
 $login = $null

@@ -55,11 +55,29 @@ java -jar samples/ruoyi-mcp-adapter/target/ruoyi-mcp-adapter-sample-0.1.0-SNAPSH
 
 登录脚本通过 RuoYi `/auth/login` 和 `/system/user/getInfo` 建立业务身份，生成独立的随机 MCP Bearer token；**RuoYi token 不用作 MCP token**。服务端委托文件只保存 MCP token 的 SHA-256、已登录主体、对应 RuoYi 凭据及有效期，默认位于 ignored `target/ruoyi-live/delegations.json`，ACL 仅允许当前 Windows 用户访问。脚本使用互斥锁和文件替换更新记录。MCP token 只放入当前终端 `RUOYI_MCP_TOKEN / SAMPLE_MCP_TOKEN`，不会打印；RuoYi 凭据存储于这个受保护的本机文件，不进入模型。
 
-适配进程读取 `RUOYI_DELEGATIONS_FILE`，不再读取进程级 `RUOYI_AUTHORIZATION / RUOYI_CLIENT_ID`。MCP 使用官方 Streamable HTTP 的无状态模式，每个 HTTP 请求都经 Spring Security Resource Server 校验，再通过 MCP transport context 绑定不可变的 RuoYi 凭据。缺失、未知、过期或撤销的委托返回 401；伪造 `_meta.userId/authorization` 不影响身份。所有出站请求单独设置认证头，共享 `RestClient` 不保存用户凭据。
+适配进程默认使用 `local` profile，读取脚本设置的 `MCP_DELEGATIONS_FILE`。身份与凭据委托由可复用的 [通用 MCP 适配模块](../../agent-platform-mcp-adapter/README.md) 提供，RuoYi 只保留登录脚本、部门接口映射和响应解析。每个 MCP HTTP 请求经 Spring Security Resource Server 校验，通过官方 transport context 绑定可信主体。缺失、未知、过期或撤销的委托返回 401；伪造 `_meta.userId/authorization` 不影响身份。出站请求逐次设置认证头，共享 `RestClient` 不保存用户凭据。
 
 委托最多有效 15 分钟，不超过登录返回的 token 有效期。到期后重新运行登录脚本；同一主体旧 MCP token 随即撤销，Agent Client 使用新 token 重建，适配服务无需重启。删除委托记录会在下一次请求生效；已在执行的请求不会被追溯撤回。RuoYi token 提前失效或权限变更时，仍以 RuoYi 当前授权结果为准，不回退管理员身份、不自动用密码重登或重试越权请求。
 
-本机文件是**受信任操作员维护的联调凭据库**，不是完整的 OAuth 授权服务器。它支持验证多个业务用户及并发隔离；不能把文件开放给终端用户编辑，也不应作为公网身份系统部署。生产需接现有 IdP 的 JWT/opaque token 校验，核对 issuer、audience、有效期和适配服务 scope，并用服务端凭据库或受支持的 token exchange 获取对应用户的业务凭据；保留相同的逐请求 transport context 接口。公网 MCP 所需 OAuth 发现、授权流程和 HTTPS 由应用与部署集成，不在此本机 sample 中伪装实现。
+本机文件是受信任操作员维护的联调凭据库，不能开放给终端用户编辑。旧的 `authorization/clientId` 平铺格式已替换为通用 `resource/headers` 格式；升级后重新运行登录脚本。
+
+## 生产接入链路
+
+同一个 JAR 显式启用 `production` profile：
+
+```powershell
+# 由企业部署配置与 Secret 注入，不提交真实凭据。
+$env:MCP_ISSUER = 'https://identity.example'
+$env:MCP_AUDIENCE = 'ruoyi-mcp'
+$env:MCP_CREDENTIAL_BROKER_URI = 'https://credentials.example/delegations/resolve'
+$env:RUOYI_BASE_URL = 'https://business.example'
+# MCP_CREDENTIAL_BROKER_TOKEN 由 Secret 注入。
+java -jar samples/ruoyi-mcp-adapter/target/ruoyi-mcp-adapter-sample-0.1.0-SNAPSHOT.jar --spring.profiles.active=production
+```
+
+链路为 `用户身份 → Agent 持有面向 ruoyi-mcp 的 JWT → MCP 入口 → 凭据 broker → RuoYi 用户 token → 业务 API`。JWT 需含 `scope: mcp.invoke`。broker 的请求资源固定为 `ruoyi-api`，返回该用户对应的 `headers.Authorization / headers.clientid`、有效期及身份绑定字段；完整契约和替换企业 SDK 的扩展点见 [通用模块生产说明](../../agent-platform-mcp-adapter/README.md#生产接入)。RuoYi 最终校验接口与数据权限。
+
+生产模式不读取本机文件，不使用本机随机 MCP token，也不回退管理员。默认仅监听 `127.0.0.1`，由可信 HTTPS 入口转发；容器场景显式设置 `MCP_BIND_ADDRESS`。企业 IdP、用户授权关系、凭据 broker 和 TLS 需部署提供，生产协议测试并不代表已接通企业环境。
 
 ## 接入平台 Agent 服务
 
@@ -96,7 +114,7 @@ mvn -pl samples/ruoyi-mcp-adapter -am test '-Dtest=RuoyiMcpAdapterTest,RuoyiAdap
 mvn -pl samples/ruoyi-mcp-adapter -am test '-Dtest=RuoyiLiveIntegrationTest' '-Dsurefire.failIfNoSpecifiedTests=false'
 ```
 
-真实测试读取 `RUOYI_BASE_URL / RUOYI_DELEGATIONS_FILE / RUOYI_MCP_TOKEN`，验证真实部门查询以及错误 `clientid` 不能绕过业务认证。仅模型 HTTP 响应使用替身，不评估真实模型的理解和工具选择能力。未设置 `RUOYI_BASE_URL` 时真实测试跳过；设置后连接、认证或查询失败均报告测试失败。
+真实测试读取 `RUOYI_BASE_URL / MCP_DELEGATIONS_FILE / RUOYI_MCP_TOKEN`，验证真实部门查询以及错误 `clientid` 不能绕过业务认证。仅模型 HTTP 响应使用替身，不评估真实模型的理解和工具选择能力。未设置 `RUOYI_BASE_URL` 时真实测试跳过；设置后连接、认证或查询失败均报告测试失败。
 
 对上文独立本机实例，可额外设置 `$env:RUOYI_LIVE_PERMISSION_FIXTURES='true'` 再运行真实测试。该测试通过管理员业务 API 临时创建两组角色和用户，验证本部门范围、跨部门详情拒绝、缺少接口权限拒绝，并在结束时删除本次账号及角色。不要对未知业务实例启用这个夹具开关。
 

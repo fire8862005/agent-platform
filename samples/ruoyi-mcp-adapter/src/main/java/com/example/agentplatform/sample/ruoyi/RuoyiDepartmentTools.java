@@ -1,6 +1,7 @@
 package com.example.agentplatform.sample.ruoyi;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.example.agentplatform.mcp.BusinessCredentials;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.ai.tool.annotation.Tool;
@@ -19,7 +20,7 @@ public final class RuoyiDepartmentTools {
     @Tool(name = "ruoyi_list_departments", description = "查询当前业务凭据有权访问的 RuoYi 部门，最多返回 50 条；只读")
     public DepartmentList listDepartments(@ToolParam(description = "部门名称筛选，可省略", required = false) String deptName,
             ToolContext context) {
-        JsonNode data = client.get(RuoyiCredentials.from(context), uri -> {
+        JsonNode data = client.get(BusinessCredentials.from(context), uri -> {
             var path = uri.path("/system/dept/list");
             if (deptName != null && !deptName.isBlank()) {
                 path.queryParam("deptName", "{name}");
@@ -42,7 +43,7 @@ public final class RuoyiDepartmentTools {
         if (deptId <= 0) {
             throw new IllegalArgumentException("deptId must be positive");
         }
-        return department(client.get(RuoyiCredentials.from(context), "/system/dept/{deptId}", deptId));
+        return department(client.get(BusinessCredentials.from(context), "/system/dept/{deptId}", deptId));
     }
 
     private Department department(JsonNode data) {

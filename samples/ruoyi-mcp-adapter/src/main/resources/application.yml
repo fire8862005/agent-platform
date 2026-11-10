@@ -2,6 +2,8 @@ server:
   address: 127.0.0.1
   port: 18081
 spring:
+  profiles:
+    default: local
   application:
     name: ruoyi-mcp-adapter-sample
   ai:
@@ -16,4 +18,9 @@ spring:
 sample:
   ruoyi:
     base-url: ${RUOYI_BASE_URL:http://127.0.0.1:8080}
-    delegations-file: ${RUOYI_DELEGATIONS_FILE:}
+agent:
+  platform:
+    mcp:
+      adapter:
+        resource: ruoyi-api
+        allowed-headers: [Authorization, clientid]

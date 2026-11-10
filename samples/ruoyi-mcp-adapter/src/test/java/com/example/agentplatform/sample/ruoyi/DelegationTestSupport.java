@@ -1,6 +1,7 @@
 package com.example.agentplatform.sample.ruoyi;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.example.agentplatform.mcp.LocalDelegationStore;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -11,9 +12,11 @@ final class DelegationTestSupport {
 
     static final String TOKEN = "sample-mcp-alice-token";
 
-    static Map<String, String> entry(String mcpToken, String subject, String businessToken, Instant expiry) {
-        return Map.of("tokenHash", RuoyiDelegationStore.tokenHash(mcpToken), "subject", subject, "authorization",
-                "Bearer " + businessToken, "clientId", "trusted-client", "expiresAt", expiry.toString());
+    static Map<String, Object> entry(String mcpToken, String subject, String businessToken, Instant expiry) {
+        return Map.of("tokenHash", LocalDelegationStore.tokenHash(mcpToken), "subject", subject, "resource",
+                "ruoyi-api", "headers",
+                Map.of("Authorization", "Bearer " + businessToken, "clientid", "trusted-client"), "expiresAt",
+                expiry.toString());
     }
 
     static Path create() {

@@ -1,6 +1,7 @@
 package com.example.agentplatform.sample.ruoyi;
 
 import com.example.agentplatform.core.EvidenceRecord;
+import com.example.agentplatform.mcp.LocalDelegationStore;
 import com.example.agentplatform.springai.AgentExecutionException;
 import com.example.agentplatform.springai.AgentRequest;
 import org.junit.jupiter.api.Test;
@@ -39,11 +40,11 @@ class RuoyiLiveIntegrationTest {
     @EnabledIfEnvironmentVariable(named = "RUOYI_LIVE_PERMISSION_FIXTURES", matches = "true")
     void ordinaryUsersKeepTheirRealDepartmentAndPermissionBoundaries() throws Exception {
         var json = new com.fasterxml.jackson.databind.ObjectMapper();
-        var entries = json.readTree(java.nio.file.Path.of(System.getenv("RUOYI_DELEGATIONS_FILE")).toFile());
+        var entries = json.readTree(java.nio.file.Path.of(System.getenv("MCP_DELEGATIONS_FILE")).toFile());
         var adminEntry = java.util.stream.StreamSupport.stream(entries.spliterator(), false)
             .filter(entry -> entry.path("tokenHash")
                 .asText()
-                .equals(RuoyiDelegationStore.tokenHash(System.getenv("RUOYI_MCP_TOKEN"))))
+                .equals(LocalDelegationStore.tokenHash(System.getenv("RUOYI_MCP_TOKEN"))))
             .findFirst()
             .orElseThrow();
         var file = java.nio.file.Files.createTempFile("ruoyi-live-permissions-", ".json");
@@ -53,11 +54,11 @@ class RuoyiLiveIntegrationTest {
             String outsideId = departments.get(0).path("deptId").asText();
             String scopedToken = java.util.UUID.randomUUID().toString();
             String deniedToken = java.util.UUID.randomUUID().toString();
-            json.writeValue(file.toFile(),
-                    java.util.List.of(users.create(allowedId, true, adminEntry.path("clientId").asText(), scopedToken),
-                            users.create(allowedId, false, adminEntry.path("clientId").asText(), deniedToken)));
+            json.writeValue(file.toFile(), java.util.List.of(
+                    users.create(allowedId, true, adminEntry.path("headers").path("clientid").asText(), scopedToken),
+                    users.create(allowedId, false, adminEntry.path("headers").path("clientid").asText(), deniedToken)));
             try (var application = new SpringApplicationBuilder(RuoyiMcpAdapterApplication.class).run("--server.port=0",
-                    "--sample.ruoyi.delegations-file=" + file)) {
+                    "--agent.platform.mcp.adapter.delegations-file=" + file)) {
                 int isolatedPort = ((WebServerApplicationContext) application).getWebServer().getPort();
                 try (var client = McpAgentProbe.connect(isolatedPort, scopedToken);
                         var denied = McpAgentProbe.connect(isolatedPort, deniedToken);
@@ -83,15 +84,16 @@ class RuoyiLiveIntegrationTest {
     @Test
     void realBusinessAuthenticationCannotBeBypassedThroughMcp() throws Exception {
         var json = new com.fasterxml.jackson.databind.ObjectMapper();
-        var entries = json.readTree(java.nio.file.Path.of(System.getenv("RUOYI_DELEGATIONS_FILE")).toFile());
+        var entries = json.readTree(java.nio.file.Path.of(System.getenv("MCP_DELEGATIONS_FILE")).toFile());
         for (var entry : entries) {
-            ((com.fasterxml.jackson.databind.node.ObjectNode) entry).put("clientId", "invalid-sample-client");
+            ((com.fasterxml.jackson.databind.node.ObjectNode) entry.path("headers")).put("clientid",
+                    "invalid-sample-client");
         }
         var deniedFile = java.nio.file.Files.createTempFile("ruoyi-live-denied-", ".json");
         deniedFile.toFile().deleteOnExit();
         json.writeValue(deniedFile.toFile(), entries);
         try (var application = new SpringApplicationBuilder(RuoyiMcpAdapterApplication.class).run("--server.port=0",
-                "--sample.ruoyi.delegations-file=" + deniedFile)) {
+                "--agent.platform.mcp.adapter.delegations-file=" + deniedFile)) {
             int deniedPort = ((WebServerApplicationContext) application).getWebServer().getPort();
             try (var client = McpAgentProbe.connect(deniedPort, System.getenv("RUOYI_MCP_TOKEN"));
                     var model = new McpAgentProbe("ruoyi_list_departments", "{}")) {

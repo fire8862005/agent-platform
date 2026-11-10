@@ -13,6 +13,7 @@ Spring AI 原生能力、RAG 来源采集与可选扩展的职责说明见 [Spri
 - `agent-platform-core`：纯 Java 的执行上下文、事件、证据与请求内轨迹，不依赖 Spring AI 或业务权限模型。
 - `agent-platform-spring-ai`：原生请求执行增强、工具选择和证据装饰，以及可选的文本问答组合。
 - `agent-platform-web`：可选的 SSE 默认交付、业务协议映射、心跳与订阅生命周期适配。
+- `agent-platform-mcp-adapter`：可选的独立业务 MCP 服务身份与凭据委托边界，提供本机联调和生产 JWT/凭据服务接入。
 - `agent-platform-tool-local-sample`：本地 Java Bean 工具。
 - `agent-platform-tool-remote-sample`：既有系统 HTTP 工具。
 - `agent-platform-demo-app`：组合模块的 Spring Boot 入口，提供直接工具调用和 Agent 问答接口。
@@ -120,7 +121,7 @@ SSE 协议：
 
 **远程 HTTP 不等于 MCP**。可选 `mcp-example` profile 使用官方 MCP Client 和 Spring AI provider，显式白名单转换远端元数据；默认不连接 MCP 服务。受控并行子 Agent 和跨轮共享 scope 的 API、离线示例及边界见 [场景接入指南](docs/agent-scenarios.md)。MCP 服务端自身仍负责业务授权，外部服务仍需部署联调。
 
-普通业务服务通过独立 MCP 适配层接入的完整样例见 [RuoYi REST 接入](samples/ruoyi-mcp-adapter/README.md)，包含 Docker 运行依赖、原业务认证与平台 evidence 的真实联调。
+普通业务服务通过独立 MCP 适配层接入的完整样例见 [RuoYi REST 接入](samples/ruoyi-mcp-adapter/README.md)，包含 Docker 运行依赖、原业务认证与平台 evidence 的真实联调。可选的 [通用 MCP 适配模块](agent-platform-mcp-adapter/README.md) 提供本机委托文件和生产 JWT/凭据 broker 两条链路；业务登录、接口与响应映射留在各系统适配代码中。
 
 链路测试使用本地随机端口的 Ollama 协议替身与远程 HTTP 替身，覆盖真实 Spring AI 自动工具循环、成功证据、无工具回答拦截、失败证据和请求隔离；它验证程序行为，不衡量真实模型调用工具的准确率。
 
@@ -316,7 +317,7 @@ ToolCallbackProvider customerTools(LocalCustomerTool tool) {
 
 AgentRequest.toolContext 接收可信业务上下文 Map，平台做浅层只读快照；可变对象用 toolContextFactory 每次独立创建。工具可声明原生 ToolContext 参数。平台不生成身份或授权信息，工具及下游系统仍执行最终权限校验。
 
-代表用户执行的 Agent 遵循业务系统对该用户的权限与数据范围；工具筛选只是收缩可用能力，不替代业务授权。应用负责认证用户、绑定对应的 MCP/业务凭据及隔离会话记忆，平台提供请求上下文、resolver、执行预算和证据，框架核心不实现业务登录或复制角色权限表。[RuoYi MCP 样例](samples/ruoyi-mcp-adapter/README.md) 演示了入口鉴权、独立 MCP token、逐请求业务凭据和真实角色/部门范围验证；其中受保护的本机委托文件是联调凭据库，生产应接既有 IdP 和凭据管理设施。
+代表用户执行的 Agent 遵循业务系统对该用户的权限与数据范围；工具筛选只缩小可用能力，不替代业务授权。应用负责认证用户、绑定 MCP/业务凭据及隔离会话记忆，平台提供上下文、resolver、执行预算和证据，核心不实现业务登录或复制角色权限表。[RuoYi MCP 样例](samples/ruoyi-mcp-adapter/README.md) 验证逐请求委托和真实角色/部门范围；[通用适配模块](agent-platform-mcp-adapter/README.md) 提供本机联调与生产 JWT/凭据 broker 实现，企业 IdP、授权关系和秘密管理设施由部署接入。
 
 需要按问题选择工具时，实现 `AgentToolResolver` 并声明为 Spring Bean。它接收 `AgentToolRequest`（问题和可信上下文），返回本次允许交给模型的 `ToolCallback` 列表；返回空列表表示本次不提供工具。resolver 可以在业务侧同时完成领域选择和权限过滤。平台仍会为返回的每个回调创建 `EvidenceToolCallback`，不会因为动态选择而绕过执行证据，并会在调用模型前拒绝 null、空工具名和重复工具名。业务服务和下游系统仍必须执行最终授权。
 

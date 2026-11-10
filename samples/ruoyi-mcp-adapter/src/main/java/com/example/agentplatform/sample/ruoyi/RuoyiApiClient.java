@@ -1,12 +1,12 @@
 package com.example.agentplatform.sample.ruoyi;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.example.agentplatform.mcp.BusinessCredentials;
 import java.net.URI;
 import java.util.function.Function;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.util.UriBuilder;
-import org.springframework.http.HttpHeaders;
 
 /** RuoYi REST 的唯一出站边界；业务工具不直接处理 HTTP 错误或响应信封。 */
 public final class RuoyiApiClient {
@@ -17,18 +17,17 @@ public final class RuoyiApiClient {
         this.client = client;
     }
 
-    public JsonNode get(RuoyiCredentials credentials, String path, Object... uriVariables) {
+    public JsonNode get(BusinessCredentials credentials, String path, Object... uriVariables) {
         return data(authenticate(client.get().uri(path, uriVariables), credentials));
     }
 
-    public JsonNode get(RuoyiCredentials credentials, Function<UriBuilder, URI> uriFactory) {
+    public JsonNode get(BusinessCredentials credentials, Function<UriBuilder, URI> uriFactory) {
         return data(authenticate(client.get().uri(uriFactory), credentials));
     }
 
     private RestClient.RequestHeadersSpec<?> authenticate(RestClient.RequestHeadersSpec<?> request,
-            RuoyiCredentials credentials) {
-        return request.header(HttpHeaders.AUTHORIZATION, credentials.authorization())
-            .header("clientid", credentials.clientId());
+            BusinessCredentials credentials) {
+        return request.headers(credentials::applyTo);
     }
 
     private JsonNode data(RestClient.RequestHeadersSpec<?> request) {

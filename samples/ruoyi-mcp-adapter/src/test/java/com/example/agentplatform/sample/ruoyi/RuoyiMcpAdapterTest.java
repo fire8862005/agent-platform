@@ -42,7 +42,7 @@ class RuoyiMcpAdapterTest {
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("sample.ruoyi.base-url", () -> "http://127.0.0.1:" + BUSINESS.server.getAddress().getPort());
-        registry.add("sample.ruoyi.delegations-file", DELEGATIONS::toString);
+        registry.add("agent.platform.mcp.adapter.delegations-file", DELEGATIONS::toString);
     }
 
     @BeforeEach

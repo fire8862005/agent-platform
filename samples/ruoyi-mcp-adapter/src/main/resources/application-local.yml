@@ -1,0 +1,6 @@
+agent:
+  platform:
+    mcp:
+      adapter:
+        mode: local
+        delegations-file: ${MCP_DELEGATIONS_FILE:}

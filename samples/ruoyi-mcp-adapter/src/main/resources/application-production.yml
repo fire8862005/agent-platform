@@ -1,0 +1,15 @@
+# TLS 可由受信任入口终止；容器内监听由部署显式设置。
+server:
+  address: ${MCP_BIND_ADDRESS:127.0.0.1}
+agent:
+  platform:
+    mcp:
+      adapter:
+        mode: production
+        issuer: ${MCP_ISSUER}
+        audience: ${MCP_AUDIENCE}
+        broker-uri: ${MCP_CREDENTIAL_BROKER_URI:}
+        broker-token: ${MCP_CREDENTIAL_BROKER_TOKEN:}
+sample:
+  ruoyi:
+    base-url: ${RUOYI_BASE_URL}
