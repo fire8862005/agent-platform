@@ -6,6 +6,7 @@ import java.util.function.Function;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.util.UriBuilder;
+import org.springframework.http.HttpHeaders;
 
 /** RuoYi REST 的唯一出站边界；业务工具不直接处理 HTTP 错误或响应信封。 */
 public final class RuoyiApiClient {
@@ -16,12 +17,18 @@ public final class RuoyiApiClient {
         this.client = client;
     }
 
-    public JsonNode get(String path, Object... uriVariables) {
-        return data(client.get().uri(path, uriVariables));
+    public JsonNode get(RuoyiCredentials credentials, String path, Object... uriVariables) {
+        return data(authenticate(client.get().uri(path, uriVariables), credentials));
     }
 
-    public JsonNode get(Function<UriBuilder, URI> uriFactory) {
-        return data(client.get().uri(uriFactory));
+    public JsonNode get(RuoyiCredentials credentials, Function<UriBuilder, URI> uriFactory) {
+        return data(authenticate(client.get().uri(uriFactory), credentials));
+    }
+
+    private RestClient.RequestHeadersSpec<?> authenticate(RestClient.RequestHeadersSpec<?> request,
+            RuoyiCredentials credentials) {
+        return request.header(HttpHeaders.AUTHORIZATION, credentials.authorization())
+            .header("clientid", credentials.clientId());
     }
 
     private JsonNode data(RestClient.RequestHeadersSpec<?> request) {

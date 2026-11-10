@@ -34,20 +34,23 @@ class RuoyiMcpAdapterTest {
 
     private static final BusinessServer BUSINESS = new BusinessServer();
 
+    private static final java.nio.file.Path DELEGATIONS = DelegationTestSupport.create();
+
     @LocalServerPort
     int port;
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("sample.ruoyi.base-url", () -> "http://127.0.0.1:" + BUSINESS.server.getAddress().getPort());
-        registry.add("sample.ruoyi.authorization", () -> "Bearer sample-only-token");
-        registry.add("sample.ruoyi.client-id", () -> "trusted-client");
+        registry.add("sample.ruoyi.delegations-file", DELEGATIONS::toString);
     }
 
     @BeforeEach
     void reset() {
         BUSINESS.requests.clear();
         BUSINESS.httpStatus = 200;
+        BUSINESS.identityResponses = false;
+        BUSINESS.overlap = null;
         BUSINESS.body = "{\"code\":200,\"data\":[{\"deptId\":\"100\",\"parentId\":0,\"deptName\":\"研发部\",\"status\":\"0\",\"phone\":\"private-phone\",\"email\":\"private-email\"}]}";
     }
 
@@ -57,12 +60,91 @@ class RuoyiMcpAdapterTest {
     }
 
     @Test
+    void unauthenticatedMcpRequestsAreRejectedBeforeDispatch() throws Exception {
+        var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:" + port + "/mcp"))
+            .header("Content-Type", "application/json")
+            .header("Accept", "application/json, text/event-stream")
+            .POST(java.net.http.HttpRequest.BodyPublishers.ofString(
+                    "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"ruoyi_list_departments\",\"arguments\":{}}}"))
+            .build();
+        var response = java.net.http.HttpClient.newHttpClient()
+            .send(request, java.net.http.HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(401);
+        assertThat(BUSINESS.requests).isEmpty();
+    }
+
+    @Test
+    void forgedMetaCannotSwitchTheBusinessUser() {
+        BUSINESS.identityResponses = true;
+        try (var client = McpAgentProbe.connect(port, "sample-mcp-bob-token")) {
+            var result = client.callTool(new McpSchema.CallToolRequest("ruoyi_list_departments", Map.of(),
+                    Map.of("subject", "alice", "userId", "admin", "authorization", "Bearer sample-only-token")));
+            assertThat(result.isError()).isFalse();
+            assertThat(result.content().toString()).contains("bob-department").doesNotContain("alice-department");
+            assertThat(BUSINESS.requests).singleElement()
+                .satisfies(request -> assertThat(request.authorization()).isEqualTo("Bearer bob-business-token"));
+        }
+    }
+
+    @Test
+    void concurrentAgentsUseTheirOwnBusinessCredentials() throws Exception {
+        BUSINESS.identityResponses = true;
+        BUSINESS.overlap = new java.util.concurrent.CyclicBarrier(2);
+        try (var alice = McpAgentProbe.connect(port);
+                var bob = McpAgentProbe.connect(port, "sample-mcp-bob-token");
+                var aliceModel = new McpAgentProbe("ruoyi_list_departments", "{}");
+                var bobModel = new McpAgentProbe("ruoyi_list_departments", "{}");
+                var workers = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+            var first = workers
+                .submit(() -> aliceModel.agent(alice, "ruoyi_list_departments").answer(AgentRequest.of("部门")));
+            var second = workers
+                .submit(() -> bobModel.agent(bob, "ruoyi_list_departments").answer(AgentRequest.of("部门")));
+            assertThat(first.get(15, java.util.concurrent.TimeUnit.SECONDS).answer()).contains("alice-department")
+                .doesNotContain("bob-department");
+            assertThat(second.get(15, java.util.concurrent.TimeUnit.SECONDS).answer()).contains("bob-department")
+                .doesNotContain("alice-department");
+            assertThat(aliceModel.requests.toString() + bobModel.requests).doesNotContain("sample-only-token",
+                    "bob-business-token", DelegationTestSupport.TOKEN);
+        }
+        assertThat(BUSINESS.requests).hasSize(2);
+    }
+
+    @Test
+    void businessPermissionDenialRemainsFailedPlatformEvidence() throws Exception {
+        BUSINESS.identityResponses = true;
+        try (var client = McpAgentProbe.connect(port, "sample-mcp-denied-token");
+                var model = new McpAgentProbe("ruoyi_list_departments", "{}")) {
+            assertThatThrownBy(() -> model.agent(client, "ruoyi_list_departments").answer(AgentRequest.of("部门")))
+                .isInstanceOfSatisfying(AgentExecutionException.class, error -> {
+                    assertThat(error.evidence()).singleElement()
+                        .satisfies(evidence -> assertThat(evidence.status()).isEqualTo(EvidenceRecord.Status.FAILED));
+                });
+            assertThat(BUSINESS.requests).singleElement()
+                .satisfies(request -> assertThat(request.authorization()).isEqualTo("Bearer denied-business-token"));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "unknown-token", "sample-mcp-expired-token", "sample-only-token" })
+    void invalidExpiredOrBusinessTokensCannotAuthenticateToMcp(String token) throws Exception {
+        var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:" + port + "/mcp"))
+            .header("Authorization", "Bearer " + token)
+            .POST(java.net.http.HttpRequest.BodyPublishers.ofString("{}"))
+            .build();
+        assertThat(java.net.http.HttpClient.newHttpClient()
+            .send(request, java.net.http.HttpResponse.BodyHandlers.discarding())
+            .statusCode()).isEqualTo(401);
+        assertThat(BUSINESS.requests).isEmpty();
+    }
+
+    @Test
     void officialMcpServerDiscoversOnlyTheTwoBusinessTools() {
         try (var client = McpAgentProbe.connect(port)) {
             var tools = client.listTools().tools();
             assertThat(tools).extracting(McpSchema.Tool::name)
                 .containsExactlyInAnyOrder("ruoyi_list_departments", "ruoyi_get_department");
-            assertThat(tools.toString()).doesNotContain("authorization", "clientId", "baseUrl", "sample-only-token");
+            assertThat(tools.toString()).doesNotContain("authorization", "clientId", "baseUrl", "sample-only-token",
+                    "context");
             assertThat(BUSINESS.requests).isEmpty();
         }
     }
@@ -192,6 +274,10 @@ class RuoyiMcpAdapterTest {
 
         volatile int httpStatus;
 
+        volatile boolean identityResponses;
+
+        volatile java.util.concurrent.CyclicBarrier overlap;
+
         BusinessServer() {
             try {
                 server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -199,11 +285,28 @@ class RuoyiMcpAdapterTest {
             catch (IOException error) {
                 throw new IllegalStateException(error);
             }
+            server.setExecutor(java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor());
             server.createContext("/system/dept", exchange -> {
                 requests.add(new RecordedRequest(exchange.getRequestMethod(), exchange.getRequestURI().getPath(),
                         exchange.getRequestURI().getRawQuery(), exchange.getRequestHeaders().getFirst("Authorization"),
                         exchange.getRequestHeaders().getFirst("clientid")));
-                byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+                if (overlap != null) {
+                    try {
+                        overlap.await(4, java.util.concurrent.TimeUnit.SECONDS);
+                    }
+                    catch (Exception error) {
+                        throw new IllegalStateException("Concurrent requests did not overlap", error);
+                    }
+                }
+                String response = body;
+                if (identityResponses) {
+                    String authorization = exchange.getRequestHeaders().getFirst("Authorization");
+                    response = "Bearer denied-business-token".equals(authorization) ? "{\"code\":403}"
+                            : "{\"code\":200,\"data\":[{\"deptId\":1,\"deptName\":\""
+                                    + ("Bearer bob-business-token".equals(authorization) ? "bob" : "alice")
+                                    + "-department\"}]}";
+                }
+                byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
                 exchange.getResponseHeaders().set("Content-Type", "application/json");
                 exchange.getResponseHeaders().set("Location", "/should-never-follow");
                 exchange.sendResponseHeaders(httpStatus, bytes.length);

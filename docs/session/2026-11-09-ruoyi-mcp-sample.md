@@ -1,5 +1,7 @@
 # 普通 RuoYi 业务服务接入验证（2026-11-09）
 
+这是初始接入记录；单账号凭据方案已由 [2026-11-10 身份与业务授权接入](2026-11-10-business-authorization.md) 替代，当前运行方式以新记录及 sample README 为准。
+
 ## 结果与边界
 
 实现 `平台 Agent → 独立 MCP 适配服务 → RuoYi 现有 HTTP API → MySQL`。RuoYi 是普通业务服务，不使用其已有 AI/MCP 示例，不修改其源码或配置；平台核心同样没有新增能力。适配服务仅运行 Spring AI 官方 MCP Server WebMVC，采用 Streamable HTTP；平台相关依赖只用于验证。

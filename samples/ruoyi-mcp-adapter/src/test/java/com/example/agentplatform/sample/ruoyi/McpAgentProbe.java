@@ -61,8 +61,13 @@ final class McpAgentProbe implements AutoCloseable {
     }
 
     static McpSyncClient connect(int port) {
+        return connect(port, DelegationTestSupport.TOKEN);
+    }
+
+    static McpSyncClient connect(int port, String token) {
         var transport = HttpClientStreamableHttpTransport.builder("http://127.0.0.1:" + port)
             .endpoint("/mcp")
+            .customizeRequest(request -> request.header("Authorization", "Bearer " + token))
             .connectTimeout(Duration.ofSeconds(3))
             .build();
         var client = McpClient.sync(transport).requestTimeout(Duration.ofSeconds(10)).build();

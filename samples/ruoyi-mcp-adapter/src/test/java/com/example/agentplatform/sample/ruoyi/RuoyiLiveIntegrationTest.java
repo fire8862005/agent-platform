@@ -9,6 +9,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.context.WebServerApplicationContext;
+import io.modelcontextprotocol.spec.McpSchema;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -22,7 +23,8 @@ class RuoyiLiveIntegrationTest {
 
     @Test
     void agentQueriesRealRuoyiDepartmentApiThroughMcp() throws Exception {
-        try (var client = McpAgentProbe.connect(port); var model = new McpAgentProbe("ruoyi_list_departments", "{}")) {
+        try (var client = McpAgentProbe.connect(port, System.getenv("RUOYI_MCP_TOKEN"));
+                var model = new McpAgentProbe("ruoyi_list_departments", "{}")) {
             var answer = model.agent(client, "ruoyi_list_departments").answer(AgentRequest.of("查询我有权访问的部门"));
             assertThat(answer.executionId()).isNotBlank();
             assertThat(answer.evidence()).singleElement()
@@ -34,11 +36,64 @@ class RuoyiLiveIntegrationTest {
     }
 
     @Test
+    @EnabledIfEnvironmentVariable(named = "RUOYI_LIVE_PERMISSION_FIXTURES", matches = "true")
+    void ordinaryUsersKeepTheirRealDepartmentAndPermissionBoundaries() throws Exception {
+        var json = new com.fasterxml.jackson.databind.ObjectMapper();
+        var entries = json.readTree(java.nio.file.Path.of(System.getenv("RUOYI_DELEGATIONS_FILE")).toFile());
+        var adminEntry = java.util.stream.StreamSupport.stream(entries.spliterator(), false)
+            .filter(entry -> entry.path("tokenHash")
+                .asText()
+                .equals(RuoyiDelegationStore.tokenHash(System.getenv("RUOYI_MCP_TOKEN"))))
+            .findFirst()
+            .orElseThrow();
+        var file = java.nio.file.Files.createTempFile("ruoyi-live-permissions-", ".json");
+        try (var users = new RuoyiLiveUsers(System.getenv("RUOYI_BASE_URL"), adminEntry)) {
+            var departments = users.departments();
+            String allowedId = departments.get(departments.size() - 1).path("deptId").asText();
+            String outsideId = departments.get(0).path("deptId").asText();
+            String scopedToken = java.util.UUID.randomUUID().toString();
+            String deniedToken = java.util.UUID.randomUUID().toString();
+            json.writeValue(file.toFile(),
+                    java.util.List.of(users.create(allowedId, true, adminEntry.path("clientId").asText(), scopedToken),
+                            users.create(allowedId, false, adminEntry.path("clientId").asText(), deniedToken)));
+            try (var application = new SpringApplicationBuilder(RuoyiMcpAdapterApplication.class).run("--server.port=0",
+                    "--sample.ruoyi.delegations-file=" + file)) {
+                int isolatedPort = ((WebServerApplicationContext) application).getWebServer().getPort();
+                try (var client = McpAgentProbe.connect(isolatedPort, scopedToken);
+                        var denied = McpAgentProbe.connect(isolatedPort, deniedToken);
+                        var model = new McpAgentProbe("ruoyi_list_departments", "{}")) {
+                    var answer = model.agent(client, "ruoyi_list_departments").answer(AgentRequest.of("查询部门"));
+                    assertThat(answer.answer()).contains(allowedId).doesNotContain(outsideId);
+                    assertThat(client
+                        .callTool(new McpSchema.CallToolRequest("ruoyi_get_department",
+                                java.util.Map.of("deptId", Long.parseLong(outsideId))))
+                        .isError()).isTrue();
+                    assertThat(
+                            denied.callTool(new McpSchema.CallToolRequest("ruoyi_list_departments", java.util.Map.of()))
+                                .isError())
+                        .isTrue();
+                }
+            }
+        }
+        finally {
+            java.nio.file.Files.deleteIfExists(file);
+        }
+    }
+
+    @Test
     void realBusinessAuthenticationCannotBeBypassedThroughMcp() throws Exception {
+        var json = new com.fasterxml.jackson.databind.ObjectMapper();
+        var entries = json.readTree(java.nio.file.Path.of(System.getenv("RUOYI_DELEGATIONS_FILE")).toFile());
+        for (var entry : entries) {
+            ((com.fasterxml.jackson.databind.node.ObjectNode) entry).put("clientId", "invalid-sample-client");
+        }
+        var deniedFile = java.nio.file.Files.createTempFile("ruoyi-live-denied-", ".json");
+        deniedFile.toFile().deleteOnExit();
+        json.writeValue(deniedFile.toFile(), entries);
         try (var application = new SpringApplicationBuilder(RuoyiMcpAdapterApplication.class).run("--server.port=0",
-                "--sample.ruoyi.client-id=invalid-sample-client")) {
+                "--sample.ruoyi.delegations-file=" + deniedFile)) {
             int deniedPort = ((WebServerApplicationContext) application).getWebServer().getPort();
-            try (var client = McpAgentProbe.connect(deniedPort);
+            try (var client = McpAgentProbe.connect(deniedPort, System.getenv("RUOYI_MCP_TOKEN"));
                     var model = new McpAgentProbe("ruoyi_list_departments", "{}")) {
                 assertThatThrownBy(() -> model.agent(client, "ruoyi_list_departments").answer(AgentRequest.of("查询部门")))
                     .isInstanceOfSatisfying(AgentExecutionException.class, error -> {

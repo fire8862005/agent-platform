@@ -8,7 +8,7 @@
 
 demo 依赖 Spring AI 1.1.8 的 `spring-ai-mcp`，使用官方 MCP Java SDK Client 和 `SyncMcpToolCallbackProvider`。平台没有自行实现 MCP 协议、Schema 转换或工具循环。这里的 Provider 位于 Agent 侧：它把远程 MCP Server 发现到的工具转换成 Spring AI ToolCallback，再交给平台 Agent 治理。
 
-适配服务侧的职责不同。RuoYi sample 使用 MCP Server 自动配置和 `MethodToolCallbackProvider`，把本地定义的、带业务语义的工具发布成 MCP 工具；它不是用来替代 Agent 侧的 `SyncMcpToolCallbackProvider`。只有当 Agent 执行链本身采用 Reactor/异步 ChatModel API 时，才考虑 `AsyncMcpToolCallbackProvider`；当前平台的 AgentClient 是同步请求模型，切换 Provider 不会让下游 REST 调用自动变成异步。
+适配服务侧的职责不同。RuoYi sample 使用 MCP Server 自动配置和 `MethodToolCallbackProvider`，把本地定义的、带业务语义的工具发布成 MCP 工具；它不是用来替代 Agent 侧的 `SyncMcpToolCallbackProvider`。Sync/Async Provider 应按所用原生 MCP Client 选择；两者最终都适配 Spring AI 工具回调，切换 Provider 不会自动让下游阻塞 REST 调用变成非阻塞。平台同时提供同步和流式执行入口。
 
 在仓库根目录安装模块，再启用 profile；替换为自己的可信服务地址，服务需提供 Streamable HTTP `/mcp` 端点：
 
@@ -21,6 +21,8 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profil
 
 完整实现见 [DemoMcpConfiguration](../agent-platform-demo-app/src/main/java/com/example/agentplatform/demo/config/DemoMcpConfiguration.java)。生产应用应根据可信调用主体在 resolver 中过滤 provider 的候选工具，并按部署配置原生 Client 的认证、TLS 和超时。多个远程 MCP 服务按服务端点建立 Client/Provider，再作为多个工具组交给 resolver；不需要为每个远程工具或业务 URI 手写一套 MCP 包装。
 
+demo 可通过 `SAMPLE_MCP_TOKEN` 为当前单主体 Client 配置 Bearer 凭据。多用户应用须由认证入口选择对应主体的 Client/Provider，不能共用这个固定 demo 身份。MCP token 与下游业务 token 必须分别校验和管理，不把业务 token 直接当成另一个服务的访问凭据。RuoYi sample 的逐请求绑定、过期撤销和真实角色/数据范围验证见其说明。
+
 必须显式配置 `toolContextToMcpMetaConverter`。官方默认转换器会尝试转发整个 ToolContext，其中的平台执行上下文无法直接序列化，也可能包含不应发送的业务字段。示例仅允许字符串 `requestRef` 进入 MCP `_meta`；不需要元数据时使用 `ToolContextToMcpMetaConverter.noOp()`。身份认证使用原生传输的认证机制，不依靠把整个 ToolContext 发给服务端。
 
 [McpIntegrationTest](../agent-platform-demo-app/src/test/java/com/example/agentplatform/demo/McpIntegrationTest.java) 使用真实官方 Client、HTTP 传输及 provider，对接随机本地端口的 JSON-RPC 协议替身，验证初始化、发现与 Schema、工具筛选、参数、元数据白名单、重复执行证据、协议错误及取消本地等待。它没有验证外部服务的 OAuth、SSE 重连、服务端会话恢复或远端副作用撤销。
@@ -29,7 +31,7 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profil
 
 不要提供一个让模型提交任意 `method/path/query/body` 的通用 HTTP 工具。这样会把 RuoYi 的权限、数据范围、敏感字段和审计边界降级成字符串约定，也无法生成稳定的工具 Schema。适配服务应按业务域拆分工具类，每个方法表达一个可授权的业务操作；所有方法共享一个出站 API Client，统一处理认证、超时、重定向、RuoYi 响应信封、错误脱敏和重试边界。
 
-RuoYi sample 中的 [RuoyiApiClient](../samples/ruoyi-mcp-adapter/src/main/java/com/example/agentplatform/sample/ruoyi/RuoyiApiClient.java) 就是这个边界，[RuoyiDepartmentTools](../samples/ruoyi-mcp-adapter/src/main/java/com/example/agentplatform/sample/ruoyi/RuoyiDepartmentTools.java) 只负责部门业务参数、结果白名单和 MCP Schema。新增几十个接口时按 `UserTools`、`OrderTools` 等业务域复用该 Client；需要组合多个 URI 时新增有明确名称、固定输入输出和总预算的组合工具，内部编排多个业务 Client 调用，不把 URI 列表暴露给模型。
+RuoYi sample 中的 [RuoyiApiClient](../samples/ruoyi-mcp-adapter/src/main/java/com/example/agentplatform/sample/ruoyi/RuoyiApiClient.java) 就是这个边界，[RuoyiDepartmentTools](../samples/ruoyi-mcp-adapter/src/main/java/com/example/agentplatform/sample/ruoyi/RuoyiDepartmentTools.java) 只负责部门业务参数、结果白名单和 MCP Schema。新增几十个接口时按 `UserTools`、`OrderTools` 等业务域复用该 Client；需要组合多个 URI 时新增有明确名称、固定输入输出和总预算的组合工具，内部编排多个业务 Client 调用，不把 URI 列表暴露给模型。内部每次调用都使用同一可信用户委托，组合操作不会获得额外权限；总期限、调用次数和部分失败策略由组合工具显式控制，平台不会自动感知单个 MCP 工具内部的 HTTP 调用数量。
 
 ## 受控并行子 Agent
 

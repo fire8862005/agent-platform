@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.ai.chat.model.ToolContext;
 
 /** 固定的只读业务接口映射；凭据、目标地址和任意 HTTP 路径均不进入工具参数。 */
 public final class RuoyiDepartmentTools {
@@ -16,8 +17,9 @@ public final class RuoyiDepartmentTools {
     }
 
     @Tool(name = "ruoyi_list_departments", description = "查询当前业务凭据有权访问的 RuoYi 部门，最多返回 50 条；只读")
-    public DepartmentList listDepartments(@ToolParam(description = "部门名称筛选，可省略", required = false) String deptName) {
-        JsonNode data = client.get(uri -> {
+    public DepartmentList listDepartments(@ToolParam(description = "部门名称筛选，可省略", required = false) String deptName,
+            ToolContext context) {
+        JsonNode data = client.get(RuoyiCredentials.from(context), uri -> {
             var path = uri.path("/system/dept/list");
             if (deptName != null && !deptName.isBlank()) {
                 path.queryParam("deptName", "{name}");
@@ -36,11 +38,11 @@ public final class RuoyiDepartmentTools {
     }
 
     @Tool(name = "ruoyi_get_department", description = "按部门 ID 查询 RuoYi 部门详情，保留业务服务的数据权限检查；只读")
-    public Department getDepartment(@ToolParam(description = "部门 ID，必须为正整数") long deptId) {
+    public Department getDepartment(@ToolParam(description = "部门 ID，必须为正整数") long deptId, ToolContext context) {
         if (deptId <= 0) {
             throw new IllegalArgumentException("deptId must be positive");
         }
-        return department(client.get("/system/dept/{deptId}", deptId));
+        return department(client.get(RuoyiCredentials.from(context), "/system/dept/{deptId}", deptId));
     }
 
     private Department department(JsonNode data) {

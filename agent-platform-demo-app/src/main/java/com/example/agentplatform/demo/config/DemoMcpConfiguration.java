@@ -18,11 +18,15 @@ import org.springframework.context.annotation.Profile;
 public class DemoMcpConfiguration {
 
     @Bean(destroyMethod = "close")
-    McpSyncClient demoMcpClient(@Value("${sample.mcp.base-url}") String baseUrl) {
-        var transport = HttpClientStreamableHttpTransport.builder(baseUrl)
+    McpSyncClient demoMcpClient(@Value("${sample.mcp.base-url}") String baseUrl,
+            @Value("${sample.mcp.token:}") String token) {
+        var transportBuilder = HttpClientStreamableHttpTransport.builder(baseUrl)
             .endpoint("/mcp")
-            .connectTimeout(Duration.ofSeconds(5))
-            .build();
+            .connectTimeout(Duration.ofSeconds(5));
+        if (!token.isBlank()) {
+            transportBuilder.customizeRequest(request -> request.header("Authorization", "Bearer " + token));
+        }
+        var transport = transportBuilder.build();
         var client = McpClient.sync(transport).requestTimeout(Duration.ofSeconds(10)).build();
         try {
             client.initialize();

@@ -10,11 +10,10 @@ spring:
         name: ruoyi-rest-adapter
         version: 0.1.0
         type: SYNC
-        protocol: STREAMABLE
+        protocol: STATELESS
         streamable-http:
           mcp-endpoint: /mcp
 sample:
   ruoyi:
     base-url: ${RUOYI_BASE_URL:http://127.0.0.1:8080}
-    authorization: ${RUOYI_AUTHORIZATION:}
-    client-id: ${RUOYI_CLIENT_ID:}
+    delegations-file: ${RUOYI_DELEGATIONS_FILE:}

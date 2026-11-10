@@ -41,7 +41,8 @@ class McpIntegrationTest {
             });
             runner
                 .withPropertyValues("spring.profiles.active=mcp-example",
-                        "sample.mcp.base-url=http://127.0.0.1:" + server.server.getAddress().getPort())
+                        "sample.mcp.base-url=http://127.0.0.1:" + server.server.getAddress().getPort(),
+                        "sample.mcp.token=adapter-only-token")
                 .withBean(ChatClient.Builder.class, () -> ChatClient.builder(model))
                 .run(context -> {
                     assertThat(context).hasNotFailed().hasSingleBean(McpSyncClient.class);
@@ -63,7 +64,8 @@ class McpIntegrationTest {
                         .isEqualTo("{\"requestRef\":\"public-ref\"}");
                     assertThat(calls.getLast().path("params").path("_meta").isEmpty()).isTrue();
                     assertThat(calls).allSatisfy(body -> assertThat(body.toString()).doesNotContain("private-value",
-                            AgentRequestContext.ADVISOR_CONTEXT_KEY));
+                            "adapter-only-token", AgentRequestContext.ADVISOR_CONTEXT_KEY));
+                    assertThat(server.authorizations).isNotEmpty().allMatch("Bearer adapter-only-token"::equals);
                 });
         }
     }
@@ -216,6 +218,8 @@ class McpIntegrationTest {
 
         private final List<JsonNode> requests = new CopyOnWriteArrayList<>();
 
+        private final List<String> authorizations = new CopyOnWriteArrayList<>();
+
         private final AtomicInteger toolCalls = new AtomicInteger();
 
         private final CountDownLatch entered = new CountDownLatch(1);
@@ -250,6 +254,7 @@ class McpIntegrationTest {
                 return;
             }
             var body = json.readTree(exchange.getRequestBody());
+            authorizations.add(String.valueOf(exchange.getRequestHeaders().getFirst("Authorization")));
             requests.add(body);
             if (!body.has("id")) {
                 exchange.sendResponseHeaders(202, -1);

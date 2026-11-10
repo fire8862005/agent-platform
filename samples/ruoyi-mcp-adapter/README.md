@@ -19,7 +19,7 @@ flowchart LR
 | `ruoyi_list_departments(deptName?)` | `GET /system/dept/list` | `system:dept:list` |
 | `ruoyi_get_department(deptId)` | `GET /system/dept/{deptId}` | `system:dept:query`，并检查部门数据范围 |
 
-凭据和目标地址由适配服务配置，不作为模型参数。输出仅含 `deptId / parentId / deptName / status`，不透传电话、邮箱或完整 VO。列表最多交付 50 条，返回 `total / truncated` 明示截断；该接口本身不分页，适配服务仍会读取上游完整列表。HTTP 错误、重定向、HTTP 200 中的业务失败、缺失数据和结构异常均作为 MCP 工具失败处理。
+目标地址由适配服务配置，业务凭据由每次请求的可信身份解析，不作为模型参数。输出仅含 `deptId / parentId / deptName / status`，不透传电话、邮箱或完整 VO。列表最多交付 50 条，返回 `total / truncated` 明示截断；该接口本身不分页，适配服务仍会读取上游完整列表。HTTP 错误、重定向、HTTP 200 中的业务失败、缺失数据和结构异常均作为 MCP 工具失败处理。
 
 扩展时按业务域增加工具类，共用 `RuoyiApiClient`；不要增加一个接收任意 URI 的通用工具。多个接口的组合应建模为有业务含义的组合工具，固定允许调用的接口、输入输出和预算，再由服务端完成编排。
 
@@ -44,7 +44,7 @@ Compose 创建本例专用 MySQL `13306` 和 Redis `16379`，仅绑定本机，�
 
 ## 认证并运行适配服务
 
-在另一个终端配置 JDK，使用初始化数据的 `admin / admin123` 登录；也可选择自己的账号和客户端：
+在另一个 PowerShell 7（Windows）终端配置 JDK，使用初始化数据的 `admin / admin123` 登录；也可用 `-Username / -TenantId / -ClientId` 选择自己的账号、租户和客户端：
 
 ```powershell
 $password = Read-Host 'RuoYi password' -AsSecureString
@@ -53,9 +53,13 @@ mvn -pl samples/ruoyi-mcp-adapter -am package '-DskipTests'
 java -jar samples/ruoyi-mcp-adapter/target/ruoyi-mcp-adapter-sample-0.1.0-SNAPSHOT.jar
 ```
 
-登录脚本仅在当前终端设置 `RUOYI_BASE_URL / RUOYI_AUTHORIZATION / RUOYI_CLIENT_ID`，不打印或保存 token。已有凭据也可自行设置这些环境变量；`RUOYI_AUTHORIZATION` 是完整 Authorization 头值，例如 `Bearer …`。空凭据启动失败。token 到期后重新登录并重启适配服务。
+登录脚本通过 RuoYi `/auth/login` 和 `/system/user/getInfo` 建立业务身份，生成独立的随机 MCP Bearer token；**RuoYi token 不用作 MCP token**。服务端委托文件只保存 MCP token 的 SHA-256、已登录主体、对应 RuoYi 凭据及有效期，默认位于 ignored `target/ruoyi-live/delegations.json`，ACL 仅允许当前 Windows 用户访问。脚本使用互斥锁和文件替换更新记录。MCP token 只放入当前终端 `RUOYI_MCP_TOKEN / SAMPLE_MCP_TOKEN`，不会打印；RuoYi 凭据存储于这个受保护的本机文件，不进入模型。
 
-适配服务在 `127.0.0.1:18081/mcp` 提供官方 Streamable HTTP MCP Server。这个 sample 用于单个可信本机操作者，工具均使用配置账号的权限；不提供多用户身份委托或公开 MCP 鉴权入口。跨用户部署应在应用认证及凭据管理中完成身份映射，不把前端声明的用户身份或模型参数当成授权。
+适配进程读取 `RUOYI_DELEGATIONS_FILE`，不再读取进程级 `RUOYI_AUTHORIZATION / RUOYI_CLIENT_ID`。MCP 使用官方 Streamable HTTP 的无状态模式，每个 HTTP 请求都经 Spring Security Resource Server 校验，再通过 MCP transport context 绑定不可变的 RuoYi 凭据。缺失、未知、过期或撤销的委托返回 401；伪造 `_meta.userId/authorization` 不影响身份。所有出站请求单独设置认证头，共享 `RestClient` 不保存用户凭据。
+
+委托最多有效 15 分钟，不超过登录返回的 token 有效期。到期后重新运行登录脚本；同一主体旧 MCP token 随即撤销，Agent Client 使用新 token 重建，适配服务无需重启。删除委托记录会在下一次请求生效；已在执行的请求不会被追溯撤回。RuoYi token 提前失效或权限变更时，仍以 RuoYi 当前授权结果为准，不回退管理员身份、不自动用密码重登或重试越权请求。
+
+本机文件是**受信任操作员维护的联调凭据库**，不是完整的 OAuth 授权服务器。它支持验证多个业务用户及并发隔离；不能把文件开放给终端用户编辑，也不应作为公网身份系统部署。生产需接现有 IdP 的 JWT/opaque token 校验，核对 issuer、audience、有效期和适配服务 scope，并用服务端凭据库或受支持的 token exchange 获取对应用户的业务凭据；保留相同的逐请求 transport context 接口。公网 MCP 所需 OAuth 发现、授权流程和 HTTPS 由应用与部署集成，不在此本机 sample 中伪装实现。
 
 ## 接入平台 Agent 服务
 
@@ -76,6 +80,8 @@ Invoke-RestMethod http://127.0.0.1:18180/api/examples/runtime/mcp -Method Post `
 
 成功调用应包含 `executionId`、`TOOL_RESULT_AVAILABLE` 和成功的 `ToolEvidence`；是否实际调用工具取决于模型。没有调用工具时不会伪造成功证据。
 
+上面的 demo 用当前终端 `SAMPLE_MCP_TOKEN` 创建一个主体专用 Client，仍是单操作者 HTTP 示例。多用户 Agent 应用必须先认证 HTTP 用户，再按可信主体选择其专用 MCP Client/Provider，按需使用 `AgentToolResolver` 缩小工具集合，并隔离用户、租户和会话记忆；不能让所有 HTTP 用户共用 demo 的单个凭据。平台现有 `AgentRequest`、resolver 和原生工具回调足以支持，无需把 RuoYi 登录或角色表写进框架核心。
+
 ## 确定性验证
 
 不需要在线大模型。以下契约测试使用普通 RuoYi HTTP 替身和固定模型 HTTP 响应，MCP Server/Client、Spring AI 模型客户端、工具循环与平台治理都是真实实现：
@@ -90,7 +96,9 @@ mvn -pl samples/ruoyi-mcp-adapter -am test '-Dtest=RuoyiMcpAdapterTest,RuoyiAdap
 mvn -pl samples/ruoyi-mcp-adapter -am test '-Dtest=RuoyiLiveIntegrationTest' '-Dsurefire.failIfNoSpecifiedTests=false'
 ```
 
-真实测试读取 `RUOYI_BASE_URL` 和认证环境变量，验证真实部门查询以及错误 `clientid` 不能绕过业务认证。仅模型 HTTP 响应使用替身，不评估真实模型的理解和工具选择能力。未设置 `RUOYI_BASE_URL` 时真实测试跳过；设置后连接、认证或查询失败均报告测试失败。
+真实测试读取 `RUOYI_BASE_URL / RUOYI_DELEGATIONS_FILE / RUOYI_MCP_TOKEN`，验证真实部门查询以及错误 `clientid` 不能绕过业务认证。仅模型 HTTP 响应使用替身，不评估真实模型的理解和工具选择能力。未设置 `RUOYI_BASE_URL` 时真实测试跳过；设置后连接、认证或查询失败均报告测试失败。
+
+对上文独立本机实例，可额外设置 `$env:RUOYI_LIVE_PERMISSION_FIXTURES='true'` 再运行真实测试。该测试通过管理员业务 API 临时创建两组角色和用户，验证本部门范围、跨部门详情拒绝、缺少接口权限拒绝，并在结束时删除本次账号及角色。不要对未知业务实例启用这个夹具开关。
 
 停止 Java 服务使用其终端 `Ctrl+C`。停止 sample 容器并保留数据库：
 

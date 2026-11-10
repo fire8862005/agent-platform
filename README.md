@@ -316,6 +316,8 @@ ToolCallbackProvider customerTools(LocalCustomerTool tool) {
 
 AgentRequest.toolContext 接收可信业务上下文 Map，平台做浅层只读快照；可变对象用 toolContextFactory 每次独立创建。工具可声明原生 ToolContext 参数。平台不生成身份或授权信息，工具及下游系统仍执行最终权限校验。
 
+代表用户执行的 Agent 遵循业务系统对该用户的权限与数据范围；工具筛选只是收缩可用能力，不替代业务授权。应用负责认证用户、绑定对应的 MCP/业务凭据及隔离会话记忆，平台提供请求上下文、resolver、执行预算和证据，框架核心不实现业务登录或复制角色权限表。[RuoYi MCP 样例](samples/ruoyi-mcp-adapter/README.md) 演示了入口鉴权、独立 MCP token、逐请求业务凭据和真实角色/部门范围验证；其中受保护的本机委托文件是联调凭据库，生产应接既有 IdP 和凭据管理设施。
+
 需要按问题选择工具时，实现 `AgentToolResolver` 并声明为 Spring Bean。它接收 `AgentToolRequest`（问题和可信上下文），返回本次允许交给模型的 `ToolCallback` 列表；返回空列表表示本次不提供工具。resolver 可以在业务侧同时完成领域选择和权限过滤。平台仍会为返回的每个回调创建 `EvidenceToolCallback`，不会因为动态选择而绕过执行证据，并会在调用模型前拒绝 null、空工具名和重复工具名。业务服务和下游系统仍必须执行最终授权。
 
 工具较多但领域规则仍简单时，使用 `AgentToolGroupRegistry` 和 `AgentToolGroupResolver` 管理组映射；工具较少时无需引入它们。框架只提供组目录和选择组合，不内置客户、订单等业务领域，也不把组选择结果当作授权结果。
