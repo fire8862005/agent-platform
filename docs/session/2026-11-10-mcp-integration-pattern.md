@@ -1,5 +1,7 @@
 # 统一 MCP 接入范式（2026-11-10）
 
+> 后续异常分类、executionId 关联和最新定向验证见 [MCP 诊断补强](2026-11-10-mcp-diagnostics.md)。
+
 ## 目标与设计
 
 用户要求继续完善 MCP 接入，使业务方按统一口径使用。服务端已有可复用身份与业务凭据委托，但 Agent 侧连接、凭据选择和生命周期仍散落在 demo。此次新增可选 `org.dw:quick-start-boot-mcp-client`，不修改核心执行模型，不重复实现 MCP 协议，不把 RuoYi 登录或角色授权放入框架。

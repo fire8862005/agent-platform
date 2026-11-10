@@ -18,6 +18,8 @@ import quick.start.boot.agentplatform.springai.*;
 /** 每次执行独立连接；复用官方发现与回调，不维护跨用户 Client 缓存。 */
 public final class McpAgentTools {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(McpAgentTools.class);
+
     private static final String CONTEXT_KEY = McpAgentTools.class.getName();
 
     private final McpClientProperties properties;
@@ -40,16 +42,30 @@ public final class McpAgentTools {
             var tools = new ArrayList<ToolCallback>();
             for (String name : names) {
                 context.ensureActive();
-                var token = token(name, input);
-                var connection = properties.connections().get(name);
-                var client = initialize(name, connection, token, context);
-                context.ensureActive();
-                tools.addAll(discover(name, connection, client));
+                tools.addAll(prepareConnection(name, input, context));
             }
             return AgentPreparationResult.builder()
                 .toolContext(Map.of(CONTEXT_KEY, new PreparedTools(this, context, List.copyOf(tools))))
                 .build();
         };
+    }
+
+    private List<ToolCallback> prepareConnection(String name, AgentPreparationInput input,
+            AgentPreparationContext context) {
+        try {
+            var token = token(name, input);
+            var connection = properties.connections().get(name);
+            var client = initialize(name, connection, token, context);
+            context.ensureActive();
+            return discover(name, connection, client);
+        }
+        catch (McpConnectionException error) {
+            log.warn(
+                    "agent.mcp.connection.failed executionId={} connection={} stage={} category={} httpStatus={} errorType={} rootCauseType={}",
+                    context.executionId(), error.connection(), error.stage(), error.category(), error.httpStatus(),
+                    error.errorType(), error.rootCauseType());
+            throw error;
+        }
     }
 
     /** 显式绑定到 AgentDefinition，不替换平台默认 resolver。 */

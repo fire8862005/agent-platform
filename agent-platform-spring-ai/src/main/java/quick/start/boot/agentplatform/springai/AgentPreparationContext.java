@@ -29,6 +29,11 @@ public final class AgentPreparationContext {
         return execution.remaining();
     }
 
+    /** 供准备阶段的外部调用日志关联本次执行，不依赖线程上下文。 */
+    public String executionId() {
+        return execution.executionId();
+    }
+
     public void ensureActive() {
         execution.ensureActive();
     }

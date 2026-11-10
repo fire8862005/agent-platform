@@ -90,7 +90,11 @@ var answer = runtime.answer(request);
 
 `metadata-keys` 默认为空；只有显式允许的字符串且长度不超过 512 才进入 MCP `_meta`。不要把 Authorization、访问 token、平台执行对象或整个 ToolContext 加入白名单。`_meta` 仅用于关联信息，不能作为用户身份来源。
 
-客户端 token 用于 MCP 入口认证；业务 token 由服务端委托获得，两者用途、audience 和校验不同。`McpAccessToken.toString()` 脱敏，连接准备失败只保留连接名、阶段与异常类型。平台仍提供 executionId、失败状态和工具 evidence，服务端须返回脱敏错误与必要业务结果；不要开启会输出 Authorization 或完整敏感正文的协议日志。
+客户端 token 用于 MCP 入口认证；业务 token 由服务端委托获得，两者用途、audience 和校验不同。`McpAccessToken.toString()` 脱敏。连接准备失败的 `McpConnectionException` 提供连接名、阶段、安全分类、可用的结构化 HTTP 状态，以及外层和根异常类型；不保留原始 cause、正文、headers 或协议 data。
+
+排查时以交付错误的 `executionId` 搜索 `agent.mcp.connection.failed` 和 `agent.execution.end`。前者字段为 `executionId / connection / stage / category / httpStatus / errorType / rootCauseType`，每个连接准备失败记录一次。分类只读取有类型的异常，cause 遍历最多 16 层并防循环。`CREDENTIAL` 表示未进一步识别的凭据阶段失败，不能据此断言密码错误；`HTTP` 可结合状态码区分拒绝或服务故障。当前 SDK 部分 HTTP 错误只有消息，没有状态字段，此时 `httpStatus=null`，分类可能为 `TRANSPORT` 或 `UNKNOWN`，不会解析消息猜测。业务凭据解析器使用 Spring `RestClient` 时可直接保留其有类型的异常，让模块安全提取状态与原因类型。
+
+平台继续提供 executionId、失败状态和工具 evidence；诊断分类不改变取消、期限、授权或重试策略。服务端须返回脱敏错误与必要业务结果，不要开启会输出 Authorization 或完整敏感正文的协议日志。
 
 ## 普通 HTTP 服务的适配规范
 

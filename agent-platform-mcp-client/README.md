@@ -11,8 +11,12 @@
 | `McpAccessToken` | Bearer 格式与到期校验，诊断脱敏 |
 | `McpAgentTools.prepare("business")` | 每次执行或订阅创建独立连接、初始化、发现工具、登记关闭所有权 |
 | `McpAgentTools.resolve` | 将本次准备的原生工具交给平台现有治理，显式绑定 Agent |
-| `McpConnectionException` | 连接名、`CREDENTIAL / INITIALIZE / DISCOVER` 阶段、异常类型，不包含原响应或 token |
+| `McpConnectionException` | 连接名、阶段、安全失败分类、可用的结构化 HTTP 状态、外层及根异常类型，不包含原响应或 token |
 
 每次执行独立连接，正常结束、异常、超时或取消时调用 SDK 关闭，不共享跨用户会话、不缓存 token、不自动重试业务操作。SDK 异步发出会话 DELETE；远端副作用和会话过期策略由服务端负责。高频服务可评估原生 SDK 的主体隔离池，但需自己承担凭据轮换和回收责任，不把固定凭据 Client 当成多用户默认入口。
+
+准备失败记录 `agent.mcp.connection.failed`，携带与平台终止日志相同的 `executionId`、`connection / stage / category / httpStatus / errorType / rootCauseType`。分类为 `CREDENTIAL / HTTP / TIMEOUT / NETWORK / TLS / CANCELLED / PROTOCOL / TRANSPORT / UNKNOWN`，以有类型的 cause 为依据，最多遍历 16 层并防循环。无法识别的凭据阶段失败归为 `CREDENTIAL`，其他阶段为 `UNKNOWN`；分类仅用于排查，不改变执行结果或触发重试。
+
+`httpStatus` 只从 Spring `RestClientResponseException` 的状态字段提取，客户端模块显式依赖 `spring-web` 以支持常用凭据 HTTP Client 的异常；不启用 Web 服务。当前 MCP SDK 部分 HTTP 拒绝仅提供异常消息，此时状态保持 `null`，不把消息中的“401/403”等文字当成可信字段。不会保留原始 cause、正文、headers 或协议错误 data；`rootCauseType` 在超深链中表示有界遍历到的最后一个类型。
 
 测试使用真实 HTTP JSON-RPC 服务替身和平台执行器，运行 `mvn -pl agent-platform-mcp-client -am test`。包含用户/租户并发隔离、重复订阅、证据、取消、期限、部分准备失败、元数据和装配边界。
