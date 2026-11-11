@@ -22,3 +22,9 @@
 4. 全量原始基线 verify 通过。预算行为红灯为 8 用例中 6 个预期失败（未拒绝超限），日志 `target/context-budget-red.log`。
 5. 实现显式预算 Advisor 和可替换的文本估算器；用原生 ToolCallAdvisor 覆盖第二轮模型请求，不改默认装配。13 个预算及估算用例通过，日志 `target/context-budget-green.log`。流式原生 RAG 会包装错误，测试按异常链核对根因。
 6. 会话样例先验证持久化重载和跨实例并发冲突：红灯 3 用例中 2 个行为失败；修正原生建表脚本非幂等以及 ID 长度不适合复合身份的问题，使用样例专用 schema。模型在事务外，成功后 revision CAS 与 memory.saveAll 同事务提交；3 用例绿灯，日志 `target/conversation-green.log`。
+7. 上下文组件与使用说明已提交 `10a8c83`。添加独立 `samples/context-rag` 模块，避免业务持久化与索引策略进入 starter 默认配置。
+8. RAG 先以空实现运行，4 个行为用例全部红灯；加入 TokenTextSplitter、SimpleVectorStore、范围/版本 FilterExpression、原生 RetrievalAugmentationAdvisor 与实际来源列表后全部通过。另补重复 source/version 的红灯，避免 chunk ID 覆盖；在 embedding 前拒绝重复来源。
+9. 交接测试首次因 AgentProperties 构造方式错误而未编译，修正后补验空实现的行为红灯（1 失败、1 错误），恢复实现后通过。复用 Runtime 和 callAgent，限制 Brief 大小，校验 Findings 结构和来源白名单；不传父会话。
+10. 补充数据库写入后失败回滚、历史完整对保留、空/截断响应不提交，以及 CLI 四种模式的接线验证。独立模块 17 用例绿灯，随后增加重复来源用例。真实模型与 embedding 尚未验证，不将确定性替身的 Recall/MRR 当成业务质量结论。
+11. 完成 JDK 22 下全量 verify 与 JaCoCo：539 测试，0 失败，0 错误，3 个真实外部服务用例跳过；独立样例 18 用例通过。打包 jar 的 help 命令启动并正常退出。localhost:11434 不可用，未运行真实 Ollama 生成和 embedding。
+12. dryer 在本次新增生产代码中未发现相似度 ≥0.8 的重复候选。crapper 使用覆盖率报告后，新增方法最高 CRAP 为 9。Spring AI 模块的 report 在 demo 测试前生成，首次报告显示 0 覆盖；完成下游测试后重新生成 report，确认覆盖率数据和复杂度门禁通过。正在针对输入/输出预算比较分支运行 mutator。

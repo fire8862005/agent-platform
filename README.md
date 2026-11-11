@@ -10,6 +10,8 @@
 
 Spring AI 原生能力、RAG 来源采集与可选扩展的职责说明见 [Spring AI 扩展指南](docs/spring-ai-extensions.md)。
 
+上下文总输入检查见 [上下文预算](docs/context-budget.md)；持久化会话、真实向量检索及结构化子 Agent 交接的可运行教学代码见 [context-rag 样例](samples/context-rag/README.md)。
+
 - `agent-platform-core`：纯 Java 的执行上下文、事件、证据与请求内轨迹，不依赖 Spring AI 或业务权限模型。
 - `agent-platform-spring-ai`：原生请求执行增强、工具选择和证据装饰，以及可选的文本问答组合。
 - `agent-platform-web`：可选的 SSE 默认交付、业务协议映射、心跳与订阅生命周期适配。
