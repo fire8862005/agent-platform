@@ -1,0 +1,31 @@
+# 每次模型调用的上下文预算
+
+`ContextBudgetAdvisor` 是显式启用的 Spring AI Advisor；不会由 starter 自动挂载。它在调用模型前检查完整 Prompt，包括记忆、检索片段、工具定义及上一轮工具结果。
+
+```java
+var budget = new ContextBudget(32_768, 2_048, 2_048);
+var client = ChatClient.builder(chatModel)
+    .defaultOptions(ToolCallingChatOptions.builder().maxTokens(2_048).build())
+    .defaultAdvisors(
+        ToolCallAdvisor.builder().build(),
+        new ContextBudgetAdvisor(budget,
+            new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())))
+    .build();
+```
+
+`windowTokens - reservedOutputTokens - safetyMarginTokens` 是输入上限。输出必须显式设置正数 `maxTokens`，且不能超过预留值。阈值相等允许调用，超过则抛出异常；流式错误可能被上游原生 Advisor 包装，应检查异常链。
+
+## 顺序与工具循环
+
+- 记忆、RAG、工具循环及任何修改 Prompt 的 Advisor，其 order 必须小于预算 Advisor 的 `DEFAULT_ORDER`。之后只允许执行模型调用和不修改输入的观察逻辑。
+- 有工具时必须通过原生 `ToolCallAdvisor` 驱动循环，使每轮再次经过预算检查。组件拒绝开启模型内部工具执行的配置。手工关闭内部执行时，调用方需自行保证后续每轮都经过此检查。
+- 文本估算器要求先把 `toolNames` 解析成 `toolCallbacks`，才能计入工具描述及 JSON Schema。默认不接受多模态输入；可传入模型专用的 `ToLongFunction<Prompt>`。
+- 框架原有单工具结果上限继续在工具边界生效；此组件补足多条工具结果、记忆和检索片段相加后的总输入检查。
+
+## 能保证与不能保证的事
+
+首版采用超限拒绝，不自动摘要或删消息，保留系统约束及工具调用/响应配对。应用可按场景减少 topK、限制工具返回字段或生成有来源的历史摘要，再发起新请求。
+
+JTokkit 的 tokenizer 和消息开销只能近似估算，需按模型选择 tokenizer、预留余量，并用服务端实际 usage 校准。模型提供商可能注入额外内容；这里不能给出精确计费或绝对不超窗口的保证。它控制单次模型上下文，不控制多轮累计费用，也不防止工具结果在检查前已占用内存。工具副作用可能已经发生，预算错误不能触发无条件重试。
+
+行为验证见 `ContextBudgetTest` 和 `TextPromptTokenEstimatorTest`，覆盖同步/流式、原生记忆与 RAG、第二轮工具结果、边界、输出预留及不支持输入。
