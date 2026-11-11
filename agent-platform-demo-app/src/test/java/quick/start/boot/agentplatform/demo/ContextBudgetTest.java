@@ -143,6 +143,18 @@ class ContextBudgetTest {
         assertThat(new ContextBudget(2, 1, 0).inputLimit()).isEqualTo(1);
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void acceptsTheSmallestOutputReservationAndAZeroInputEstimate(boolean streaming) {
+        var model = new RecordingModel();
+        var client = ChatClient.builder(model)
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(1).build())
+            .defaultAdvisors(new ContextBudgetAdvisor(BUDGET, prompt -> 0))
+            .build();
+        assertThat(invoke(client.prompt().user("question"), streaming)).isEqualTo("done");
+        assertThat(model.prompts).hasSize(1);
+    }
+
     private ChatClient.Builder client(RecordingModel model) {
         return ChatClient.builder(model)
             .defaultOptions(ToolCallingChatOptions.builder().maxTokens(100).build())

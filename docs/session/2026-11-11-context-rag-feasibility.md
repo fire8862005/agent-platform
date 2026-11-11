@@ -28,3 +28,17 @@
 10. 补充数据库写入后失败回滚、历史完整对保留、空/截断响应不提交，以及 CLI 四种模式的接线验证。独立模块 17 用例绿灯，随后增加重复来源用例。真实模型与 embedding 尚未验证，不将确定性替身的 Recall/MRR 当成业务质量结论。
 11. 完成 JDK 22 下全量 verify 与 JaCoCo：539 测试，0 失败，0 错误，3 个真实外部服务用例跳过；独立样例 18 用例通过。打包 jar 的 help 命令启动并正常退出。localhost:11434 不可用，未运行真实 Ollama 生成和 embedding。
 12. dryer 在本次新增生产代码中未发现相似度 ≥0.8 的重复候选。crapper 使用覆盖率报告后，新增方法最高 CRAP 为 9。Spring AI 模块的 report 在 demo 测试前生成，首次报告显示 0 覆盖；完成下游测试后重新生成 report，确认覆盖率数据和复杂度门禁通过。正在针对输入/输出预算比较分支运行 mutator。
+13. mutator 首轮选择 7 个预算比较变异，4 个杀死、3 个存活，暴露出测试未断言 maxTokens=1 和估算为 0 应允许。补充同步/流式两个行为用例，不修改生产逻辑；重跑并加入 inputLimit 运算与会话 revision 提交检查，所选 11 个变异全部杀死、0 存活。这是关键分支的定向变异验证，不代表所有变异点均已执行；日志 `target/context-mutator-final.log`。
+14. 原始代码收尾定向 verify 通过：预算 15 用例、独立样例 18 用例，共 33 个新增用例通过，同时检查格式和重新打包，日志 `target/context-final-verify.log`。前述全量 539 是补充最后两个测试前的全量结果，不将定向运行冒充再次全量运行。23 个本次变更文件的全局 encoding_guard 与 git diff --check 通过，日志 `target/context-delivery-check.log`。
+15. 样例已提交 `8e5a83c`。质量工具生成的 `.metrics/` 移至 `target/context-quality/` 保留审阅；变异工具已自动回收 worker checkout，无新增 Git worktree。原有 `.codegraph/` 与 `target-platform-install.log` 保留且不提交。仓库仍无 remote，无法 push；只完成有序本地提交。
+
+## 交付入口
+
+- [上下文预算使用说明](../context-budget.md)
+- [可运行样例、命令与适用边界](../../samples/context-rag/README.md)
+- 质量报告：`target/context-quality/crap.edn`、`dry.edn`、`mutate/*.edn`。
+- 可执行产物：`samples/context-rag/target/quick-start-boot-context-rag-sample-0.1.0-SNAPSHOT.jar`。
+
+## 术语
+
+上下文预算限制一次模型请求的估算输入；输出预留为生成留窗口；revision CAS 是“版本未变才提交”的乐观并发控制；RAG 的 retrievedSources 记录实际检索来源；Brief/Findings 是子 Agent 的显式输入/输出状态，不是可靠任务引擎或事实证明。
