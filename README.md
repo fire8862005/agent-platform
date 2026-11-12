@@ -12,8 +12,11 @@ Spring AI 原生能力、RAG 来源采集与可选扩展的职责说明见 [Spri
 
 上下文总输入检查见 [上下文预算](docs/context-budget.md)；持久化会话、真实向量检索及结构化子 Agent 交接的可运行教学代码见 [context-rag 样例](samples/context-rag/README.md)。
 
+任务型 Agent 的“滑动窗口 + 持久化结构化状态”、确认、幂等与回执恢复见 [booking-agent 样例](samples/booking-agent/README.md)；按简单、一般、复杂场景选组件见 [Agent 接入路线](docs/agent-capabilities.md)。
+
 - `agent-platform-core`：纯 Java 的执行上下文、事件、证据与请求内轨迹，不依赖 Spring AI 或业务权限模型。
 - `agent-platform-spring-ai`：原生请求执行增强、工具选择和证据装饰，以及可选的文本问答组合。
+- `agent-platform-task-state`：可选 JDBC 任务状态、版本 CAS、逐模型回合状态投影与请求独立的状态引用。
 - `agent-platform-web`：可选的 SSE 默认交付、业务协议映射、心跳与订阅生命周期适配。
 - `agent-platform-mcp-client`：可选的 Agent 侧通用 MCP 接入，统一可信连接配置、每次执行的用户 token、工具范围与回收。
 - `agent-platform-mcp-adapter`：可选的独立业务 MCP 服务身份与凭据委托边界，提供本机联调和生产 JWT/凭据服务接入。
@@ -28,6 +31,7 @@ Spring AI 原生能力、RAG 来源采集与可选扩展的职责说明见 [Spri
 | 根目录 | `quick-start-boot-parent` |
 | `agent-platform-core` | `quick-start-boot-core` |
 | `agent-platform-spring-ai` | `quick-start-boot-spring-ai` |
+| `agent-platform-task-state` | `quick-start-boot-task-state` |
 | `agent-platform-web` | `quick-start-boot-web` |
 | `agent-platform-mcp-adapter` | `quick-start-boot-mcp-adapter` |
 | `agent-platform-mcp-client` | `quick-start-boot-mcp-client` |
@@ -35,6 +39,8 @@ Spring AI 原生能力、RAG 来源采集与可选扩展的职责说明见 [Spri
 | `agent-platform-tool-remote-sample` | `quick-start-boot-tool-remote-sample` |
 | `agent-platform-demo-app` | `quick-start-boot-demo-app` |
 | `samples/ruoyi-mcp-adapter` | `quick-start-boot-ruoyi-mcp-adapter-sample` |
+| `samples/context-rag` | `quick-start-boot-context-rag-sample` |
+| `samples/booking-agent` | `quick-start-boot-booking-sample` |
 
 升级时同步替换依赖坐标和 Java import：`com.example.agentplatform.*` → `quick.start.boot.agentplatform.*`。这是包名与发布坐标的迁移，旧版二进制调用方需重新编译；运行配置前缀和业务接口地址保持兼容。`mvn -pl` 仍可使用上表工程目录，按 artifactId 选择时使用 `-pl :quick-start-boot-core` 等新名称。
 

@@ -20,7 +20,7 @@ var client = ChatClient.builder(chatModel)
 - 记忆、RAG、工具循环及任何修改 Prompt 的 Advisor，其 order 必须小于预算 Advisor 的 `DEFAULT_ORDER`。之后只允许执行模型调用和不修改输入的观察逻辑。
 - 有工具时必须通过原生 `ToolCallAdvisor` 驱动循环，使每轮再次经过预算检查。组件拒绝开启模型内部工具执行的配置。手工关闭内部执行时，调用方需自行保证后续每轮都经过此检查。
 - 文本估算器要求先把 `toolNames` 解析成 `toolCallbacks`，才能计入工具描述及 JSON Schema。默认不接受多模态输入；可传入模型专用的 `ToLongFunction<Prompt>`。
-- 框架原有单工具结果上限继续在工具边界生效；此组件补足多条工具结果、记忆和检索片段相加后的总输入检查。
+- 单工具输入/结果可显式包装 `GuardedToolCallback`，设置字符上限、调用前授权及结果投影；默认不会启用。它检查已经分配的字符串，HTTP/MCP 适配器仍应限制读取量。预算 Advisor 检查多条工具结果、记忆和检索片段相加后的总输入。
 
 ## 能保证与不能保证的事
 
