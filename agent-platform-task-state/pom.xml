@@ -1,0 +1,11 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>org.dw</groupId><artifactId>quick-start-boot-parent</artifactId><version>0.1.0-SNAPSHOT</version></parent>
+  <artifactId>quick-start-boot-task-state</artifactId>
+  <dependencies>
+    <dependency><groupId>org.dw</groupId><artifactId>quick-start-boot-spring-ai</artifactId><version>0.1.0-SNAPSHOT</version></dependency>
+    <dependency><groupId>org.springframework</groupId><artifactId>spring-jdbc</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><scope>test</scope></dependency>
+  </dependencies>
+</project>
