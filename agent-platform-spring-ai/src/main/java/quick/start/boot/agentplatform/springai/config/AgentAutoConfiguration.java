@@ -12,6 +12,7 @@ import quick.start.boot.agentplatform.springai.AgentRuntime;
 import quick.start.boot.agentplatform.springai.AgentExecutionLimits;
 import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.InMemoryAgentRegistry;
+import quick.start.boot.agentplatform.springai.MutableAgentRegistry;
 import quick.start.boot.agentplatform.springai.ToolResultPolicy;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
@@ -76,7 +77,7 @@ public class AgentAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(AgentRegistry.class)
-    InMemoryAgentRegistry agentRegistry(ObjectProvider<AgentDefinition> definitions) {
+    MutableAgentRegistry agentRegistry(ObjectProvider<AgentDefinition> definitions) {
         var registry = new InMemoryAgentRegistry();
         definitions.orderedStream().forEach(registry::register);
         return registry;

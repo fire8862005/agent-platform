@@ -21,7 +21,7 @@
 
 自动配置通过 AutoConfiguration.imports 发现，无须扫描平台包。提供同类型 Bean 时相应默认配置退让。ObjectMapper 存在时可装配默认执行器，无须 ChatClient/ChatModel；已有执行器时可装配 factory。无观测注册表时用 NOOP。模型 starter 和 Web starter 由应用选择。
 
-默认注册表汇总 AgentDefinition Bean，重复 ID 启动失败；自定义 AgentRegistry 时默认注册表退让。没有定义且有单一候选 ChatClient 时创建 ID 为 default 的定义，使用容器 resolver 和 EvidencePolicy。单一候选指唯一或有 @Primary。有单一候选定义时创建默认 AgentClient；多个定义没有主候选时使用 Runtime 或显式 factory.create(definition)。
+默认 `InMemoryAgentRegistry` 汇总 AgentDefinition Bean，重复 ID 启动失败，并以 `MutableAgentRegistry` Bean 暴露运行时 `register`、`replace` 和 `remove`。`AgentRuntime` 只依赖查询接口 `AgentRegistry`。应用提供自定义 `AgentRegistry` Bean 时，默认实现自动退让；自定义目录需自行负责定义发现和更新，普通 `AgentRegistry` 不承诺可变操作。没有定义且有单一候选 ChatClient 时创建 ID 为 default 的定义，使用容器 resolver 和 EvidencePolicy。单一候选指唯一或有 @Primary。有单一候选定义时创建默认 AgentClient；多个定义没有主候选时使用 Runtime 或显式 factory.create(definition)。
 
 默认 resolver 返回空集合，不扫描容器 ToolCallbackProvider。定义 builder 的 tools/provider 与 toolResolver 后设置者替换前者；省略工具为空，省略策略使用新的通用 EvidencePolicy，不隐式继承容器策略。默认 Client 仅在 agent.system-prompt 非空时设置 system；业务声明 Client 后该属性不再自动应用。
 
@@ -103,7 +103,7 @@ OrderSummary result = agent.entity(request, OrderSummary.class,
 
 默认 EvidencePolicy 放行正文，按成功来源分类为 NO_SOURCE、TOOL_RESULT_AVAILABLE、RETRIEVAL_SOURCE_AVAILABLE 或 MULTIPLE_SOURCE_TYPES。严格策略需要在定义中显式绑定 StrictEvidencePolicy，无成功来源时返回 BLOCKED，并过滤无证据流式正文。evaluate 与 allowStream 可分别扩展；最终策略无法撤回已交付片段。
 
-RAG 来源由业务 Advisor 使用 AgentRequestContext.from(request).record(new RetrievalSource(...)) 记录；平台不执行检索或替所有 Agent 安装业务 Advisor。来源存在不等于事实正确。需要先于记忆保存应用策略时，在该 Client 显式注册业务 Advisor。
+RAG 来源可由业务 Advisor 显式调用 `record(RetrievalSource)`，也可用可选的 `RetrievalEvidenceQueryAugmenter` 适配 Spring AI `QueryAugmenter`。平台不执行检索或替所有 Agent 安装业务 Advisor；来源存在不等于事实正确。使用适配器的应用需自行引入 `spring-ai-rag` 并提供允许公开的来源映射。
 
 执行失败抛 AgentExecutionException，带 executionId、原始 cause 和已有证据快照；不伪装成正常 Answer。工具失败只记录通用失败证据，内部 cause 不应直接公开。输入与注册表错误发生在执行前，不伪造执行 ID。Spring AI 的工具异常恢复由原生处理器及 spring.ai.tools.throw-exception-on-error 控制；被恢复的工具失败不强制整个调用失败。
 

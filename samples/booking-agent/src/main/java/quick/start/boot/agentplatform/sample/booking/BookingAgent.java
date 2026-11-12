@@ -47,15 +47,17 @@ public final class BookingAgent {
         taskAgent = TaskAgentSupport.of(owner, dependencies.store(), BookingAgent::project);
         var memory = MessageWindowChatMemory.builder().maxMessages(HISTORY_MESSAGES).build();
         var client = ChatClient.builder(model)
-            .defaultSystem("依据当前任务状态协助订票。只能提交已确认方案；UNCERTAIN 表示待核实，不能宣称已出票。")
+            .defaultSystem("依据当前任务状态协助订票。只能提交已确认方案；UNCERTAIN 表示待核实，不能宣称已出票。"
+                    + "订票约束修改工具若返回 clarification_required、conflict 或 rejected，应向用户澄清或说明原因，不能声称已更新。")
             .defaultOptions(ToolCallingChatOptions.builder().maxTokens(MAX_OUTPUT_TOKENS).build())
             .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build());
         taskAgent.configure(client, new ContextBudgetAdvisor(new ContextBudget(8192, MAX_OUTPUT_TOKENS, 512),
                 new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())));
         var configuredClient = client.build();
         var callback = BookingTool.create(dependencies.service(), taskAgent);
+        var patchCallback = BookingPatchTool.create(dependencies.service(), taskAgent);
         var definition = AgentDefinition.builder(AGENT_ID, configuredClient)
-            .toolResolver(ignored -> List.of(callback))
+            .toolResolver(ignored -> List.of(callback, patchCallback))
             .build();
         var registry = new InMemoryAgentRegistry();
         registry.register(definition);

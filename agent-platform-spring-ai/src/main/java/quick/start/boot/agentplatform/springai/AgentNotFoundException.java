@@ -5,7 +5,7 @@ public final class AgentNotFoundException extends RuntimeException {
 
     public AgentNotFoundException(String agentId) {
         super("agent not found: " + agentId
-                + "; register an AgentDefinition in InMemoryAgentRegistry or provide an AgentRegistry implementation."
+                + "; register an AgentDefinition bean, use MutableAgentRegistry, or provide an AgentRegistry implementation."
                 + " ChatClient beans are not registered automatically.");
     }
 

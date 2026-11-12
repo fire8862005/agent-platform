@@ -88,6 +88,10 @@ public record BookingTask(Constraints constraints, TaskOperation<Offer> operatio
         }
     }
 
+    /** 模型可提出的约束变更；版本只从服务端观察快照绑定。 */
+    public record ConstraintPatch(LocalDate date, String origin, String destination, BigDecimal maxTotalCny) {
+    }
+
     public record Selection(long expectedVersion, String offerId) {
     }
 

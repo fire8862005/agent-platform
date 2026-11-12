@@ -2,7 +2,7 @@ package quick.start.boot.agentplatform.demo.config;
 
 import quick.start.boot.agentplatform.core.EvidenceRecord;
 import quick.start.boot.agentplatform.core.RetrievalSource;
-import quick.start.boot.agentplatform.springai.AgentRequestContext;
+import quick.start.boot.agentplatform.springai.RetrievalEvidenceQueryAugmenter;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -32,16 +32,10 @@ public class DemoRagConfiguration {
             .documentRetriever(retriever)
             // 本地样例无阻塞 IO；真实并发检索使用由 Spring 管理的 TaskExecutor。
             .taskExecutor(new SyncTaskExecutor())
-            .queryAugmenter((query, documents) -> {
-                var execution = AgentRequestContext.fromContext(query.context());
-                // 在合并、过滤和重排后记录最终交给增强器的来源，而非所有候选文档。
-                for (var source : documents) {
-                    execution.record(new RetrievalSource("demo-local", source.getId(), "support-manual", source.getId(),
+            .queryAugmenter(new RetrievalEvidenceQueryAugmenter(augmenter,
+                    source -> new RetrievalSource("demo-local", source.getId(), "support-manual", source.getId(),
                             "demo-support", source.getScore(), Map.of("title", source.getMetadata().get("title")),
-                            EvidenceRecord.Status.SUCCEEDED, Instant.now(), 0));
-                }
-                return augmenter.augment(query, documents);
-            })
+                            EvidenceRecord.Status.SUCCEEDED, Instant.now(), 0)))
             .build();
     }
 

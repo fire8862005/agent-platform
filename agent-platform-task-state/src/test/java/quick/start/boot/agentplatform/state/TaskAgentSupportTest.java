@@ -164,6 +164,41 @@ class TaskAgentSupportTest {
     }
 
     @Test
+    void statePatchAccessBindsTheTrustedObservedVersionAndOwner() {
+        var observed = new TaskSnapshot<>(3, new Transfer("PEK", 3000));
+        var current = new AtomicReference<>(observed);
+        TaskStateStore<Transfer> store = new TaskStateStore<>() {
+            public TaskSnapshot<Transfer> create(TaskKey key, Transfer state) {
+                throw new UnsupportedOperationException();
+            }
+
+            public TaskSnapshot<Transfer> load(TaskKey key) {
+                assertThat(key).isEqualTo(KEY);
+                return current.get();
+            }
+
+            public TaskSnapshot<Transfer> save(TaskKey key, StateUpdate<Transfer> update) {
+                assertThat(key).isEqualTo(KEY);
+                assertThat(update.expectedVersion()).isEqualTo(current.get().version());
+                var saved = new TaskSnapshot<>(update.expectedVersion() + 1, update.state());
+                current.set(saved);
+                return saved;
+            }
+        };
+        var support = TaskAgentSupport.of(KEY, store, snapshot -> snapshot.state().toString());
+        TaskStatePatchAccess<Transfer, TransferPatch> access = support.statePatches(Transfer.class,
+                (base, latest, patch) -> new TaskStatePatchResolution.Apply<>(
+                        new Transfer(patch.destination(), latest.state().budget())));
+        var slot = new TaskStateSlot();
+        slot.refresh(observed);
+
+        var result = access.apply(new ToolContext(support.toolContext(slot)), new TransferPatch("CAN"));
+
+        assertThat(result)
+            .isEqualTo(new TaskStatePatchResult.Applied<>(new TaskSnapshot<>(4, new Transfer("CAN", 3000))));
+    }
+
+    @Test
     void missingForeignOrUninitializedContextIsRejected() {
         var support = TaskAgentSupport.of(KEY, new TaskStateStore<String>() {
             public TaskSnapshot<String> create(TaskKey k, String s) {
@@ -202,6 +237,12 @@ class TaskAgentSupportTest {
             .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> support.observedVersion(new ToolContext(support.toolContext(new TaskStateSlot()))))
             .isInstanceOf(IllegalStateException.class);
+    }
+
+    private record Transfer(String destination, int budget) {
+    }
+
+    private record TransferPatch(String destination) {
     }
 
 }

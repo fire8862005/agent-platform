@@ -3,10 +3,10 @@ package quick.start.boot.agentplatform.springai;
 import java.util.Optional;
 
 /**
- * Agent 定义注册表。
+ * Agent 定义查询目录。
  *
  * <p>
- * 平台只规定查询边界；定义的来源、缓存、版本和热更新由业务应用决定。
+ * 定义的来源、缓存、版本和热更新由业务应用决定。需要运行时写入时实现 {@link MutableAgentRegistry}。
  * </p>
  */
 @FunctionalInterface

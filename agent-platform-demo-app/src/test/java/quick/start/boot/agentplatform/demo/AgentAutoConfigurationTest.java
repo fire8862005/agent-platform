@@ -11,8 +11,8 @@ import quick.start.boot.agentplatform.springai.AgentToolResolver;
 import quick.start.boot.agentplatform.springai.AgentExecutionException;
 import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRegistry;
+import quick.start.boot.agentplatform.springai.MutableAgentRegistry;
 import quick.start.boot.agentplatform.springai.AgentRuntime;
-import quick.start.boot.agentplatform.springai.InMemoryAgentRegistry;
 import quick.start.boot.agentplatform.springai.EvidencePolicy;
 import quick.start.boot.agentplatform.springai.config.AgentAutoConfiguration;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
@@ -76,7 +76,8 @@ class AgentAutoConfigurationTest {
         var events = new java.util.concurrent.CopyOnWriteArrayList<AgentExecutionEvent>();
         context.withBean(ExecutionEventSink.class, () -> events::add).run(application -> {
             assertThat(application).hasSingleBean(AgentRuntime.class).hasSingleBean(AgentRegistry.class);
-            var registry = application.getBean(InMemoryAgentRegistry.class);
+            var registry = application.getBean(AgentRegistry.class);
+            assertThat(application).hasSingleBean(MutableAgentRegistry.class);
             assertThat(registry.find("default")).contains(application.getBean(AgentDefinition.class));
             when(application.getBean(ChatModel.class).call(any(Prompt.class))).thenReturn(response());
             application.getBean(AgentRuntime.class).answer(AgentRequest.builder("question").agentId("default").build());
@@ -104,6 +105,32 @@ class AgentAutoConfigurationTest {
     }
 
     @Test
+    void agentsCanBeRegisteredAndRemovedThroughTheRegistryInterfaceAtRuntime() {
+        var model = mock(ChatModel.class);
+        var definition = AgentDefinition.builder("dynamic", ChatClient.builder(model).build()).build();
+        context.run(application -> {
+            var registry = application.getBean(MutableAgentRegistry.class);
+            registry.register(definition);
+            assertThatThrownBy(() -> registry.register(definition)).isInstanceOf(IllegalStateException.class)
+                .hasMessage("agent already registered: dynamic");
+            when(model.call(any(Prompt.class))).thenReturn(response());
+
+            assertThat(application.getBean(AgentRuntime.class)
+                .answer(AgentRequest.builder("question").agentId("dynamic").build())
+                .answer()).isEqualTo("未经工具查询的模型文本");
+
+            var replacement = AgentDefinition.builder("dynamic", ChatClient.builder(mock(ChatModel.class)).build())
+                .build();
+            registry.replace(replacement);
+            assertThat(registry.find("dynamic")).contains(replacement);
+            assertThat(registry.remove("dynamic")).isTrue();
+            assertThat(registry.find("dynamic")).isEmpty();
+            assertThatThrownBy(() -> registry.replace(definition)).isInstanceOf(IllegalStateException.class)
+                .hasMessage("agent is not registered: dynamic");
+        });
+    }
+
+    @Test
     void duplicateDefinitionIdsFailAtStartup() {
         var client = ChatClient.builder(mock(ChatModel.class)).build();
         context
@@ -119,7 +146,7 @@ class AgentAutoConfigurationTest {
     void businessRegistryReplacesTheDefaultRegistry() {
         AgentRegistry registry = ignored -> java.util.Optional.empty();
         context.withBean(AgentRegistry.class, () -> registry).run(application -> {
-            assertThat(application).hasSingleBean(AgentRuntime.class).doesNotHaveBean(InMemoryAgentRegistry.class);
+            assertThat(application).hasSingleBean(AgentRuntime.class).doesNotHaveBean(MutableAgentRegistry.class);
             assertThat(application.getBean(AgentRegistry.class)).isSameAs(registry);
         });
     }

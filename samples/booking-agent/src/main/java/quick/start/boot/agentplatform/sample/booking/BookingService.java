@@ -56,6 +56,17 @@ public final class BookingService {
         return reviewedAmendments.apply(key, observed, new TaskStatePatch<>(patch.expectedVersion(), patch));
     }
 
+    public TaskStatePatchReviewer<BookingTask, ConstraintPatch> amendmentReviewer() {
+        return (observed, current, changes) -> {
+            if (changes.date() == null && changes.origin() == null && changes.destination() == null
+                    && changes.maxTotalCny() == null)
+                return new TaskStatePatchResolution.ClarificationRequired<>(
+                        java.util.List.of("请说明要调整的日期、出发地、目的地或总预算。"));
+            return reviewAmendment(observed, current, new Patch(observed.version(), changes.date(), changes.origin(),
+                    changes.destination(), changes.maxTotalCny()));
+        };
+    }
+
     private BookingTask applyAmendment(BookingTask current, Patch patch) {
         var phase = current.phase();
         require(phase == Phase.DRAFT || phase == Phase.QUOTED || phase == Phase.CONFIRMED,

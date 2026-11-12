@@ -14,6 +14,8 @@ Spring AI 原生能力、RAG 来源采集与可选扩展的职责说明见 [Spri
 
 任务型 Agent 的“滑动窗口 + 持久化结构化状态”、补丁审查/冲突处理、确认、幂等与回执恢复见 [booking-agent 样例](samples/booking-agent/README.md)；通用组件 `TaskAgentSupport`、`TaskStatePatchCoordinator`、`TaskOperationExecutor` 位于 task-state 模块。按简单、一般、复杂场景选组件见 [Agent 接入路线](docs/agent-capabilities.md)。
 
+法律问答如何组合案件状态、法规 RAG 和统一来源证据，且不引入外部操作状态机，见 [legal-agent 样例](samples/legal-agent/README.md)。
+
 - `agent-platform-core`：纯 Java 的执行上下文、事件、证据与请求内轨迹，不依赖 Spring AI 或业务权限模型。
 - `agent-platform-spring-ai`：原生请求执行增强、工具选择和证据装饰，以及可选的文本问答组合。
 - `agent-platform-task-state`：可选 JDBC 任务状态、版本 CAS、类型化状态补丁、逐模型回合状态投影与请求独立的状态引用。
@@ -41,6 +43,7 @@ Spring AI 原生能力、RAG 来源采集与可选扩展的职责说明见 [Spri
 | `samples/ruoyi-mcp-adapter` | `quick-start-boot-ruoyi-mcp-adapter-sample` |
 | `samples/context-rag` | `quick-start-boot-context-rag-sample` |
 | `samples/booking-agent` | `quick-start-boot-booking-sample` |
+| `samples/legal-agent` | `quick-start-boot-legal-agent-sample` |
 
 升级时同步替换依赖坐标和 Java import：`com.example.agentplatform.*` → `quick.start.boot.agentplatform.*`。这是包名与发布坐标的迁移，旧版二进制调用方需重新编译；运行配置前缀和业务接口地址保持兼容。`mvn -pl` 仍可使用上表工程目录，按 artifactId 选择时使用 `-pl :quick-start-boot-core` 等新名称。
 
@@ -294,7 +297,7 @@ var stream = agent.answerStream(request);
 
 conversationId 与 metadata 只设置执行关联；memoryConversationId 独立设置原生记忆参数，Client 仍须安装记忆 Advisor。两类设置互不清除，设置顺序不会改变另一类参数。动态预算用 toolContextFactory，每次调用或订阅独立创建。configure 只配置原生 RequestSpec，不自行执行。工具由定义的 resolver 选择；未选中的默认或追加工具不能绕过聊天入口的工具治理。身份及领域字段来自可信主体，按需显式放入工具上下文。
 
-多个 Agent 声明独立 AgentDefinition Bean，自动进入默认注册表；重复 ID 启动失败。定义含 ID、Client、工具与策略，factory 只有 create(definition)。无定义且有单一候选 Client 时生成 default 定义；有单一候选定义时提供默认 Service。多个定义可用 Runtime 与带 agentId 的 AgentRequest 路由；自定义 AgentRegistry 会替代默认注册表。
+多个 Agent 声明独立 AgentDefinition Bean，自动进入默认 `InMemoryAgentRegistry`；重复 ID 启动失败。默认 Bean 暴露 `MutableAgentRegistry`，可在运行时 `register`、`replace`、`remove`；只查询时依赖 `AgentRegistry`。应用声明自定义 `AgentRegistry` Bean 后，默认实现自动退让，定义发现和更新由自定义目录负责。定义含 ID、Client、工具与策略，factory 只有 create(definition)。无定义且有单一候选 Client 时生成 default 定义；有单一候选定义时提供默认 Service。多个定义可用 Runtime 与带 agentId 的 AgentRequest 路由。
 
 当前支持受限子 Agent 委派、共享预算、deadline 与取消传播。子调用使用 context.callAgent(AgentRequest)，工具、记忆和额外上下文显式提供，不继承父工具或父记忆。完整示例见 [API 快速上手](docs/api-quickstart.md) 与 [Runtime](docs/runtime-context-events.md)。本次已移除旧长参数聊天方法，调用方应统一迁移请求对象。
 
@@ -321,7 +324,7 @@ conversationId 与 metadata 只设置执行关联；memoryConversationId 独立�
 
 可以通过 YAML、环境变量或启动参数覆盖这些属性。系统提示在默认 Client 构建时生效；显式启用的严格证据策略独立执行，修改 Prompt 或替换 Client 不会自动关闭无证据回答拦截。
 
-`EvidencePolicy` 由容器注入；`EvidenceTrace`、正文缓冲和 `EvidenceToolCallback` 是请求级执行状态，每次执行创建，不能作为共享单例。`EvidenceTrace` 同时保存 `ToolEvidence` 和 `RetrievalSource`；RAG Advisor 不会自动写入来源，业务需要从 `AgentRequestContext.from(request)` 获取执行上下文并显式调用 `record`。检索来源不是工具结果，业务策略应按来源类型判断是否允许回答。
+`EvidencePolicy` 由容器注入；`EvidenceTrace`、正文缓冲和 `EvidenceToolCallback` 是请求级执行状态，每次执行创建，不能作为共享单例。`EvidenceTrace` 同时保存 `ToolEvidence` 和 `RetrievalSource`；RAG Advisor 默认不会自动写入来源，业务可显式调用 `record`，或使用可选的 `RetrievalEvidenceQueryAugmenter` 适配 Spring AI 增强器。检索来源不是工具结果，业务策略应按来源类型判断是否允许回答。
 
 应用可声明 `EvidencePolicy` 子类 Bean，覆盖 `evaluate(answer, trace, executionId)` 和 `allowStream(trace)`，分别决定文本入口最终回答和过程片段。默认保留无来源正文并标记 `NO_SOURCE`；需要严格规则时声明 `StrictEvidencePolicy` Bean，demo 的 `strict-evidence` profile 展示此配置。结果策略不作用于通用执行器。执行异常统一抛出携带 ID、cause 和来源快照的 `AgentExecutionException`；交付层自行决定展示方式，不能将失败标为正常完成。最终策略无法撤回已发送的文本。
 

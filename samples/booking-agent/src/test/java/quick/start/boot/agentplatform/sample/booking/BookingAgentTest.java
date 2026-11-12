@@ -93,6 +93,7 @@ class BookingAgentTest {
         var confirmed = service.confirm(KEY, quote.version());
         var support = TaskAgentSupport.of(KEY, store, snapshot -> snapshot.state().phase().name());
         var tool = BookingTool.create(service, support);
+        var patchTool = BookingPatchTool.create(service, support);
         var slot = new TaskStateSlot();
         var projected = new java.util.concurrent.atomic.AtomicReference<ToolContext>();
         ChatModel snapshotModel = prompt -> {
@@ -118,10 +119,76 @@ class BookingAgentTest {
             assertThatThrownBy(() -> tool.call(input, context)).isInstanceOf(IllegalArgumentException.class);
         }
         assertThatThrownBy(() -> tool.call("{}")).isInstanceOf(RuntimeException.class);
+        for (String input : List.of("{\"owner\":\"other\",\"maxTotalCny\":5000}",
+                "{\"expectedVersion\":0,\"maxTotalCny\":5000}", "{\"tenant\":\"other\"}")) {
+            assertThatThrownBy(() -> patchTool.call(input, context)).isInstanceOf(IllegalArgumentException.class);
+        }
+        assertThat(store.load(KEY).state().constraints()).isEqualTo(CONSTRAINTS);
         service.amend(KEY, new Patch(confirmed.version(), TRIP.date().plusDays(1), null, null, null));
         assertThatThrownBy(() -> tool.call("{}", context))
             .isInstanceOf(org.springframework.dao.OptimisticLockingFailureException.class);
         assertThat(store.load(KEY).state().phase()).isEqualTo(Phase.DRAFT);
+    }
+
+    @Test
+    void modelCanApplyReviewedConstraintPatchAndSeesThePersistedStateInTheNextRound() {
+        var store = store();
+        var service = new BookingService(store, BookingServiceTest.gateway(OFFER), CLOCK);
+        service.create(KEY, CONSTRAINTS);
+        var modelCalls = new AtomicInteger();
+        ChatModel model = prompt -> {
+            if (modelCalls.getAndIncrement() == 0) {
+                assertThat(prompt.getContents()).contains("1800.00");
+                return response(AssistantMessage.builder()
+                    .content("")
+                    .toolCalls(List.of(new AssistantMessage.ToolCall("patch-1", "function", BookingPatchTool.NAME,
+                            "{\"maxTotalCny\":1500.00}")))
+                    .build());
+            }
+            assertThat(prompt.getContents()).contains("1500.00").doesNotContain("1800.00");
+            return response(new AssistantMessage("已按新预算更新订票条件。"));
+        };
+        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model);
+
+        var answer = agent.answer("conversation-patch", "把预算改成1500元");
+
+        assertThat(answer.answer()).isEqualTo("已按新预算更新订票条件。");
+        assertThat(store.load(KEY).state().constraints().maxTotalCny()).isEqualByComparingTo("1500.00");
+        assertThat(store.load(KEY).version()).isEqualTo(1);
+        assertThat(modelCalls).hasValue(2);
+    }
+
+    @Test
+    void emptyConstraintPatchRequestsClarificationWithoutChangingTaskState() {
+        var store = store();
+        var service = new BookingService(store, BookingServiceTest.gateway(OFFER), CLOCK);
+        var initial = service.create(KEY, CONSTRAINTS);
+        var modelCalls = new AtomicInteger();
+        ChatModel model = prompt -> {
+            if (modelCalls.getAndIncrement() == 0)
+                return response(AssistantMessage.builder()
+                    .content("")
+                    .toolCalls(List
+                        .of(new AssistantMessage.ToolCall("patch-empty", "function", BookingPatchTool.NAME, "{}")))
+                    .build());
+            assertThat(prompt.getContents()).contains("1800.00");
+            var toolResult = prompt.getInstructions()
+                .stream()
+                .filter(org.springframework.ai.chat.messages.ToolResponseMessage.class::isInstance)
+                .map(org.springframework.ai.chat.messages.ToolResponseMessage.class::cast)
+                .findFirst()
+                .orElseThrow();
+            assertThat(toolResult.getResponses().getFirst().responseData()).contains("clarification_required",
+                    "请说明要调整的日期、出发地、目的地或总预算");
+            return response(new AssistantMessage("请告诉我需要调整哪些订票条件。"));
+        };
+        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model);
+
+        var answer = agent.answer("conversation-clarify", "请改一下订票条件");
+
+        assertThat(answer.answer()).isEqualTo("请告诉我需要调整哪些订票条件。");
+        assertThat(store.load(KEY)).isEqualTo(initial);
+        assertThat(modelCalls).hasValue(2);
     }
 
     @Test

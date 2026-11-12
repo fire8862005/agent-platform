@@ -38,7 +38,7 @@ var stream = runtime.answerStream(request, () -> new BusinessTaskLifecycle(taskI
 
 BusinessTaskLifecycle 由业务实现。conversationId 与 metadata 只设置执行关联，memoryConversationId 独立设置原生记忆参数；两者互不清除，设置顺序不影响另一类参数。Client 仍须安装记忆 Advisor，并按其契约显式提供记忆 ID。平台不自动加载历史或根据 workDir 访问目录；关联信息不是权限凭据。
 
-定义 Bean 自动汇总进默认 InMemoryAgentRegistry，重复 ID 启动失败；自定义注册表时退让。没有定义且有唯一或 @Primary Client 时生成 default 定义。有唯一或 @Primary 定义时提供绑定 Service，多个定义可用 Runtime 路由。配置的唯一来源为 AgentDefinition，factory 只提供 create(definition)。
+AgentDefinition Bean 自动汇总进默认 `InMemoryAgentRegistry`，重复 ID 启动失败。默认 Bean 以 `MutableAgentRegistry` 类型暴露，可在运行时注册、替换和移除定义；`AgentRuntime` 只依赖查询接口 `AgentRegistry`。应用提供自定义 `AgentRegistry` Bean 时，默认实现自动退让；自定义目录需自行负责定义发现和更新，框架不会把 AgentDefinition Bean 再自动写入该目录。没有定义且有唯一或 @Primary Client 时生成 default 定义。有唯一或 @Primary 定义时提供绑定 Service，多个定义可用 Runtime 路由。配置的唯一来源为 AgentDefinition，factory 只提供 create(definition)。
 
 同步和流式入口都在方法调用时完成消息及 ID 校验，非法输入在 SSE 适配前抛 AgentRequestValidationException。同步立即解析定义，流式每次订阅重新解析；查询均在 boundedElastic，并独立受 registry-lookup-timeout 限制。每次订阅读取当前定义、创建本次工具上下文及新执行 ID，一次已开始的执行不受后续定义替换影响。未订阅不查询、不启动生命周期或事件。
 

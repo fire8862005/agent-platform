@@ -1,10 +1,46 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
-  <parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.5.16</version><relativePath/></parent>
-  <groupId>org.dw</groupId><artifactId>quick-start-boot-parent</artifactId><version>0.1.0-SNAPSHOT</version><packaging>pom</packaging>
-  <properties><java.version>21</java.version><spring-ai.version>1.1.8</spring-ai.version><maven.compiler.parameters>true</maven.compiler.parameters></properties>
-  <modules><module>agent-platform-core</module><module>agent-platform-spring-ai</module><module>agent-platform-task-state</module><module>agent-platform-web</module><module>agent-platform-tool-local-sample</module><module>agent-platform-tool-remote-sample</module><module>agent-platform-mcp-client</module><module>agent-platform-demo-app</module><module>agent-platform-mcp-adapter</module><module>samples/ruoyi-mcp-adapter</module><module>samples/context-rag</module><module>samples/booking-agent</module></modules>
-  <dependencyManagement><dependencies><dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-bom</artifactId><version>1.1.8</version><type>pom</type><scope>import</scope></dependency></dependencies></dependencyManagement>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.5.16</version>
+    <relativePath/>
+  </parent>
+  <groupId>org.dw</groupId>
+  <artifactId>quick-start-boot-parent</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <properties>
+    <java.version>21</java.version>
+    <spring-ai.version>1.1.8</spring-ai.version>
+    <maven.compiler.parameters>true</maven.compiler.parameters>
+  </properties>
+  <modules>
+    <module>agent-platform-core</module>
+    <module>agent-platform-spring-ai</module>
+    <module>agent-platform-task-state</module>
+    <module>agent-platform-web</module>
+    <module>agent-platform-tool-local-sample</module>
+    <module>agent-platform-tool-remote-sample</module>
+    <module>agent-platform-mcp-client</module>
+    <module>agent-platform-demo-app</module>
+    <module>agent-platform-mcp-adapter</module>
+    <module>samples/ruoyi-mcp-adapter</module>
+    <module>samples/context-rag</module>
+    <module>samples/booking-agent</module>
+    <module>samples/legal-agent</module>
+  </modules>
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springframework.ai</groupId>
+        <artifactId>spring-ai-bom</artifactId>
+        <version>1.1.8</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
   <build>
     <plugins>
       <plugin>
@@ -15,7 +51,9 @@
           <execution>
             <id>require-supported-jdk</id>
             <phase>validate</phase>
-            <goals><goal>enforce</goal></goals>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
             <configuration>
               <rules>
                 <requireJavaVersion>
@@ -43,25 +81,39 @@
           <execution>
             <id>format-check</id>
             <phase>verify</phase>
-            <goals><goal>validate</goal></goals>
+            <goals>
+              <goal>validate</goal>
+            </goals>
           </execution>
           <!-- 提交钩子分别处理 main/test，避免误格式化未选择的文件。 -->
           <execution>
             <id>format-staged-main</id>
             <phase>none</phase>
-            <goals><goal>apply</goal></goals>
+            <goals>
+              <goal>apply</goal>
+            </goals>
             <configuration>
-              <sourceDirectories><sourceDirectory>${project.build.sourceDirectory}</sourceDirectory></sourceDirectories>
-              <testSourceDirectories><testSourceDirectory>${project.build.directory}/spring-javaformat-empty-test</testSourceDirectory></testSourceDirectories>
+              <sourceDirectories>
+                <sourceDirectory>${project.build.sourceDirectory}</sourceDirectory>
+              </sourceDirectories>
+              <testSourceDirectories>
+                <testSourceDirectory>${project.build.directory}/spring-javaformat-empty-test</testSourceDirectory>
+              </testSourceDirectories>
             </configuration>
           </execution>
           <execution>
             <id>format-staged-test</id>
             <phase>none</phase>
-            <goals><goal>apply</goal></goals>
+            <goals>
+              <goal>apply</goal>
+            </goals>
             <configuration>
-              <sourceDirectories><sourceDirectory>${project.build.directory}/spring-javaformat-empty-main</sourceDirectory></sourceDirectories>
-              <testSourceDirectories><testSourceDirectory>${project.build.testSourceDirectory}</testSourceDirectory></testSourceDirectories>
+              <sourceDirectories>
+                <sourceDirectory>${project.build.directory}/spring-javaformat-empty-main</sourceDirectory>
+              </sourceDirectories>
+              <testSourceDirectories>
+                <testSourceDirectory>${project.build.testSourceDirectory}</testSourceDirectory>
+              </testSourceDirectories>
             </configuration>
           </execution>
         </executions>

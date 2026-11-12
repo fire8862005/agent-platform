@@ -7,7 +7,7 @@ Spring AI 不只有 Tool 和 RAG。平台为 Agent 请求提供执行治理，�
 | ChatModel / ChatClient、模型选项 | 自行配置 Client、模型和请求 | `AgentRequestExecutor.call/stream` 保留原生返回类型 |
 | Tool / MCP 工具 | 原生 callback/provider；按需使用 resolver | 请求内 `wrap/selectTools`、实际执行日志与工具证据 |
 | ChatMemory / Advisor | 原生 Advisor 和会话参数 | 执行上下文供业务策略读取；记忆存储和保存顺序由应用选择 |
-| RAG、Embedding / VectorStore | 原生 RAG Advisor、DocumentRetriever、查询转换、重排和增强器 | `record(RetrievalSource)` 与统一交付、失败快照 |
+| RAG、Embedding / VectorStore | 原生 RAG Advisor、DocumentRetriever、查询转换、重排和增强器 | 可选 `RetrievalEvidenceQueryAugmenter` 适配器把来源映射到 `RetrievalSource`，并接入统一交付与失败快照 |
 | 结构化输出、多模态 | 原生 messages、media、entity、ChatResponse | 通用执行器保留类型，不强制转为文本 |
 | 模型观测、重试与 HTTP 配置 | Spring AI 和客户端配置 | Agent 执行级日志、超时、取消与可选生命周期 |
 
@@ -19,7 +19,7 @@ Spring AI 不只有 Tool 和 RAG。平台为 Agent 请求提供执行治理，�
 
 `EvidenceTrace` 按执行收集 `EvidenceRecord`，当前包含 `ToolEvidence` 和 `RetrievalSource`。JSON 的统一字段为 `evidence`，每条记录的 `kind` 区分 `TOOL_RESULT` 与 `RETRIEVAL_SOURCE`，不保留旧 `tools` 交付字段。`toolEvidence()`、`retrievalSources()` 方便业务按类型制定规则。
 
-工具记录来自实际装饰回调。检索记录由应用显式提交，不能通过模型自述或默认安装一个 RAG Advisor 就自动产生。`retriever` 和 `sourceId` 必填，文档、分块、知识库 ID 和 score 按业务实际情况填写；metadata 应采用允许公开的字段白名单。平台不保存检索正文、不自动脱敏 metadata，也不把分数解释为通用可信度。
+工具记录来自实际装饰回调。检索记录由应用显式调用 `record(RetrievalSource)` 或选择 `RetrievalEvidenceQueryAugmenter` 采集；默认安装 RAG Advisor 不会自动产生证据。适配器在查询增强成功后映射交给增强器的文档，因此业务仍需提供 `Document -> RetrievalSource` 映射。`retriever` 和 `sourceId` 必填，文档、分块、知识库 ID 和 score 按业务实际情况填写；metadata 应采用允许公开的字段白名单。平台不保存检索正文、不自动脱敏 metadata，也不把分数解释为通用可信度。
 
 成功来源表示工具正常返回或检索来源已取得，不能证明模型引用了它、回答受到它支持或完成了事实核验。检索为空时不制造成功记录。已取得来源后模型失败，异常仍携带该来源快照，来源成功不改变整体执行失败。
 
@@ -32,17 +32,13 @@ var augmenter = ContextualQueryAugmenter.builder().allowEmptyContext(true).build
 var rag = RetrievalAugmentationAdvisor.builder()
     .documentRetriever(businessRetriever)
     .documentPostProcessors(businessReranker)
-    .queryAugmenter((query, documents) -> {
-        var execution = AgentRequestContext.fromContext(query.context());
-        for (var document : documents) {
-            execution.record(toPublicSource(document));
-        }
-        return augmenter.augment(query, documents);
-    })
+    .queryAugmenter(new RetrievalEvidenceQueryAugmenter(augmenter, this::toPublicSource))
     .build();
 ```
 
-`businessRetriever`、`businessReranker` 和 `toPublicSource` 由业务提供。简单检索省略重排即可。这里记录合并、过滤和重排后的最终增强来源，避免将全部候选结果当作本次回答来源；它仍不等于“模型实际引用清单”。多路查询的转换器/扩展器需要保留 `Query.context()`，不要依赖 ThreadLocal 传递本次 execution。
+`spring-ai-rag` 在平台模块中是可选依赖；使用该适配器的应用需显式引入它。`businessRetriever`、`businessReranker` 和 `toPublicSource` 由业务提供。简单检索省略重排即可。适配器记录合并、过滤和重排后交给查询增强器的文档，避免将全部候选结果当作回答来源；它仍不等于“模型实际引用清单”。多路查询的转换器/扩展器需要保留 `Query.context()`，不要依赖 ThreadLocal 传递本次 execution。
+
+普通 ChatClient 的上下文装配也可以复用：`AgentContextSupport.configure(client, budget, sources...)` 统一安装 `ToolCallAdvisor`、`ContextAssemblyAdvisor` 与最终 `ContextBudgetAdvisor`，避免应用手动维护顺序。持久化任务状态仍由 task-state 的 `TaskAgentSupport.configure` 在该入口上扩展；不需要任务状态的法律顾问或客服 Agent 不必依赖 task-state。
 
 文本入口自动将执行上下文放入 Advisor 参数。原生请求需显式传递：
 
@@ -54,7 +50,7 @@ return executor.call(execution -> client.prompt()
     .call().chatResponse());
 ```
 
-流式请求使用 `executor.stream`，在执行函数内配置同样的 Advisor 参数。来源采集位于增强前，严格策略在第一段正文发布前即可看到来源；按响应片段重复记录会产生重复项，应避免。检索、模型和生命周期均在平台执行边界内，各外部客户端仍需配置自身超时。
+流式请求使用 `executor.stream`，在执行函数内配置同样的 Advisor 参数。适配器在查询增强器成功返回后、模型生成前写入来源，因此严格策略可在第一段正文发布前看到来源；按响应片段重复记录会产生重复项，应避免。检索、模型和生命周期均在平台执行边界内，各外部客户端仍需配置自身超时。
 
 平台默认不因无来源而拦截。可选 `StrictEvidencePolicy` 要求至少一个成功工具结果或检索来源；实时天气、余额等场景仍应实现业务策略，明确要求对应工具、知识库或分数，不能让任意检索文档满足实时数据要求。
 

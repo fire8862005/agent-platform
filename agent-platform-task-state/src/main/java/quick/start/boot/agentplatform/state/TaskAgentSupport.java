@@ -6,10 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.ToolCallAdvisor;
 import org.springframework.ai.chat.model.ToolContext;
 import quick.start.boot.agentplatform.springai.AgentRequest;
-import quick.start.boot.agentplatform.springai.context.ContextAssemblyAdvisor;
+import quick.start.boot.agentplatform.springai.context.AgentContextSupport;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
 import quick.start.boot.agentplatform.springai.context.ContextSectionSource;
 
@@ -61,9 +60,7 @@ public final class TaskAgentSupport<S> {
             return java.util.Optional.of(text);
         }));
         sources.addAll(List.of(Objects.requireNonNull(additionalSources, "additionalSources")));
-        return Objects.requireNonNull(client, "client")
-            .defaultAdvisors(ToolCallAdvisor.builder().build(), new ContextAssemblyAdvisor(sources),
-                    Objects.requireNonNull(budget, "budget"));
+        return AgentContextSupport.configure(client, budget, sources.toArray(ContextSectionSource[]::new));
     }
 
     public AgentRequest.Builder request(String message) {
@@ -86,6 +83,11 @@ public final class TaskAgentSupport<S> {
     /** 返回本轮模型上下文中可信的观察快照；Class token 在边界验证状态 DTO 类型。 */
     public <T> TaskSnapshot<T> observedSnapshot(ToolContext context, Class<T> stateType) {
         return observedSlot(context).snapshot(Objects.requireNonNull(stateType, "stateType"));
+    }
+
+    public <P> TaskStatePatchAccess<S, P> statePatches(Class<S> stateType, TaskStatePatchReviewer<S, P> reviewer) {
+        return new TaskStatePatchAccess<>(this, stateType,
+                new TaskStatePatchCoordinator<>(binding.store(), Objects.requireNonNull(reviewer, "reviewer")));
     }
 
     private TaskStateSlot observedSlot(ToolContext context) {
