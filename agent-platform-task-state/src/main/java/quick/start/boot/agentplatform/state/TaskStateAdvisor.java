@@ -9,7 +9,6 @@ import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import reactor.core.publisher.Flux;
@@ -65,11 +64,13 @@ public final class TaskStateAdvisor<S> implements CallAdvisor, StreamAdvisor {
                 messages.add(message);
         }
         messages.add(SystemMessage.builder().text(text).metadata(Map.of(PROJECTION_MARKER, true)).build());
-        ToolCallingChatOptions options = original.copy();
-        var context = new LinkedHashMap<>(options.getToolContext());
-        context.put(STATE_CONTEXT_KEY, snapshot);
-        options.setToolContext(context);
-        return request.mutate().prompt(new Prompt(messages, options)).build();
+        Object binding = original.getToolContext().get(STATE_CONTEXT_KEY);
+        if (!(binding instanceof TaskStateSlot<?>))
+            throw new IllegalArgumentException("request-scoped TaskStateSlot is required in toolContext");
+        @SuppressWarnings("unchecked")
+        var slot = (TaskStateSlot<S>) binding;
+        slot.refresh(snapshot);
+        return request.mutate().prompt(new Prompt(messages, original)).build();
     }
 
 }

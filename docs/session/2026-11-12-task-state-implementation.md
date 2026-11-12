@@ -16,3 +16,4 @@
 2. 启动修改前全量基线，日志 `target/task-state-baseline.log`。状态数据、样例数据库与报告只写项目 target 或测试独立临时目录；不访问历史数据仓。
 3. 全量修改前 verify 通过。TaskStateStore 红灯为 4 用例中 2 失败、1 错误；实现所有者隔离、持久化 JSON 和单语句 CAS 后通过。TaskStateAdvisor 的 3 个行为用例在空实现上失败，接入原生工具循环后通过，覆盖同步/流式、状态刷新与旧投影移除、100 轮历史淘汰及预算检查。
 4. GuardedToolCallback 的 3 用例先全部红灯，再实现调用前授权、字符上限及结果投影；不改变默认装配。追加编码往返回归测试复现数据库被不可恢复 JSON 污染的问题，改为写入前校验。当前新机制 11 用例通过，日志 `target/task-mechanisms-green.log`。
+5. 首笔提交 99e9ce7 完成可选模块。订票服务 6 个用例先红后绿；独立下游恢复 4 用例先红后绿。Runtime 集成复现后置 Advisor 改 options 不能传回原生工具执行上下文的问题，改为请求/订阅独立的 TaskStateSlot，工具读取本轮所见版本；同步/流式回调断言与 Runtime 一起转绿，日志 `target/booking-integration-green.log`。样例使用独立任务/下游文件库，未知回执只查询，不自动重送。
