@@ -65,10 +65,8 @@ public final class TaskStateAdvisor<S> implements CallAdvisor, StreamAdvisor {
         }
         messages.add(SystemMessage.builder().text(text).metadata(Map.of(PROJECTION_MARKER, true)).build());
         Object binding = original.getToolContext().get(STATE_CONTEXT_KEY);
-        if (!(binding instanceof TaskStateSlot<?>))
+        if (!(binding instanceof TaskStateSlot slot))
             throw new IllegalArgumentException("request-scoped TaskStateSlot is required in toolContext");
-        @SuppressWarnings("unchecked")
-        var slot = (TaskStateSlot<S>) binding;
         slot.refresh(snapshot);
         return request.mutate().prompt(new Prompt(messages, original)).build();
     }

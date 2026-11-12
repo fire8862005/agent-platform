@@ -40,7 +40,7 @@ class TaskStateAdvisorTest {
             }
 
             public String call(String input, ToolContext context) {
-                var slot = (TaskStateSlot<?>) context.getContext().get(TaskStateAdvisor.STATE_CONTEXT_KEY);
+                var slot = (TaskStateSlot) context.getContext().get(TaskStateAdvisor.STATE_CONTEXT_KEY);
                 assertThat(slot.snapshot()).isEqualTo(state.get());
                 state.set(new TaskSnapshot<>(1, "budget=2000"));
                 return "changed";
@@ -54,7 +54,7 @@ class TaskStateAdvisorTest {
                 if (round > 1)
                     assertThat(prompt.getContents()).doesNotContain("budget=1800");
                 var options = (ToolCallingChatOptions) prompt.getOptions();
-                var slot = (TaskStateSlot<?>) options.getToolContext().get(TaskStateAdvisor.STATE_CONTEXT_KEY);
+                var slot = (TaskStateSlot) options.getToolContext().get(TaskStateAdvisor.STATE_CONTEXT_KEY);
                 assertThat(slot.snapshot()).isEqualTo(state.get());
                 assertThat(prompt.getContents()).doesNotContain("private-credential");
                 return response(round == 1 ? AssistantMessage.builder()
@@ -74,7 +74,7 @@ class TaskStateAdvisorTest {
             .user("change")
             .toolCallbacks(update)
             .toolContext(Map.of("credential", "private-credential", TaskStateAdvisor.STATE_CONTEXT_KEY,
-                    new TaskStateSlot<String>()));
+                    new TaskStateSlot()));
         String answer = streaming ? String.join("", request.stream().content().collectList().block())
                 : request.call().content();
         assertThat(answer).contains("done");
@@ -97,7 +97,7 @@ class TaskStateAdvisorTest {
             .build();
         assertThat(client.prompt()
             .user("book")
-            .toolContext(Map.of(TaskStateAdvisor.STATE_CONTEXT_KEY, new TaskStateSlot<String>()))
+            .toolContext(Map.of(TaskStateAdvisor.STATE_CONTEXT_KEY, new TaskStateSlot()))
             .advisors(spec -> spec.param(ChatMemory.CONVERSATION_ID, "chat"))
             .call()
             .content()).isEqualTo("done");
@@ -106,7 +106,7 @@ class TaskStateAdvisorTest {
             .build();
         assertThatThrownBy(() -> oversized.prompt()
             .user("book")
-            .toolContext(Map.of(TaskStateAdvisor.STATE_CONTEXT_KEY, new TaskStateSlot<String>()))
+            .toolContext(Map.of(TaskStateAdvisor.STATE_CONTEXT_KEY, new TaskStateSlot()))
             .call()
             .content()).hasMessageContaining("context budget exceeded");
     }

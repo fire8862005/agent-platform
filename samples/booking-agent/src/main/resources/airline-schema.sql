@@ -1,0 +1,7 @@
+-- 仅供本地航空系统模拟器使用，与任务状态数据库分开部署。
+CREATE TABLE IF NOT EXISTS AIRLINE_OFFER (offer_id VARCHAR(128) PRIMARY KEY, payload TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS AIRLINE_ORDER (
+    operation_key VARCHAR(128) PRIMARY KEY,
+    payload TEXT NOT NULL,
+    order_id VARCHAR(128) NOT NULL
+);
