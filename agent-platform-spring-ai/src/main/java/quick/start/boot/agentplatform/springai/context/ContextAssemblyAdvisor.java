@@ -1,0 +1,135 @@
+package quick.start.boot.agentplatform.springai.context;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import org.springframework.ai.chat.client.ChatClientRequest;
+import org.springframework.ai.chat.client.ChatClientResponse;
+import org.springframework.ai.chat.client.advisor.api.CallAdvisor;
+import org.springframework.ai.chat.client.advisor.api.CallAdvisorChain;
+import org.springframework.ai.chat.client.advisor.api.StreamAdvisor;
+import org.springframework.ai.chat.client.advisor.api.StreamAdvisorChain;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.SystemMessage;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.model.tool.ToolCallingChatOptions;
+import reactor.core.publisher.Flux;
+import reactor.core.scheduler.Schedulers;
+
+/** 每轮调用重建应用上下文段，位于工具循环后和最终预算检查前。 */
+public final class ContextAssemblyAdvisor implements CallAdvisor, StreamAdvisor {
+
+    public static final int ORDER = Integer.MAX_VALUE - 150;
+
+    private final List<ContextSectionSource> sources;
+
+    public ContextAssemblyAdvisor(List<ContextSectionSource> sources) {
+        this.sources = List.copyOf(Objects.requireNonNull(sources, "sources"));
+        var ids = new HashSet<String>();
+        for (ContextSectionSource source : this.sources) {
+            if (!ids.add(Objects.requireNonNull(source, "source").id()))
+                throw new IllegalArgumentException("duplicate context section id: " + source.id());
+        }
+    }
+
+    public String getName() {
+        return getClass().getSimpleName();
+    }
+
+    public int getOrder() {
+        return ORDER;
+    }
+
+    public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {
+        return chain.nextCall(prepare(request));
+    }
+
+    public Flux<ChatClientResponse> adviseStream(ChatClientRequest request, StreamAdvisorChain chain) {
+        return Flux.defer(() -> chain.nextStream(prepare(request))).subscribeOn(Schedulers.boundedElastic());
+    }
+
+    private Map<String, Object> toolContext(org.springframework.ai.chat.prompt.ChatOptions original) {
+        if (!(original instanceof ToolCallingChatOptions options))
+            return Map.of();
+
+        return toolContext(options);
+    }
+
+    private Map<String, Object> toolContext(ToolCallingChatOptions options) {
+        if (hasTools(options))
+            requireManagedToolLoop(options);
+        return Collections.unmodifiableMap(new LinkedHashMap<>(options.getToolContext()));
+    }
+
+    private void requireManagedToolLoop(ToolCallingChatOptions options) {
+        if (!Boolean.FALSE.equals(options.getInternalToolExecutionEnabled()))
+            throw new IllegalArgumentException("ContextAssemblyAdvisor requires ToolCallAdvisor before it");
+    }
+
+    private boolean hasTools(ToolCallingChatOptions options) {
+        return !options.getToolCallbacks().isEmpty() || !options.getToolNames().isEmpty();
+    }
+
+    private List<Message> withoutGeneratedSections(List<Message> instructions) {
+        return instructions.stream()
+            .filter(message -> !isGeneratedSection(message))
+            .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    private boolean isGeneratedSection(Message message) {
+        return message instanceof SystemMessage
+                && message.getMetadata().containsKey(ContextSectionSource.SECTION_ID_METADATA);
+    }
+
+    private void appendSections(List<Message> messages, Map<String, Object> toolContext) {
+        for (ContextSectionSource source : sources)
+            appendSection(messages, source, toolContext);
+    }
+
+    private void appendSection(List<Message> messages, ContextSectionSource source, Map<String, Object> toolContext) {
+        var section = loadSection(source, toolContext);
+        if (section.isEmpty())
+            return;
+
+        messages.add(toSystemMessage(source, section.get()));
+    }
+
+    private Optional<String> loadSection(ContextSectionSource source, Map<String, Object> toolContext) {
+        var section = Objects.requireNonNull(source.loader().apply(toolContext), "context source returned null");
+        if (section.isEmpty())
+            return section;
+
+        return Optional.of(validateSectionContent(source.id(), section.get()));
+    }
+
+    private String validateSectionContent(String sourceId, String content) {
+        Objects.requireNonNull(content, "context section");
+        if (content.isBlank())
+            throw new IllegalArgumentException("context section must not be blank: " + sourceId);
+        return content;
+    }
+
+    private SystemMessage toSystemMessage(ContextSectionSource source, String content) {
+        var metadata = new LinkedHashMap<String, Object>();
+        metadata.put(ContextSectionSource.SECTION_ID_METADATA, source.id());
+        metadata.put(ContextSectionSource.BUDGET_OMITTABLE_METADATA, source.omittableUnderBudget());
+        if (source.omittableUnderBudget())
+            metadata.put(ContextSectionSource.BUDGET_PRIORITY_METADATA, source.budgetPriority());
+        return SystemMessage.builder().text(content).metadata(metadata).build();
+    }
+
+    private ChatClientRequest prepare(ChatClientRequest request) {
+        var original = request.prompt().getOptions();
+        var toolContext = toolContext(original);
+        var messages = withoutGeneratedSections(request.prompt().getInstructions());
+        appendSections(messages, toolContext);
+        return request.mutate().prompt(new Prompt(messages, original)).build();
+    }
+
+}

@@ -91,7 +91,8 @@ class BookingAgentTest {
         var initial = service.create(KEY, CONSTRAINTS);
         var quote = service.select(KEY, new Selection(initial.version(), OFFER.offerId()));
         var confirmed = service.confirm(KEY, quote.version());
-        var tool = BookingTool.create(service, KEY);
+        var support = TaskAgentSupport.of(KEY, store, snapshot -> snapshot.state().phase().name());
+        var tool = BookingTool.create(service, support);
         var slot = new TaskStateSlot();
         var projected = new java.util.concurrent.atomic.AtomicReference<ToolContext>();
         ChatModel snapshotModel = prompt -> {
@@ -107,10 +108,11 @@ class BookingAgentTest {
             .build()
             .prompt()
             .user("view")
-            .toolContext(Map.of(TaskStateAdvisor.STATE_CONTEXT_KEY, slot))
+            .toolContext(support.toolContext(slot))
             .call()
             .content();
         var context = projected.get();
+        assertThat(support.observedVersion(context)).isEqualTo(confirmed.version());
         for (String input : List.of("null", "[]", "{\"tenant\":\"other\"}", "{\"budget\":99999}", "{\"confirm\":true}",
                 "{} {}")) {
             assertThatThrownBy(() -> tool.call(input, context)).isInstanceOf(IllegalArgumentException.class);

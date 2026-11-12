@@ -7,10 +7,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.Map;
-import quick.start.boot.agentplatform.state.TaskStateSlot;
-import quick.start.boot.agentplatform.state.TaskStateAdvisor;
 import quick.start.boot.agentplatform.springai.tool.GuardedToolCallback;
-import quick.start.boot.agentplatform.state.TaskKey;
+import quick.start.boot.agentplatform.state.TaskAgentSupport;
 
 /** 工具只提交服务端绑定任务；身份、预算和确认均不接受模型参数。 */
 public final class BookingTool {
@@ -26,7 +24,7 @@ public final class BookingTool {
     private BookingTool() {
     }
 
-    public static ToolCallback create(BookingService service, TaskKey owner) {
+    public static ToolCallback create(BookingService service, TaskAgentSupport<BookingTask> support) {
         ToolCallback tool = new ToolCallback() {
             public ToolDefinition getToolDefinition() {
                 return ToolDefinition.builder()
@@ -41,11 +39,8 @@ public final class BookingTool {
             }
 
             public String call(String input, ToolContext context) {
-                Object value = context.getContext().get(TaskStateAdvisor.STATE_CONTEXT_KEY);
-                BookingTask.require(value instanceof TaskStateSlot, "task snapshot required");
-                var snapshot = ((TaskStateSlot) value).snapshot();
-                BookingTask.require(snapshot.state() instanceof BookingTask, "booking snapshot required");
-                var result = service.submit(owner, snapshot.version());
+                long version = support.observedVersion(context);
+                var result = service.submit(support.owner(), version);
                 return encode(Map.of("phase", result.state().phase().name(), "version", result.version(), "orderId",
                         java.util.Objects.requireNonNullElse(result.state().orderId(), "")));
             }

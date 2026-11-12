@@ -26,11 +26,15 @@ class JdbcTaskStateStoreTest {
     @Test
     void reloadsConfirmedConstraintsAndMakesRepeatedCreationIdempotent() {
         var first = open("restart");
-        assertThat(first.create(key, new Constraints("Shanghai", 1800)).version()).isZero();
+        var created = first.create(key, new Constraints("Shanghai", 1800));
+        assertThat(created.version()).isZero();
         var changed = first.save(key, new StateUpdate<>(0, new Constraints("Beijing", 2000)));
+        assertThat(changed.version()).isEqualTo(created.version() + 1);
+        var savedAgain = first.save(key, new StateUpdate<>(changed.version(), changed.state()));
+        assertThat(savedAgain.version()).isEqualTo(changed.version() + 1);
         var restarted = open("restart");
-        assertThat(restarted.load(key)).isEqualTo(changed);
-        assertThat(restarted.create(key, new Constraints("wrong", 1))).isEqualTo(changed);
+        assertThat(restarted.load(key)).isEqualTo(savedAgain);
+        assertThat(restarted.create(key, new Constraints("wrong", 1))).isEqualTo(savedAgain);
         assertThatThrownBy(() -> restarted.save(key, new StateUpdate<>(0, new Constraints("stale", 1))))
             .isInstanceOf(OptimisticLockingFailureException.class);
         assertThat(restarted.load(key).state().budget()).isEqualTo(2000);

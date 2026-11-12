@@ -9,7 +9,16 @@ public final class TaskStateSlot {
     private final AtomicReference<TaskSnapshot<?>> current = new AtomicReference<>();
 
     public TaskSnapshot<?> snapshot() {
-        return Objects.requireNonNull(current.get(), "task state has not been projected for this request");
+        var snapshot = current.get();
+        if (snapshot == null)
+            throw new IllegalStateException("task state has not been projected for this request");
+        return snapshot;
+    }
+
+    public <S> TaskSnapshot<S> snapshot(Class<S> stateType) {
+        Objects.requireNonNull(stateType, "stateType");
+        var observed = snapshot();
+        return new TaskSnapshot<>(observed.version(), stateType.cast(observed.state()));
     }
 
     void refresh(TaskSnapshot<?> snapshot) {

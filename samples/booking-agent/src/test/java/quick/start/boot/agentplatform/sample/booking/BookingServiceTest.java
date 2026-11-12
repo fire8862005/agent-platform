@@ -47,6 +47,113 @@ class BookingServiceTest {
     }
 
     @Test
+    void staleDisjointConstraintUpdateIsExplicitlyRebased() {
+        var store = store();
+        var service = new BookingService(store, gateway(OFFER), CLOCK);
+        var observed = service.create(KEY, CONSTRAINTS);
+        applied(service.amend(KEY, observed,
+                new Patch(observed.version(), null, null, null, new BigDecimal("1700.00"))));
+
+        var result = service.amend(KEY, observed, new Patch(observed.version(), null, null, "CAN", null));
+
+        assertThat(result).isInstanceOf(TaskStatePatchResult.Applied.class);
+        var applied = (TaskStatePatchResult.Applied<BookingTask>) result;
+        assertThat(applied.rebaseReason()).isPresent();
+        assertThat(applied.snapshot().state().constraints())
+            .isEqualTo(new Constraints(new Trip(TRIP.date(), "SHA", "CAN"), new BigDecimal("1700.00")));
+    }
+
+    @Test
+    void staleOverlappingConstraintUpdateReturnsConflictWithoutOverwritingCurrentValue() {
+        var store = store();
+        var service = new BookingService(store, gateway(OFFER), CLOCK);
+        var observed = service.create(KEY, CONSTRAINTS);
+        applied(service.amend(KEY, observed, new Patch(observed.version(), null, null, "CAN", null)));
+
+        var result = service.amend(KEY, observed, new Patch(observed.version(), null, null, "YVR", null));
+
+        assertThat(result).isEqualTo(new TaskStatePatchResult.Conflict<>(store.load(KEY), List.of("trip.destination"),
+                "one or more patched fields changed after they were observed"));
+        assertThat(store.load(KEY).state().constraints().trip().destination()).isEqualTo("CAN");
+    }
+
+    @Test
+    void detectsOverlapForEverySupportedConstraintField() {
+        var store = store();
+        var service = new BookingService(store, gateway(OFFER), CLOCK);
+        var cases = List.of(
+                new ConflictScenario("date", new Patch(0, TRIP.date().plusDays(1), null, null, null),
+                        new Patch(0, TRIP.date().plusDays(2), null, null, null), "trip.date"),
+                new ConflictScenario("origin", new Patch(0, null, "SFO", null, null),
+                        new Patch(0, null, "LAX", null, null), "trip.origin"),
+                new ConflictScenario("destination", new Patch(0, null, null, "CAN", null),
+                        new Patch(0, null, null, "YVR", null), "trip.destination"),
+                new ConflictScenario("budget", new Patch(0, null, null, null, new BigDecimal("1700.00")),
+                        new Patch(0, null, null, null, new BigDecimal("1600.00")), "constraints.maxTotalCny"));
+
+        for (var scenario : cases) {
+            var key = new TaskKey(KEY.tenant(), KEY.subject(), scenario.taskId());
+            var observed = service.create(key, CONSTRAINTS);
+            applied(service.amend(key, observed, withVersion(scenario.concurrentChange(), observed.version())));
+
+            var result = service.amend(key, observed, withVersion(scenario.requestedChange(), observed.version()));
+
+            assertThat(result).isInstanceOf(TaskStatePatchResult.Conflict.class);
+            var conflict = (TaskStatePatchResult.Conflict<BookingTask>) result;
+            assertThat(conflict.fields()).containsExactly(scenario.field());
+        }
+    }
+
+    @Test
+    void malformedOrSubmittedAmendmentsReturnStructuredRejection() {
+        var store = store();
+        var service = new BookingService(store, gateway(OFFER), CLOCK);
+        var observed = service.create(KEY, CONSTRAINTS);
+        var malformed = service.amend(KEY, observed, new Patch(observed.version(), null, null, null, null));
+        assertThat(malformed).isEqualTo(new TaskStatePatchResult.Rejected<>(observed, "empty patch"));
+
+        var quote = service.select(KEY, new Selection(observed.version(), OFFER.offerId()));
+        var confirmed = service.confirm(KEY, quote.version());
+        service.submit(KEY, confirmed.version());
+        var beforeRejectedAmendment = store.load(KEY);
+        var rejected = service.amend(KEY, observed, new Patch(observed.version(), null, null, "CAN", null));
+
+        assertThat(rejected).isEqualTo(
+                new TaskStatePatchResult.Rejected<>(beforeRejectedAmendment, "submitted task cannot be amended"));
+        assertThat(store.load(KEY)).isEqualTo(beforeRejectedAmendment);
+    }
+
+    @Test
+    void quoteAndConfirmationCanBeAmendedAndAreClearedByThePatch() {
+        var store = store();
+        var service = new BookingService(store, gateway(OFFER), CLOCK);
+        var initial = service.create(KEY, CONSTRAINTS);
+        var quote = service.select(KEY, new Selection(initial.version(), OFFER.offerId()));
+
+        var fromQuote = applied(
+                service.amend(KEY, quote, new Patch(quote.version(), null, null, null, new BigDecimal("1700.00"))));
+
+        assertThat(fromQuote.state().phase()).isEqualTo(Phase.DRAFT);
+        var nextQuote = service.select(KEY, new Selection(fromQuote.version(), OFFER.offerId()));
+        var confirmed = service.confirm(KEY, nextQuote.version());
+
+        var fromConfirmation = applied(service.amend(KEY, confirmed,
+                new Patch(confirmed.version(), TRIP.date().plusDays(1), null, null, null)));
+
+        assertThat(fromConfirmation.state().phase()).isEqualTo(Phase.DRAFT);
+        assertThat(fromConfirmation.state().constraints().trip().date()).isEqualTo(TRIP.date().plusDays(1));
+    }
+
+    private Patch withVersion(Patch patch, long version) {
+        return new Patch(version, patch.date(), patch.origin(), patch.destination(), patch.maxTotalCny());
+    }
+
+    private TaskSnapshot<BookingTask> applied(TaskStatePatchResult<BookingTask> result) {
+        assertThat(result).isInstanceOf(TaskStatePatchResult.Applied.class);
+        return ((TaskStatePatchResult.Applied<BookingTask>) result).snapshot();
+    }
+
+    @Test
     void rejectsWrongBudgetRouteDateOrExpiredOfferBeforeAnyPurchase() {
         var store = store();
         var purchases = new AtomicInteger();
@@ -202,6 +309,9 @@ class BookingServiceTest {
                 return Receipt.unknown();
             }
         };
+    }
+
+    private record ConflictScenario(String taskId, Patch concurrentChange, Patch requestedChange, String field) {
     }
 
 }

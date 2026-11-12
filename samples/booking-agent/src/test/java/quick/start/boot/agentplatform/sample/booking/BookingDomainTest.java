@@ -1,6 +1,9 @@
 package quick.start.boot.agentplatform.sample.booking;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import quick.start.boot.agentplatform.state.operation.TaskOperation;
+import quick.start.boot.agentplatform.state.operation.OperationApproval;
 import org.junit.jupiter.api.Test;
 import static quick.start.boot.agentplatform.sample.booking.BookingTask.*;
 import static quick.start.boot.agentplatform.sample.booking.BookingServiceTest.*;
@@ -27,14 +30,16 @@ class BookingDomainTest {
         assertThatThrownBy(() -> new Trip(TRIP.date(), "SHA", "SHA")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new Trip(TRIP.date(), "x".repeat(129), "PEK"))
             .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new BookingTask(CONSTRAINTS, Phase.CONFIRMED, null, null, null))
+        assertThatThrownBy(() -> new TaskOperation<>(TaskOperation.Phase.CONFIRMED, OFFER, null, null))
             .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new BookingTask(CONSTRAINTS, Phase.SUBMITTING, OFFER, null, null))
+        assertThatThrownBy(() -> new TaskOperation<>(TaskOperation.Phase.SUBMITTING, OFFER,
+                new OperationApproval(1, Instant.parse("2030-01-01T00:00:00Z")), null))
             .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new BookingTask(CONSTRAINTS, Phase.BOOKED, OFFER, "key", null))
+        assertThatThrownBy(() -> new TaskOperation<>(TaskOperation.Phase.SUCCEEDED, OFFER,
+                new OperationApproval(1, Instant.parse("2030-01-01T00:00:00Z")),
+                new TaskOperation.Execution("key", null)))
             .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new BookingTask(CONSTRAINTS, Phase.SUBMITTING, OFFER, "", null))
-            .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new TaskOperation.Execution("", null)).isInstanceOf(IllegalArgumentException.class);
     }
 
 }

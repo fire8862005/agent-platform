@@ -2,7 +2,6 @@ package quick.start.boot.agentplatform.sample.booking;
 
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.ToolCallAdvisor;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
@@ -31,6 +30,8 @@ public final class BookingAgent {
 
     private final TaskKey owner;
 
+    private final TaskAgentSupport<BookingTask> taskAgent;
+
     private final AgentRuntime runtime;
 
     public record Dependencies(TaskKey owner, TaskStateStore<BookingTask> store, BookingService service) {
@@ -43,17 +44,19 @@ public final class BookingAgent {
 
     public BookingAgent(Dependencies dependencies, ChatModel model) {
         owner = dependencies.owner();
+        taskAgent = TaskAgentSupport.of(owner, dependencies.store(), BookingAgent::project);
         var memory = MessageWindowChatMemory.builder().maxMessages(HISTORY_MESSAGES).build();
         var client = ChatClient.builder(model)
             .defaultSystem("依据当前任务状态协助订票。只能提交已确认方案；UNCERTAIN 表示待核实，不能宣称已出票。")
             .defaultOptions(ToolCallingChatOptions.builder().maxTokens(MAX_OUTPUT_TOKENS).build())
-            .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build(), ToolCallAdvisor.builder().build(),
-                    new TaskStateAdvisor<>(() -> dependencies.store().load(owner), BookingAgent::project),
-                    new ContextBudgetAdvisor(new ContextBudget(8192, MAX_OUTPUT_TOKENS, 512),
-                            new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())))
+            .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build());
+        taskAgent.configure(client, new ContextBudgetAdvisor(new ContextBudget(8192, MAX_OUTPUT_TOKENS, 512),
+                new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())));
+        var configuredClient = client.build();
+        var callback = BookingTool.create(dependencies.service(), taskAgent);
+        var definition = AgentDefinition.builder(AGENT_ID, configuredClient)
+            .toolResolver(ignored -> List.of(callback))
             .build();
-        var callback = BookingTool.create(dependencies.service(), owner);
-        var definition = AgentDefinition.builder(AGENT_ID, client).toolResolver(ignored -> List.of(callback)).build();
         var registry = new InMemoryAgentRegistry();
         registry.register(definition);
         var properties = new AgentProperties(2000, 32000, "", Duration.ofMinutes(1), Duration.ofSeconds(30),
@@ -63,11 +66,8 @@ public final class BookingAgent {
     }
 
     public AgentClient.Answer answer(String conversationId, String message) {
-        return runtime.answer(AgentRequest.builder(message)
+        return runtime.answer(taskAgent.request(message)
             .agentId(AGENT_ID)
-            .tenantId(owner.tenant())
-            .subjectId(owner.subject())
-            .toolContextFactory(() -> Map.of(TaskStateAdvisor.STATE_CONTEXT_KEY, new TaskStateSlot()))
             .conversationId(conversationId)
             .memoryConversationId(conversationId)
             .build());

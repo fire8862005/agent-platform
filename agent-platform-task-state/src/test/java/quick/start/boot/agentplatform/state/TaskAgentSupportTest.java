@@ -1,0 +1,207 @@
+package quick.start.boot.agentplatform.state;
+
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.*;
+import org.springframework.ai.chat.model.*;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.model.tool.ToolCallingChatOptions;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.definition.ToolDefinition;
+import quick.start.boot.agentplatform.springai.context.*;
+import quick.start.boot.agentplatform.springai.*;
+import quick.start.boot.agentplatform.springai.config.AgentProperties;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.observation.ObservationRegistry;
+import reactor.core.publisher.Flux;
+import static org.assertj.core.api.Assertions.*;
+
+class TaskAgentSupportTest {
+
+    static final TaskKey KEY = new TaskKey("tenant", "user", "task");
+
+    @Test
+    void twoArgumentConfigurationInstallsStateProjectionWithoutExtraContextSources() {
+        var snapshot = new AtomicReference<>(new TaskSnapshot<>(0, "budget=50"));
+        TaskStateStore<String> store = new TaskStateStore<>() {
+            public TaskSnapshot<String> create(TaskKey key, String state) {
+                throw new UnsupportedOperationException();
+            }
+
+            public TaskSnapshot<String> load(TaskKey key) {
+                assertThat(key).isEqualTo(KEY);
+                return snapshot.get();
+            }
+
+            public TaskSnapshot<String> save(TaskKey key, StateUpdate<String> update) {
+                throw new UnsupportedOperationException();
+            }
+        };
+        var support = TaskAgentSupport.of(KEY, store, TaskSnapshot::state);
+        ChatModel model = prompt -> {
+            assertThat(prompt.getContents()).contains("budget=50");
+            return new ChatResponse(List.of(new Generation(new AssistantMessage("ok"))));
+        };
+        var client = support
+            .configure(
+                    ChatClient.builder(model).defaultOptions(ToolCallingChatOptions.builder().maxTokens(100).build()),
+                    new ContextBudgetAdvisor(new ContextBudget(4096, 100, 100),
+                            prompt -> prompt.getContents().length()))
+            .build();
+        var slot = new TaskStateSlot();
+        var context = support.toolContext(slot);
+
+        assertThat(client.prompt().user("hello").toolContext(context).call().content()).isEqualTo("ok");
+        assertThat(support.observedSnapshot(new ToolContext(context), String.class)).isEqualTo(snapshot.get());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void runtimeInstallsTheStateLoopAndEachRequestOrSubscriptionGetsItsOwnSlot(boolean stream) {
+        var state = new AtomicReference<>(new TaskSnapshot<>(0, "budget=10"));
+        var profileEdition = new AtomicInteger(1);
+        var optionalContext = new AtomicReference<>("optional-state=present");
+        TaskStateStore<String> store = new TaskStateStore<>() {
+            public TaskSnapshot<String> create(TaskKey key, String value) {
+                throw new UnsupportedOperationException();
+            }
+
+            public TaskSnapshot<String> load(TaskKey key) {
+                assertThat(key).isEqualTo(KEY);
+                return state.get();
+            }
+
+            public TaskSnapshot<String> save(TaskKey key, StateUpdate<String> update) {
+                throw new UnsupportedOperationException();
+            }
+        };
+        var support = TaskAgentSupport.of(KEY, store, TaskSnapshot::state);
+        var slots = new java.util.ArrayList<Object>();
+        var tool = new ToolCallback() {
+            public ToolDefinition getToolDefinition() {
+                return ToolDefinition.builder().name("change").description("change").inputSchema("{}").build();
+            }
+
+            public String call(String input) {
+                throw new AssertionError("context required");
+            }
+
+            public String call(String input, ToolContext context) {
+                assertThat(support.observedVersion(context)).isEqualTo(state.get().version());
+                assertThat(support.observedSnapshot(context, String.class)).isEqualTo(state.get());
+                assertThatThrownBy(() -> support.observedSnapshot(context, Integer.class))
+                    .isInstanceOf(ClassCastException.class);
+                slots.add(context.getContext().get(TaskStateAdvisor.STATE_CONTEXT_KEY));
+                state.set(new TaskSnapshot<>(state.get().version() + 1, "budget=20"));
+                profileEdition.incrementAndGet();
+                optionalContext.set(null);
+                return "changed";
+            }
+        };
+        ChatModel model = new ChatModel() {
+            public ChatResponse call(Prompt prompt) {
+                boolean changed = prompt.getInstructions().stream().anyMatch(ToolResponseMessage.class::isInstance);
+                assertThat(prompt.getContents()).contains("profile-edition=" + profileEdition.get())
+                    .contains("base-system-prompt")
+                    .doesNotContain("task.owner", "tenant");
+                if (optionalContext.get() == null)
+                    assertThat(prompt.getContents()).doesNotContain("optional-state=present");
+                else
+                    assertThat(prompt.getContents()).contains("optional-state=present");
+                if (changed)
+                    assertThat(prompt.getContents()).contains("budget=20")
+                        .doesNotContain("budget=10", "profile-edition=" + (profileEdition.get() - 1));
+                else
+                    assertThat(prompt.getContents()).contains(state.get().state());
+                var output = changed ? new AssistantMessage("done")
+                        : AssistantMessage.builder()
+                            .content("")
+                            .toolCalls(List.of(new AssistantMessage.ToolCall("change-1", "function", "change", "{}")))
+                            .build();
+                return new ChatResponse(List.of(new Generation(output)));
+            }
+
+            public Flux<ChatResponse> stream(Prompt prompt) {
+                return Flux.defer(() -> Flux.just(call(prompt)));
+            }
+        };
+        var builder = ChatClient.builder(model)
+            .defaultSystem("base-system-prompt")
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(100).build());
+        var client = support.configure(builder,
+                new ContextBudgetAdvisor(new ContextBudget(4096, 100, 100), p -> p.getContents().length()),
+                ContextSectionSource.of("profile", () -> "profile-edition=" + profileEdition.get()),
+                ContextSectionSource.optional("optional-state",
+                        () -> java.util.Optional.ofNullable(optionalContext.get())))
+            .build();
+        var registry = new InMemoryAgentRegistry();
+        registry.register(AgentDefinition.builder("task", client).toolResolver(r -> List.of(tool)).build());
+        var properties = new AgentProperties(2000, 32000, "", java.time.Duration.ofSeconds(10),
+                java.time.Duration.ofSeconds(5), java.time.Duration.ofSeconds(5));
+        var runtime = new AgentRuntime(registry, new AgentClientFactory(
+                new AgentRequestExecutor(r -> List.of(), new ObjectMapper(), properties, ObservationRegistry.NOOP),
+                properties));
+        var request = support.request("change").agentId("task").build();
+        assertThat(request.metadata().tenantId()).isEqualTo(KEY.tenant());
+        assertThat(request.metadata().subjectId()).isEqualTo(KEY.subject());
+        if (stream) {
+            var response = runtime.answerStream(request);
+            response.collectList().block();
+            response.collectList().block();
+        }
+        else {
+            assertThat(runtime.answer(request).answer()).isEqualTo("done");
+            assertThat(runtime.answer(request).answer()).isEqualTo("done");
+        }
+        assertThat(slots).hasSize(2);
+        assertThat(slots.getFirst()).isNotSameAs(slots.getLast());
+    }
+
+    @Test
+    void missingForeignOrUninitializedContextIsRejected() {
+        var support = TaskAgentSupport.of(KEY, new TaskStateStore<String>() {
+            public TaskSnapshot<String> create(TaskKey k, String s) {
+                throw new UnsupportedOperationException();
+            }
+
+            public TaskSnapshot<String> load(TaskKey k) {
+                throw new UnsupportedOperationException();
+            }
+
+            public TaskSnapshot<String> save(TaskKey k, StateUpdate<String> u) {
+                throw new UnsupportedOperationException();
+            }
+        }, TaskSnapshot::state);
+        assertThatThrownBy(() -> support.observedVersion(new ToolContext(Map.of())))
+            .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> support.observedSnapshot(new ToolContext(Map.of()), String.class))
+            .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> support.observedVersion(null)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> support.observedSnapshot(null, String.class))
+            .isInstanceOf(IllegalArgumentException.class);
+        var foreign = TaskAgentSupport.of(new TaskKey("other-tenant", "user", "task"), new TaskStateStore<String>() {
+            public TaskSnapshot<String> create(TaskKey key, String value) {
+                throw new UnsupportedOperationException();
+            }
+
+            public TaskSnapshot<String> load(TaskKey key) {
+                throw new UnsupportedOperationException();
+            }
+
+            public TaskSnapshot<String> save(TaskKey key, StateUpdate<String> update) {
+                throw new UnsupportedOperationException();
+            }
+        }, TaskSnapshot::state);
+        assertThatThrownBy(() -> support.observedVersion(new ToolContext(foreign.toolContext(new TaskStateSlot()))))
+            .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> support.observedVersion(new ToolContext(support.toolContext(new TaskStateSlot()))))
+            .isInstanceOf(IllegalStateException.class);
+    }
+
+}

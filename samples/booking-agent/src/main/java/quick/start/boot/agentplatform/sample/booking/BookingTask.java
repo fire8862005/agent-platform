@@ -5,9 +5,10 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Objects;
+import quick.start.boot.agentplatform.state.operation.TaskOperation;
 
 /** 领域状态独立于聊天窗口；金额表示单次订单人民币总价。 */
-public record BookingTask(Constraints constraints, Phase phase, Offer offer, String operationKey, String orderId) {
+public record BookingTask(Constraints constraints, TaskOperation<Offer> operation) {
     public enum Phase {
 
         DRAFT, QUOTED, CONFIRMED, SUBMITTING, UNCERTAIN, BOOKED, REJECTED
@@ -16,23 +17,37 @@ public record BookingTask(Constraints constraints, Phase phase, Offer offer, Str
 
     public BookingTask {
         Objects.requireNonNull(constraints, "constraints");
-        Objects.requireNonNull(phase, "phase");
-        boolean hasOffer = phase != Phase.DRAFT;
-        boolean hasOperation = switch (phase) {
-            case SUBMITTING, UNCERTAIN, BOOKED, REJECTED -> true;
-            default -> false;
-        };
-        require((offer != null) == hasOffer, "offer does not match phase");
-        require((operationKey != null) == hasOperation, "operation does not match phase");
-        require((orderId != null) == (phase == Phase.BOOKED), "order does not match phase");
-        if (operationKey != null)
-            text(operationKey);
-        if (orderId != null)
-            text(orderId);
+        if (operation != null)
+            Objects.requireNonNull(operation.proposal(), "offer");
     }
 
     public static BookingTask draft(Constraints constraints) {
-        return new BookingTask(constraints, Phase.DRAFT, null, null, null);
+        return new BookingTask(constraints, null);
+    }
+
+    public Phase phase() {
+        if (operation == null)
+            return Phase.DRAFT;
+        return switch (operation.phase()) {
+            case PROPOSED -> Phase.QUOTED;
+            case CONFIRMED -> Phase.CONFIRMED;
+            case SUBMITTING -> Phase.SUBMITTING;
+            case UNCERTAIN -> Phase.UNCERTAIN;
+            case SUCCEEDED -> Phase.BOOKED;
+            case REJECTED -> Phase.REJECTED;
+        };
+    }
+
+    public Offer offer() {
+        return operation == null ? null : operation.proposal();
+    }
+
+    public String operationKey() {
+        return operation == null || operation.execution() == null ? null : operation.execution().operationKey();
+    }
+
+    public String orderId() {
+        return operation == null || operation.execution() == null ? null : operation.execution().resultId();
     }
 
     public record Trip(LocalDate date, String origin, String destination) {

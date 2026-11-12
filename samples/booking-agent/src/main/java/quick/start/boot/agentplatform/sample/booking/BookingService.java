@@ -2,12 +2,14 @@ package quick.start.boot.agentplatform.sample.booking;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Objects;
-import java.util.UUID;
-import org.springframework.dao.OptimisticLockingFailureException;
 import quick.start.boot.agentplatform.state.*;
+import quick.start.boot.agentplatform.state.operation.*;
 import static quick.start.boot.agentplatform.sample.booking.BookingTask.*;
 
+/** 保留订票领域校验；确认、版本门控、下游调用键及回执恢复由框架执行器处理。 */
 public final class BookingService {
 
     private final TaskStateStore<BookingTask> store;
@@ -16,10 +18,30 @@ public final class BookingService {
 
     private final Clock clock;
 
+    private final TaskStateTransitions<BookingTask> transitions;
+
+    private final TaskStatePatchExecutor<BookingTask, Patch> amendments;
+
+    private final TaskStatePatchCoordinator<BookingTask, Patch> reviewedAmendments;
+
+    private final TaskOperationExecutor<BookingTask, Offer> operations;
+
     public BookingService(TaskStateStore<BookingTask> store, AirlineGateway airline, Clock clock) {
         this.store = Objects.requireNonNull(store, "store");
         this.airline = Objects.requireNonNull(airline, "airline");
         this.clock = Objects.requireNonNull(clock, "clock");
+        transitions = new TaskStateTransitions<>(store);
+        amendments = new TaskStatePatchExecutor<>(store, this::applyAmendment);
+        reviewedAmendments = new TaskStatePatchCoordinator<>(store, this::reviewAmendment);
+        var adapter = TaskOperationAdapter.of(BookingTask::operation,
+                (task, operation) -> new BookingTask(task.constraints(), operation),
+                (task, offer) -> validateOffer(task.constraints(), offer));
+        OperationGateway<Offer> gateway = OperationGateway.of(command -> {
+            var receipt = airline.purchase(new AirlineGateway.Purchase(command.operationKey(), command.proposal()));
+            return toOperationReceipt(receipt);
+        }, key -> toOperationReceipt(airline.lookup(key)));
+        operations = new TaskOperationExecutor<>(new TaskOperationExecutor.Dependencies<>(store, adapter, gateway,
+                clock, java.time.Duration.ofMinutes(5)));
     }
 
     public TaskSnapshot<BookingTask> create(TaskKey key, Constraints constraints) {
@@ -27,94 +49,100 @@ public final class BookingService {
     }
 
     public TaskSnapshot<BookingTask> amend(TaskKey key, Patch patch) {
-        var current = expected(key, patch.expectedVersion());
-        editable(current.state());
-        return save(key, current, BookingTask.draft(patch.apply(current.state().constraints())));
+        return amendments.apply(key, new TaskStatePatch<>(patch.expectedVersion(), patch));
+    }
+
+    public TaskStatePatchResult<BookingTask> amend(TaskKey key, TaskSnapshot<BookingTask> observed, Patch patch) {
+        return reviewedAmendments.apply(key, observed, new TaskStatePatch<>(patch.expectedVersion(), patch));
+    }
+
+    private BookingTask applyAmendment(BookingTask current, Patch patch) {
+        var phase = current.phase();
+        require(phase == Phase.DRAFT || phase == Phase.QUOTED || phase == Phase.CONFIRMED,
+                "submitted task cannot be amended");
+        return BookingTask.draft(patch.apply(current.constraints()));
+    }
+
+    private TaskStatePatchResolution<BookingTask> reviewAmendment(TaskSnapshot<BookingTask> observed,
+            TaskSnapshot<BookingTask> current, Patch patch) {
+        if (!isEditable(current.state().phase()))
+            return new TaskStatePatchResolution.Rejected<>("submitted task cannot be amended");
+        try {
+            patch.apply(observed.state().constraints());
+            var conflicts = conflictingFields(observed.state().constraints(), current.state().constraints(), patch);
+            if (!conflicts.isEmpty())
+                return new TaskStatePatchResolution.Conflict<>(conflicts,
+                        "one or more patched fields changed after they were observed");
+            var merged = BookingTask.draft(patch.apply(current.state().constraints()));
+            if (current.version() == observed.version())
+                return new TaskStatePatchResolution.Apply<>(merged);
+            return new TaskStatePatchResolution.Rebase<>(merged, "patched fields did not change after observation");
+        }
+        catch (IllegalArgumentException | ArithmeticException invalidPatch) {
+            return new TaskStatePatchResolution.Rejected<>(invalidPatch.getMessage());
+        }
+    }
+
+    private ArrayList<String> conflictingFields(Constraints observed, Constraints current, Patch patch) {
+        var fields = new ArrayList<String>();
+        addTripConflicts(fields, observed.trip(), current.trip(), patch);
+        addBudgetConflict(fields, observed.maxTotalCny(), current.maxTotalCny(), patch);
+        return fields;
+    }
+
+    private void addTripConflicts(ArrayList<String> fields, Trip observed, Trip current, Patch patch) {
+        if (patch.date() != null && !observed.date().equals(current.date()))
+            fields.add("trip.date");
+        if (patch.origin() != null && !observed.origin().equals(current.origin()))
+            fields.add("trip.origin");
+        if (patch.destination() != null && !observed.destination().equals(current.destination()))
+            fields.add("trip.destination");
+    }
+
+    private void addBudgetConflict(ArrayList<String> fields, BigDecimal observed, BigDecimal current, Patch patch) {
+        if (patch.maxTotalCny() != null && !observed.equals(current))
+            fields.add("constraints.maxTotalCny");
+    }
+
+    private boolean isEditable(Phase phase) {
+        return phase == Phase.DRAFT || phase == Phase.QUOTED || phase == Phase.CONFIRMED;
     }
 
     public TaskSnapshot<BookingTask> select(TaskKey key, Selection selection) {
-        var current = expected(key, selection.expectedVersion());
-        editable(current.state());
+        var current = transitions.expected(key, selection.expectedVersion());
+        var phase = current.state().phase();
+        require(phase == Phase.DRAFT || phase == Phase.QUOTED || phase == Phase.CONFIRMED,
+                "submitted task cannot be requoted");
         var offer = airline.offer(selection.offerId());
         require(offer.offerId().equals(selection.offerId()), "offer identity changed");
-        validate(current.state().constraints(), offer);
-        return save(key, current, new BookingTask(current.state().constraints(), Phase.QUOTED, offer, null, null));
+        validateOffer(current.state().constraints(), offer);
+        return store.save(key, new StateUpdate<>(current.version(),
+                new BookingTask(current.state().constraints(), TaskOperation.proposed(offer))));
     }
 
-    /** 只由认证后的服务端确认入口调用，不挂载为模型工具。 */
+    /** 只由已认证的服务端确认入口调用，不挂载为模型工具。 */
     public TaskSnapshot<BookingTask> confirm(TaskKey key, long expectedVersion) {
-        var current = expected(key, expectedVersion);
-        require(current.state().phase() == Phase.QUOTED, "quote required before confirmation");
-        validateCurrentOffer(current.state());
-        return save(key, current,
-                new BookingTask(current.state().constraints(), Phase.CONFIRMED, current.state().offer(), null, null));
+        return operations.confirm(key, expectedVersion);
     }
 
     public TaskSnapshot<BookingTask> submit(TaskKey key, long expectedVersion) {
-        var current = expected(key, expectedVersion);
-        var task = current.state();
-        require(task.phase() == Phase.CONFIRMED, "current quote must be confirmed");
-        validateCurrentOffer(task);
-        // CAS 成功后才允许副作用；崩溃后的重建进程仍能读取同一业务操作键。
-        var claimed = save(key, current, new BookingTask(task.constraints(), Phase.SUBMITTING, task.offer(),
-                UUID.randomUUID().toString(), null));
-        AirlineGateway.Receipt receipt;
-        try {
-            receipt = Objects.requireNonNull(
-                    airline.purchase(new AirlineGateway.Purchase(claimed.state().operationKey(), task.offer())),
-                    "receipt");
-        }
-        catch (RuntimeException unknown) {
-            return finish(key, claimed, AirlineGateway.Receipt.unknown());
-        }
-        // 不捕获本地保存失败；数据库中的 SUBMITTING 需要通过回执查询恢复。
-        return finish(key, claimed, receipt);
+        return operations.execute(key, expectedVersion);
     }
 
     public TaskSnapshot<BookingTask> reconcile(TaskKey key) {
-        var current = store.load(key);
-        if (current.state().phase() != Phase.SUBMITTING && current.state().phase() != Phase.UNCERTAIN)
-            return current;
-        return finish(key, current, airline.lookup(current.state().operationKey()));
+        return operations.reconcile(key);
     }
 
-    private TaskSnapshot<BookingTask> finish(TaskKey key, TaskSnapshot<BookingTask> current,
-            AirlineGateway.Receipt receipt) {
-        Phase phase = switch (receipt.status()) {
-            case SUCCEEDED -> Phase.BOOKED;
-            case REJECTED -> Phase.REJECTED;
-            case PENDING, ABSENT -> Phase.UNCERTAIN;
-        };
-        var task = current.state();
-        return save(key, current,
-                new BookingTask(task.constraints(), phase, task.offer(), task.operationKey(), receipt.orderId()));
-    }
-
-    private void validateCurrentOffer(BookingTask task) {
-        validate(task.constraints(), task.offer());
-        require(task.offer().equals(airline.offer(task.offer().offerId())), "quote changed; select and confirm again");
-    }
-
-    private void validate(Constraints constraints, Offer offer) {
+    private void validateOffer(Constraints constraints, Offer offer) {
         require(constraints.trip().equals(offer.trip()), "offer does not match trip");
         require(offer.totalCny().compareTo(constraints.maxTotalCny()) <= 0, "offer exceeds total budget");
         require(!offer.trip().date().isBefore(LocalDate.now(clock)), "departure date is in the past");
         require(clock.instant().isBefore(offer.expiresAt()), "quote expired");
+        require(offer.equals(airline.offer(offer.offerId())), "quote changed; select and confirm again");
     }
 
-    private void editable(BookingTask task) {
-        require(task.operationKey() == null, "submitted task cannot be amended or requoted");
-    }
-
-    private TaskSnapshot<BookingTask> expected(TaskKey key, long version) {
-        var current = store.load(key);
-        if (current.version() != version)
-            throw new OptimisticLockingFailureException("task version changed; reload and confirm again");
-        return current;
-    }
-
-    private TaskSnapshot<BookingTask> save(TaskKey key, TaskSnapshot<BookingTask> current, BookingTask next) {
-        return store.save(key, new StateUpdate<>(current.version(), next));
+    private static OperationReceipt toOperationReceipt(AirlineGateway.Receipt receipt) {
+        return new OperationReceipt(OperationReceipt.Status.valueOf(receipt.status().name()), receipt.orderId());
     }
 
 }
