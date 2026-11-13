@@ -14,7 +14,7 @@ import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.InMemoryAgentRegistry;
 import quick.start.boot.agentplatform.springai.MutableAgentRegistry;
 import quick.start.boot.agentplatform.springai.ToolResultPolicy;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -28,7 +28,7 @@ import org.springframework.beans.factory.ObjectProvider;
 
 /** 提供默认问答装配，应用声明同类型 Bean 时自动退让。 */
 @AutoConfiguration(afterName = { "org.springframework.ai.model.chat.client.autoconfigure.ChatClientAutoConfiguration",
-        "org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration" })
+        "org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration" })
 @EnableConfigurationProperties(AgentProperties.class)
 public class AgentAutoConfiguration {
 

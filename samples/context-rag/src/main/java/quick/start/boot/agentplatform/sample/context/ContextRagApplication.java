@@ -4,10 +4,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.ToolCallAdvisor;
+import org.springframework.ai.chat.client.advisor.ToolCallingAdvisor;
 import org.springframework.ai.chat.memory.repository.jdbc.JdbcChatMemoryRepository;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.embedding.EmbeddingModel;
@@ -62,8 +62,8 @@ public class ContextRagApplication {
 
     private ChatClient client(ChatModel model) {
         return ChatClient.builder(model)
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(OUTPUT_TOKENS).build())
-            .defaultAdvisors(ToolCallAdvisor.builder().build(),
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(OUTPUT_TOKENS))
+            .defaultAdvisors(ToolCallingAdvisor.builder().build(),
                     new ContextBudgetAdvisor(new ContextBudget(8192, OUTPUT_TOKENS, 1024),
                             new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())))
             .build();

@@ -3,7 +3,7 @@ package quick.start.boot.agentplatform.demo;
 import quick.start.boot.agentplatform.core.*;
 import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.*;
@@ -29,7 +29,7 @@ class ManagedAgentLifecycleTest {
 
     private final ExecutionMetadata metadata = ExecutionMetadata.forAgent("agent");
 
-    private final ChatModel model = mock(ChatModel.class);
+    private final ChatModel model = TestChatModels.create();
 
     private final ChatResponse response = new ChatResponse(List.of(new Generation(new AssistantMessage("answer"))));
 

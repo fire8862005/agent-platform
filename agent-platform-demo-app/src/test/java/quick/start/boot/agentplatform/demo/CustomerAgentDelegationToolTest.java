@@ -2,7 +2,7 @@ package quick.start.boot.agentplatform.demo;
 
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestContext;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;

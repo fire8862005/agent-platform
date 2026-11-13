@@ -2,7 +2,7 @@ package quick.start.boot.agentplatform.demo;
 
 import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.List;

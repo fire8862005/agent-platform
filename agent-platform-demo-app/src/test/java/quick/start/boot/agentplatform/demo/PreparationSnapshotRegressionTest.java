@@ -6,10 +6,11 @@ import quick.start.boot.agentplatform.springai.AgentPreparationResult;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.net.URI;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,8 +27,8 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.content.Media;
 import org.springframework.ai.openai.OpenAiChatOptions;
-import org.springframework.ai.openai.api.OpenAiApi.ChatCompletionRequest.StreamOptions;
-import org.springframework.ai.openai.api.ResponseFormat;
+import org.springframework.ai.openai.OpenAiChatOptions.StreamOptions;
+import org.springframework.ai.openai.OpenAiChatModel.ResponseFormat;
 import org.springframework.util.MimeTypeUtils;
 import reactor.core.publisher.Flux;
 
@@ -46,7 +47,7 @@ class PreparationSnapshotRegressionTest {
         var result = AgentPreparationResult.builder()
             .user(UserMessage.builder().text("describe").media(List.of(media)).build())
             .build();
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         var captured = new AtomicReference<Prompt>();
         var response = new ChatResponse(List.of(new Generation(new AssistantMessage("answer"))));
         when(model.call(any(Prompt.class))).thenAnswer(invocation -> {
@@ -82,53 +83,84 @@ class PreparationSnapshotRegressionTest {
     @ParameterizedTest
     @ValueSource(booleans = { false, true })
     void preparedOpenAiOptionsPreserveExplicitStreamUsage(boolean includeUsage) {
-        var options = OpenAiChatOptions.builder().build();
-        options.setStreamOptions(new StreamOptions(includeUsage));
+        var options = OpenAiChatOptions.builder().streamUsage(includeUsage).build();
 
         var prepared = AgentPreparationResult.builder().options(options).build();
         var snapshot = (OpenAiChatOptions) prepared.options();
         assertThat(snapshot.getStreamOptions().includeUsage()).isEqualTo(includeUsage);
 
-        snapshot.setStreamOptions(null);
-        options.setStreamOptions(null);
+        snapshot = snapshot.mutate().streamOptions(null).build();
+        options = options.mutate().streamOptions(null).build();
+        assertThat(snapshot.getStreamOptions()).isNull();
+        assertThat(options.getStreamOptions()).isNull();
         assertThat(((OpenAiChatOptions) prepared.options()).getStreamOptions().includeUsage()).isEqualTo(includeUsage);
     }
 
     @Test
-    void preparedOpenAiConfigurationIsIsolatedFromSourceAndReturnedSnapshots() {
+    void preparedOpenAiNestedValuesAreIsolatedAcrossSourceAndReturnedSnapshots() {
+        var choice = new ArrayList<>(List.of("original-choice"));
+        var body = new ArrayList<>(List.of("original-body"));
+        var stream = new ArrayList<>(List.of("original-stream"));
+        var options = OpenAiChatOptions.builder()
+            .toolChoice(Map.of("nested", choice))
+            .extraBody(Map.of("nested", body))
+            .streamOptions(new StreamOptions(false, true, Map.of("nested", stream)))
+            .build();
+        var prepared = AgentPreparationResult.builder().options(options).build();
+        choice.clear();
+        body.clear();
+        stream.clear();
+        var first = (OpenAiChatOptions) prepared.options();
+        ((List<?>) ((Map<?, ?>) first.getToolChoice()).get("nested")).clear();
+        ((List<?>) first.getExtraBody().get("nested")).clear();
+        ((List<?>) first.getStreamOptions().additionalProperties().get("nested")).clear();
+
+        var actual = (OpenAiChatOptions) prepared.options();
+        assertThat((Map<?, ?>) actual.getToolChoice()).isEqualTo(Map.of("nested", List.of("original-choice")));
+        assertThat(actual.getExtraBody()).containsEntry("nested", List.of("original-body"));
+        assertThat(actual.getStreamOptions().additionalProperties()).containsEntry("nested",
+                List.of("original-stream"));
+        assertThat(actual.getStreamOptions().includeUsage()).isTrue();
+        assertThat(actual.getStreamOptions().includeObfuscation()).isFalse();
+    }
+
+    @Test
+    void preparedOpenAiConfigurationIsIsolatedFromSourceAndReturnedSnapshots() throws Exception {
         var schema = new LinkedHashMap<String, Object>(Map.of("type", "object", "properties",
                 new LinkedHashMap<>(Map.of("answer", Map.of("type", "string")))));
         var format = new ResponseFormat();
         format.setType(ResponseFormat.Type.JSON_SCHEMA);
-        format.setJsonSchema(ResponseFormat.JsonSchema.builder().name("answer").schema(schema).strict(true).build());
+        format.setJsonSchema(new ObjectMapper().valueToTree(schema).toString());
+        format.setStrict(true);
+        var bias = new LinkedHashMap<>(Map.of("1", -5));
+        var metadata = new LinkedHashMap<>(Map.of("source", "original"));
+        var headers = new LinkedHashMap<>(Map.of("X-Request", "original"));
         var options = OpenAiChatOptions.builder()
-            .logitBias(new LinkedHashMap<>(Map.of("1", -5)))
+            .logitBias(bias)
             .stop(List.of("STOP"))
             .outputModalities(List.of("text"))
-            .httpHeaders(new LinkedHashMap<>(Map.of("X-Request", "original")))
-            .metadata(new LinkedHashMap<>(Map.of("source", "original")))
+            .customHeaders(headers)
+            .metadata(metadata)
             .responseFormat(format)
             .build();
         var prepared = AgentPreparationResult.builder().options(options).build();
-        options.getLogitBias().clear();
-        options.getMetadata().clear();
-        options.getHttpHeaders().clear();
-        format.getJsonSchema().getSchema().clear();
+        bias.clear();
+        metadata.clear();
+        headers.clear();
+        format.setJsonSchema("{}");
         var first = (OpenAiChatOptions) prepared.options();
-        first.getResponseFormat().getJsonSchema().getSchema().clear();
-        first.getHttpHeaders().clear();
+        first.getResponseFormat().setJsonSchema("{}");
 
         var actual = (OpenAiChatOptions) prepared.options();
         assertThat(actual.getLogitBias()).containsExactlyEntriesOf(Map.of("1", -5));
         assertThat(actual.getMetadata()).containsExactlyEntriesOf(Map.of("source", "original"));
         assertThat(actual.getStop()).containsExactly("STOP");
         assertThat(actual.getOutputModalities()).containsExactly("text");
-        assertThat(actual.getHttpHeaders()).containsExactlyEntriesOf(Map.of("X-Request", "original"));
+        assertThat(actual.getCustomHeaders()).containsExactlyEntriesOf(Map.of("X-Request", "original"));
         assertThat(actual.getResponseFormat().getType()).isEqualTo(ResponseFormat.Type.JSON_SCHEMA);
-        assertThat(actual.getResponseFormat().getJsonSchema().getName()).isEqualTo("answer");
-        assertThat(actual.getResponseFormat().getJsonSchema().getStrict()).isTrue();
-        assertThat(actual.getResponseFormat().getJsonSchema().getSchema()).containsExactlyInAnyOrderEntriesOf(
-                Map.of("type", "object", "properties", Map.of("answer", Map.of("type", "string"))));
+        assertThat(actual.getResponseFormat().getStrict()).isTrue();
+        assertThat(new ObjectMapper().readTree(actual.getResponseFormat().getJsonSchema()))
+            .isEqualTo(new ObjectMapper().valueToTree(schema));
     }
 
 }

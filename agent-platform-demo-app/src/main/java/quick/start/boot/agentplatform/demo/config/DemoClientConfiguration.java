@@ -14,7 +14,7 @@ public class DemoClientConfiguration {
     ChatClient businessChatClient(ChatClient.Builder builder) {
         // 使用 Boot 注入的 Builder，保留原生观测和自定义器。
         return builder.defaultSystem("你是演示业务助手，简洁回答，并区分工具数据与模型生成内容。")
-            .defaultOptions(ChatOptions.builder().temperature(0.2).maxTokens(512).build())
+            .defaultOptions(ChatOptions.builder().temperature(0.2).maxTokens(512))
             .build();
     }
 

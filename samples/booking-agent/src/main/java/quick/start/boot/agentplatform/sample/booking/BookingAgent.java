@@ -10,7 +10,7 @@ import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
 import quick.start.boot.agentplatform.springai.context.*;
 import quick.start.boot.agentplatform.state.*;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.List;
@@ -49,7 +49,7 @@ public final class BookingAgent {
         var client = ChatClient.builder(model)
             .defaultSystem("依据当前任务状态协助订票。只能提交已确认方案；UNCERTAIN 表示待核实，不能宣称已出票。"
                     + "订票约束修改工具若返回 clarification_required、conflict 或 rejected，应向用户澄清或说明原因，不能声称已更新。")
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(MAX_OUTPUT_TOKENS).build())
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(MAX_OUTPUT_TOKENS))
             .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build());
         taskAgent.configure(client, new ContextBudgetAdvisor(new ContextBudget(8192, MAX_OUTPUT_TOKENS, 512),
                 new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())));
@@ -84,7 +84,7 @@ public final class BookingAgent {
                     task.constraints().maxTotalCny().toPlainString(), "orderId",
                     Objects.requireNonNullElse(task.orderId(), "")));
         }
-        catch (com.fasterxml.jackson.core.JsonProcessingException error) {
+        catch (tools.jackson.core.JacksonException error) {
             throw new IllegalStateException("cannot project task", error);
         }
     }

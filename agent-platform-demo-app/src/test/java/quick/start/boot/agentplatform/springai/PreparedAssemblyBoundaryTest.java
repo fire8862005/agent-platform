@@ -1,6 +1,7 @@
 package quick.start.boot.agentplatform.springai;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import quick.start.boot.agentplatform.demo.TestChatModels;
+import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -54,7 +55,7 @@ class PreparedAssemblyBoundaryTest {
     @ParameterizedTest
     @ValueSource(booleans = { false, true })
     void replacingOneSlotRendersTheRetainedSlotAndKeepsPreparedBracesLiteral(boolean replaceSystem) {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         var captured = new AtomicReference<Prompt>();
         var response = new ChatResponse(List.of(new Generation(new AssistantMessage("answer"))));
         when(model.call(any(Prompt.class))).thenAnswer(invocation -> {

@@ -2,8 +2,8 @@ package quick.start.boot.agentplatform.sample.booking;
 
 import java.time.Clock;
 import java.util.UUID;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -14,7 +14,7 @@ public final class JdbcAirlineSimulator implements AirlineGateway {
 
     private final JdbcTemplate jdbc;
 
-    private final ObjectMapper json = new ObjectMapper().findAndRegisterModules();
+    private final ObjectMapper json = new ObjectMapper();
 
     private final Clock clock;
 
@@ -38,7 +38,7 @@ public final class JdbcAirlineSimulator implements AirlineGateway {
         try {
             return json.readValue(payload, BookingTask.Offer.class);
         }
-        catch (JsonProcessingException error) {
+        catch (JacksonException error) {
             throw new IllegalStateException("invalid offer", error);
         }
     }
@@ -87,7 +87,7 @@ public final class JdbcAirlineSimulator implements AirlineGateway {
         try {
             return json.writeValueAsString(value);
         }
-        catch (JsonProcessingException error) {
+        catch (JacksonException error) {
             throw new IllegalArgumentException("invalid payload", error);
         }
     }

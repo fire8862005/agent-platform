@@ -3,7 +3,7 @@ package quick.start.boot.agentplatform.demo;
 import quick.start.boot.agentplatform.core.ToolEvidence;
 import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.List;
@@ -28,7 +28,7 @@ class AgentBindingTest {
 
     @Test
     void definitionBuilderKeepsToolsAndPolicyWhenSharedByFactoryAndRuntime() {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         when(model.call(any(Prompt.class)))
             .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage("未经查询的回答")))));
         when(model.stream(any(Prompt.class)))
@@ -74,7 +74,7 @@ class AgentBindingTest {
 
     @Test
     void definitionBuilderDefaultsToNoToolsAndSupportsRequestBasedSelection() {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         when(model.call(any(Prompt.class)))
             .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage("回答")))));
         var settings = new AgentProperties(2000, 32000, "", Duration.ofSeconds(5), Duration.ofSeconds(5),
@@ -103,7 +103,7 @@ class AgentBindingTest {
 
     @Test
     void independentlyBoundAgentsKeepClientToolsContextPolicyAndEvidenceIsolated() {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         var prompts = new CopyOnWriteArrayList<Prompt>();
         java.util.function.Function<Prompt, ChatResponse> respond = prompt -> {
             prompts.add(prompt);
@@ -121,11 +121,11 @@ class AgentBindingTest {
         var factory = new AgentClientFactory(executor, settings);
         var firstClient = ChatClient.builder(model)
             .defaultSystem("first")
-            .defaultOptions(ChatOptions.builder().temperature(0.1).build())
+            .defaultOptions(ChatOptions.builder().temperature(0.1))
             .build();
         var secondClient = ChatClient.builder(model)
             .defaultSystem("second")
-            .defaultOptions(ChatOptions.builder().temperature(0.8).build())
+            .defaultOptions(ChatOptions.builder().temperature(0.8))
             .build();
         var first = factory.create(AgentDefinition.builder("test", firstClient)
             .tools(ToolCallbackProvider.from(tool("first.query")))
@@ -166,7 +166,7 @@ class AgentBindingTest {
 
     @Test
     void sharedExecutorKeepsAgentResolversInLifecycleHooksAcrossConcurrentSubscriptions() {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         java.util.function.Function<Prompt, ChatResponse> respond = prompt -> {
             var options = (ToolCallingChatOptions) prompt.getOptions();
             options.getToolCallbacks().forEach(tool -> tool.call("{}", new ToolContext(options.getToolContext())));

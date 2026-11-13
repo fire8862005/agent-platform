@@ -7,7 +7,7 @@ import quick.start.boot.agentplatform.springai.AgentRequestContext;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.AgentToolRequest;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.micrometer.core.instrument.observation.DefaultMeterObservationHandler;
 import io.micrometer.observation.Observation;
@@ -61,7 +61,7 @@ class AgentRequestExecutorTest {
     @Test
     void nativeResponsesAndStructuredOutputKeepTheirTypesWithoutTextFacadeLimits() {
         var executor = executor(properties);
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         when(model.call(any(Prompt.class))).thenReturn(response("{\"total\":42}"));
         var client = ChatClient.builder(model).build();
 
@@ -76,7 +76,7 @@ class AgentRequestExecutorTest {
     @Test
     void nativeResponseStreamHasNoFacadeStartSummaryOrEvidenceFilter() {
         var executor = executor(properties);
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response("first"), response("second")));
         var client = ChatClient.builder(model).build();
 

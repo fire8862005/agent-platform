@@ -1,7 +1,7 @@
 package quick.start.boot.agentplatform.mcp;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -44,7 +44,7 @@ public final class LocalDelegationStore implements OpaqueTokenIntrospector {
             Assert.isTrue(entries.isArray(), "Delegations must be an array");
             String hash = tokenHash(token);
             for (JsonNode entry : entries) {
-                if (hash.equals(entry.path("tokenHash").asText())) {
+                if (hash.equals(entry.path("tokenHash").asString())) {
                     return principal(entry);
                 }
             }
@@ -56,8 +56,8 @@ public final class LocalDelegationStore implements OpaqueTokenIntrospector {
     }
 
     private OAuth2AuthenticatedPrincipal principal(JsonNode entry) {
-        Assert.isTrue(resource.equals(entry.path("resource").asText()), "Delegation resource mismatch");
-        String subject = entry.path("subject").asText();
+        Assert.isTrue(resource.equals(entry.path("resource").asString()), "Delegation resource mismatch");
+        String subject = entry.path("subject").asString();
         Assert.hasText(subject, "Delegation subject is required");
         var credentials = CredentialResponse.credentials(entry, allowedHeaders);
         return new DefaultOAuth2AuthenticatedPrincipal(subject, Map.of(BusinessCredentials.CONTEXT_KEY, credentials),

@@ -13,7 +13,7 @@ import quick.start.boot.agentplatform.springai.AnswerEvidenceStatus;
 import quick.start.boot.agentplatform.springai.EvidencePolicy;
 import quick.start.boot.agentplatform.springai.StrictEvidencePolicy;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -56,7 +56,7 @@ class AgentPromptConfigurationTest {
     @ParameterizedTest
     @ValueSource(booleans = { false, true })
     void finalEvidencePolicyDoesNotInstallAnAdvisorOrRewriteApplicationMemory(boolean streaming) {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         var response = new ChatResponse(List.of(new Generation(new AssistantMessage("应用允许保存的模型正文"))));
         when(model.call(any(Prompt.class))).thenReturn(response);
         when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response));
@@ -83,7 +83,7 @@ class AgentPromptConfigurationTest {
         assertThat(memory.get("application-memory")).extracting(message -> message.getText()).contains("应用允许保存的模型正文");
     }
 
-    private final ChatModel model = mock(ChatModel.class);
+    private final ChatModel model = TestChatModels.create();
 
     private final RecordingAdvisor defaults = new RecordingAdvisor();
 
@@ -110,7 +110,7 @@ class AgentPromptConfigurationTest {
     private AgentClient service() {
         var client = ChatClient.builder(model)
             .defaultSystem("default-system")
-            .defaultOptions(ChatOptions.builder().temperature(0.7).maxTokens(1024).build())
+            .defaultOptions(ChatOptions.builder().temperature(0.7).maxTokens(1024))
             .defaultAdvisors(defaults)
             .build();
         when(model.call(any(Prompt.class))).thenAnswer(invocation -> respond(invocation.getArgument(0)));
@@ -149,7 +149,7 @@ class AgentPromptConfigurationTest {
         Consumer<ChatClient.ChatClientRequestSpec> configure = prompt -> prompt
             .system(spec -> spec.text(system, StandardCharsets.UTF_8).param("domain", "order"))
             .messages(new UserMessage("之前的问题"), new AssistantMessage("之前的回答"))
-            .options(options)
+            .options(options.mutate())
             .advisors(advisor)
             .advisors(spec -> spec.param("conversationId", "conversation-a"));
 
@@ -228,8 +228,8 @@ class AgentPromptConfigurationTest {
             .thenReturn(ToolDefinition.builder().name("extra.query").description("额外工具").inputSchema("{}").build());
         when(additional.call(any(String.class), any(ToolContext.class))).thenReturn("{}");
         Consumer<ChatClient.ChatClientRequestSpec> configure = prompt -> prompt
-            .options(ToolCallingChatOptions.builder().temperature(0.1).build())
-            .toolCallbacks(additional)
+            .options(ToolCallingChatOptions.builder().temperature(0.1))
+            .tools(additional)
             .toolContext(Map.of("tenant", "tenant-b", "businessKey", "business-value"));
 
         var result = streaming

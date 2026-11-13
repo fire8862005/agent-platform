@@ -54,26 +54,30 @@ public final class ContextAssemblyAdvisor implements CallAdvisor, StreamAdvisor 
         return Flux.defer(() -> chain.nextStream(prepare(request))).subscribeOn(Schedulers.boundedElastic());
     }
 
-    private Map<String, Object> toolContext(org.springframework.ai.chat.prompt.ChatOptions original) {
+    private Map<String, Object> toolContext(ChatClientRequest request,
+            org.springframework.ai.chat.prompt.ChatOptions original) {
         if (!(original instanceof ToolCallingChatOptions options))
             return Map.of();
 
-        return toolContext(options);
+        return toolContext(request, options);
     }
 
-    private Map<String, Object> toolContext(ToolCallingChatOptions options) {
+    private Map<String, Object> toolContext(ChatClientRequest request, ToolCallingChatOptions options) {
         if (hasTools(options))
-            requireManagedToolLoop(options);
-        return Collections.unmodifiableMap(new LinkedHashMap<>(options.getToolContext()));
+            requireManagedToolLoop(request);
+        var context = options.getToolContext() == null ? Map.<String, Object>of() : options.getToolContext();
+        return Collections.unmodifiableMap(new LinkedHashMap<>(context));
     }
 
-    private void requireManagedToolLoop(ToolCallingChatOptions options) {
-        if (!Boolean.FALSE.equals(options.getInternalToolExecutionEnabled()))
-            throw new IllegalArgumentException("ContextAssemblyAdvisor requires ToolCallAdvisor before it");
+    private void requireManagedToolLoop(ChatClientRequest request) {
+        if (!Boolean.TRUE.equals(request.context().get(ManagedToolLoopAdvisor.CONTEXT_KEY))) {
+            throw new IllegalArgumentException(
+                    "ContextAssemblyAdvisor requires ToolCallingAdvisor via AgentContextSupport");
+        }
     }
 
     private boolean hasTools(ToolCallingChatOptions options) {
-        return !options.getToolCallbacks().isEmpty() || !options.getToolNames().isEmpty();
+        return options.getToolCallbacks() != null && !options.getToolCallbacks().isEmpty();
     }
 
     private List<Message> withoutGeneratedSections(List<Message> instructions) {
@@ -126,7 +130,7 @@ public final class ContextAssemblyAdvisor implements CallAdvisor, StreamAdvisor 
 
     private ChatClientRequest prepare(ChatClientRequest request) {
         var original = request.prompt().getOptions();
-        var toolContext = toolContext(original);
+        var toolContext = toolContext(request, original);
         var messages = withoutGeneratedSections(request.prompt().getInstructions());
         appendSections(messages, toolContext);
         return request.mutate().prompt(new Prompt(messages, original)).build();

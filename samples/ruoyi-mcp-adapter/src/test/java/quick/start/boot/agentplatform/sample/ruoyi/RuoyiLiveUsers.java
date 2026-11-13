@@ -1,6 +1,6 @@
 package quick.start.boot.agentplatform.sample.ruoyi;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import quick.start.boot.agentplatform.mcp.LocalDelegationStore;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,8 +23,8 @@ final class RuoyiLiveUsers implements AutoCloseable {
         this.baseUrl = baseUrl;
         admin = RestClient.builder()
             .baseUrl(baseUrl)
-            .defaultHeader("Authorization", adminEntry.path("headers").path("Authorization").asText())
-            .defaultHeader("clientid", adminEntry.path("headers").path("clientid").asText())
+            .defaultHeader("Authorization", adminEntry.path("headers").path("Authorization").asString())
+            .defaultHeader("clientid", adminEntry.path("headers").path("clientid").asString())
             .build();
     }
 
@@ -39,8 +39,8 @@ final class RuoyiLiveUsers implements AutoCloseable {
         var menuIds = new ArrayList<String>();
         if (allowed) {
             for (JsonNode menu : data(admin.get().uri("/system/menu/list").retrieve().body(JsonNode.class))) {
-                if (List.of("system:dept:list", "system:dept:query").contains(menu.path("perms").asText())) {
-                    menuIds.add(menu.path("menuId").asText());
+                if (List.of("system:dept:list", "system:dept:query").contains(menu.path("perms").asString())) {
+                    menuIds.add(menu.path("menuId").asString());
                 }
             }
             if (menuIds.size() != 2)
@@ -56,7 +56,7 @@ final class RuoyiLiveUsers implements AutoCloseable {
             .path("rows")
             .get(0)
             .path("roleId")
-            .asText();
+            .asString();
         roles.add(roleId);
         data(admin.post()
             .uri("/system/user")
@@ -68,7 +68,7 @@ final class RuoyiLiveUsers implements AutoCloseable {
             .path("rows")
             .get(0)
             .path("userId")
-            .asText();
+            .asString();
         users.add(userId);
         JsonNode login = data(RestClient.create(baseUrl)
             .post()
@@ -79,7 +79,7 @@ final class RuoyiLiveUsers implements AutoCloseable {
             .body(JsonNode.class));
         return Map.of("subject", userId, "tokenHash", LocalDelegationStore.tokenHash(mcpToken), "resource", "ruoyi-api",
                 "headers",
-                Map.of("Authorization", "Bearer " + login.path("access_token").asText(), "clientid", clientId),
+                Map.of("Authorization", "Bearer " + login.path("access_token").asString(), "clientid", clientId),
                 "expiresAt", java.time.Instant.now().plusSeconds(300).toString());
     }
 

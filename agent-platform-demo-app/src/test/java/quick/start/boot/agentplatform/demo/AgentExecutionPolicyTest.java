@@ -3,7 +3,7 @@ package quick.start.boot.agentplatform.demo;
 import quick.start.boot.agentplatform.core.*;
 import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.List;
@@ -29,7 +29,7 @@ class AgentExecutionPolicyTest {
     @ParameterizedTest
     @ValueSource(booleans = { false, true })
     void requestAndDefinitionTimeoutsOnlyTightenGlobalPolicy(boolean stream) {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         when(model.call(any(Prompt.class))).thenAnswer(call -> {
             Thread.sleep(600);
             return response("late");
@@ -62,7 +62,7 @@ class AgentExecutionPolicyTest {
 
     @Test
     void requestIdleTimeoutCancelsAnOtherwiseActiveStream() {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response("first"))
             .concatWith(Flux.just(response("late")).delaySubscription(Duration.ofMillis(600))));
         var definition = AgentDefinition.builder("stream", ChatClient.builder(model).build()).build();
@@ -83,7 +83,7 @@ class AgentExecutionPolicyTest {
     @Test
     void tighterToolBudgetsAreRequestLocalAndDoNotLeakToTheNextExecution() {
         var calls = new AtomicInteger();
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         when(model.call(any(Prompt.class))).thenAnswer(call -> {
             invoke(call.getArgument(0), 0);
             invoke(call.getArgument(0), 0);
@@ -110,8 +110,8 @@ class AgentExecutionPolicyTest {
     @ParameterizedTest
     @CsvSource({ "2,100", "100,1" })
     void childCannotIncreaseParentBudgetAndOwnSubtreeBudgetAlsoApplies(int rootTools, int childTools) {
-        var rootModel = mock(ChatModel.class);
-        var childModel = mock(ChatModel.class);
+        var rootModel = TestChatModels.create();
+        var childModel = TestChatModels.create();
         var calls = new AtomicInteger();
         var child = AgentDefinition.builder("child", ChatClient.builder(childModel).build())
             .executionPolicy(AgentExecutionPolicy.builder().limits(new AgentExecutionLimits(childTools, 0, 0)).build())
@@ -163,7 +163,7 @@ class AgentExecutionPolicyTest {
     @CsvSource({ "false,answer", "true,answer", "false,answerStream", "true,answerStream", "false,chatResponse",
             "true,chatResponse", "false,chatResponseStream", "true,chatResponseStream", "false,entity", "true,entity" })
     void everyManagedEntryAppliesRequestDeadline(boolean routed, String entry) {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         when(model.call(any(Prompt.class))).thenAnswer(call -> {
             Thread.sleep(600);
             return response("{}");
@@ -236,9 +236,9 @@ class AgentExecutionPolicyTest {
 
     @Test
     void nestedDelegationUsesRelativeDepthAndTheChildsShorterDeadline() {
-        var rootModel = mock(ChatModel.class);
-        var childModel = mock(ChatModel.class);
-        var leafModel = mock(ChatModel.class);
+        var rootModel = TestChatModels.create();
+        var childModel = TestChatModels.create();
+        var leafModel = TestChatModels.create();
         var childRequest = AgentRequest.builder("child task")
             .agentId("child")
             .executionPolicy(AgentExecutionPolicy.builder().executionTimeout(Duration.ofMillis(500)).build())

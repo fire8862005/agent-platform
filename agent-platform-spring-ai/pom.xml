@@ -3,7 +3,7 @@
   <parent>
     <groupId>org.dw</groupId>
     <artifactId>quick-start-boot-parent</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.2.0-SNAPSHOT</version>
   </parent>
   <artifactId>quick-start-boot-spring-ai</artifactId>
   <dependencies>
@@ -23,7 +23,7 @@
     <dependency>
       <groupId>org.dw</groupId>
       <artifactId>quick-start-boot-core</artifactId>
-      <version>0.1.0-SNAPSHOT</version>
+      <version>0.2.0-SNAPSHOT</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.ai</groupId>
@@ -44,7 +44,7 @@
       <artifactId>spring-boot-autoconfigure</artifactId>
     </dependency>
     <dependency>
-      <groupId>com.fasterxml.jackson.core</groupId>
+      <groupId>tools.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
     </dependency>
     <dependency>

@@ -9,7 +9,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
-import org.springframework.ai.chat.client.advisor.ToolCallAdvisor;
+import org.springframework.ai.chat.client.advisor.ToolCallingAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.messages.*;
@@ -72,7 +72,7 @@ class TaskStateAdvisorTest {
             .build();
         var request = client.prompt()
             .user("change")
-            .toolCallbacks(update)
+            .tools(update)
             .toolContext(Map.of("credential", "private-credential", TaskStateAdvisor.STATE_CONTEXT_KEY,
                     new TaskStateSlot()));
         String answer = streaming ? String.join("", request.stream().content().collectList().block())
@@ -112,10 +112,26 @@ class TaskStateAdvisorTest {
     }
 
     private ChatClient.Builder client(ChatModel model) {
-        return ChatClient.builder(model)
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(100).build())
-            .defaultAdvisors(ToolCallAdvisor.builder().build(), new ContextBudgetAdvisor(
+        return ChatClient.builder(withToolOptions(model))
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(100))
+            .defaultAdvisors(ToolCallingAdvisor.builder().build(), new ContextBudgetAdvisor(
                     new ContextBudget(2000, 100, 100), prompt -> prompt.getContents().length()));
+    }
+
+    private ChatModel withToolOptions(ChatModel delegate) {
+        return new ChatModel() {
+            public ToolCallingChatOptions getOptions() {
+                return ToolCallingChatOptions.builder().build();
+            }
+
+            public ChatResponse call(Prompt prompt) {
+                return delegate.call(prompt);
+            }
+
+            public Flux<ChatResponse> stream(Prompt prompt) {
+                return delegate.stream(prompt);
+            }
+        };
     }
 
     private static ChatResponse response(AssistantMessage message) {

@@ -19,7 +19,7 @@
 | AgentExecutionLifecycle | 必须影响成功与否的业务提交与清理 |
 | ExecutionEventSink | 尽力交付的观察通知 |
 
-自动配置通过 AutoConfiguration.imports 发现，无须扫描平台包。提供同类型 Bean 时相应默认配置退让。ObjectMapper 存在时可装配默认执行器，无须 ChatClient/ChatModel；已有执行器时可装配 factory。无观测注册表时用 NOOP。模型 starter 和 Web starter 由应用选择。
+自动配置通过 AutoConfiguration.imports 发现，无须扫描平台包。提供同类型 Bean 时相应默认配置退让。ObjectMapper 存在时可装配默认执行器，无须 ChatClient/ChatModel；已有执行器时可装配 factory。无观测注册表时用 NOOP。模型 starter 和 Web starter 由应用选择。默认执行器接收 `tools.jackson.databind.ObjectMapper`，直接复用 Boot 4 的 Jackson 3 Bean；JDBC 任务状态与 MCP 适配也采用相同版本。
 
 默认 `InMemoryAgentRegistry` 汇总 AgentDefinition Bean，重复 ID 启动失败，并以 `MutableAgentRegistry` Bean 暴露运行时 `register`、`replace` 和 `remove`。`AgentRuntime` 只依赖查询接口 `AgentRegistry`。应用提供自定义 `AgentRegistry` Bean 时，默认实现自动退让；自定义目录需自行负责定义发现和更新，普通 `AgentRegistry` 不承诺可变操作。没有定义且有单一候选 ChatClient 时创建 ID 为 default 的定义，使用容器 resolver 和 EvidencePolicy。单一候选指唯一或有 @Primary。有单一候选定义时创建默认 AgentClient；多个定义没有主候选时使用 Runtime 或显式 factory.create(definition)。
 
@@ -38,7 +38,7 @@ var request = AgentRequest.builder(message)
     .conversationId(conversationId)
     .memoryConversationId(memoryId)
     .toolContext(context)
-    .configure(prompt -> prompt.messages(history).options(options))
+    .configure(prompt -> prompt.messages(history).options(options.mutate()))
     .build();
 var answer = agent.answer(request);
 var events = agent.answerStream(request);
@@ -53,7 +53,7 @@ Runtime 与 Client 还提供 `entity(request, Class<T>/ParameterizedTypeReferenc
 
 `context.callAgents(requests, maxConcurrency, failureMode)` 在已授权目标内受控并行，按输入顺序返回成功或失败；`AgentExecutionScope` 为顺序根执行叠加跨轮期限、轮次及累计调用预算。官方 MCP Client/provider 的配置、元数据白名单及离线组合示例见 [场景接入指南](../docs/agent-scenarios.md)。
 
-每次执行依次完成生命周期 onStart、可选 prepare、onPrepared，再新建 RequestSpec：设置 user(message)、应用 configure、显式准备结果和最终记忆参数，最后选择工具并挂载本次上下文与 ManagedToolsAdvisor。配置函数只构造请求，不调用 call/stream，也不缓存 RequestSpec。未使用 prepare 时保持原生配置方式。ManagedToolsAdvisor 在工具循环前替换 callbacks 并清空 toolNames，未被 resolver 选中的默认/追加工具不能执行；工具实际副作用授权仍由业务处理。
+每次执行依次完成生命周期 onStart、可选 prepare、onPrepared，再新建 RequestSpec：设置 user(message)、应用 configure、显式准备结果和最终记忆参数，最后选择工具并挂载本次上下文与 ManagedToolsAdvisor。配置函数只构造请求，不调用 call/stream，也不缓存 RequestSpec。未使用 prepare 时保持原生配置方式。ManagedToolsAdvisor 在工具循环前替换 callbacks 并绑定本次可信 ToolContext，未被 resolver 选中的默认/追加工具不能执行；工具实际副作用授权仍由业务处理。
 
 准备策略通过 `AgentRequest.builder(message).prepare((input, context) -> result)` 组合。结果不含原生执行函数，不返回另一个 AgentRequest；准备、onPrepared、模型和工具共享执行期限。结果字段、复制支持范围、context 合并和资源唯一所有者的完整契约见 [请求准备与固定顺序](../docs/extension-contracts.md#请求准备与固定顺序)，可运行离线示例见 [PreparedAgentExample](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/PreparedAgentExample.java)。
 
@@ -73,7 +73,7 @@ OrderSummary result = executor.call(execution -> client.prompt()
 
 Flux<ChatResponse> responses = executor.stream(execution -> client.prompt()
     .messages(messages)
-    .toolCallbacks(execution.selectTools(new AgentToolRequest(message, context)))
+    .tools(execution.selectTools(new AgentToolRequest(message, context)))
     .toolContext(context)
     .stream().chatResponse());
 ```

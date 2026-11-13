@@ -29,7 +29,7 @@
 
 测试使用真实 HTTP JSON-RPC 服务替身和平台执行器，运行 `mvn -pl agent-platform-mcp-client -am test`。包含用户/租户并发隔离、重复订阅、证据、取消、期限、部分准备失败、元数据和装配边界。
 
-托管工具调用继续使用官方 Provider 的发现结果、工具名、Schema 和 metadata 定义；实际调用由局部错误边界使用原生 SDK `callTool` 执行。原因是当前 Spring AI 1.1.8 官方回调会在抛出异常前记录远端错误正文或原始异常，外层 catch 无法收回已经写出的日志。此边界只接管工具调用，不装饰全部 SDK API，也不修改全局日志级别。
+托管工具调用继续使用官方 Provider 的发现结果、工具名、Schema 和 metadata 定义；实际调用由局部错误边界使用原生 SDK `callTool` 执行。原因是当前 Spring AI 官方回调会在抛出异常前记录远端错误正文或原始异常，外层 catch 无法收回已经写出的日志。此边界只接管工具调用，不装饰全部 SDK API，也不修改全局日志级别。
 
 失败记录 `agent.mcp.tool.failed`，包含 `executionId / connection / tool / reason / category / httpStatus / errorType / rootCauseType`。`reason` 为 `REMOTE_ERROR`（远端 `isError=true`，不读取正文）、`CLIENT_ERROR`（参数解析、调用失败或缺失结果）、`RESULT_ERROR`（成功结果序列化失败）。有原始异常时复用连接错误的安全分类；远端业务错误没有这些结构化原因，相关字段为 null。对外异常只含执行、连接、工具与原因，不保留原始异常链；平台仍记录失败 evidence。成功仍返回官方回调语义的 `content` JSON，不新增结果格式。
 

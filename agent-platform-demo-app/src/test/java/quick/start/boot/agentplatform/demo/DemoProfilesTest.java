@@ -23,7 +23,7 @@ import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
-import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
+import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.mockito.ArgumentCaptor;
 import reactor.core.publisher.Flux;
@@ -38,7 +38,7 @@ class DemoProfilesTest {
                 JacksonAutoConfiguration.class))
         .withUserConfiguration(DemoEvidenceConfiguration.class, DemoToolRoutingConfiguration.class,
                 DemoClientConfiguration.class)
-        .withBean(ChatModel.class, () -> mock(ChatModel.class))
+        .withBean(ChatModel.class, () -> TestChatModels.create())
         .withBean("localCustomerTools", ToolCallbackProvider.class, () -> provider("local.query"))
         .withBean("remoteCustomerTools", ToolCallbackProvider.class, () -> provider("remote.query"));
 
@@ -119,7 +119,7 @@ class DemoProfilesTest {
                 agent.answer(AgentRequest.builder("默认").build());
                 agent.answer(AgentRequest.builder("覆盖")
                     .configure(request -> request.system("本次 system")
-                        .options(org.springframework.ai.chat.prompt.ChatOptions.builder().temperature(0.1).build()))
+                        .options(org.springframework.ai.chat.prompt.ChatOptions.builder().temperature(0.1)))
                     .build());
                 var captor = ArgumentCaptor.forClass(Prompt.class);
                 verify(model, times(2)).call(captor.capture());

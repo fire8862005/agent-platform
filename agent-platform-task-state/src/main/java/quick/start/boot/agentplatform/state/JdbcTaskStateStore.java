@@ -1,6 +1,6 @@
 package quick.start.boot.agentplatform.state;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -17,7 +17,7 @@ public final class JdbcTaskStateStore<S> implements TaskStateStore<S> {
 
     public JdbcTaskStateStore(JdbcTemplate jdbc, ObjectMapper json, Class<S> type) {
         this.jdbc = Objects.requireNonNull(jdbc, "jdbc");
-        this.json = Objects.requireNonNull(json, "json").copy();
+        this.json = Objects.requireNonNull(json, "json");
         this.type = Objects.requireNonNull(type, "type");
     }
 
@@ -57,7 +57,7 @@ public final class JdbcTaskStateStore<S> implements TaskStateStore<S> {
             decode(payload);
             return payload;
         }
-        catch (com.fasterxml.jackson.core.JsonProcessingException error) {
+        catch (tools.jackson.core.JacksonException error) {
             throw new IllegalArgumentException("state cannot be serialized", error);
         }
     }
@@ -66,7 +66,7 @@ public final class JdbcTaskStateStore<S> implements TaskStateStore<S> {
         try {
             return Objects.requireNonNull(json.readValue(payload, type), "decoded state");
         }
-        catch (com.fasterxml.jackson.core.JsonProcessingException error) {
+        catch (tools.jackson.core.JacksonException error) {
             throw new IllegalStateException("stored task state cannot be decoded", error);
         }
     }

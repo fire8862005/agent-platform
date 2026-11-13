@@ -1,7 +1,7 @@
 package quick.start.boot.agentplatform.demo;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -15,13 +15,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate
 @ActiveProfiles({ "tool-recovery", "short-limits" })
 class DemoRecoveryAndLimitsTest {
 
@@ -61,10 +62,10 @@ class DemoRecoveryAndLimitsTest {
         var response = http.postForEntity("/api/examples/tools/callback", Map.of("message", "查询 unknown"),
                 JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody().path("executionId").asText()).isNotBlank();
-        assertThat(response.getBody().path("value").path("result").path("output").path("text").asText())
+        assertThat(response.getBody().path("executionId").asString()).isNotBlank();
+        assertThat(response.getBody().path("value").path("result").path("output").path("text").asString())
             .contains("工具查询失败");
-        assertThat(response.getBody().path("evidence").get(0).path("status").asText()).isEqualTo("FAILED");
+        assertThat(response.getBody().path("evidence").get(0).path("status").asString()).isEqualTo("FAILED");
         assertThat(REQUESTS).hasSize(2);
         assertThat(REQUESTS.getLast().path("messages").toString()).contains("tool");
     }
@@ -81,7 +82,7 @@ class DemoRecoveryAndLimitsTest {
         RESPONSES.add(answer("x".repeat(41)));
         var response = http.postForEntity("/api/agent", Map.of("message", "问候"), JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(500);
-        assertThat(response.getBody().path("executionId").asText()).isNotBlank();
+        assertThat(response.getBody().path("executionId").asString()).isNotBlank();
     }
 
     @Test
@@ -90,7 +91,7 @@ class DemoRecoveryAndLimitsTest {
         var response = http.postForEntity("/api/examples/native/response", Map.of("message", "y".repeat(21)),
                 JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody().path("value").path("result").path("output").path("text").asText()).hasSize(41);
+        assertThat(response.getBody().path("value").path("result").path("output").path("text").asString()).hasSize(41);
     }
 
     private String answer(String text) throws Exception {

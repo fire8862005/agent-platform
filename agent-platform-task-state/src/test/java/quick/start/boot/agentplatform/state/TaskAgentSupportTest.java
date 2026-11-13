@@ -17,7 +17,7 @@ import org.springframework.ai.tool.definition.ToolDefinition;
 import quick.start.boot.agentplatform.springai.context.*;
 import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import reactor.core.publisher.Flux;
 import static org.assertj.core.api.Assertions.*;
@@ -44,13 +44,18 @@ class TaskAgentSupportTest {
             }
         };
         var support = TaskAgentSupport.of(KEY, store, TaskSnapshot::state);
-        ChatModel model = prompt -> {
-            assertThat(prompt.getContents()).contains("budget=50");
-            return new ChatResponse(List.of(new Generation(new AssistantMessage("ok"))));
+        ChatModel model = new ChatModel() {
+            public ToolCallingChatOptions getOptions() {
+                return ToolCallingChatOptions.builder().build();
+            }
+
+            public ChatResponse call(Prompt prompt) {
+                assertThat(prompt.getContents()).contains("budget=50");
+                return new ChatResponse(List.of(new Generation(new AssistantMessage("ok"))));
+            }
         };
         var client = support
-            .configure(
-                    ChatClient.builder(model).defaultOptions(ToolCallingChatOptions.builder().maxTokens(100).build()),
+            .configure(ChatClient.builder(model).defaultOptions(ToolCallingChatOptions.builder().maxTokens(100)),
                     new ContextBudgetAdvisor(new ContextBudget(4096, 100, 100),
                             prompt -> prompt.getContents().length()))
             .build();
@@ -105,6 +110,10 @@ class TaskAgentSupportTest {
             }
         };
         ChatModel model = new ChatModel() {
+            public ToolCallingChatOptions getOptions() {
+                return ToolCallingChatOptions.builder().build();
+            }
+
             public ChatResponse call(Prompt prompt) {
                 boolean changed = prompt.getInstructions().stream().anyMatch(ToolResponseMessage.class::isInstance);
                 assertThat(prompt.getContents()).contains("profile-edition=" + profileEdition.get())
@@ -133,7 +142,7 @@ class TaskAgentSupportTest {
         };
         var builder = ChatClient.builder(model)
             .defaultSystem("base-system-prompt")
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(100).build());
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(100));
         var client = support.configure(builder,
                 new ContextBudgetAdvisor(new ContextBudget(4096, 100, 100), p -> p.getContents().length()),
                 ContextSectionSource.of("profile", () -> "profile-edition=" + profileEdition.get()),

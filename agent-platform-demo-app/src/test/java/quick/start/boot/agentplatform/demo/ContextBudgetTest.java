@@ -8,7 +8,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
-import org.springframework.ai.chat.client.advisor.ToolCallAdvisor;
+import org.springframework.ai.chat.client.advisor.ToolCallingAdvisor;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -57,13 +57,28 @@ class ContextBudgetTest {
 
     @ParameterizedTest
     @ValueSource(booleans = { false, true })
+    void defaultSpringAi2ToolLoopChecksTheBudgetOnEveryModelRound(boolean streaming) {
+        var model = new RecordingModel();
+        var calls = new AtomicInteger();
+        var client = client(model).build();
+        assertThatThrownBy(() -> invoke(client.prompt()
+            .user("lookup")
+            .options(
+                    ToolCallingChatOptions.builder().maxTokens(100).toolCallbacks(tool(calls, "result ".repeat(1000)))),
+                streaming))
+            .hasMessageContaining("context budget exceeded");
+        assertThat(calls).hasValue(1);
+        assertThat(model.prompts).hasSize(1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
     void rejectsTheNextToolRoundWithoutSendingTheHugeResultToTheModel(boolean streaming) {
         var model = new RecordingModel();
         var calls = new AtomicInteger();
-        var client = client(model).defaultAdvisors(ToolCallAdvisor.builder().build()).build();
+        var client = client(model).defaultAdvisors(ToolCallingAdvisor.builder().build()).build();
         assertThatThrownBy(
-                () -> invoke(client.prompt().user("lookup").toolCallbacks(tool(calls, "result ".repeat(1000))),
-                        streaming))
+                () -> invoke(client.prompt().user("lookup").tools(tool(calls, "result ".repeat(1000))), streaming))
             .hasMessageContaining("context budget exceeded");
         assertThat(calls).hasValue(1);
         assertThat(model.prompts).hasSize(1);
@@ -74,8 +89,8 @@ class ContextBudgetTest {
     void keepsTheNativeToolLoopWhenTheRequestFits(boolean streaming) {
         var model = new RecordingModel();
         var calls = new AtomicInteger();
-        var client = client(model).defaultAdvisors(ToolCallAdvisor.builder().build()).build();
-        assertThat(invoke(client.prompt().user("lookup").toolCallbacks(tool(calls, "small result")), streaming))
+        var client = client(model).defaultAdvisors(ToolCallingAdvisor.builder().build()).build();
+        assertThat(invoke(client.prompt().user("lookup").tools(tool(calls, "small result")), streaming))
             .contains("done");
         assertThat(calls).hasValue(1);
         assertThat(model.prompts).hasSize(2);
@@ -83,19 +98,12 @@ class ContextBudgetTest {
     }
 
     @Test
-    void rejectsInternalToolLoopsAndUnboundedOutput() {
+    void rejectsUnboundedOutput() {
         var model = new RecordingModel();
         var client = client(model).build();
-        assertThatThrownBy(() -> client.prompt()
-            .user("lookup")
-            .toolCallbacks(tool(new AtomicInteger(), "result"))
-            .call()
-            .content()).hasMessageContaining("ToolCallAdvisor");
-        assertThatThrownBy(() -> client.prompt()
-            .user("question")
-            .options(ChatOptions.builder().maxTokens(101).build())
-            .call()
-            .content()).hasMessageContaining("reserved output");
+        assertThatThrownBy(
+                () -> client.prompt().user("question").options(ChatOptions.builder().maxTokens(101)).call().content())
+            .hasMessageContaining("reserved output");
         assertThat(model.prompts).isEmpty();
     }
 
@@ -103,7 +111,7 @@ class ContextBudgetTest {
     void acceptsTheExactLimitAndRejectsTheNextToken() {
         var model = new RecordingModel();
         var client = ChatClient.builder(model)
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(100).build())
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(100))
             .defaultAdvisors(new ContextBudgetAdvisor(BUDGET, prompt -> prompt.getUserMessage().getText().length()))
             .build();
         assertThat(client.prompt().user("x".repeat(800)).call().content()).isEqualTo("done");
@@ -118,13 +126,11 @@ class ContextBudgetTest {
         var client = ChatClient.builder(model).defaultAdvisors(new ContextBudgetAdvisor(BUDGET, prompt -> 0)).build();
         assertThatThrownBy(() -> client.prompt().user("question").call().content())
             .hasMessageContaining("explicit maxTokens");
-        assertThatThrownBy(() -> client.prompt()
-            .user("question")
-            .options(ChatOptions.builder().maxTokens(0).build())
-            .call()
-            .content()).hasMessageContaining("reserved output");
+        assertThatThrownBy(
+                () -> client.prompt().user("question").options(ChatOptions.builder().maxTokens(0)).call().content())
+            .hasMessageContaining("reserved output");
         var invalid = ChatClient.builder(model)
-            .defaultOptions(ChatOptions.builder().maxTokens(100).build())
+            .defaultOptions(ChatOptions.builder().maxTokens(100))
             .defaultAdvisors(new ContextBudgetAdvisor(BUDGET, prompt -> -1))
             .build();
         assertThatThrownBy(() -> invalid.prompt().user("question").call().content())
@@ -148,7 +154,7 @@ class ContextBudgetTest {
     void acceptsTheSmallestOutputReservationAndAZeroInputEstimate(boolean streaming) {
         var model = new RecordingModel();
         var client = ChatClient.builder(model)
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(1).build())
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(1))
             .defaultAdvisors(new ContextBudgetAdvisor(BUDGET, prompt -> 0))
             .build();
         assertThat(invoke(client.prompt().user("question"), streaming)).isEqualTo("done");
@@ -157,7 +163,7 @@ class ContextBudgetTest {
 
     private ChatClient.Builder client(RecordingModel model) {
         return ChatClient.builder(model)
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(100).build())
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(100))
             .defaultAdvisors(new ContextBudgetAdvisor(BUDGET, prompt -> prompt.getInstructions().toString().length()));
     }
 
@@ -180,15 +186,23 @@ class ContextBudgetTest {
 
     private static final class RecordingModel implements ChatModel {
 
+        public ToolCallingChatOptions getOptions() {
+            return ToolCallingChatOptions.builder().build();
+        }
+
         private final List<Prompt> prompts = new ArrayList<>();
 
         public ChatResponse call(Prompt prompt) {
             prompts.add(prompt);
             var options = (ToolCallingChatOptions) prompt.getOptions();
-            var message = prompts.size() == 1 && !options.getToolCallbacks().isEmpty() ? AssistantMessage.builder()
-                .content("")
-                .toolCalls(List.of(new AssistantMessage.ToolCall("lookup-1", "function", "lookup", "{}")))
-                .build() : new AssistantMessage("done");
+            var message = prompts.size() == 1 && options.getToolCallbacks() != null
+                    && !options.getToolCallbacks().isEmpty()
+                            ? AssistantMessage.builder()
+                                .content("")
+                                .toolCalls(
+                                        List.of(new AssistantMessage.ToolCall("lookup-1", "function", "lookup", "{}")))
+                                .build()
+                            : new AssistantMessage("done");
             return new ChatResponse(List.of(new Generation(message)));
         }
 

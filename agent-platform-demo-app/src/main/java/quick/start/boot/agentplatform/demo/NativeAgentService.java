@@ -78,7 +78,7 @@ public class NativeAgentService {
         return executor.call(execution -> {
             ChatResponse response = client.prompt()
                 .user(question.message())
-                .toolCallbacks(execution.selectTools(new AgentToolRequest(question.message(), question.toolContext())))
+                .tools(List.of(execution.selectTools(new AgentToolRequest(question.message(), question.toolContext()))))
                 .toolContext(question.toolContext())
                 .call()
                 .chatResponse();
@@ -90,7 +90,7 @@ public class NativeAgentService {
         return executor.call(execution -> {
             ChatResponse response = client.prompt()
                 .user(message)
-                .toolCallbacks(execution.wrap(localTools.getToolCallbacks()[0]))
+                .tools(execution.wrap(localTools.getToolCallbacks()[0]))
                 .toolContext(java.util.Map.of("source", "demo-callback"))
                 .call()
                 .chatResponse();
@@ -102,7 +102,7 @@ public class NativeAgentService {
         return executor.call(execution -> {
             ChatResponse response = client.prompt()
                 .user(message)
-                .toolCallbacks(execution.wrap(remoteTools))
+                .tools(execution.wrap(remoteTools))
                 .call()
                 .chatResponse();
             return new ExecutionResult<>(execution.executionId(), response, execution.evidence());
@@ -126,7 +126,7 @@ public class NativeAgentService {
             .memoryConversationId(question.memoryConversationId())
             .configure(request -> request.system("结合会话内容简洁回答；工具证据状态由实际执行决定。")
                 .messages(history)
-                .options(ChatOptions.builder().temperature(0.1).maxTokens(256).build())
+                .options(ChatOptions.builder().temperature(0.1).maxTokens(256))
                 .advisors(MessageChatMemoryAdvisor.builder(memory).build(), new MemoryPolicyAdvisor(evidencePolicy)))
             .build());
     }

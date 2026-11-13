@@ -30,7 +30,7 @@ Web 应用引入此模块；只需执行增强的应用引入 `agent-platform-sp
 <dependency>
   <groupId>org.dw</groupId>
   <artifactId>quick-start-boot-web</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.2.0-SNAPSHOT</version>
 </dependency>
 ```
 

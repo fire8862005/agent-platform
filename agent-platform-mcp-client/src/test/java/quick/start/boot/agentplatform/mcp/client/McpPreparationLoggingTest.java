@@ -91,9 +91,8 @@ class McpPreparationLoggingTest {
                     (name, caller) -> {
                         throw new IllegalStateException("private-credential-response");
                     });
-            var error = catchThrowableOfType(
-                    () -> McpAgentToolsTest.agent(tools).answer(McpAgentToolsTest.request(tools, "alice", "tenant-a")),
-                    AgentExecutionException.class);
+            var error = (AgentExecutionException) catchException(
+                    () -> McpAgentToolsTest.agent(tools).answer(McpAgentToolsTest.request(tools, "alice", "tenant-a")));
             for (String stage : new String[] { "CREDENTIAL", "CREATE" }) {
                 assertThat(output.getAll()
                     .lines()
@@ -119,9 +118,8 @@ class McpPreparationLoggingTest {
         try (var server = new McpAgentToolsTest.ProtocolServer()) {
             server.rejectMethod = "tools/list";
             var tools = McpAgentToolsTest.tools(server);
-            var error = catchThrowableOfType(
-                    () -> McpAgentToolsTest.agent(tools).answer(McpAgentToolsTest.request(tools, "alice", "tenant-a")),
-                    AgentExecutionException.class);
+            var error = (AgentExecutionException) catchException(
+                    () -> McpAgentToolsTest.agent(tools).answer(McpAgentToolsTest.request(tools, "alice", "tenant-a")));
             assertThat(output.getAll()
                 .lines()
                 .filter(line -> line.contains("agent.mcp.stage.end") && line.contains("stage=DISCOVER ")))

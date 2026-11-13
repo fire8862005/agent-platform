@@ -4,7 +4,7 @@
 
 ## 1. 定义 Agent
 
-应用引入 `agent-platform-spring-ai`、所选模型的 Spring AI starter，并提供 Jackson `ObjectMapper`。Spring Boot Web 应用通常已经具备 Jackson 配置。声明一个定义：
+应用引入 `agent-platform-spring-ai`、所选模型的 Spring AI starter，并提供 Jackson 3 `tools.jackson.databind.ObjectMapper`。使用 Boot 4 的 Jackson 自动配置即可提供该 Bean。声明一个定义：
 
 ```java
 @Bean
@@ -84,7 +84,7 @@ var request = AgentRequest.builder(message)
     .toolContextFactory(() -> Map.of("budget", new RequestBudget(3)))
     .configure(prompt -> prompt
         .messages(history)
-        .options(ChatOptions.builder().temperature(0.1).build()))
+        .options(ChatOptions.builder().temperature(0.1)))
     .build();
 ```
 
@@ -121,7 +121,7 @@ var response = runtime.chatResponse(request);
 ```java
 var options = OllamaChatOptions.builder().model("qwen3:1.7b").numCtx(4096).build();
 var prepared = AgentPreparationResult.builder()
-    .options(options, OllamaChatOptions::copy)
+    .options(options, value -> value.mutate().build())
     .build();
 ```
 

@@ -3,7 +3,7 @@
   <parent>
     <groupId>org.dw</groupId>
     <artifactId>quick-start-boot-parent</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.2.0-SNAPSHOT</version>
     <relativePath>../../pom.xml</relativePath>
   </parent>
   <artifactId>quick-start-boot-legal-agent-sample</artifactId>
@@ -11,7 +11,7 @@
     <dependency>
       <groupId>org.dw</groupId>
       <artifactId>quick-start-boot-task-state</artifactId>
-      <version>0.1.0-SNAPSHOT</version>
+      <version>0.2.0-SNAPSHOT</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.ai</groupId>

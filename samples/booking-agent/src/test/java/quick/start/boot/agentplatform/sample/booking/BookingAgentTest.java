@@ -4,7 +4,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -96,15 +96,19 @@ class BookingAgentTest {
         var patchTool = BookingPatchTool.create(service, support);
         var slot = new TaskStateSlot();
         var projected = new java.util.concurrent.atomic.AtomicReference<ToolContext>();
-        ChatModel snapshotModel = prompt -> {
-            var options = (org.springframework.ai.model.tool.ToolCallingChatOptions) prompt.getOptions();
-            projected.set(new ToolContext(options.getToolContext()));
-            return response(new AssistantMessage("ok"));
+        ChatModel snapshotModel = new ChatModel() {
+            public org.springframework.ai.model.tool.ToolCallingChatOptions getOptions() {
+                return org.springframework.ai.model.tool.ToolCallingChatOptions.builder().build();
+            }
+
+            public ChatResponse call(org.springframework.ai.chat.prompt.Prompt prompt) {
+                var options = (org.springframework.ai.model.tool.ToolCallingChatOptions) prompt.getOptions();
+                projected.set(new ToolContext(options.getToolContext()));
+                return response(new AssistantMessage("ok"));
+            }
         };
         org.springframework.ai.chat.client.ChatClient.builder(snapshotModel)
-            .defaultOptions(org.springframework.ai.model.tool.ToolCallingChatOptions.builder()
-                .internalToolExecutionEnabled(false)
-                .build())
+            .defaultOptions(org.springframework.ai.model.tool.ToolCallingChatOptions.builder())
             .defaultAdvisors(new TaskStateAdvisor<>(() -> confirmed, snapshot -> "confirmed"))
             .build()
             .prompt()
@@ -215,8 +219,7 @@ class BookingAgentTest {
         var source = new JdbcDataSource();
         source.setURL("jdbc:h2:file:" + directory.resolve("tasks").toAbsolutePath());
         new ResourceDatabasePopulator(new ClassPathResource("task-state-schema.sql")).execute(source);
-        return new JdbcTaskStateStore<>(new JdbcTemplate(source), new ObjectMapper().findAndRegisterModules(),
-                BookingTask.class);
+        return new JdbcTaskStateStore<>(new JdbcTemplate(source), new ObjectMapper(), BookingTask.class);
     }
 
     private static ChatResponse response(AssistantMessage message) {

@@ -3,7 +3,7 @@ package quick.start.boot.agentplatform.demo;
 import quick.start.boot.agentplatform.core.*;
 import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.*;
@@ -36,7 +36,7 @@ class ExecutionScopeTest {
             strings = { "client.text", "client.textStream", "client.native", "client.nativeStream", "client.entity",
                     "runtime.text", "runtime.textStream", "runtime.native", "runtime.nativeStream", "runtime.entity" })
     void everyChatEntryConsumesTheScopeRoundBudget(String entry) {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         var response = new ChatResponse(List.of(new Generation(new AssistantMessage("{\"value\":\"ok\"}"))));
         when(model.call(any(Prompt.class))).thenAnswer(call -> {
             calls.incrementAndGet();
@@ -77,7 +77,7 @@ class ExecutionScopeTest {
     @Test
     void continuousStreamDoesNotRefreshTheScopeDeadline() throws Exception {
         var stopped = new CountDownLatch(1);
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         when(model.stream(any(Prompt.class))).thenReturn(Flux.interval(Duration.ofMillis(20))
             .map(i -> new ChatResponse(List.of(new Generation(new AssistantMessage("tick")))))
             .doOnCancel(stopped::countDown));
@@ -198,7 +198,7 @@ class ExecutionScopeTest {
     void deadlineIncludesTheGapBetweenRoundsAndRegistryLookup() throws Exception {
         try (var scope = new AgentExecutionScope(Duration.ofMillis(180), AgentExecutionLimits.DEFAULT, 3)) {
             var request = AgentRequest.builder("question").agentId("slow").executionScope(scope).build();
-            var model = mock(ChatModel.class);
+            var model = TestChatModels.create();
             var definition = AgentDefinition.builder("slow", ChatClient.builder(model).build()).build();
             AgentRegistry registry = id -> {
                 try {
@@ -227,7 +227,7 @@ class ExecutionScopeTest {
     void closeCancelsActiveExecutionAndScopeRejectsConcurrentRootWriters() throws Exception {
         var started = new CountDownLatch(1);
         var stopped = new CountDownLatch(1);
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         when(model.stream(any(Prompt.class))).thenReturn(
                 Flux.<ChatResponse>never().doOnSubscribe(s -> started.countDown()).doOnCancel(stopped::countDown));
         var agent = factory(input -> List.of())
@@ -304,7 +304,7 @@ class ExecutionScopeTest {
                 return "found";
             }
         };
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         java.util.function.Function<Prompt, ChatResponse> respond = prompt -> {
             if (tools) {
                 var options = (ToolCallingChatOptions) prompt.getOptions();

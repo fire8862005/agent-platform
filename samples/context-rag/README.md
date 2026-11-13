@@ -10,11 +10,11 @@
 ollama pull qwen2.5:7b
 ollama pull nomic-embed-text
 mvn -pl samples/context-rag -am package -DskipTests
-java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.1.0-SNAPSHOT.jar --sample.mode=help
-java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.1.0-SNAPSHOT.jar --sample.mode=rag "--sample.question=RAG 如何保留资料来源？"
-java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.1.0-SNAPSHOT.jar --sample.mode=memory "--sample.question=请记住我正在学习 Agent。"
-java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.1.0-SNAPSHOT.jar --sample.mode=memory "--sample.question=我正在学习什么？"
-java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.1.0-SNAPSHOT.jar --sample.mode=handoff "--sample.question=RAG 如何保留资料来源？"
+java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=help
+java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=rag "--sample.question=RAG 如何保留资料来源？"
+java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=memory "--sample.question=请记住我正在学习 Agent。"
+java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=memory "--sample.question=我正在学习什么？"
+java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=handoff "--sample.question=RAG 如何保留资料来源？"
 ```
 
 从仓库根目录执行时，H2 文件位于 `target/context-rag-sample/`；也可传 `--sample.workspace=你的独立输出目录`。同一会话的两次 memory 命令展示进程重启后的恢复。模型地址和名称用 `--spring.ai.ollama.base-url=...`、`--spring.ai.ollama.chat.options.model=...`、`--spring.ai.ollama.embedding.options.model=...` 覆盖。模型窗口与 `num-ctx`、预算参数需保持一致；tokenizer 和安全余量需按实际模型校准。
@@ -27,7 +27,7 @@ java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.1.0-S
 | rag | 资料切片 → embedding → 带范围过滤的向量检索 → 原生 RAG Advisor → 来源返回 | `KnowledgeIndex`、`RagAnswerService` |
 | handoff | 固定目标工具 → 结构化 Brief → 托管子调用 → JSON 与来源白名单校验 | `ResearchHandoff` |
 
-三种模式都显式挂载 [上下文预算](../../docs/context-budget.md)，有工具时通过原生 ToolCallAdvisor 逐轮检查。memory 的独立示例不挂 MessageChatMemoryAdvisor：它可能提前写入 user 消息，和此处“完整成功轮次才提交”的业务语义不同。
+三种模式都显式挂载 [上下文预算](../../docs/context-budget.md)，有工具时通过原生 ToolCallingAdvisor 逐轮检查。memory 的独立示例不挂 MessageChatMemoryAdvisor：它可能提前写入 user 消息，和此处“完整成功轮次才提交”的业务语义不同。
 
 ## 会话边界
 
@@ -37,7 +37,7 @@ java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.1.0-S
 
 失败、空回答及 finishReason=length 的截断回答不入库。仅保留最近 10 个完整问答对；这是一种明确的遗忘策略，不是摘要或长期记忆。此处只演示同步文本，未实现流式提交、请求幂等键、业务审计日志或会话共享授权。数据库内的原子提交不等于模型调用、数据库和外部工具之间的分布式事务；副作用工具需要自己的幂等机制。
 
-`sample-schema.sql` 复用原生 memory 字段并扩长会话 ID，额外增加 revision 表。现有数据库升级应使用项目自己的迁移工具，不直接套用样例建表。
+`sample-schema.sql` 使用 Spring AI 2 的原生 memory 字段（包含 `sequence_id`）并扩长会话 ID，额外增加 revision 表。该脚本供新版样例初始化新库使用；新版不兼容 Spring AI 1.x 的旧表结构，本项目也不提供旧表迁移脚本。升级版样例请使用独立的新数据库。
 
 ## RAG 边界与评估
 

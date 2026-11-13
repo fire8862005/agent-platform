@@ -6,7 +6,7 @@ import quick.start.boot.agentplatform.core.AgentExecutionEvent;
 import quick.start.boot.agentplatform.core.ExecutionContext;
 import quick.start.boot.agentplatform.core.ExecutionMetadata;
 import quick.start.boot.agentplatform.core.ExecutionEventSink;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.Observation;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -282,7 +282,8 @@ public final class AgentRequestContext {
             return execution;
         }
         if (request.prompt().getOptions() instanceof ToolCallingChatOptions options) {
-            value = options.getToolContext().get(ADVISOR_CONTEXT_KEY);
+            var toolContext = options.getToolContext();
+            value = toolContext == null ? null : toolContext.get(ADVISOR_CONTEXT_KEY);
             if (value instanceof AgentRequestContext execution) {
                 return execution;
             }

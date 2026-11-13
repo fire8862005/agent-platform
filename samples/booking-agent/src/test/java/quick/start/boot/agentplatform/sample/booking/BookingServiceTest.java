@@ -6,7 +6,7 @@ import java.time.*;
 import java.util.List;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -291,8 +291,7 @@ class BookingServiceTest {
         var source = new JdbcDataSource();
         source.setURL("jdbc:h2:file:" + directory.resolve("tasks").toAbsolutePath());
         new ResourceDatabasePopulator(new ClassPathResource("task-state-schema.sql")).execute(source);
-        return new JdbcTaskStateStore<>(new JdbcTemplate(source), new ObjectMapper().findAndRegisterModules(),
-                BookingTask.class);
+        return new JdbcTaskStateStore<>(new JdbcTemplate(source), new ObjectMapper(), BookingTask.class);
     }
 
     static AirlineGateway gateway(Offer offer) {

@@ -3,16 +3,20 @@
   <parent>
     <groupId>org.dw</groupId>
     <artifactId>quick-start-boot-parent</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.2.0-SNAPSHOT</version>
     <relativePath>../../pom.xml</relativePath>
   </parent>
   <artifactId>quick-start-boot-ruoyi-mcp-adapter-sample</artifactId>
   <description>独立 MCP 适配服务，只调用 RuoYi 普通 HTTP API</description>
   <dependencies>
     <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-restclient</artifactId>
+    </dependency>
+    <dependency>
       <groupId>org.dw</groupId>
       <artifactId>quick-start-boot-mcp-adapter</artifactId>
-      <version>0.1.0-SNAPSHOT</version>
+      <version>0.2.0-SNAPSHOT</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -22,7 +26,7 @@
     <dependency>
       <groupId>org.dw</groupId>
       <artifactId>quick-start-boot-mcp-client</artifactId>
-      <version>0.1.0-SNAPSHOT</version>
+      <version>0.2.0-SNAPSHOT</version>
       <scope>test</scope>
     </dependency>
     <dependency>

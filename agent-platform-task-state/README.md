@@ -17,17 +17,17 @@ var request = AgentRequest.builder(message)
     .build();
 ```
 
-每次模型调用加载最新状态并替换上一版投影，保留基础 SystemMessage、历史和工具协议。低层 `TaskStateAdvisor` 必须位于原生 ToolCallAdvisor 之后、ContextBudgetAdvisor 之前；只有显式关闭模型内部工具执行的请求才被接受。手工接线不能在预算检查之后修改输入。应用也可使用下文的 `TaskAgentSupport` 简化状态和通用上下文接线。状态加载器、投影器必须线程安全，外部存储应设置自身超时；流式加载在 boundedElastic 调度。
+每次模型调用加载最新状态并替换上一版投影，保留基础 SystemMessage、历史和工具协议。低层 `TaskStateAdvisor` 必须位于原生 ToolCallingAdvisor 之后、ContextBudgetAdvisor 之前；请求使用 `ToolCallingChatOptions`，并提前绑定下述请求独立的状态槽；Spring AI 2 已移除内部工具执行开关，低层手工装配仍须保证每轮经过此 Advisor。手工接线不能在预算检查之后修改输入。应用也可使用下文的 `TaskAgentSupport` 简化状态和通用上下文接线。状态加载器、投影器必须线程安全，外部存储应设置自身超时；流式加载在 boundedElastic 调度。
 
-`TaskStateAdvisor.STATE_CONTEXT_KEY` 必须提前绑定请求独立的 `TaskStateSlot`。Advisor 每次模型调用更新其快照，工具用 `((TaskStateSlot) context.getContext().get(STATE_CONTEXT_KEY)).snapshot()` 读取本轮模型所见版本。原生 ToolCallAdvisor 执行工具时使用外层请求，不能依赖后置 Advisor 替换 options 的 Map 来传播上下文；共享引用解决浅复制边界，不能跨请求复用。模型只看到投影文本，凭据不能进入投影。工具执行前仍应核对数据库中的最新状态及版本；发往 MCP 的上下文继续采用显式白名单。
+`TaskStateAdvisor.STATE_CONTEXT_KEY` 必须提前绑定请求独立的 `TaskStateSlot`。Advisor 每次模型调用更新其快照，工具用 `((TaskStateSlot) context.getContext().get(STATE_CONTEXT_KEY)).snapshot()` 读取本轮模型所见版本。原生 ToolCallingAdvisor 执行工具时使用外层请求，不能依赖后置 Advisor 替换 options 的 Map 来传播上下文；共享引用解决浅复制边界，不能跨请求复用。模型只看到投影文本，凭据不能进入投影。工具执行前仍应核对数据库中的最新状态及版本；发往 MCP 的上下文继续采用显式白名单。
 
-`task-state-schema.sql` 是 H2 已验证的参考 DDL，由应用迁移工具显式执行。生产数据库类型、JSON schema 版本迁移、加密、清理、索引、连接池及备份由接入应用配置和验证。ObjectMapper 在构造时复制，不在共享实例上动态注册模块；写入前检验可反序列化，应用 DTO 构造器负责业务校验，历史数据升级需迁移。
+`task-state-schema.sql` 是 H2 已验证的参考 DDL，由应用迁移工具显式执行。生产数据库类型、JSON schema 版本迁移、加密、清理、索引、连接池及备份由接入应用配置和验证。存储复用不可变的 Jackson 3 ObjectMapper，定制模块通过 mapper builder 配置；写入前检验可反序列化，应用 DTO 构造器负责业务校验，历史数据升级需迁移。
 
 该模块不提供业务状态机、自动槽位抽取、长期偏好记忆、分布式任务调度或跨系统事务。状态恢复不等于工具副作用恢复，具体接入见订票样例。
 
 ## 有副作用任务操作协议
 
-`TaskAgentSupport` 为已认证的 `TaskKey` 接线任务状态投影、上下文装配、原生 ToolCallAdvisor 与预算 Advisor，并在每个请求/订阅中创建 owner 绑定及独立 `TaskStateSlot`。`support.request(message)` 生成请求，`support.configure(clientBuilder, budget)` 安装 Advisor，工具从 `support.observedVersion(toolContext)` 读取模型本轮所见 revision。它不会替应用做身份认证、记忆配置或工具授权。
+`TaskAgentSupport` 为已认证的 `TaskKey` 接线任务状态投影、上下文装配、原生 ToolCallingAdvisor 与预算 Advisor，并在每个请求/订阅中创建 owner 绑定及独立 `TaskStateSlot`。`support.request(message)` 生成请求，`support.configure(clientBuilder, budget)` 安装 Advisor，工具从 `support.observedVersion(toolContext)` 读取模型本轮所见 revision。它不会替应用做身份认证、记忆配置或工具授权。
 
 `configure` 也可接收应用自定义的 `ContextSectionSource`，用于逐模型回合装配用户画像、任务外的可信业务事实等内容：
 

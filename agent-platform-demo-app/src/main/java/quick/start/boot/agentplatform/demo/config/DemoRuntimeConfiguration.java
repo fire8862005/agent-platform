@@ -3,7 +3,7 @@ package quick.start.boot.agentplatform.demo.config;
 import quick.start.boot.agentplatform.demo.CustomerAgentDelegationTool;
 import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.EvidencePolicy;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.beans.factory.annotation.Qualifier;

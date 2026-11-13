@@ -3,7 +3,7 @@ package quick.start.boot.agentplatform.demo;
 import quick.start.boot.agentplatform.core.*;
 import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationHandler;
@@ -328,7 +328,7 @@ class ParallelAgentTest {
             calls.incrementAndGet();
             return "unexpected";
         });
-        var nested = mock(ChatModel.class);
+        var nested = TestChatModels.create();
         when(nested.call(any(Prompt.class))).thenAnswer(call -> {
             var options = (ToolCallingChatOptions) ((Prompt) call.getArgument(0)).getOptions();
             return AgentRequestContext.fromContext(options.getToolContext())
@@ -396,7 +396,7 @@ class ParallelAgentTest {
 
     private AgentRuntime runtime(Function<AgentRequestContext, List<AgentChildResult>> operation,
             AgentExecutionLimits limits, ObservationRegistry observations, String... targets) {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         when(model.call(any(Prompt.class))).thenAnswer(call -> {
             var options = (ToolCallingChatOptions) ((Prompt) call.getArgument(0)).getOptions();
             results.set(operation.apply(AgentRequestContext.fromContext(options.getToolContext())));
@@ -434,7 +434,7 @@ class ParallelAgentTest {
     }
 
     private void worker(String id, Function<Prompt, String> operation) {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         when(model.call(any(Prompt.class))).thenAnswer(call -> response(operation.apply(call.getArgument(0))));
         registry.register(AgentDefinition.builder(id, ChatClient.builder(model).build()).build());
     }

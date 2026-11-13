@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicInteger;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatModel;
@@ -116,7 +116,7 @@ class LegalCaseAgentTest {
         var law = JSON.readTree(new ClassPathResource("legal/civil-code-article-733.json").getInputStream());
         var metadata = JSON.convertValue(law.get("metadata"), new TypeReference<Map<String, Object>>() {
         });
-        return new Document(law.get("chunkId").asText(), law.get("content").asText(), metadata);
+        return new Document(law.get("chunkId").asString(), law.get("content").asString(), metadata);
     }
 
     private TaskStateStore<LegalCaseAgent.CaseContext> store(

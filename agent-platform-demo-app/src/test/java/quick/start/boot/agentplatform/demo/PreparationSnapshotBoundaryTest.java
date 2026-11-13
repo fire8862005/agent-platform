@@ -63,12 +63,10 @@ class PreparationSnapshotBoundaryTest {
     }
 
     private void replaceStops(ChatOptions options) {
-        if (options instanceof DefaultChatOptions standard) {
-            standard.setStopSequences(List.of("CHANGED"));
-        }
-        else {
-            ((DefaultToolCallingChatOptions) options).setStopSequences(List.of("CHANGED"));
-        }
+        assertThatThrownBy(() -> options.getStopSequences().add("CHANGED"))
+            .isInstanceOf(UnsupportedOperationException.class);
+        assertThat(options.mutate().stopSequences(List.of("CHANGED")).build().getStopSequences())
+            .containsExactly("CHANGED");
     }
 
     @Test
@@ -100,11 +98,6 @@ class PreparationSnapshotBoundaryTest {
                 .build())
             .build()).isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("unsupported mutable prepared value");
-        var media = Media.builder().mimeType(MimeTypeUtils.IMAGE_PNG).data(new Object()).build();
-        assertThatThrownBy(() -> AgentPreparationResult.builder()
-            .user(UserMessage.builder().text("prepared").media(List.of(media)).build())
-            .build()).isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("unsupported prepared media data");
     }
 
 }

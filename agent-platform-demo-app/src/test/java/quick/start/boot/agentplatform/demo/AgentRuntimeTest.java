@@ -26,7 +26,7 @@ import quick.start.boot.agentplatform.springai.AgentStreamEvent;
 import quick.start.boot.agentplatform.springai.EvidencePolicy;
 import quick.start.boot.agentplatform.springai.InMemoryAgentRegistry;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.List;
@@ -62,7 +62,7 @@ class AgentRuntimeTest {
 
     @Test
     void routesNativeResponseAndMetadataWithoutImposingTextAnswerTypes() {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         var registry = new InMemoryAgentRegistry();
         var properties = properties(2000, Duration.ofSeconds(5));
         registry.register(new AgentDefinition("native", ChatClient.builder(model).build(), ignored -> List.of(),
@@ -154,7 +154,7 @@ class AgentRuntimeTest {
         var callerFree = new CountDownLatch(1);
         var lookupThread = new AtomicReference<Thread>();
         var lookupWasNonBlocking = new AtomicReference<Boolean>();
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         when(model.stream(any(Prompt.class))).thenReturn(Flux.empty());
         var definition = new AgentDefinition("assistant", ChatClient.builder(model).build(), ignored -> List.of(),
                 new EvidencePolicy());
@@ -196,7 +196,7 @@ class AgentRuntimeTest {
 
     @Test
     void registryTimeoutDoesNotStartAnExecutionOrDeliverALateDefinition() throws Exception {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         var definition = new AgentDefinition("assistant", ChatClient.builder(model).build(), ignored -> List.of(),
                 new EvidencePolicy());
         var finished = new CountDownLatch(1);
@@ -240,7 +240,7 @@ class AgentRuntimeTest {
         var entered = new CountDownLatch(1);
         var finished = new CountDownLatch(1);
         var release = new CountDownLatch(1);
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         var events = new CopyOnWriteArrayList<AgentExecutionEvent>();
         var definition = new AgentDefinition("assistant", ChatClient.builder(model).build(), ignored -> List.of(),
                 new EvidencePolicy());
@@ -278,7 +278,7 @@ class AgentRuntimeTest {
 
     @Test
     void routesByRegisteredAgentDefinition() {
-        ChatModel model = mock(ChatModel.class);
+        ChatModel model = TestChatModels.create();
         when(model.call(any(Prompt.class)))
             .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage("来自注册 Agent")))));
         AgentProperties properties = new AgentProperties(2000, 32000, "", Duration.ofMinutes(3), Duration.ofSeconds(5),
@@ -313,7 +313,7 @@ class AgentRuntimeTest {
 
     @Test
     void duplicateRegistrationRequiresExplicitReplacement() {
-        ChatModel model = mock(ChatModel.class);
+        ChatModel model = TestChatModels.create();
         AgentDefinition definition = new AgentDefinition("same", ChatClient.builder(model).build(),
                 ignored -> List.of(), new EvidencePolicy());
         InMemoryAgentRegistry registry = new InMemoryAgentRegistry();

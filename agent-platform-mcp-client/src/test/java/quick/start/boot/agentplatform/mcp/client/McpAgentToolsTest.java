@@ -1,6 +1,6 @@
 package quick.start.boot.agentplatform.mcp.client;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import io.micrometer.observation.ObservationRegistry;
@@ -52,7 +52,7 @@ class McpAgentToolsTest {
             assertThat(agent.answer(request).answer()).contains("alice-2");
             assertThat(resolutions).hasValue(2);
             assertThat(server.calls).hasSize(2).allSatisfy(call -> {
-                assertThat(call.body.path("params").path("name").asText()).isEqualTo("lookup");
+                assertThat(call.body.path("params").path("name").asString()).isEqualTo("lookup");
                 assertThat(call.body.path("params").path("_meta").toString())
                     .isEqualTo("{\"requestRef\":\"public-ref\"}");
                 assertThat(call.body.toString()).doesNotContain("never-send", "alice-",
@@ -112,7 +112,7 @@ class McpAgentToolsTest {
     void modelFailureAndCancellationReleasePreparedConnections() throws Exception {
         try (var server = new ProtocolServer()) {
             var tools = tools(server);
-            var model = mock(ChatModel.class);
+            var model = TestChatModels.create();
             when(model.call(any(Prompt.class))).thenThrow(new IllegalStateException("model failed"));
             assertThatThrownBy(() -> agent(tools, model).answer(request(tools, "alice", "tenant-a")))
                 .isInstanceOf(AgentExecutionException.class);
@@ -194,7 +194,8 @@ class McpAgentToolsTest {
                     .toolContext(Map.of("requestRef", value))
                     .build());
             }
-            assertThat(server.calls.get(0).body.path("params").path("_meta").path("requestRef").asText()).hasSize(512);
+            assertThat(server.calls.get(0).body.path("params").path("_meta").path("requestRef").asString())
+                .hasSize(512);
             assertThat(server.calls.subList(1, 3))
                 .allSatisfy(call -> assertThat(call.body.path("params").path("_meta").isEmpty()).isTrue());
             server.awaitClosed(3);
@@ -236,7 +237,7 @@ class McpAgentToolsTest {
     void executionDeadlineClosesPreparedSession() throws Exception {
         try (var server = new ProtocolServer()) {
             var tools = tools(server);
-            var model = mock(ChatModel.class);
+            var model = TestChatModels.create();
             when(model.stream(any(Prompt.class))).thenReturn(reactor.core.publisher.Flux.never());
             assertThatThrownBy(
                     () -> agent(tools, model, Duration.ofSeconds(1)).answerStream(request(tools, "alice", "tenant-a"))
@@ -267,7 +268,7 @@ class McpAgentToolsTest {
                     original.connectTimeout(), original.requestTimeout(), original.tools(), Set.of());
             var tools = new McpAgentTools(new McpClientProperties(Map.of("first", connection, "second", connection)),
                     (name, caller) -> new McpAccessToken(name + "-token", Instant.now().plusSeconds(60)));
-            var model = mock(ChatModel.class);
+            var model = TestChatModels.create();
             when(model.call(any(Prompt.class))).thenAnswer(call -> {
                 var options = (ToolCallingChatOptions) ((Prompt) call.getArgument(0)).getOptions();
                 assertThat(options.getToolCallbacks()).extracting(tool -> tool.getToolDefinition().name())
@@ -311,7 +312,7 @@ class McpAgentToolsTest {
     }
 
     static AgentClient agent(McpAgentTools tools) {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         java.util.function.Function<Prompt, ChatResponse> respond = prompt -> {
             var options = (ToolCallingChatOptions) prompt.getOptions();
             assertThat(options.getToolCallbacks()).singleElement()
@@ -404,11 +405,11 @@ class McpAgentToolsTest {
                     exchange.sendResponseHeaders(202, -1);
                     return;
                 }
-                if (body.path("method").asText().equals(rejectMethod)) {
+                if (body.path("method").asString().equals(rejectMethod)) {
                     exchange.sendResponseHeaders(403, -1);
                     return;
                 }
-                var result = switch (body.path("method").asText()) {
+                var result = switch (body.path("method").asString()) {
                     case "initialize" -> {
                         exchange.getResponseHeaders().set("Mcp-Session-Id", "session-" + initialized.incrementAndGet());
                         yield json.readTree(
@@ -459,7 +460,7 @@ class McpAgentToolsTest {
             workers.shutdownNow();
         }
 
-        record Call(String authorization, com.fasterxml.jackson.databind.JsonNode body) {
+        record Call(String authorization, tools.jackson.databind.JsonNode body) {
         }
 
     }

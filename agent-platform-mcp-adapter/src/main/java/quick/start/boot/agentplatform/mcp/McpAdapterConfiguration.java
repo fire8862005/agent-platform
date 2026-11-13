@@ -1,9 +1,9 @@
 package quick.start.boot.agentplatform.mcp;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import io.modelcontextprotocol.common.McpTransportContext;
-import io.modelcontextprotocol.json.jackson2.JacksonMcpJsonMapper;
-import io.modelcontextprotocol.server.transport.WebMvcStatelessServerTransport;
+import io.modelcontextprotocol.json.jackson3.JacksonMcpJsonMapper;
+import org.springframework.ai.mcp.server.webmvc.transport.WebMvcStatelessServerTransport;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -15,7 +15,7 @@ import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jwt.*;
-import org.springframework.ai.mcp.server.autoconfigure.McpServerStatelessWebMvcAutoConfiguration;
+import org.springframework.ai.mcp.server.webmvc.autoconfigure.McpServerStatelessWebMvcAutoConfiguration;
 
 /** 显式导入的可选边界；认证桥接与工具执行解耦。 */
 @AutoConfiguration(before = McpServerStatelessWebMvcAutoConfiguration.class)
@@ -32,7 +32,7 @@ public class McpAdapterConfiguration {
     }
 
     @Bean
-    WebMvcStatelessServerTransport webMvcStatelessServerTransport(ObjectMapper json,
+    WebMvcStatelessServerTransport webMvcStatelessServerTransport(JsonMapper json,
             McpRequestAuthenticator authenticator,
             @Value("${spring.ai.mcp.server.streamable-http.mcp-endpoint:/mcp}") String endpoint) {
         return WebMvcStatelessServerTransport.builder()

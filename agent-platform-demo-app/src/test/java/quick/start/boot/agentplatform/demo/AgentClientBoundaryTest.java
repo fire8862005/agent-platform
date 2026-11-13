@@ -3,7 +3,7 @@ package quick.start.boot.agentplatform.demo;
 import quick.start.boot.agentplatform.core.AgentExecutionEvent;
 import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.List;
@@ -25,7 +25,7 @@ import static org.mockito.Mockito.*;
 
 class AgentClientBoundaryTest {
 
-    private final ChatModel model = mock(ChatModel.class);
+    private final ChatModel model = TestChatModels.create();
 
     private final List<AgentExecutionEvent> events = new CopyOnWriteArrayList<>();
 

@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
-import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
+import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -27,7 +27,8 @@ class McpAuthenticationBoundaryTest {
             .run(context -> {
                 assertThat(context).hasNotFailed()
                     .hasSingleBean(McpRequestAuthenticator.class)
-                    .hasSingleBean(io.modelcontextprotocol.server.transport.WebMvcStatelessServerTransport.class)
+                    .hasSingleBean(
+                            org.springframework.ai.mcp.server.webmvc.transport.WebMvcStatelessServerTransport.class)
                     .doesNotHaveBean(McpSpringSecurityConfiguration.class)
                     .doesNotHaveBean(org.springframework.security.web.SecurityFilterChain.class)
                     .doesNotHaveBean(BusinessCredentialResolver.class)

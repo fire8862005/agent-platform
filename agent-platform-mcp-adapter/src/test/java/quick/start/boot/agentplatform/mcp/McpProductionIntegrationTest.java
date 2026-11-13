@@ -1,6 +1,6 @@
 package quick.start.boot.agentplatform.mcp;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
@@ -137,7 +137,8 @@ class McpProductionIntegrationTest {
     }
 
     private String call(McpSyncClient client, Map<String, Object> meta) {
-        var result = client.callTool(new McpSchema.CallToolRequest("order_owner", Map.of(), meta));
+        var result = client
+            .callTool(McpSchema.CallToolRequest.builder("order_owner").arguments(Map.of()).meta(meta).build());
         if (Boolean.TRUE.equals(result.isError())) {
             throw new IllegalStateException(result.toString());
         }
@@ -146,7 +147,8 @@ class McpProductionIntegrationTest {
 
     private McpSyncClient connect(String jwt) {
         var transport = HttpClientStreamableHttpTransport.builder("http://127.0.0.1:" + port)
-            .customizeRequest(request -> request.header("Authorization", "Bearer " + jwt))
+            .addHttpRequestCustomizer(
+                    (request, method, uri, body, context) -> request.header("Authorization", "Bearer " + jwt))
             .build();
         var client = McpClient.sync(transport).requestTimeout(Duration.ofSeconds(5)).build();
         client.initialize();
@@ -215,20 +217,20 @@ class McpProductionIntegrationTest {
                     BROKER_CALLS.incrementAndGet();
                     var body = JSON.readTree(((MockClientHttpRequest) request).getBodyAsString());
                     assertThat(body.size()).isEqualTo(3);
-                    assertThat(body.path("issuer").asText()).isEqualTo("https://id.example");
-                    assertThat(body.path("resource").asText()).isEqualTo("orders-api");
+                    assertThat(body.path("issuer").asString()).isEqualTo("https://id.example");
+                    assertThat(body.path("resource").asString()).isEqualTo("orders-api");
                     if ("unavailable".equals(FAULT.get())) {
                         return new MockClientHttpResponse(new byte[0], HttpStatus.SERVICE_UNAVAILABLE);
                     }
                     var response = JSON.createObjectNode()
-                        .put("issuer", body.path("issuer").asText())
-                        .put("subject", body.path("subject").asText())
+                        .put("issuer", body.path("issuer").asString())
+                        .put("subject", body.path("subject").asString())
                         .put("resource", "orders-api")
                         .put("expiresAt",
                                 Instant.now().plusSeconds("expired".equals(FAULT.get()) ? -1 : 60).toString());
                     response.putObject("headers")
                         .put("header".equals(FAULT.get()) ? "Host" : "Authorization",
-                                "Bearer business-" + body.path("subject").asText());
+                                "Bearer business-" + body.path("subject").asString());
                     if (Set.of("issuer", "subject", "resource").contains(FAULT.get())) {
                         response.put(FAULT.get(), "wrong");
                     }

@@ -1,6 +1,8 @@
 # Agent 开发脚手架
 
-与 `lingclaw` 同级的多模块 Agent 开发脚手架，使用 Spring Boot 3.5.16、Spring AI 1.1.8、Java 21+。目标是为新项目提供符合 Spring 范式的默认装配、工具接入、问答交付和可观测性；按需配置或覆盖 Bean，不建设独立运营平台。Maven 坐标统一为 `org.dw:quick-start-boot-*`，Java 包名前缀为 `quick.start.boot.agentplatform`；仓库及模块目录仍使用现有路径。
+与 `lingclaw` 同级的多模块 Agent 开发脚手架，使用 Spring Boot 4.1.2、Spring AI 2.0.2、Java 21+。目标是为新项目提供符合 Spring 范式的默认装配、工具接入、问答交付和可观测性；按需配置或覆盖 Bean，不建设独立运营平台。Maven 坐标统一为 `org.dw:quick-start-boot-*`，Java 包名前缀为 `quick.start.boot.agentplatform`；仓库及模块目录仍使用现有路径。
+
+升级版本、分支/tag 和 Boot 3 接入边界见 [Spring 升级指南](docs/spring-upgrade.md)。
 
 首次接入先看 [API 快速上手](docs/api-quickstart.md)：选择文本或托管入口，用 builder 显式绑定工具与策略，区分执行元数据、工具上下文和会话记忆，并依次运行路由、原生响应流、生命周期及子 Agent 委派示例。
 
@@ -26,7 +28,7 @@ Spring AI 原生能力、RAG 来源采集与可选扩展的职责说明见 [Spri
 - `agent-platform-tool-remote-sample`：既有系统 HTTP 工具。
 - `agent-platform-demo-app`：组合模块的 Spring Boot 入口，提供直接工具调用和 Agent 问答接口。
 
-发布坐标（版本均为 `0.1.0-SNAPSHOT`，`groupId` 均为 `org.dw`）：
+发布坐标（版本均为 `0.2.0-SNAPSHOT`，`groupId` 均为 `org.dw`）：
 
 | 工程目录 | artifactId |
 | --- | --- |
@@ -245,7 +247,7 @@ Spring Boot 装配与注册约定：
 ```java
 ChatResponse response = executor.call(execution -> client.prompt()
     .messages(messages)
-    .toolCallbacks(execution.wrap(orderTools))
+    .tools(execution.wrap(orderTools))
     .toolContext(context)
     .call().chatResponse());
 
@@ -262,7 +264,7 @@ Flux<ChatResponse> stream = executor.stream(execution -> client.prompt()
 
 应用需要任务持久化、准入或资源清理时，可通过 `AgentExecutionLifecycle<T>` 接入：原生 `call/stream` 接受生命周期工厂作为第二参，所有聊天方法接受它作为第二参。每次调用或订阅独立创建实例，资源在 `onStart` 获取；平台管理完成、异常、取消及清理，业务不必重复编写 Reactor 终态编排。文本生命周期只收到最终 Answer，保存失败不发布对应的 Complete。该扩展可省略，不要求 Agent 使用数据库或记忆；阻塞资源需自行设置超时，取消和清理不保证回滚已发生的操作。详细语义见模块文档。
 
-默认文本接入：应用引入 `agent-platform-spring-ai`、所选模型的 Spring AI starter，以及提供 Jackson `ObjectMapper` 的配置或依赖，即可注入 `AgentClient`。需要默认 SSE 时改为引入传递依赖 spring-ai 模块的 `agent-platform-web`，并自行选择应用的 Web starter。模型 starter 由应用选择；本项目只有 demo 引入 Ollama starter，平台不绑定模型供应商。`ObjectMapper` 通常由 Web starter 自动提供；无模型时仍可装配通用执行器，无 ObjectMapper 时不装配默认执行器，无 ChatClient 或执行器时不装配默认问答服务。完整装配条件见 [Spring AI 请求增强](agent-platform-spring-ai/README.md)。
+默认文本接入：应用引入 `agent-platform-spring-ai`、所选模型的 Spring AI starter，以及提供 Jackson `ObjectMapper` 的配置或依赖，即可注入 `AgentClient`。需要默认 SSE 时改为引入传递依赖 spring-ai 模块的 `agent-platform-web`，并自行选择应用的 Web starter。模型 starter 由应用选择；本项目只有 demo 引入 Ollama starter，平台不绑定模型供应商。默认执行器使用 Boot 4 原生 Jackson 3 `tools.jackson.databind.ObjectMapper`，直接复用其自动配置 Bean。无模型时仍可装配通用执行器，无 ObjectMapper 时不装配默认执行器，无 ChatClient 或执行器时不装配默认问答服务。完整装配条件见 [Spring AI 请求增强](agent-platform-spring-ai/README.md)。
 
 应用需要定制 Agent 的 Client 时，声明 Spring Bean 即可，不需要开启 `spring.main.allow-bean-definition-overriding`：
 
@@ -274,7 +276,7 @@ public class BusinessAgentConfiguration {
     ChatClient agentChatClient(ChatClient.Builder builder) {
         return builder
             .defaultSystem("你是企业客户服务助手")
-            .defaultOptions(ChatOptions.builder().temperature(0.2).build())
+            .defaultOptions(ChatOptions.builder().temperature(0.2))
             .build();
     }
 }
@@ -289,7 +291,7 @@ var request = AgentRequest.builder(message)
     .conversationId(conversationId)
     .memoryConversationId(conversationId)
     .toolContext(contextFromTrustedPrincipal)
-    .configure(prompt -> prompt.messages(history).options(options))
+    .configure(prompt -> prompt.messages(history).options(options.mutate()))
     .build();
 var answer = agent.answer(request);
 var stream = agent.answerStream(request);

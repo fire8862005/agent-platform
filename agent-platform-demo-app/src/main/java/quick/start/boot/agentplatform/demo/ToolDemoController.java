@@ -8,7 +8,7 @@ import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.tool.resolution.StaticToolCallbackResolver;
 import java.util.List;
 import java.util.Arrays;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 @RestController
 @RequestMapping("/api/tools")

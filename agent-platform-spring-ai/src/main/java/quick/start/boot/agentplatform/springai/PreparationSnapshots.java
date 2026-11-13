@@ -5,15 +5,12 @@ import java.math.BigInteger;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.ChatOptions;
-import org.springframework.ai.chat.prompt.DefaultChatOptions;
 import org.springframework.ai.content.Media;
-import org.springframework.ai.model.tool.DefaultToolCallingChatOptions;
 
 /** 只复制已明确了解的值结构；不通过反射或 JSON 猜测 provider 配置。 */
 final class PreparationSnapshots {
@@ -44,8 +41,11 @@ final class PreparationSnapshots {
         if (data instanceof byte[] bytes) {
             builder.data(bytes.clone());
         }
-        else if (data instanceof String || data instanceof URI) {
-            builder.data(data);
+        else if (data instanceof String string) {
+            builder.data(string);
+        }
+        else if (data instanceof URI uri) {
+            builder.data(uri);
         }
         else {
             throw new IllegalArgumentException("unsupported prepared media data: " + data.getClass().getName());
@@ -63,20 +63,12 @@ final class PreparationSnapshots {
         if (source == null) {
             return null;
         }
-        if (source.getClass() == DefaultChatOptions.class) {
-            return source.copy();
-        }
-        if (source.getClass() == DefaultToolCallingChatOptions.class) {
-            DefaultToolCallingChatOptions copy = source.copy();
-            copy.setStopSequences(
-                    source.getStopSequences() == null ? null : new ArrayList<>(source.getStopSequences()));
-            copy.setToolCallbacks(new ArrayList<>(copy.getToolCallbacks()));
-            copy.setToolNames(new LinkedHashSet<>(copy.getToolNames()));
-            copy.setToolContext(new LinkedHashMap<>(copy.getToolContext()));
-            return copy;
-        }
         if (source.getClass().getName().equals("org.springframework.ai.openai.OpenAiChatOptions")) {
             return OpenAiPreparationOptions.copy(source);
+        }
+        if (source.getClass() == org.springframework.ai.chat.prompt.DefaultChatOptions.class
+                || source.getClass() == org.springframework.ai.model.tool.DefaultToolCallingChatOptions.class) {
+            return source.mutate().build();
         }
         throw new IllegalArgumentException("unsupported prepared options: " + source.getClass().getName());
     }

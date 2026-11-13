@@ -14,7 +14,7 @@ import java.util.Objects;
 import reactor.core.publisher.Flux;
 import reactor.core.scheduler.Schedulers;
 
-/** 放在原生 ToolCallAdvisor 之后、预算之前，每个模型回合独立读取状态。 */
+/** 放在原生 ToolCallingAdvisor 之后、预算之前，每个模型回合独立读取状态。 */
 public final class TaskStateAdvisor<S> implements CallAdvisor, StreamAdvisor {
 
     public static final String STATE_CONTEXT_KEY = TaskStateAdvisor.class.getName();
@@ -49,9 +49,8 @@ public final class TaskStateAdvisor<S> implements CallAdvisor, StreamAdvisor {
     }
 
     private ChatClientRequest prepare(ChatClientRequest request) {
-        if (!(request.prompt().getOptions() instanceof ToolCallingChatOptions original)
-                || !Boolean.FALSE.equals(original.getInternalToolExecutionEnabled())) {
-            throw new IllegalArgumentException("TaskStateAdvisor requires ToolCallAdvisor before it");
+        if (!(request.prompt().getOptions() instanceof ToolCallingChatOptions original)) {
+            throw new IllegalArgumentException("TaskStateAdvisor requires ToolCallingChatOptions");
         }
         var snapshot = Objects.requireNonNull(load.get(), "task snapshot");
         String text = Objects.requireNonNull(projection.apply(snapshot), "state projection");
@@ -64,7 +63,8 @@ public final class TaskStateAdvisor<S> implements CallAdvisor, StreamAdvisor {
                 messages.add(message);
         }
         messages.add(SystemMessage.builder().text(text).metadata(Map.of(PROJECTION_MARKER, true)).build());
-        Object binding = original.getToolContext().get(STATE_CONTEXT_KEY);
+        var toolContext = original.getToolContext();
+        Object binding = toolContext == null ? null : toolContext.get(STATE_CONTEXT_KEY);
         if (!(binding instanceof TaskStateSlot slot))
             throw new IllegalArgumentException("request-scoped TaskStateSlot is required in toolContext");
         slot.refresh(snapshot);

@@ -49,10 +49,7 @@ class TextPromptTokenEstimatorTest {
     }
 
     @Test
-    void refusesUnresolvedSchemasAndMultimodalInputs() {
-        assertThatThrownBy(() -> estimator
-            .applyAsLong(new Prompt("hello", ToolCallingChatOptions.builder().toolNames("lookup").build())))
-            .hasMessageContaining("resolve toolNames");
+    void refusesMultimodalInputs() {
         var media = Media.builder().mimeType(MimeTypeUtils.IMAGE_PNG).data(new byte[] { 1 }).build();
         assertThatThrownBy(
                 () -> estimator.applyAsLong(new Prompt(UserMessage.builder().text("image").media(media).build())))

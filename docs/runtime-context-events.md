@@ -83,7 +83,7 @@ Runtime 的 answer/answerStream/chatResponse/chatResponseStream/entity 查询注
 
 托管同步/流式入口及 `context.callAgent` 支持原有 `AgentExecutionLifecycle<ChatClientResponse>` 工厂。业务资源在 `onStart` 申请，在 `onResult` 读取原生响应并保存业务结果，在 `close` 释放；钩子失败进入该执行的失败路径。子执行授权、预算或定义查询拒绝时不启动业务生命周期。取消清理可异步完成，钩子的阻塞式存储调用需自行限时，完整契约见 [extension-contracts.md](extension-contracts.md)。
 
-`ManagedToolsAdvisor` 在工具循环前替换 ToolCallingChatOptions 的 callbacks 并清空 toolNames，防止默认工具或配置回调追加的工具绕过选择器；复制原 options 类型，不丢失供应商参数。业务的工具安全管理器继续在实际副作用前做最终授权。原生响应完整保留，不应用文本 Answer 的证据裁剪或生成业务协议。
+`ManagedToolsAdvisor` 在工具循环前替换 ToolCallingChatOptions 的 callbacks 并绑定本次可信 ToolContext，防止默认工具或配置回调追加的工具绕过选择器；复制原 options 类型，不丢失供应商参数。业务的工具安全管理器继续在实际副作用前做最终授权。原生响应完整保留，不应用文本 Answer 的证据裁剪或生成业务协议。
 
 选中的 `AgentDelegationTool` 显式声明可委派目标。工具通过当前 `AgentRequestContext.callAgent` 发起子执行，未选目标、超出深度或调用预算均在子模型执行前拒绝。平台生成 `rootExecutionId / parentExecutionId / depth`，子执行继承父身份和会话关联、根 deadline 和共享预算，不继承父记忆参数、工具或额外上下文；子请求可显式指定自己的记忆参数与 toolContext。子回答作为委派结果返回，不计入父工具事实证据。
 

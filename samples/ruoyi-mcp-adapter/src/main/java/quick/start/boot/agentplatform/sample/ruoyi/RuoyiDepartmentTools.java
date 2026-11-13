@@ -1,6 +1,6 @@
 package quick.start.boot.agentplatform.sample.ruoyi;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import quick.start.boot.agentplatform.mcp.BusinessCredentials;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,12 +47,12 @@ public final class RuoyiDepartmentTools {
     }
 
     private Department department(JsonNode data) {
-        if (!data.isObject() || data.path("deptId").asText("").isBlank() || !data.path("deptName").isTextual()) {
+        if (!data.isObject() || data.path("deptId").asString("").isBlank() || !data.path("deptName").isString()) {
             throw new IllegalStateException("RuoYi department missing or response invalid");
         }
         // 输出字段白名单：不把 phone、email 等原始业务字段自动暴露给模型或平台 evidence。
-        return new Department(data.path("deptId").asText(), data.path("parentId").asText(null),
-                data.path("deptName").asText(), data.path("status").asText(null));
+        return new Department(data.path("deptId").asString(), data.path("parentId").asString(null),
+                data.path("deptName").asString(), data.path("status").asString(null));
     }
 
     public record Department(String deptId, String parentId, String deptName, String status) {

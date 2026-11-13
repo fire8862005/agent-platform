@@ -2,7 +2,7 @@ package quick.start.boot.agentplatform.demo;
 
 import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.*;
@@ -26,7 +26,7 @@ import static org.mockito.Mockito.*;
 
 class PreparationContractTest {
 
-    private final ChatModel model = mock(ChatModel.class);
+    private final ChatModel model = TestChatModels.create();
 
     private final List<String> order = new CopyOnWriteArrayList<>();
 
@@ -168,13 +168,14 @@ class PreparationContractTest {
             .temperature(0.2)
             .extraBody(new LinkedHashMap<>(Map.of("nested", new ArrayList<>(List.of("original")))))
             .build();
+        when(model.getOptions()).thenReturn(OpenAiChatOptions.builder().build());
         var result = AgentPreparationResult.builder()
             .user(message)
             .options(options)
             .advisors(List.of(advisor))
             .memoryConversationId("prepared-memory")
             .build();
-        options.getExtraBody().put("nested", List.of("changed"));
+        ((List<?>) options.getExtraBody().get("nested")).clear();
         message.getMetadata().put("nested", List.of("changed"));
         result.user().getMetadata().put("nested", List.of("external change"));
         media[0] = 9;
@@ -227,16 +228,16 @@ class PreparationContractTest {
         assertThatThrownBy(() -> AgentPreparationResult.builder()
             .options(mock(org.springframework.ai.chat.prompt.ChatOptions.class))
             .build()).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("unsupported prepared options");
-        var toolOptions = OpenAiChatOptions.builder().toolNames("forbidden").build();
+        var toolOptions = OpenAiChatOptions.builder()
+            .toolCallbacks(mock(org.springframework.ai.tool.ToolCallback.class))
+            .build();
         assertThatThrownBy(() -> AgentPreparationResult.builder().options(toolOptions).build())
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("cannot attach tools");
-        var rawTool = new org.springframework.ai.openai.api.OpenAiApi.FunctionTool(
-                new org.springframework.ai.openai.api.OpenAiApi.FunctionTool.Function("raw", "raw", Map.of(), false));
-        var nativeOptions = OpenAiChatOptions.builder().tools(List.of(rawTool)).build();
-        assertThatThrownBy(() -> AgentPreparationResult.builder().options(nativeOptions).build())
+        var contextOptions = OpenAiChatOptions.builder().toolContext(Map.of("unselected", "context")).build();
+        assertThatThrownBy(() -> AgentPreparationResult.builder().options(contextOptions).build())
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("cannot attach native tools");
+            .hasMessageContaining("cannot attach tools");
     }
 
 }

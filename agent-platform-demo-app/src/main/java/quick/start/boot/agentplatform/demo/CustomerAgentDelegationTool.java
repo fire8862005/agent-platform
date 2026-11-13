@@ -3,8 +3,8 @@ package quick.start.boot.agentplatform.demo;
 import quick.start.boot.agentplatform.springai.AgentDelegationTool;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestContext;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.definition.ToolDefinition;
 
@@ -41,7 +41,7 @@ public final class CustomerAgentDelegationTool implements AgentDelegationTool {
         try {
             arguments = json.readValue(input, Arguments.class);
         }
-        catch (JsonProcessingException error) {
+        catch (JacksonException error) {
             throw new IllegalArgumentException("委派参数必须是包含 customerId 的 JSON 对象", error);
         }
         if (arguments == null || arguments.customerId() == null || arguments.customerId().isBlank()) {

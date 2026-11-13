@@ -18,9 +18,8 @@ class McpToolErrorBoundaryTest {
         try (var server = new McpAgentToolsTest.ProtocolServer()) {
             server.fail = true;
             var tools = McpAgentToolsTest.tools(server);
-            var failure = catchThrowableOfType(
-                    () -> McpAgentToolsTest.agent(tools).answer(McpAgentToolsTest.request(tools, "alice", "tenant-a")),
-                    AgentExecutionException.class);
+            var failure = (AgentExecutionException) catchException(
+                    () -> McpAgentToolsTest.agent(tools).answer(McpAgentToolsTest.request(tools, "alice", "tenant-a")));
             assertThat(stack(failure)).doesNotContain("test-token", "TextContent", "annotations");
             assertThat(output.getAll()).doesNotContain("test-token", "TextContent");
             assertThat(output.getAll().lines().filter(line -> line.contains("agent.mcp.tool.failed"))).singleElement()
@@ -37,20 +36,22 @@ class McpToolErrorBoundaryTest {
             throws Exception {
         var client = org.mockito.Mockito.mock(io.modelcontextprotocol.client.McpSyncClient.class);
         org.mockito.Mockito.when(client.getClientInfo())
-            .thenReturn(new io.modelcontextprotocol.spec.McpSchema.Implementation("test", "1"));
-        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+            .thenReturn(io.modelcontextprotocol.spec.McpSchema.Implementation.builder("test", "1").build());
+        org.mockito.Mockito.when(client.getClientCapabilities())
+            .thenReturn(io.modelcontextprotocol.spec.McpSchema.ClientCapabilities.builder().build());
+        var mapper = new tools.jackson.databind.ObjectMapper();
         var remote = mapper.readValue(
                 "{\"name\":\"lookup\",\"description\":\"lookup description\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\"}}}}",
                 io.modelcontextprotocol.spec.McpSchema.Tool.class);
         org.mockito.Mockito.when(client.listTools())
-            .thenReturn(new io.modelcontextprotocol.spec.McpSchema.ListToolsResult(List.of(remote), null));
+            .thenReturn(io.modelcontextprotocol.spec.McpSchema.ListToolsResult.builder(List.of(remote)).build());
         org.mockito.Mockito.when(client.callTool(org.mockito.ArgumentMatchers.any()))
             .thenThrow(new RuntimeException("private-call-response",
                     new java.net.SocketTimeoutException("private-endpoint")));
         try (var server = new McpAgentToolsTest.ProtocolServer()) {
             var properties = new McpClientProperties(Map.of("business", server.connection()));
             var tools = new McpAgentTools(properties, (name, caller, context) -> client);
-            var model = org.mockito.Mockito.mock(org.springframework.ai.chat.model.ChatModel.class);
+            var model = TestChatModels.create();
             org.mockito.Mockito
                 .when(model.call(org.mockito.ArgumentMatchers.any(org.springframework.ai.chat.prompt.Prompt.class)))
                 .thenAnswer(invocation -> {
@@ -67,8 +68,8 @@ class McpToolErrorBoundaryTest {
             var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory
                 .getLogger("org.springframework.ai.mcp.SyncMcpToolCallback");
             var level = logger.getLevel();
-            var failure = catchThrowableOfType(() -> McpAgentToolsTest.agent(tools, model)
-                .answer(McpAgentToolsTest.request(tools, "alice", "tenant-a")), AgentExecutionException.class);
+            var failure = (AgentExecutionException) catchException(() -> McpAgentToolsTest.agent(tools, model)
+                .answer(McpAgentToolsTest.request(tools, "alice", "tenant-a")));
             assertThat(stack(failure)).doesNotContain("private-");
             assertThat(output.getAll()).contains("category=TIMEOUT", "rootCauseType=java.net.SocketTimeoutException")
                 .doesNotContain("private-");
@@ -80,7 +81,7 @@ class McpToolErrorBoundaryTest {
     @Test
     void successfulContentArgumentsAndNullErrorFlagKeepNativeSemantics() throws Exception {
         var client = org.mockito.Mockito.mock(io.modelcontextprotocol.client.McpSyncClient.class);
-        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var mapper = new tools.jackson.databind.ObjectMapper();
         var callback = callback(client);
         assertThat(callback.getToolMetadata()).isNotNull();
         for (String flag : List.of("null", "false")) {
@@ -121,14 +122,14 @@ class McpToolErrorBoundaryTest {
     private static ManagedMcpToolCallback callback(io.modelcontextprotocol.client.McpSyncClient client)
             throws Exception {
         org.mockito.Mockito.when(client.getClientInfo())
-            .thenReturn(new io.modelcontextprotocol.spec.McpSchema.Implementation("test", "1"));
-        var tool = new com.fasterxml.jackson.databind.ObjectMapper().readValue(
+            .thenReturn(io.modelcontextprotocol.spec.McpSchema.Implementation.builder("test", "1").build());
+        var tool = new tools.jackson.databind.ObjectMapper().readValue(
                 "{\"name\":\"lookup\",\"description\":\"lookup\",\"inputSchema\":{\"type\":\"object\",\"properties\":{}}}",
                 io.modelcontextprotocol.spec.McpSchema.Tool.class);
         var context = org.mockito.Mockito.mock(quick.start.boot.agentplatform.springai.AgentPreparationContext.class);
         org.mockito.Mockito.when(context.executionId()).thenReturn("execution-ref");
         return new ManagedMcpToolCallback("business", client,
-                new org.springframework.ai.mcp.SyncMcpToolCallback(client, tool),
+                org.springframework.ai.mcp.SyncMcpToolCallback.builder().mcpClient(client).tool(tool).build(),
                 supplied -> Map.of("requestRef", supplied.getContext().get("requestRef")), context);
     }
 

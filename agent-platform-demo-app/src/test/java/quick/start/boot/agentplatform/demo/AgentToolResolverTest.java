@@ -9,7 +9,7 @@ import quick.start.boot.agentplatform.springai.AgentToolResolver;
 import quick.start.boot.agentplatform.springai.AnswerEvidenceStatus;
 import quick.start.boot.agentplatform.springai.EvidencePolicy;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.List;
@@ -29,7 +29,7 @@ class AgentToolResolverTest {
 
     @Test
     void resolverSelectsToolsFromQuestionAndTrustedContextForOneRequest() {
-        var model = mock(org.springframework.ai.chat.model.ChatModel.class);
+        var model = TestChatModels.create();
         var client = ChatClient.builder(model).build();
         ToolCallback customer = tool("crm.customer.query");
         ToolCallback order = tool("oms.order.query");
@@ -66,7 +66,7 @@ class AgentToolResolverTest {
 
     @Test
     void duplicateToolNamesFailClosedBeforeCallingTheModel() {
-        var model = mock(org.springframework.ai.chat.model.ChatModel.class);
+        var model = TestChatModels.create();
         var client = ChatClient.builder(model).build();
         ToolCallback customer = tool("crm.customer.query");
         var properties = new AgentProperties(2000, 32000, "测试", Duration.ofMinutes(3), Duration.ofSeconds(5),

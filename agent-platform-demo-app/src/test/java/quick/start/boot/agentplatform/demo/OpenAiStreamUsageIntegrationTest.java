@@ -6,8 +6,8 @@ import quick.start.boot.agentplatform.springai.AgentPreparationResult;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import io.micrometer.observation.ObservationRegistry;
 import java.net.InetSocketAddress;
@@ -27,8 +27,7 @@ import org.springframework.ai.chat.client.advisor.api.StreamAdvisor;
 import org.springframework.ai.chat.client.advisor.api.StreamAdvisorChain;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
-import org.springframework.ai.openai.api.OpenAiApi;
-import org.springframework.ai.openai.api.OpenAiApi.ChatCompletionRequest.StreamOptions;
+import org.springframework.ai.openai.OpenAiChatOptions.StreamOptions;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import reactor.core.publisher.Flux;
@@ -79,7 +78,9 @@ class OpenAiStreamUsageIntegrationTest {
                     : """
                             {"id":"test","object":"chat.completion","created":1,"model":"test","choices":[{"index":0,"message":{"role":"assistant","content":"answer"},"finish_reason":"stop"}]}
                             """;
-            boolean hasToolResult = body.path("messages").findValuesAsText("role").contains("tool");
+            boolean hasToolResult = body.path("messages")
+                .valueStream()
+                .anyMatch(message -> "tool".equals(message.path("role").asString()));
             if (toolRoundtrip && !hasToolResult) {
                 response = stream
                         ? """
@@ -103,13 +104,13 @@ class OpenAiStreamUsageIntegrationTest {
         });
         server.start();
         try {
-            var api = OpenAiApi.builder()
-                .baseUrl("http://127.0.0.1:" + server.getAddress().getPort())
-                .apiKey("test")
-                .build();
             var model = OpenAiChatModel.builder()
-                .openAiApi(api)
-                .defaultOptions(OpenAiChatOptions.builder().model("default").streamUsage(defaultUsage).build())
+                .options(OpenAiChatOptions.builder()
+                    .baseUrl("http://127.0.0.1:" + server.getAddress().getPort() + "/v1")
+                    .apiKey("test")
+                    .model("default")
+                    .streamUsage(defaultUsage)
+                    .build())
                 .build();
             var properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(10), Duration.ofSeconds(10),
                     Duration.ofSeconds(10));
@@ -121,7 +122,7 @@ class OpenAiStreamUsageIntegrationTest {
                 .build());
             var options = OpenAiChatOptions.builder().model("prepared").temperature(0.25).build();
             if (!usage.equals("unset")) {
-                options.setStreamOptions(new StreamOptions(Boolean.parseBoolean(usage)));
+                options = options.mutate().streamUsage(Boolean.parseBoolean(usage)).build();
             }
             var prepared = AgentPreparationResult.builder().options(options).build();
             var request = AgentRequest.builder("question").prepare((input, context) -> prepared).build();
@@ -141,7 +142,7 @@ class OpenAiStreamUsageIntegrationTest {
             }
             assertThat(calls.get()).isEqualTo(toolRoundtrip ? 2 : 0);
             assertThat(captured).hasSize(toolRoundtrip ? 4 : 2).allSatisfy(body -> {
-                assertThat(body.path("model").asText()).isEqualTo("prepared");
+                assertThat(body.path("model").asString()).isEqualTo("prepared");
                 assertThat(body.path("temperature").asDouble()).isEqualTo(0.5);
                 assertThat(body.path("stream").asBoolean()).isEqualTo(streaming);
                 if (streaming && !usage.equals("unset")) {
@@ -149,8 +150,9 @@ class OpenAiStreamUsageIntegrationTest {
                         .isEqualTo(Boolean.parseBoolean(usage));
                     assertThat(body.path("stream_options").has("include_usage")).isTrue();
                 }
-                else if (streaming && defaultUsage) {
-                    assertThat(body.path("stream_options").path("include_usage").booleanValue()).isTrue();
+                else if (streaming) {
+                    assertThat(body.path("stream_options").path("include_usage").booleanValue())
+                        .isEqualTo(defaultUsage);
                 }
                 else {
                     assertThat(body.has("stream_options")).isFalse();
@@ -173,9 +175,8 @@ class OpenAiStreamUsageIntegrationTest {
         }
 
         private ChatClientRequest copy(ChatClientRequest request) {
-            var copy = request.copy();
-            ((OpenAiChatOptions) copy.prompt().getOptions()).setTemperature(0.5);
-            return copy;
+            var options = ((OpenAiChatOptions) request.prompt().getOptions()).mutate().temperature(0.5).build();
+            return request.mutate().prompt(request.prompt().mutate().chatOptions(options).build()).build();
         }
 
         public String getName() {

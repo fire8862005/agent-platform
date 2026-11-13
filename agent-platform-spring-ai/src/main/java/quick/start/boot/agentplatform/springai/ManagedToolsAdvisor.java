@@ -1,7 +1,9 @@
 package quick.start.boot.agentplatform.springai;
 
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import org.springframework.ai.chat.client.ChatClientRequest;
 import org.springframework.ai.chat.client.ChatClientResponse;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisor;
@@ -9,6 +11,7 @@ import org.springframework.ai.chat.client.advisor.api.CallAdvisorChain;
 import org.springframework.ai.chat.client.advisor.api.StreamAdvisor;
 import org.springframework.ai.chat.client.advisor.api.StreamAdvisorChain;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tool.ToolCallback;
 import reactor.core.publisher.Flux;
@@ -18,21 +21,27 @@ final class ManagedToolsAdvisor implements CallAdvisor, StreamAdvisor {
 
     private final List<ToolCallback> tools;
 
-    ManagedToolsAdvisor(ToolCallback[] tools) {
+    private final Map<String, Object> toolContext;
+
+    ManagedToolsAdvisor(ToolCallback[] tools, Map<String, Object> toolContext) {
         this.tools = List.of(tools);
+        this.toolContext = Collections.unmodifiableMap(new LinkedHashMap<>(toolContext));
     }
 
     private ChatClientRequest prepare(ChatClientRequest request) {
-        if (!(request.prompt().getOptions() instanceof ToolCallingChatOptions original)) {
-            throw new IllegalStateException("managed chat requires ToolCallingChatOptions");
-        }
-        ToolCallingChatOptions options = original.copy();
-        options.setToolCallbacks(tools);
-        options.setToolNames(Set.of());
-        if (options.getClass().getName().equals("org.springframework.ai.openai.OpenAiChatOptions")) {
-            OpenAiPreparationOptions.clearNativeTools(options);
-        }
+        var options = toolOptions(request.prompt().getOptions());
         return request.mutate().prompt(new Prompt(request.prompt().getInstructions(), options)).build();
+    }
+
+    private ToolCallingChatOptions toolOptions(ChatOptions original) {
+        if (original instanceof ToolCallingChatOptions toolOptions) {
+            return toolOptions.mutate().toolCallbacks(tools).toolContext(toolContext).build();
+        }
+        return ToolCallingChatOptions.builder()
+            .combineWith(original == null ? ChatOptions.builder() : original.mutate())
+            .toolCallbacks(tools)
+            .toolContext(toolContext)
+            .build();
     }
 
     public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {

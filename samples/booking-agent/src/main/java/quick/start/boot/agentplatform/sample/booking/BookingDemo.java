@@ -7,7 +7,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.h2.jdbcx.JdbcDataSource;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.ToolResponseMessage;
@@ -30,7 +30,7 @@ public final class BookingDemo {
         Path workspace = Path.of("target", "booking-demo").toAbsolutePath().normalize();
         Files.createDirectories(workspace);
         Clock clock = Clock.systemUTC();
-        var json = new ObjectMapper().findAndRegisterModules();
+        var json = new ObjectMapper();
         var store = new JdbcTaskStateStore<>(database(workspace.resolve("tasks"), "task-state-schema.sql"), json,
                 BookingTask.class);
         var airline = new JdbcAirlineSimulator(database(workspace.resolve("airline"), "airline-schema.sql"), clock);

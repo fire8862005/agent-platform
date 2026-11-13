@@ -2,7 +2,7 @@ package quick.start.boot.agentplatform.demo;
 
 import quick.start.boot.agentplatform.core.*;
 import quick.start.boot.agentplatform.springai.EvidenceToolCallback;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.model.ToolContext;
@@ -90,7 +90,7 @@ class EvidenceToolCallbackTest {
         var schema = new ObjectMapper().readTree(nativeCallback.getToolDefinition().inputSchema());
         assertThat(schema.path("properties").has("customerId")).isTrue();
         assertThat(schema.path("properties").has("context")).isFalse();
-        assertThat(schema.path("properties").path("customerId").path("description").asText()).isEqualTo("客户编号");
+        assertThat(schema.path("properties").path("customerId").path("description").asString()).isEqualTo("客户编号");
         var trace = new EvidenceTrace();
         assertThat(callback(nativeCallback, trace).call("{\"customerId\":\"C1001\"}",
                 new ToolContext(Map.of("business-user", "U1"))))

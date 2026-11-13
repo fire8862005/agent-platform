@@ -1,6 +1,6 @@
 package quick.start.boot.agentplatform.demo;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -13,7 +13,7 @@ import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,6 +21,7 @@ import static org.awaitility.Awaitility.await;
 
 /** 治理示例使用真实 HTTP 交付，不依赖 Ollama 或远程样例在线。 */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate
 @ActiveProfiles("short-timeouts")
 class DemoGovernanceTest {
 
@@ -37,8 +38,8 @@ class DemoGovernanceTest {
     void explicitBusinessBlockKeepsItsOwnResultAndIsObservedAsBlocked() {
         var response = http.getForEntity("/api/examples/governance/blocked", JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody().path("executionId").asText()).isNotBlank();
-        assertThat(response.getBody().path("value").asText()).isEqualTo("演示业务规则拦截");
+        assertThat(response.getBody().path("executionId").asString()).isNotBlank();
+        assertThat(response.getBody().path("value").asString()).isEqualTo("演示业务规则拦截");
         assertThat(meters.get("agent.execution").tag("outcome", "blocked").timer().count()).isPositive();
     }
 
@@ -46,8 +47,8 @@ class DemoGovernanceTest {
     void failureAfterToolCompletionRetainsEvidenceInHttpError() {
         var response = http.getForEntity("/api/examples/governance/failure", JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(500);
-        assertThat(response.getBody().path("executionId").asText()).isNotBlank();
-        assertThat(response.getBody().path("evidence").get(0).path("status").asText()).isEqualTo("SUCCEEDED");
+        assertThat(response.getBody().path("executionId").asString()).isNotBlank();
+        assertThat(response.getBody().path("evidence").get(0).path("status").asString()).isEqualTo("SUCCEEDED");
         assertThat(response.getBody().toString()).doesNotContain("演示工具成功后的后续失败");
     }
 
@@ -55,7 +56,7 @@ class DemoGovernanceTest {
     void synchronousDelayUsesConfiguredTotalTimeout() {
         var response = http.getForEntity("/api/examples/governance/delay", JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(500);
-        assertThat(response.getBody().path("executionId").asText()).isNotBlank();
+        assertThat(response.getBody().path("executionId").asString()).isNotBlank();
         assertThat(meters.get("agent.execution").tag("mode", "sync").tag("outcome", "timed_out").timer().count())
             .isPositive();
     }

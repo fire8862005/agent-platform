@@ -2,7 +2,7 @@ package quick.start.boot.agentplatform.sample.context;
 
 import java.nio.file.Path;
 import java.util.List;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
@@ -53,7 +53,7 @@ class ContextRagApplicationTest {
                         .get("references")
                         .get(0)
                         .get("id")
-                        .asText();
+                        .asString();
                     return response("{\"summary\":\"research result\",\"sourceIds\":[\"" + id + "\"]}");
                 }
                 catch (Exception error) {

@@ -43,7 +43,7 @@ class BusinessDelegationDiagnosticsTest {
             }
             var resolver = new HttpBusinessCredentialResolver(builder.build(), "orders", Set.of("Authorization"));
             long started = System.nanoTime();
-            var failure = catchThrowableOfType(() -> resolver.resolve(caller()), IllegalStateException.class);
+            var failure = (IllegalStateException) catchException(() -> resolver.resolve(caller()));
             long elapsed = System.nanoTime() - started;
             assertThat(failure).hasMessageStartingWith("Business delegation unavailable or invalid").hasNoCause();
             assertThat(stack(failure)).doesNotContain("private-", "business-secret");
@@ -119,10 +119,9 @@ class BusinessDelegationDiagnosticsTest {
             server.expect(requestTo("https://private-broker.example/resolve")).andRespond(request -> {
                 throw new java.util.concurrent.CompletionException(source);
             });
-            var failure = catchThrowableOfType(
+            var failure = (IllegalStateException) catchException(
                     () -> new HttpBusinessCredentialResolver(builder.build(), "orders", Set.of("Authorization"))
-                        .resolve(caller()),
-                    IllegalStateException.class);
+                        .resolve(caller()));
             var end = output.getAll()
                 .lines()
                 .filter(line -> line.contains("agent.mcp.delegation.end"))

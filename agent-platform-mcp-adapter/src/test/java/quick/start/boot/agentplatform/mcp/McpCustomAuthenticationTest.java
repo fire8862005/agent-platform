@@ -67,8 +67,10 @@ class McpCustomAuthenticationTest {
         try (var alice = connect("alice")) {
             assertThat(alice.listTools().toString()).doesNotContain("Authorization", "credentials");
             assertThat(RESOLVED).hasValue(0);
-            var result = alice.callTool(new McpSchema.CallToolRequest("order_owner", Map.of(),
-                    Map.of("subject", "bob", "Authorization", "forged")));
+            var result = alice.callTool(McpSchema.CallToolRequest.builder("order_owner")
+                .arguments(Map.of())
+                .meta(Map.of("subject", "bob", "Authorization", "forged"))
+                .build());
             assertThat(result.isError()).isFalse();
             assertThat(result.content().toString()).contains("alice").doesNotContain("bob", "forged");
             assertThat(RESOLVED).hasValue(1);
@@ -81,8 +83,10 @@ class McpCustomAuthenticationTest {
                 var bob = connect("bob");
                 var pool = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
             barrier = new java.util.concurrent.CyclicBarrier(2);
-            var first = pool.submit(() -> alice.callTool(new McpSchema.CallToolRequest("order_owner", Map.of())));
-            var second = pool.submit(() -> bob.callTool(new McpSchema.CallToolRequest("order_owner", Map.of())));
+            var first = pool.submit(
+                    () -> alice.callTool(McpSchema.CallToolRequest.builder("order_owner").arguments(Map.of()).build()));
+            var second = pool.submit(
+                    () -> bob.callTool(McpSchema.CallToolRequest.builder("order_owner").arguments(Map.of()).build()));
             assertThat(first.get(5, java.util.concurrent.TimeUnit.SECONDS).content().toString()).contains("alice")
                 .doesNotContain("bob");
             assertThat(second.get(5, java.util.concurrent.TimeUnit.SECONDS).content().toString()).contains("bob")
@@ -126,7 +130,8 @@ class McpCustomAuthenticationTest {
 
     private McpSyncClient connect(String session) {
         var transport = HttpClientStreamableHttpTransport.builder("http://127.0.0.1:" + port)
-            .customizeRequest(request -> request.header("X-Test-Session", session))
+            .addHttpRequestCustomizer(
+                    (request, method, uri, body, context) -> request.header("X-Test-Session", session))
             .build();
         var client = McpClient.sync(transport).requestTimeout(Duration.ofSeconds(3)).build();
         try {
@@ -141,10 +146,11 @@ class McpCustomAuthenticationTest {
 
     @SpringBootConfiguration
     @EnableAutoConfiguration(exclude = {
-            org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration.class,
-            org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration.class,
-            org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration.class,
-            org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration.class })
+            org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration.class,
+            org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration.class,
+            org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterAutoConfiguration.class,
+            org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration.class,
+            org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration.class })
     @ImportAutoConfiguration(McpAdapterConfiguration.class)
     static class App {
 

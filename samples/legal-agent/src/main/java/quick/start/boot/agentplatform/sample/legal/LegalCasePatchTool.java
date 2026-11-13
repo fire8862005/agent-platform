@@ -1,9 +1,9 @@
 package quick.start.boot.agentplatform.sample.legal;
 
 import java.util.Objects;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
@@ -20,8 +20,10 @@ final class LegalCasePatchTool {
 
     private static final int MAX_OUTPUT_CHARS = 2048;
 
-    private static final ObjectMapper JSON = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-        .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+    private static final ObjectMapper JSON = tools.jackson.databind.json.JsonMapper.builder()
+        .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+        .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+        .build();
 
     private static final String SCHEMA = """
             {"type":"object","properties":{"objective":{"type":"string"}},"additionalProperties":false}
@@ -52,7 +54,7 @@ final class LegalCasePatchTool {
                     var result = patches.apply(context, patch);
                     return JSON.writeValueAsString(TaskStatePatchToolSupport.toToolResult(result));
                 }
-                catch (JsonProcessingException invalid) {
+                catch (JacksonException invalid) {
                     throw new IllegalArgumentException("invalid case objective patch", invalid);
                 }
             }

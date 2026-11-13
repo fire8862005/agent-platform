@@ -1,6 +1,6 @@
 package quick.start.boot.agentplatform.mcp;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -72,8 +72,8 @@ public final class HttpBusinessCredentialResolver implements BusinessCredentialR
 
     private void validateResponse(JsonNode response, String issuer, String subject) {
         Assert.isTrue(response != null && response.isObject(), "Credential broker response is required");
-        if (!issuer.equals(response.path("issuer").asText()) || !subject.equals(response.path("subject").asText())
-                || !resource.equals(response.path("resource").asText())) {
+        if (!issuer.equals(response.path("issuer").asString()) || !subject.equals(response.path("subject").asString())
+                || !resource.equals(response.path("resource").asString())) {
             throw new DelegationFailureDetails.IdentityMismatch();
         }
     }

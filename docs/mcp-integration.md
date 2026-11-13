@@ -29,7 +29,7 @@ flowchart LR
 <dependency>
   <groupId>org.dw</groupId>
   <artifactId>quick-start-boot-mcp-client</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.2.0-SNAPSHOT</version>
 </dependency>
 ```
 

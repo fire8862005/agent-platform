@@ -5,9 +5,9 @@
 ```java
 var budget = new ContextBudget(32_768, 2_048, 2_048);
 var client = ChatClient.builder(chatModel)
-    .defaultOptions(ToolCallingChatOptions.builder().maxTokens(2_048).build())
+    .defaultOptions(ToolCallingChatOptions.builder().maxTokens(2_048))
     .defaultAdvisors(
-        ToolCallAdvisor.builder().build(),
+        ToolCallingAdvisor.builder().build(),
         new ContextBudgetAdvisor(budget,
             new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())))
     .build();
@@ -18,8 +18,8 @@ var client = ChatClient.builder(chatModel)
 ## 顺序与工具循环
 
 - 记忆、RAG、工具循环及任何修改 Prompt 的 Advisor，其 order 必须小于预算 Advisor 的 `DEFAULT_ORDER`。之后只允许执行模型调用和不修改输入的观察逻辑。
-- 有工具时必须通过原生 `ToolCallAdvisor` 驱动循环，使每轮再次经过预算检查。组件拒绝开启模型内部工具执行的配置。手工关闭内部执行时，调用方需自行保证后续每轮都经过此检查。
-- 文本估算器要求先把 `toolNames` 解析成 `toolCallbacks`，才能计入工具描述及 JSON Schema。默认不接受多模态输入；可传入模型专用的 `ToLongFunction<Prompt>`。
+- 有工具时必须通过原生 `ToolCallingAdvisor` 驱动循环，使每轮再次经过预算检查。Spring AI 2 已移除模型内部工具循环开关；ChatClient 默认自动注册外层工具 Advisor，但可关闭自动注册，且发现链中已有 `ToolAdvisor` 时不会再添加。显式配置时仍须保证顺序。优先用 `AgentContextSupport.configure` 一次安装工具循环、上下文和预算检查；直接调用 ChatModel 不经过这些 Advisor。
+- 文本估算器统计 `toolCallbacks` 中的工具描述及 JSON Schema；Spring AI 2 已移除旧的 `toolNames` 配置。默认不接受多模态输入；可传入模型专用的 `ToLongFunction<Prompt>`。
 - 单工具输入/结果可显式包装 `GuardedToolCallback`，设置字符上限、调用前授权及结果投影；默认不会启用。它检查已经分配的字符串，HTTP/MCP 适配器仍应限制读取量。预算 Advisor 检查多条工具结果、记忆和检索片段相加后的总输入。
 
 ## 能保证与不能保证的事

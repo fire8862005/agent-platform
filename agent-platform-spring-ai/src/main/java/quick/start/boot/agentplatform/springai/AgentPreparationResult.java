@@ -47,13 +47,10 @@ public final class AgentPreparationResult {
 
     private static void validateOptions(ChatOptions options) {
         if (options instanceof org.springframework.ai.model.tool.ToolCallingChatOptions toolOptions
-                && (!toolOptions.getToolCallbacks().isEmpty() || !toolOptions.getToolNames().isEmpty()
-                        || !toolOptions.getToolContext().isEmpty())) {
+                && ((toolOptions.getToolCallbacks() != null && !toolOptions.getToolCallbacks().isEmpty())
+                        || (toolOptions.getToolContext() != null && !toolOptions.getToolContext().isEmpty()))) {
             throw new IllegalArgumentException(
                     "prepared options cannot attach tools or tool context; use resolver and toolContext");
-        }
-        if (options != null && options.getClass().getName().equals("org.springframework.ai.openai.OpenAiChatOptions")) {
-            OpenAiPreparationOptions.validate(options);
         }
     }
 

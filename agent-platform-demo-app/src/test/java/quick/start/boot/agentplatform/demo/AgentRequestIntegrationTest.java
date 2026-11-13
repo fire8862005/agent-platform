@@ -2,7 +2,7 @@ package quick.start.boot.agentplatform.demo;
 
 import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.List;
@@ -46,7 +46,7 @@ class AgentRequestIntegrationTest {
         var resolverScopes = new CopyOnWriteArrayList<Object>();
         var toolScopes = new CopyOnWriteArrayList<Object>();
         var allocations = new AtomicInteger();
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         ToolCallback callback = new ToolCallback() {
             public ToolDefinition getToolDefinition() {
                 return ToolDefinition.builder().name("query").description("query").inputSchema("{}").build();
@@ -102,7 +102,7 @@ class AgentRequestIntegrationTest {
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(booleans = { false, true })
     void explicitMemoryConversationIsIndependentFromExecutionCorrelation(boolean metadataLast) {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         var prompts = new CopyOnWriteArrayList<Prompt>();
         when(model.call(any(Prompt.class))).thenAnswer(invocation -> {
             prompts.add(invocation.getArgument(0));
@@ -147,7 +147,7 @@ class AgentRequestIntegrationTest {
 
     @Test
     void boundServiceRejectsAnotherAgentIdBeforeAllocatingContextOrStartingResources() {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         var allocations = new AtomicInteger();
         var service = factory().create(AgentDefinition.builder("bound", ChatClient.builder(model).build()).build());
         var request = AgentRequest.builder("question").agentId("other").toolContextFactory(() -> {

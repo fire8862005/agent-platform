@@ -5,8 +5,8 @@ import quick.start.boot.agentplatform.core.ToolEvidence;
 import quick.start.boot.agentplatform.springai.AgentExecutionException;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AnswerEvidenceStatus;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import io.modelcontextprotocol.spec.McpSchema;
 import java.io.IOException;
@@ -77,8 +77,10 @@ class RuoyiMcpAdapterTest {
     void forgedMetaCannotSwitchTheBusinessUser() {
         BUSINESS.identityResponses = true;
         try (var client = McpAgentProbe.connect(port, "sample-mcp-bob-token")) {
-            var result = client.callTool(new McpSchema.CallToolRequest("ruoyi_list_departments", Map.of(),
-                    Map.of("subject", "alice", "userId", "admin", "authorization", "Bearer sample-only-token")));
+            var result = client.callTool(McpSchema.CallToolRequest.builder("ruoyi_list_departments")
+                .arguments(Map.of())
+                .meta(Map.of("subject", "alice", "userId", "admin", "authorization", "Bearer sample-only-token"))
+                .build());
             assertThat(result.isError()).isFalse();
             assertThat(result.content().toString()).contains("bob-department").doesNotContain("alice-department");
             assertThat(BUSINESS.requests).singleElement()
@@ -164,8 +166,8 @@ class RuoyiMcpAdapterTest {
             assertThat(model.requests.getFirst().path("tools")).hasSize(1);
             assertThat(model.requests.getLast().path("messages").toString()).contains("研发部")
                 .doesNotContain("sample-only-token", "private-phone", "private-email");
-            assertThat(new ObjectMapper().findAndRegisterModules().writeValueAsString(answer.evidence()))
-                .doesNotContain("sample-only-token", "private-phone", "private-email");
+            assertThat(new ObjectMapper().writeValueAsString(answer.evidence())).doesNotContain("sample-only-token",
+                    "private-phone", "private-email");
             assertThat(BUSINESS.requests).singleElement().satisfies(request -> {
                 assertThat(request.method()).isEqualTo("GET");
                 assertThat(request.path()).isEqualTo("/system/dept/list");
@@ -180,8 +182,9 @@ class RuoyiMcpAdapterTest {
     void departmentDetailUsesTheExistingReadOnlyEndpoint() {
         BUSINESS.body = "{\"code\":200,\"data\":{\"deptId\":\"1761000000000000103\",\"deptName\":\"研发部\"}}";
         try (var client = McpAgentProbe.connect(port)) {
-            var result = client.callTool(
-                    new McpSchema.CallToolRequest("ruoyi_get_department", Map.of("deptId", 1761000000000000103L)));
+            var result = client.callTool(McpSchema.CallToolRequest.builder("ruoyi_get_department")
+                .arguments(Map.of("deptId", 1761000000000000103L))
+                .build());
             assertThat(result.isError()).isFalse();
             assertThat(result.content().toString()).contains("1761000000000000103", "研发部");
             assertThat(BUSINESS.requests).singleElement()
@@ -213,7 +216,8 @@ class RuoyiMcpAdapterTest {
         BUSINESS.httpStatus = status;
         BUSINESS.body = "private-server-message";
         try (var client = McpAgentProbe.connect(port)) {
-            var result = client.callTool(new McpSchema.CallToolRequest("ruoyi_list_departments", Map.of()));
+            var result = client
+                .callTool(McpSchema.CallToolRequest.builder("ruoyi_list_departments").arguments(Map.of()).build());
             assertThat(result.isError()).isTrue();
             assertThat(result.content().toString()).doesNotContain("private-server-message", "sample-only-token");
             assertThat(BUSINESS.requests).hasSize(1);
@@ -223,7 +227,8 @@ class RuoyiMcpAdapterTest {
     @Test
     void invalidIdNeverReachesBusinessService() {
         try (var client = McpAgentProbe.connect(port)) {
-            var result = client.callTool(new McpSchema.CallToolRequest("ruoyi_get_department", Map.of("deptId", 0)));
+            var result = client.callTool(
+                    McpSchema.CallToolRequest.builder("ruoyi_get_department").arguments(Map.of("deptId", 0)).build());
             assertThat(result.isError()).isTrue();
             assertThat(BUSINESS.requests).isEmpty();
         }
@@ -235,8 +240,9 @@ class RuoyiMcpAdapterTest {
     void malformedResponsesAreErrors(String body) {
         BUSINESS.body = body;
         try (var client = McpAgentProbe.connect(port)) {
-            assertThat(client.callTool(new McpSchema.CallToolRequest("ruoyi_list_departments", Map.of())).isError())
-                .isTrue();
+            assertThat(client
+                .callTool(McpSchema.CallToolRequest.builder("ruoyi_list_departments").arguments(Map.of()).build())
+                .isError()).isTrue();
         }
     }
 
@@ -248,7 +254,8 @@ class RuoyiMcpAdapterTest {
                     .mapToObj(i -> Map.of("deptId", i + 1, "deptName", "dept-" + i, "phone", "private-phone"))
                     .toList()));
         try (var client = McpAgentProbe.connect(port)) {
-            var result = client.callTool(new McpSchema.CallToolRequest("ruoyi_list_departments", Map.of()));
+            var result = client
+                .callTool(McpSchema.CallToolRequest.builder("ruoyi_list_departments").arguments(Map.of()).build());
             assertThat(result.isError()).isFalse();
             String text = ((McpSchema.TextContent) result.content().getFirst()).text();
             JsonNode data = json.readTree(text);

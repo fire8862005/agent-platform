@@ -6,7 +6,7 @@ import java.time.*;
 import java.util.List;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -218,8 +218,7 @@ class TaskOperationExecutorTest {
         var source = new JdbcDataSource();
         source.setURL("jdbc:h2:file:" + directory.resolve("transfers").toAbsolutePath());
         new ResourceDatabasePopulator(new ClassPathResource("task-state-schema.sql")).execute(source);
-        return new JdbcTaskStateStore<>(new JdbcTemplate(source), new ObjectMapper().findAndRegisterModules(),
-                TransferTask.class);
+        return new JdbcTaskStateStore<>(new JdbcTemplate(source), new ObjectMapper(), TransferTask.class);
     }
 
 }

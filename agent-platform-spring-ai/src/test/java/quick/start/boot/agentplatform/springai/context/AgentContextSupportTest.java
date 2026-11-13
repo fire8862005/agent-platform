@@ -21,7 +21,7 @@ class AgentContextSupportTest {
             return new ChatResponse(List.of(new Generation(new AssistantMessage("answer"))));
         };
         var client = AgentContextSupport
-            .configure(ChatClient.builder(model).defaultOptions(ToolCallingChatOptions.builder().maxTokens(10).build()),
+            .configure(ChatClient.builder(model).defaultOptions(ToolCallingChatOptions.builder().maxTokens(10)),
                     new ContextBudgetAdvisor(new ContextBudget(100, 10, 10), prompt -> prompt.getContents().length()),
                     ContextSectionSource.of("case", () -> "trusted-case=42"))
             .build();

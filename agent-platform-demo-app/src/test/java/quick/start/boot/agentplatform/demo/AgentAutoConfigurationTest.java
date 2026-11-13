@@ -16,7 +16,7 @@ import quick.start.boot.agentplatform.springai.AgentRuntime;
 import quick.start.boot.agentplatform.springai.EvidencePolicy;
 import quick.start.boot.agentplatform.springai.config.AgentAutoConfiguration;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.List;
@@ -34,7 +34,7 @@ import org.springframework.ai.model.tool.autoconfigure.ToolCallingAutoConfigurat
 import org.springframework.ai.tool.execution.ToolExecutionExceptionProcessor;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
+import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
 import org.springframework.boot.context.annotation.ImportCandidates;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
@@ -46,6 +46,17 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class AgentAutoConfigurationTest {
+
+    @Test
+    void boot4NativeJacksonAssemblesTheExecutorWithoutJackson2Configuration() {
+        new ApplicationContextRunner()
+            .withConfiguration(AutoConfigurations.of(AgentAutoConfiguration.class,
+                    org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration.class))
+            .run(application -> assertThat(application).hasNotFailed()
+                .hasSingleBean(tools.jackson.databind.ObjectMapper.class)
+                .hasSingleBean(AgentRequestExecutor.class)
+                .hasSingleBean(AgentClientFactory.class));
+    }
 
     @Test
     void applicationToolResultPolicyIsAppliedByTheDefaultExecutor() {
@@ -88,7 +99,7 @@ class AgentAutoConfigurationTest {
 
     @Test
     void definitionBeansAreRegisteredWithoutAnExtraRegistryConfiguration() {
-        var client = ChatClient.builder(mock(ChatModel.class)).build();
+        var client = ChatClient.builder(TestChatModels.create()).build();
         var first = AgentDefinition.builder("first", client).build();
         var second = AgentDefinition.builder("second", client).build();
         context.withBean("firstDefinition", AgentDefinition.class, () -> first)
@@ -106,7 +117,7 @@ class AgentAutoConfigurationTest {
 
     @Test
     void agentsCanBeRegisteredAndRemovedThroughTheRegistryInterfaceAtRuntime() {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         var definition = AgentDefinition.builder("dynamic", ChatClient.builder(model).build()).build();
         context.run(application -> {
             var registry = application.getBean(MutableAgentRegistry.class);
@@ -119,7 +130,7 @@ class AgentAutoConfigurationTest {
                 .answer(AgentRequest.builder("question").agentId("dynamic").build())
                 .answer()).isEqualTo("未经工具查询的模型文本");
 
-            var replacement = AgentDefinition.builder("dynamic", ChatClient.builder(mock(ChatModel.class)).build())
+            var replacement = AgentDefinition.builder("dynamic", ChatClient.builder(TestChatModels.create()).build())
                 .build();
             registry.replace(replacement);
             assertThat(registry.find("dynamic")).contains(replacement);
@@ -132,7 +143,7 @@ class AgentAutoConfigurationTest {
 
     @Test
     void duplicateDefinitionIdsFailAtStartup() {
-        var client = ChatClient.builder(mock(ChatModel.class)).build();
+        var client = ChatClient.builder(TestChatModels.create()).build();
         context
             .withBean("firstDefinition", AgentDefinition.class, () -> AgentDefinition.builder("same", client).build())
             .withBean("secondDefinition", AgentDefinition.class, () -> AgentDefinition.builder("same", client).build())
@@ -187,7 +198,7 @@ class AgentAutoConfigurationTest {
                 ObservationRegistry.NOOP);
         new ApplicationContextRunner().withConfiguration(AutoConfigurations.of(AgentAutoConfiguration.class))
             .withBean(AgentRequestExecutor.class, () -> executor)
-            .withBean(ChatClient.class, () -> ChatClient.builder(mock(ChatModel.class)).build())
+            .withBean(ChatClient.class, () -> ChatClient.builder(TestChatModels.create()).build())
             .run(application -> assertThat(application).hasNotFailed()
                 .doesNotHaveBean(ObjectMapper.class)
                 .hasSingleBean(AgentClientFactory.class)
@@ -210,8 +221,8 @@ class AgentAutoConfigurationTest {
             assertThat(application.getBean(AgentToolResolver.class)
                 .resolve(new quick.start.boot.agentplatform.springai.AgentToolRequest("question", Map.of()))).isEmpty();
         });
-        context.withBean("firstClient", ChatClient.class, () -> ChatClient.builder(mock(ChatModel.class)).build())
-            .withBean("secondClient", ChatClient.class, () -> ChatClient.builder(mock(ChatModel.class)).build())
+        context.withBean("firstClient", ChatClient.class, () -> ChatClient.builder(TestChatModels.create()).build())
+            .withBean("secondClient", ChatClient.class, () -> ChatClient.builder(TestChatModels.create()).build())
             .run(application -> assertThat(application).hasNotFailed()
                 .doesNotHaveBean(AgentClient.class)
                 .hasSingleBean(AgentClientFactory.class));
@@ -220,7 +231,7 @@ class AgentAutoConfigurationTest {
     private final ApplicationContextRunner context = new ApplicationContextRunner()
         .withConfiguration(AutoConfigurations.of(AgentAutoConfiguration.class, ChatClientAutoConfiguration.class,
                 ToolCallingAutoConfiguration.class, JacksonAutoConfiguration.class))
-        .withBean(ChatModel.class, () -> mock(ChatModel.class));
+        .withBean(ChatModel.class, () -> TestChatModels.create());
 
     @Test
     void platformIsDiscoverableWithoutComponentScanning() {

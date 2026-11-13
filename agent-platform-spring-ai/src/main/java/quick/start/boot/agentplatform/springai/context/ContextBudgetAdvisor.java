@@ -15,7 +15,6 @@ import org.springframework.ai.chat.client.advisor.api.StreamAdvisorChain;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import reactor.core.publisher.Flux;
 
 /** 显式启用的最终输入检查；放在记忆、RAG 和原生工具循环之后。 */
@@ -68,7 +67,6 @@ public final class ContextBudgetAdvisor implements CallAdvisor, StreamAdvisor {
         if (options.getMaxTokens() < 1 || options.getMaxTokens() > budget.reservedOutputTokens()) {
             throw new IllegalArgumentException("maxTokens exceeds reserved output or is not positive");
         }
-        validateToolLoop(prompt);
         long initialTokens = estimate(prompt);
         var removableSections = removableSections(prompt.getInstructions());
         var omittedSectionIds = new ArrayList<String>();
@@ -117,17 +115,6 @@ public final class ContextBudgetAdvisor implements CallAdvisor, StreamAdvisor {
 
     private String sectionId(SystemMessage message) {
         return (String) message.getMetadata().get(ContextSectionSource.SECTION_ID_METADATA);
-    }
-
-    private void validateToolLoop(Prompt prompt) {
-        if (!(prompt.getOptions() instanceof ToolCallingChatOptions options)) {
-            return;
-        }
-        boolean hasTools = !options.getToolCallbacks().isEmpty() || !options.getToolNames().isEmpty();
-        if (hasTools && !Boolean.FALSE.equals(options.getInternalToolExecutionEnabled())) {
-            throw new IllegalArgumentException(
-                    "use ToolCallAdvisor before ContextBudgetAdvisor to check every tool round");
-        }
     }
 
 }

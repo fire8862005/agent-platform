@@ -97,9 +97,8 @@ class McpDiagnosticTest {
         try (var server = new McpAgentToolsTest.ProtocolServer()) {
             server.rejectMethod = "initialize";
             var tools = McpAgentToolsTest.tools(server);
-            var error = catchThrowableOfType(
-                    () -> McpAgentToolsTest.agent(tools).answer(McpAgentToolsTest.request(tools, "alice", "tenant-a")),
-                    AgentExecutionException.class);
+            var error = (AgentExecutionException) catchException(
+                    () -> McpAgentToolsTest.agent(tools).answer(McpAgentToolsTest.request(tools, "alice", "tenant-a")));
             assertThat(error.getCause()).isInstanceOfSatisfying(McpConnectionException.class, failure -> {
                 assertThat(failure.stage()).isEqualTo(McpConnectionException.Stage.INITIALIZE);
                 assertThat(failure.httpStatus()).isNull();
@@ -147,9 +146,8 @@ class McpDiagnosticTest {
                     (name, caller) -> {
                         throw source;
                     });
-            return catchThrowableOfType(
-                    () -> McpAgentToolsTest.agent(tools).answer(McpAgentToolsTest.request(tools, "alice", "tenant-a")),
-                    AgentExecutionException.class);
+            return (AgentExecutionException) catchException(
+                    () -> McpAgentToolsTest.agent(tools).answer(McpAgentToolsTest.request(tools, "alice", "tenant-a")));
         }
     }
 

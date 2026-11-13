@@ -3,7 +3,7 @@ package quick.start.boot.agentplatform.demo;
 import quick.start.boot.agentplatform.core.*;
 import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.databind.*;
 import com.sun.net.httpserver.*;
 import io.micrometer.observation.ObservationRegistry;
 import io.modelcontextprotocol.client.*;
@@ -35,7 +35,7 @@ class McpIntegrationTest {
             .withUserConfiguration(quick.start.boot.agentplatform.demo.config.DemoMcpConfiguration.class);
         runner.run(context -> assertThat(context).doesNotHaveBean(McpSyncClient.class));
         try (var server = new ProtocolServer()) {
-            var model = mock(ChatModel.class);
+            var model = TestChatModels.create();
             when(model.call(any(Prompt.class))).thenAnswer(call -> {
                 var options = (ToolCallingChatOptions) ((Prompt) call.getArgument(0)).getOptions();
                 return response(
@@ -79,7 +79,7 @@ class McpIntegrationTest {
                         .toolContext(Map.of("requestRef", 42))
                         .build());
                     var calls = server.requests.stream()
-                        .filter(n -> n.path("method").asText().equals("tools/call"))
+                        .filter(n -> n.path("method").asString().equals("tools/call"))
                         .toList();
                     assertThat(calls).hasSize(2);
                     assertThat(calls.getFirst().path("params").path("_meta").toString())
@@ -116,7 +116,7 @@ class McpIntegrationTest {
                 .findFirst()
                 .orElseThrow();
             var calls = new AtomicInteger();
-            var model = mock(ChatModel.class);
+            var model = TestChatModels.create();
             when(model.call(any(Prompt.class))).thenAnswer(call -> {
                 var options = (ToolCallingChatOptions) ((Prompt) call.getArgument(0)).getOptions();
                 assertThat(options.getToolCallbacks()).hasSize(1);
@@ -143,14 +143,15 @@ class McpIntegrationTest {
                 assertThat(answer.answer()).contains("customer");
             }
             assertThat(calls).hasValue(2);
-            assertThat(server.requests.stream().filter(n -> n.path("method").asText().equals("tools/call"))).hasSize(2)
+            assertThat(server.requests.stream().filter(n -> n.path("method").asString().equals("tools/call")))
+                .hasSize(2)
                 .allSatisfy(body -> {
-                    assertThat(body.path("params").path("name").asText()).isEqualTo("lookup");
-                    assertThat(body.path("params").path("_meta").path("requestRef").asText()).isEqualTo("request-1");
+                    assertThat(body.path("params").path("name").asString()).isEqualTo("lookup");
+                    assertThat(body.path("params").path("_meta").path("requestRef").asString()).isEqualTo("request-1");
                     assertThat(body.toString()).doesNotContain("never-forward",
                             AgentRequestContext.ADVISOR_CONTEXT_KEY);
                 });
-            var deniedModel = mock(ChatModel.class);
+            var deniedModel = TestChatModels.create();
             when(deniedModel.call(any(Prompt.class))).thenAnswer(call -> {
                 assertThat(((ToolCallingChatOptions) ((Prompt) call.getArgument(0)).getOptions()).getToolCallbacks())
                     .isEmpty();
@@ -171,7 +172,7 @@ class McpIntegrationTest {
                 .toolContextToMcpMetaConverter(org.springframework.ai.mcp.ToolContextToMcpMetaConverter.noOp())
                 .build();
             var tool = tools.getToolCallbacks()[0];
-            var model = mock(ChatModel.class);
+            var model = TestChatModels.create();
             when(model.call(any(Prompt.class))).thenAnswer(call -> {
                 var options = (ToolCallingChatOptions) ((Prompt) call.getArgument(0)).getOptions();
                 return response(
@@ -198,7 +199,7 @@ class McpIntegrationTest {
                 .build()
                 .getToolCallbacks()[0];
             var stopped = new CountDownLatch(1);
-            var model = mock(ChatModel.class);
+            var model = TestChatModels.create();
             when(model.stream(any(Prompt.class))).thenAnswer(call -> {
                 var options = (ToolCallingChatOptions) ((Prompt) call.getArgument(0)).getOptions();
                 try {
@@ -293,7 +294,7 @@ class McpIntegrationTest {
                 return;
             }
             var response = json.createObjectNode().put("jsonrpc", "2.0").set("id", body.get("id"));
-            String method = body.path("method").asText();
+            String method = body.path("method").asString();
             JsonNode result = switch (method) {
                 case "initialize" -> json.readTree(
                         "{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{\"tools\":{\"listChanged\":true}},\"serverInfo\":{\"name\":\"test\",\"version\":\"1\"}}");
@@ -303,10 +304,10 @@ class McpIntegrationTest {
                 default -> json.createObjectNode();
             };
             if (method.equals("tools/call") && fail)
-                ((com.fasterxml.jackson.databind.node.ObjectNode) response).set("error",
+                ((tools.jackson.databind.node.ObjectNode) response).set("error",
                         json.readTree("{\"code\":-32603,\"message\":\"remote failure\"}"));
             else
-                ((com.fasterxml.jackson.databind.node.ObjectNode) response).set("result", result);
+                ((tools.jackson.databind.node.ObjectNode) response).set("result", result);
             byte[] bytes = json.writeValueAsBytes(response);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
             exchange.sendResponseHeaders(200, bytes.length);

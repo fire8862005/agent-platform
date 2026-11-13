@@ -3,7 +3,7 @@ package quick.start.boot.agentplatform.demo;
 import quick.start.boot.agentplatform.core.*;
 import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.*;
@@ -28,8 +28,8 @@ class ManagedAgentRuntimeTest {
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.CsvSource({ "false,false", "true,false", "false,true", "true,true" })
     void textEntrypointsUseManagedDelegationWithoutInheritingParentMemory(boolean streaming, boolean ownMemory) {
-        var root = mock(ChatModel.class);
-        var child = mock(ChatModel.class);
+        var root = TestChatModels.create();
+        var child = TestChatModels.create();
         var childMemory = new AtomicReference<Object>();
         var childClient = ChatClient.builder(child)
             .defaultAdvisors(new org.springframework.ai.chat.client.advisor.api.BaseAdvisor() {
@@ -91,8 +91,8 @@ class ManagedAgentRuntimeTest {
 
     @Test
     void childPreparationUsesTheParentsRemainingDeadlineAndCancelsItsOwnedResource() throws Exception {
-        var root = mock(ChatModel.class);
-        var child = mock(ChatModel.class);
+        var root = TestChatModels.create();
+        var child = TestChatModels.create();
         worker(child, List.of());
         var parentEntered = new CountDownLatch(1);
         var releaseParent = new CountDownLatch(1);
@@ -199,7 +199,7 @@ class ManagedAgentRuntimeTest {
 
     @Test
     void ownsRequestSelectionAndContextWhilePreservingTheFullResponse() {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         var forbidden = tool("stale-default", ignored -> {
             throw new AssertionError("default tool escaped");
         });
@@ -209,8 +209,8 @@ class ManagedAgentRuntimeTest {
             return "tool-output";
         });
         var configured = new java.util.concurrent.atomic.AtomicBoolean();
-        registry.register(new AgentDefinition("root", ChatClient.builder(model).defaultToolCallbacks(forbidden).build(),
-                request -> {
+        registry.register(
+                new AgentDefinition("root", ChatClient.builder(model).defaultTools(forbidden).build(), request -> {
                     assertThat(configured).isTrue();
                     assertThat(AgentRequestContext.fromContext(request.context()).executionContext().metadata())
                         .isEqualTo(metadata);
@@ -267,8 +267,8 @@ class ManagedAgentRuntimeTest {
 
     @Test
     void delegatesWithLineageExplicitContextAndIsolatedTools() {
-        var root = mock(ChatModel.class);
-        var child = mock(ChatModel.class);
+        var root = TestChatModels.create();
+        var child = TestChatModels.create();
         var contexts = new CopyOnWriteArrayList<ExecutionContext>();
         worker(child, List.of(tool("child-tool", context -> {
             assertThat(context.getContext()).containsEntry("selected", "context").doesNotContainKey("private-memory");
@@ -313,8 +313,8 @@ class ManagedAgentRuntimeTest {
     @Test
     void sharedBudgetStopsChildToolsBeforeTheirSideEffects() {
         var calls = new AtomicInteger();
-        var root = mock(ChatModel.class);
-        var child = mock(ChatModel.class);
+        var root = TestChatModels.create();
+        var child = TestChatModels.create();
         worker(child, List.of(tool("child-tool", ignored -> {
             calls.incrementAndGet();
             return "result";
@@ -337,8 +337,8 @@ class ManagedAgentRuntimeTest {
 
     @Test
     void cancellingRootInterruptsActiveChildAndClosesBothExecutions() throws Exception {
-        var root = mock(ChatModel.class);
-        var child = mock(ChatModel.class);
+        var root = TestChatModels.create();
+        var child = TestChatModels.create();
         var entered = new CountDownLatch(1);
         var stopped = new CountDownLatch(1);
         var childClosed = new CountDownLatch(1);
@@ -400,7 +400,7 @@ class ManagedAgentRuntimeTest {
 
     @Test
     void executesTheRealSpringToolLoopWithManagedCallbacks() {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         var effects = new AtomicInteger();
         var selected = tool("lookup", context -> {
             assertThat(AgentRequestContext.fromContext(context.getContext()).executionContext().metadata())
@@ -414,7 +414,7 @@ class ManagedAgentRuntimeTest {
             .build())));
         when(model.call(any(Prompt.class))).thenReturn(toolResponse, response("final-answer"));
         var client = ChatClient.builder(model)
-            .defaultAdvisors(org.springframework.ai.chat.client.advisor.ToolCallAdvisor.builder().build())
+            .defaultAdvisors(org.springframework.ai.chat.client.advisor.ToolCallingAdvisor.builder().build())
             .build();
         registry.register(new AgentDefinition("root", client, ignored -> List.of(selected), new EvidencePolicy()));
         var answer = runtime(AgentExecutionLimits.DEFAULT, Duration.ofSeconds(10))
@@ -433,8 +433,8 @@ class ManagedAgentRuntimeTest {
 
     @Test
     void rejectsUnselectedDelegationBeforeLookingUpOrInvokingChild() {
-        var model = mock(ChatModel.class);
-        var child = mock(ChatModel.class);
+        var model = TestChatModels.create();
+        var child = TestChatModels.create();
         worker(child, List.of());
         registry.register(new AgentDefinition("root", ChatClient.builder(model).build(), ignored -> List.of(),
                 new EvidencePolicy()));
@@ -456,8 +456,8 @@ class ManagedAgentRuntimeTest {
         for (var limits : List.of(new AgentExecutionLimits(10, 0, 1), new AgentExecutionLimits(10, 1, 0))) {
             registry.remove("root");
             registry.remove("worker");
-            var model = mock(ChatModel.class);
-            var child = mock(ChatModel.class);
+            var model = TestChatModels.create();
+            var child = TestChatModels.create();
             worker(child, List.of());
             registry
                 .register(
@@ -480,8 +480,8 @@ class ManagedAgentRuntimeTest {
 
     @Test
     void rootDeadlineEndsAnActiveChildWithoutASeparateChildTimeBudget() throws Exception {
-        var root = mock(ChatModel.class);
-        var child = mock(ChatModel.class);
+        var root = TestChatModels.create();
+        var child = TestChatModels.create();
         var entered = new CountDownLatch(1);
         var stopped = new CountDownLatch(1);
         worker(child, List.of());

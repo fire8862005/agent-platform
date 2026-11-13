@@ -21,7 +21,7 @@ CAS 保存 SUBMITTING + operationKey -> 下游 purchase
 
 `BookingTool` 只接受严格的空 JSON 对象 `{}`。不挂载确认、身份选择或任意状态写入工具；不是靠提示词要求模型自觉遵守。TaskKey 从已认证服务端入口构造，当前样例没有 Web 登录系统。`BookingAgent` 为一个已绑定任务创建 Runtime，可跨 conversationId 继续任务；演示窗口在进程内，进程重启保留任务状态，不保留聊天记录。
 
-原生 ToolCallAdvisor 使用外层 ToolContext，因此 `TaskStateSlot` 在请求进入工具循环前创建，后置状态 Advisor 每轮刷新同一个引用；不能用单例保存这个引用。工具读取其中的模型所见版本，业务服务再检查最新数据库版本。只有先 CAS 成功的提交者能调用下游。
+原生 ToolCallingAdvisor 使用外层 ToolContext，因此 `TaskStateSlot` 在请求进入工具循环前创建，后置状态 Advisor 每轮刷新同一个引用；不能用单例保存这个引用。工具读取其中的模型所见版本，业务服务再检查最新数据库版本。只有先 CAS 成功的提交者能调用下游。
 
 ## 运行
 

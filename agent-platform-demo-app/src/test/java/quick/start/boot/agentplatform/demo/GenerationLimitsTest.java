@@ -9,7 +9,7 @@ import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.AgentExecutionException;
 import quick.start.boot.agentplatform.springai.StrictEvidencePolicy;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.List;
@@ -28,8 +28,7 @@ import static org.mockito.Mockito.*;
 
 class GenerationLimitsTest {
 
-    private final org.springframework.ai.chat.model.ChatModel model = mock(
-            org.springframework.ai.chat.model.ChatModel.class);
+    private final org.springframework.ai.chat.model.ChatModel model = TestChatModels.create();
 
     private final ChatClient client = ChatClient.builder(model).build();
 

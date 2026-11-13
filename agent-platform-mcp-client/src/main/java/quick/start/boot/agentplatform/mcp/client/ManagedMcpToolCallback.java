@@ -5,7 +5,7 @@ import io.modelcontextprotocol.spec.McpSchema;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.mcp.SyncMcpToolCallback;
 import org.springframework.ai.mcp.ToolContextToMcpMetaConverter;
-import org.springframework.ai.model.ModelOptionsUtils;
+import org.springframework.ai.util.JsonHelper;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.ai.tool.execution.ToolExecutionException;
@@ -17,6 +17,8 @@ import quick.start.boot.agentplatform.springai.AgentPreparationContext;
 final class ManagedMcpToolCallback implements ToolCallback {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ManagedMcpToolCallback.class);
+
+    private static final JsonHelper JSON = new JsonHelper();
 
     private final String connection;
 
@@ -57,9 +59,8 @@ final class ManagedMcpToolCallback implements ToolCallback {
         execution.ensureActive();
         McpSchema.CallToolResult result;
         try {
-            var request = McpSchema.CallToolRequest.builder()
-                .name(discovered.getOriginalToolName())
-                .arguments(ModelOptionsUtils.jsonToMap(StringUtils.hasText(input) ? input : "{}"))
+            var request = McpSchema.CallToolRequest.builder(discovered.getOriginalToolName())
+                .arguments(JSON.fromJsonToMap(StringUtils.hasText(input) ? input : "{}"))
                 .meta(context == null ? null : converter.convert(context))
                 .build();
             result = java.util.Objects.requireNonNull(client.callTool(request), "Missing MCP tool result");
@@ -75,7 +76,7 @@ final class ManagedMcpToolCallback implements ToolCallback {
 
     private String serialize(McpSchema.CallToolResult result) {
         try {
-            return ModelOptionsUtils.toJsonString(result.content());
+            return JSON.toJson(result.content());
         }
         catch (RuntimeException error) {
             throw failed("RESULT_ERROR", McpFailureDetails.snapshot(McpConnectionException.Category.UNKNOWN, error));

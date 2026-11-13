@@ -1,6 +1,6 @@
 package quick.start.boot.agentplatform.sample.ruoyi;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import quick.start.boot.agentplatform.mcp.BusinessCredentials;
 import java.net.URI;
 import java.util.function.Function;

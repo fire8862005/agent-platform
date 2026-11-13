@@ -2,7 +2,7 @@ package quick.start.boot.agentplatform.sample.booking;
 
 import java.nio.file.Path;
 import java.util.concurrent.*;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -134,8 +134,8 @@ class BookingRecoveryTest {
     }
 
     private TaskStateStore<BookingTask> store() {
-        return new JdbcTaskStateStore<>(database("tasks", "task-state-schema.sql"),
-                new ObjectMapper().findAndRegisterModules(), BookingTask.class);
+        return new JdbcTaskStateStore<>(database("tasks", "task-state-schema.sql"), new ObjectMapper(),
+                BookingTask.class);
     }
 
     private JdbcAirlineSimulator airline() {

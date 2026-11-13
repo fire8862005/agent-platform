@@ -1,7 +1,7 @@
 package quick.start.boot.agentplatform.demo;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -25,7 +25,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -34,6 +34,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** 用确定性的 Ollama 协议替身验证真实 Spring AI 自动工具循环，不依赖模型随机决策。 */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate
 @org.springframework.test.context.ActiveProfiles({ "strict-evidence", "runtime-examples" })
 @org.junit.jupiter.api.extension.ExtendWith(OutputCaptureExtension.class)
 class AgentFlowTest {
@@ -91,12 +92,12 @@ class AgentFlowTest {
         RESPONSES.add(toolCall(tool, "C1001"));
         RESPONSES.add(answer("客户查询完成"));
         var result = ask();
-        assertThat(result.path("evidenceStatus").asText()).isEqualTo("TOOL_RESULT_AVAILABLE");
-        assertThat(result.path("executionId").asText()).isNotBlank();
-        assertThat(result.path("notice").asText()).contains("尚未逐项校验");
+        assertThat(result.path("evidenceStatus").asString()).isEqualTo("TOOL_RESULT_AVAILABLE");
+        assertThat(result.path("executionId").asString()).isNotBlank();
+        assertThat(result.path("notice").asString()).contains("尚未逐项校验");
         assertThat(result.path("evidence").size()).isEqualTo(1);
-        assertThat(result.path("evidence").get(0).path("status").asText()).isEqualTo("SUCCEEDED");
-        assertThat(result.path("evidence").get(0).path("result").path("customerId").asText()).isEqualTo("C1001");
+        assertThat(result.path("evidence").get(0).path("status").asString()).isEqualTo("SUCCEEDED");
+        assertThat(result.path("evidence").get(0).path("result").path("customerId").asString()).isEqualTo("C1001");
         assertThat(REQUESTS).hasSize(2);
         assertThat(REQUESTS.get(0).path("tools").toString()).contains("crm.customer.query", "legacy.customer.query");
         assertThat(REQUESTS.get(1).path("messages").toString()).contains("tool", "C1001");
@@ -112,18 +113,18 @@ class AgentFlowTest {
         RESPONSES.add(answer("客户查询完成"));
         var customer = http.postForObject("/api/examples/runtime/customer", Map.of("message", "查询 C1001"),
                 JsonNode.class);
-        assertThat(customer.path("evidenceStatus").asText()).isEqualTo("TOOL_RESULT_AVAILABLE");
-        assertThat(customer.path("evidence").get(0).path("tool").asText()).isEqualTo("crm.customer.query");
+        assertThat(customer.path("evidenceStatus").asString()).isEqualTo("TOOL_RESULT_AVAILABLE");
+        assertThat(customer.path("evidence").get(0).path("tool").asString()).isEqualTo("crm.customer.query");
         assertThat(REQUESTS.getFirst().path("tools").toString()).contains("crm.customer.query")
             .doesNotContain("legacy.customer.query");
 
         RESPONSES.add(answer("你好"));
         var assistant = http.postForObject("/api/examples/runtime/assistant", Map.of("message", "你好"), JsonNode.class);
-        assertThat(assistant.path("evidenceStatus").asText()).isEqualTo("NO_SOURCE");
-        assertThat(assistant.path("answer").asText()).isEqualTo("你好");
+        assertThat(assistant.path("evidenceStatus").asString()).isEqualTo("NO_SOURCE");
+        assertThat(assistant.path("answer").asString()).isEqualTo("你好");
         assertThat(assistant.path("evidence")).isEmpty();
         assertThat(REQUESTS.getLast().path("tools")).isEmpty();
-        assertThat(customer.path("executionId").asText()).isNotEqualTo(assistant.path("executionId").asText());
+        assertThat(customer.path("executionId").asString()).isNotEqualTo(assistant.path("executionId").asString());
     }
 
     @Test
@@ -147,7 +148,7 @@ class AgentFlowTest {
         var response = http.postForEntity("/api/examples/runtime/customer/native", Map.of("message", "你好"),
                 JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody().path("result").path("output").path("text").asText()).isEqualTo("原生响应");
+        assertThat(response.getBody().path("result").path("output").path("text").asString()).isEqualTo("原生响应");
         assertThat(response.getBody().has("evidenceStatus")).isFalse();
         assertThat(REQUESTS.getFirst().path("tools").toString()).contains("crm.customer.query")
             .doesNotContain("legacy.customer.query");
@@ -157,7 +158,7 @@ class AgentFlowTest {
     void runtimeExampleReportsUnknownAgentWithoutCallingModel() {
         var response = http.postForEntity("/api/examples/runtime/missing", Map.of("message", "你好"), JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(404);
-        assertThat(response.getBody().path("detail").asText()).contains("Agent ID");
+        assertThat(response.getBody().path("detail").asString()).contains("Agent ID");
         assertThat(response.getBody().has("executionId")).isFalse();
         assertThat(REQUESTS).isEmpty();
     }
@@ -171,8 +172,8 @@ class AgentFlowTest {
         var response = http.postForEntity("/api/examples/runtime/coordinator", Map.of("message", "查询客户 C1001"),
                 JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody().path("answer").asText()).isEqualTo("协调助手汇总完成");
-        assertThat(response.getBody().path("evidenceStatus").asText()).isEqualTo("NO_SOURCE");
+        assertThat(response.getBody().path("answer").asString()).isEqualTo("协调助手汇总完成");
+        assertThat(response.getBody().path("evidenceStatus").asString()).isEqualTo("NO_SOURCE");
         assertThat(REQUESTS).hasSize(4);
         assertThat(REQUESTS.get(0).path("tools").toString()).contains("delegate_customer_query")
             .doesNotContain("crm.customer.query", "legacy.customer.query");
@@ -217,7 +218,7 @@ class AgentFlowTest {
         var response = http.postForEntity("/api/examples/runtime/customer/lifecycle", Map.of("message", "查询客户"),
                 JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(500);
-        assertThat(response.getBody().path("executionId").asText()).isNotBlank();
+        assertThat(response.getBody().path("executionId").asString()).isNotBlank();
         assertThat(output.getAll()).contains("demo.task.started", "demo.task.failed", "demo.task.closed")
             .doesNotContain("demo.task.result", "demo.task.completed");
     }
@@ -228,12 +229,12 @@ class AgentFlowTest {
         var response = http.postForEntity("/api/examples/rag", Map.of("message", "如何退货"), JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         var result = response.getBody();
-        assertThat(result.path("evidenceStatus").asText()).isEqualTo("RETRIEVAL_SOURCE_AVAILABLE");
+        assertThat(result.path("evidenceStatus").asString()).isEqualTo("RETRIEVAL_SOURCE_AVAILABLE");
         assertThat(result.path("evidence").size()).isEqualTo(1);
         var source = result.path("evidence").get(0);
-        assertThat(source.path("kind").asText()).isEqualTo("RETRIEVAL_SOURCE");
-        assertThat(source.path("knowledgeBaseId").asText()).isEqualTo("demo-support");
-        assertThat(source.path("metadata").path("title").asText()).isEqualTo("演示售后手册");
+        assertThat(source.path("kind").asString()).isEqualTo("RETRIEVAL_SOURCE");
+        assertThat(source.path("knowledgeBaseId").asString()).isEqualTo("demo-support");
+        assertThat(source.path("metadata").path("title").asString()).isEqualTo("演示售后手册");
         assertThat(source.has("text")).isFalse();
         assertThat(REQUESTS.getFirst().path("messages").toString()).contains("收货后七天内");
         assertThat(REQUESTS.getFirst().path("tools").isEmpty()).isTrue();
@@ -241,9 +242,9 @@ class AgentFlowTest {
 
         RESPONSES.add(answer("普通问候"));
         var next = http.postForObject("/api/examples/rag", Map.of("message", "你好"), JsonNode.class);
-        assertThat(next.path("evidenceStatus").asText()).isEqualTo("BLOCKED");
+        assertThat(next.path("evidenceStatus").asString()).isEqualTo("BLOCKED");
         assertThat(next.path("evidence")).isEmpty();
-        assertThat(next.path("executionId").asText()).isNotEqualTo(result.path("executionId").asText());
+        assertThat(next.path("executionId").asString()).isNotEqualTo(result.path("executionId").asString());
     }
 
     @Test
@@ -260,15 +261,15 @@ class AgentFlowTest {
         RESPONSES.add(toolCall("unregistered.tool", "C1001"));
         var response = http.postForEntity("/api/examples/rag", Map.of("message", "如何退货"), JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(500);
-        assertThat(response.getBody().path("executionId").asText()).isNotBlank();
-        assertThat(response.getBody().path("evidence").get(0).path("kind").asText()).isEqualTo("RETRIEVAL_SOURCE");
+        assertThat(response.getBody().path("executionId").asString()).isNotBlank();
+        assertThat(response.getBody().path("evidence").get(0).path("kind").asString()).isEqualTo("RETRIEVAL_SOURCE");
     }
 
     @Test
     void actuatorExposesMetadataMetricsWithoutBusinessContent() {
         var health = http.getForEntity("/actuator/health", JsonNode.class);
         assertThat(health.getStatusCode().value()).isEqualTo(200);
-        assertThat(health.getBody().path("status").asText()).isEqualTo("UP");
+        assertThat(health.getBody().path("status").asString()).isEqualTo("UP");
         assertThat(http.getForEntity("/actuator/metrics", JsonNode.class).getStatusCode().value()).isEqualTo(200);
     }
 
@@ -277,7 +278,7 @@ class AgentFlowTest {
         RESPONSES.add(toolCall("unregistered.tool", "C1001"));
         var result = http.postForEntity("/api/agent", Map.of("message", "查询客户"), JsonNode.class);
         assertThat(result.getStatusCode().value()).isEqualTo(500);
-        assertThat(result.getBody().path("executionId").asText()).isNotBlank();
+        assertThat(result.getBody().path("executionId").asString()).isNotBlank();
         assertThat(result.getBody().toString()).doesNotContain("unregistered.tool");
     }
 
@@ -323,12 +324,12 @@ class AgentFlowTest {
     void directEndpointsUseTheRegisteredTools() {
         var local = http.getForObject("/api/tools/local-customer/C1001", JsonNode.class);
         var remote = http.getForObject("/api/tools/remote-customer/C1001", JsonNode.class);
-        assertThat(local.path("executionId").asText()).isNotBlank();
-        assertThat(remote.path("executionId").asText()).isNotBlank();
-        assertThat(local.path("evidence").get(0).path("tool").asText()).isEqualTo("crm.customer.query");
-        assertThat(remote.path("evidence").get(0).path("tool").asText()).isEqualTo("legacy.customer.query");
-        assertThat(local.path("evidence").get(0).path("status").asText()).isEqualTo("SUCCEEDED");
-        assertThat(remote.path("evidence").get(0).path("status").asText()).isEqualTo("SUCCEEDED");
+        assertThat(local.path("executionId").asString()).isNotBlank();
+        assertThat(remote.path("executionId").asString()).isNotBlank();
+        assertThat(local.path("evidence").get(0).path("tool").asString()).isEqualTo("crm.customer.query");
+        assertThat(remote.path("evidence").get(0).path("tool").asString()).isEqualTo("legacy.customer.query");
+        assertThat(local.path("evidence").get(0).path("status").asString()).isEqualTo("SUCCEEDED");
+        assertThat(remote.path("evidence").get(0).path("status").asString()).isEqualTo("SUCCEEDED");
         assertThat(REMOTE_CALLS.get()).isEqualTo(1);
         assertThat(REQUESTS).isEmpty();
     }
@@ -338,8 +339,8 @@ class AgentFlowTest {
         for (String path : List.of("/api/tools/local-customer/unknown", "/api/tools/remote-customer/missing")) {
             var response = http.getForEntity(path, JsonNode.class);
             assertThat(response.getStatusCode().value()).isEqualTo(500);
-            assertThat(response.getBody().path("executionId").asText()).isNotBlank();
-            assertThat(response.getBody().path("evidence").get(0).path("status").asText()).isEqualTo("FAILED");
+            assertThat(response.getBody().path("executionId").asString()).isNotBlank();
+            assertThat(response.getBody().path("evidence").get(0).path("status").asString()).isEqualTo("FAILED");
             assertThat(response.getBody().toString()).doesNotContain("secret-database-password");
         }
     }
@@ -349,16 +350,16 @@ class AgentFlowTest {
         RESPONSES.add(answer("原生回答"));
         var response = http.postForEntity("/api/examples/native/response", Map.of("message", "问候"), JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody().path("executionId").asText()).isNotBlank();
+        assertThat(response.getBody().path("executionId").asString()).isNotBlank();
         assertThat(response.getBody().path("value").path("metadata").isObject()).isTrue();
-        assertThat(response.getBody().path("value").path("result").path("output").path("text").asText())
+        assertThat(response.getBody().path("value").path("result").path("output").path("text").asString())
             .isEqualTo("原生回答");
         assertThat(response.getBody().path("evidence").isEmpty()).isTrue();
         RESPONSES.add(answer("{\"title\":\"摘要\",\"summary\":\"业务内容\"}"));
         var entity = http.postForEntity("/api/examples/native/entity", Map.of("message", "概括业务内容"), JsonNode.class);
         assertThat(entity.getStatusCode().value()).isEqualTo(200);
-        assertThat(entity.getBody().path("value").path("title").asText()).isEqualTo("摘要");
-        assertThat(entity.getBody().path("value").path("summary").asText()).isEqualTo("业务内容");
+        assertThat(entity.getBody().path("value").path("title").asString()).isEqualTo("摘要");
+        assertThat(entity.getBody().path("value").path("summary").asString()).isEqualTo("业务内容");
         assertThat(REQUESTS)
             .allSatisfy(request -> assertThat(request.path("tools").isMissingNode() || request.path("tools").isEmpty())
                 .isTrue());
@@ -403,7 +404,7 @@ class AgentFlowTest {
                 JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody().path("evidence").size()).isEqualTo(1);
-        assertThat(response.getBody().path("evidence").get(0).path("tool").asText()).isEqualTo(tool);
+        assertThat(response.getBody().path("evidence").get(0).path("tool").asString()).isEqualTo(tool);
         assertThat(REQUESTS.getFirst().path("tools").size()).isEqualTo(toolCount);
         assertThat(REQUESTS).hasSize(2);
     }
@@ -416,7 +417,7 @@ class AgentFlowTest {
                         "history", List.of(Map.of("user", "历史问题", "assistant", "历史回答"))),
                 JsonNode.class);
         assertThat(first.getStatusCode().value()).isEqualTo(200);
-        assertThat(first.getBody().path("answer").asText()).contains("没有取得工具查询结果");
+        assertThat(first.getBody().path("answer").asString()).contains("没有取得工具查询结果");
         assertThat(REQUESTS.getFirst().path("messages").toString()).contains("历史问题", "历史回答", "继续回答", "结合会话内容");
         assertThat(REQUESTS.getFirst().path("options").path("temperature").asDouble()).isEqualTo(0.1);
         assertThat(REQUESTS.getFirst().path("options").path("num_predict").asInt()).isEqualTo(256);
@@ -445,7 +446,7 @@ class AgentFlowTest {
         var response = http.postForEntity("/api/examples/text/configured",
                 Map.of("message", "问候", "conversationId", "correlation-only"), JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(400);
-        assertThat(response.getBody().path("detail").asText()).contains("memoryConversationId");
+        assertThat(response.getBody().path("detail").asString()).contains("memoryConversationId");
         assertThat(REQUESTS).isEmpty();
     }
 
@@ -456,8 +457,8 @@ class AgentFlowTest {
         assertThat(ask().path("evidence").size()).isEqualTo(1);
         RESPONSES.add(answer("企业系统显示客户资产 100 万"));
         var result = ask();
-        assertThat(result.path("evidenceStatus").asText()).isEqualTo("BLOCKED");
-        assertThat(result.path("answer").asText()).doesNotContain("100 万");
+        assertThat(result.path("evidenceStatus").asString()).isEqualTo("BLOCKED");
+        assertThat(result.path("answer").asString()).doesNotContain("100 万");
         assertThat(result.path("evidence").size()).isZero();
     }
 
@@ -465,7 +466,7 @@ class AgentFlowTest {
     void remoteFailureIsRecordedWithoutLeakingUpstreamBody(CapturedOutput output) throws Exception {
         RESPONSES.add(toolCall("legacy.customer.query", "missing"));
         var result = askFailed();
-        assertThat(result.path("evidence").get(0).path("status").asText()).isEqualTo("FAILED");
+        assertThat(result.path("evidence").get(0).path("status").asString()).isEqualTo("FAILED");
         assertThat(result.toString()).doesNotContain("secret-database-password");
         assertThat(output.getOut()).doesNotContain("secret-database-password");
         assertThat(REMOTE_CALLS.get()).isEqualTo(1);
@@ -475,7 +476,7 @@ class AgentFlowTest {
     void unknownLocalCustomerCannotProduceSuccessfulEvidence() throws Exception {
         RESPONSES.add(toolCall("crm.customer.query", "unknown"));
         var result = askFailed();
-        assertThat(result.path("evidence").get(0).path("status").asText()).isEqualTo("FAILED");
+        assertThat(result.path("evidence").get(0).path("status").asString()).isEqualTo("FAILED");
     }
 
     @ParameterizedTest
@@ -483,7 +484,7 @@ class AgentFlowTest {
     void blankCustomerIdIsRejectedByBusinessToolBeforeRemoteCall(String tool) throws Exception {
         RESPONSES.add(toolCall(tool, ""));
         var result = askFailed();
-        assertThat(result.path("evidence").get(0).path("status").asText()).isEqualTo("FAILED");
+        assertThat(result.path("evidence").get(0).path("status").asString()).isEqualTo("FAILED");
         assertThat(REMOTE_CALLS.get()).isZero();
     }
 
@@ -520,8 +521,8 @@ class AgentFlowTest {
                 throw new AssertionError(error);
             }
         }).toList();
-        assertThat(events.getFirst().path("executionId").asText()).isNotBlank()
-            .isEqualTo(events.getLast().path("executionId").asText());
+        assertThat(events.getFirst().path("executionId").asString()).isNotBlank()
+            .isEqualTo(events.getLast().path("executionId").asString());
     }
 
     @Test
@@ -580,7 +581,7 @@ class AgentFlowTest {
     private JsonNode askFailed() {
         var response = http.postForEntity("/api/agent", Map.of("message", "查询客户 C1001"), JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(500);
-        assertThat(response.getBody().path("executionId").asText()).isNotBlank();
+        assertThat(response.getBody().path("executionId").asString()).isNotBlank();
         return response.getBody();
     }
 

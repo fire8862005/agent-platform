@@ -39,7 +39,7 @@ final class PreparedRequestAssembly {
         execution.ensureActive();
         return prompt.toolContext(context)
             .advisors(spec -> spec.param(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution)
-                .advisors(new ManagedToolsAdvisor(callbacks)));
+                .advisors(new ManagedToolsAdvisor(callbacks, context)));
     }
 
     private static void apply(ChatClient.ChatClientRequestSpec prompt, AgentPreparationResult result) {
@@ -65,10 +65,7 @@ final class PreparedRequestAssembly {
         if (options == null) {
             return;
         }
-        prompt.options(options);
-        if (options.getClass().getName().equals("org.springframework.ai.openai.OpenAiChatOptions")) {
-            OpenAiPreparationOptions.preserveStreamOptions(prompt, options);
-        }
+        prompt.options(options.mutate());
     }
 
     private static void replaceMessages(DefaultChatClient.DefaultChatClientRequestSpec prompt, SystemMessage system,

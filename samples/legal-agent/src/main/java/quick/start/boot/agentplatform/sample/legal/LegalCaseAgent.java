@@ -4,9 +4,8 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
@@ -43,7 +42,7 @@ public final class LegalCaseAgent {
 
     private static final int OUTPUT_TOKENS = 512;
 
-    private static final ObjectMapper JSON = new ObjectMapper().registerModule(new JavaTimeModule());
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     private final TaskAgentSupport<CaseContext> taskAgent;
 
@@ -90,7 +89,7 @@ public final class LegalCaseAgent {
             .build();
         var client = ChatClient.builder(Objects.requireNonNull(model, "model"))
             .defaultSystem("你是法律信息助手。区分案件材料与法规资料；引用不足时说明不确定，不把检索结果当作法律意见。")
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(OUTPUT_TOKENS).build());
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(OUTPUT_TOKENS));
         taskAgent.configure(client, new ContextBudgetAdvisor(new ContextBudget(8192, OUTPUT_TOKENS, 512),
                 new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())));
         var registry = new InMemoryAgentRegistry();
@@ -128,7 +127,7 @@ public final class LegalCaseAgent {
         try {
             return "当前案件状态（版本 " + snapshot.version() + "）：" + JSON.writeValueAsString(snapshot.state());
         }
-        catch (JsonProcessingException error) {
+        catch (JacksonException error) {
             throw new IllegalStateException("cannot project legal case context", error);
         }
     }

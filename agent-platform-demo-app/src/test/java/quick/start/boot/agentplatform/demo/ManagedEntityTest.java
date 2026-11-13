@@ -2,7 +2,7 @@ package quick.start.boot.agentplatform.demo;
 
 import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.List;
@@ -27,7 +27,7 @@ class ManagedEntityTest {
 
     @Test
     void entityUsesPreparationRoutingToolsAndTypedLifecycle() {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         var prepared = new AtomicInteger();
         var toolCalls = new AtomicInteger();
         var values = new CopyOnWriteArrayList<Summary>();
@@ -100,7 +100,7 @@ class ManagedEntityTest {
 
     @Test
     void genericEntityPreservesElementTypeAndConversionFailureFailsLifecycle() {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         when(model.call(any(Prompt.class))).thenReturn(response("[{\"title\":\"one\"}]"), response("invalid json"));
         var client = factory().create(AgentDefinition.builder("report", ChatClient.builder(model).build()).build());
         var type = new ParameterizedTypeReference<List<Summary>>() {

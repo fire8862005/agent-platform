@@ -55,10 +55,10 @@ public final class TextPromptTokenEstimator implements ToLongFunction<Prompt> {
         if (!(prompt.getOptions() instanceof ToolCallingChatOptions options)) {
             return 0;
         }
-        if (!options.getToolNames().isEmpty()) {
-            throw new IllegalArgumentException("resolve toolNames to toolCallbacks before estimating tool schemas");
-        }
         long total = 0;
+        if (options.getToolCallbacks() == null) {
+            return total;
+        }
         for (var callback : options.getToolCallbacks()) {
             var definition = callback.getToolDefinition();
             total = Math.addExact(total, textTokens(definition.name()) + textTokens(definition.description())

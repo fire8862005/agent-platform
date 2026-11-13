@@ -1,6 +1,6 @@
 package quick.start.boot.agentplatform.mcp;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Set;
@@ -13,11 +13,11 @@ final class CredentialResponse {
         JsonNode node = response.path("headers");
         Assert.isTrue(node.isObject(), "Business credential headers are required");
         var headers = new HashMap<String, String>();
-        node.fields().forEachRemaining(field -> {
-            Assert.isTrue(field.getValue().isTextual(), "Business credential headers must be strings");
-            headers.put(field.getKey(), field.getValue().asText());
+        node.properties().forEach(field -> {
+            Assert.isTrue(field.getValue().isString(), "Business credential headers must be strings");
+            headers.put(field.getKey(), field.getValue().asString());
         });
-        return new BusinessCredentials(headers, Instant.parse(response.path("expiresAt").asText()), allowedHeaders);
+        return new BusinessCredentials(headers, Instant.parse(response.path("expiresAt").asString()), allowedHeaders);
     }
 
 }

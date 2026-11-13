@@ -2,7 +2,7 @@ package quick.start.boot.agentplatform.demo;
 
 import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.List;
@@ -20,7 +20,7 @@ import static org.mockito.Mockito.*;
 
 class PreparationGovernanceTest {
 
-    private final ChatModel model = mock(ChatModel.class);
+    private final ChatModel model = TestChatModels.create();
 
     private AgentClient client(Duration deadline) {
         var properties = new AgentProperties(2000, 32000, "", deadline, Duration.ofSeconds(5), Duration.ofSeconds(5));

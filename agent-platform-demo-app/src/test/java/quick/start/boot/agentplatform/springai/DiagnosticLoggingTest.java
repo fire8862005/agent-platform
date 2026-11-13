@@ -2,7 +2,7 @@ package quick.start.boot.agentplatform.springai;
 
 import quick.start.boot.agentplatform.core.EvidenceTrace;
 import quick.start.boot.agentplatform.core.ExecutionMetadata;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.List;

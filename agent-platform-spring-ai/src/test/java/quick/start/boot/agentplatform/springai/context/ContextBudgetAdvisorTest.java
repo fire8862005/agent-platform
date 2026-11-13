@@ -11,6 +11,7 @@ import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
@@ -33,7 +34,7 @@ class ContextBudgetAdvisorTest {
     void rejectsNegativeInputEstimate() {
         var model = new RecordingModel();
         var client = ChatClient.builder(model)
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(10).build())
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(10))
             .defaultAdvisors(new ContextBudgetAdvisor(new ContextBudget(60, 10, 10), prompt -> -1))
             .build();
 
@@ -48,11 +49,11 @@ class ContextBudgetAdvisorTest {
         var model = new RecordingModel();
         var client = ChatClient.builder(model)
             .defaultAdvisors(new ContextAssemblyAdvisor(List.of()))
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(10).build())
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(10))
             .build();
 
-        assertThatThrownBy(() -> client.prompt().user("lookup").toolCallbacks(tool()).call().content())
-            .hasMessageContaining("requires ToolCallAdvisor");
+        assertThatThrownBy(() -> client.prompt().user("lookup").tools(tool()).call().content())
+            .hasMessageContaining("requires ToolCallingAdvisor");
 
         assertThat(model.prompts).isEmpty();
     }
@@ -121,7 +122,7 @@ class ContextBudgetAdvisorTest {
     private ChatClient client(RecordingModel model, List<ContextSectionSource> sources,
             List<ContextBudgetDecision> decisions) {
         return ChatClient.builder(model)
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(10).build())
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(10))
             .defaultAdvisors(new ContextAssemblyAdvisor(sources), new ContextBudgetAdvisor(
                     new ContextBudget(60, 10, 10),
                     prompt -> prompt.getInstructions().stream().mapToLong(message -> message.getText().length()).sum(),
@@ -156,6 +157,10 @@ class ContextBudgetAdvisorTest {
     private static final class RecordingModel implements ChatModel {
 
         private final List<Prompt> prompts = new ArrayList<>();
+
+        public ChatOptions getOptions() {
+            return ToolCallingChatOptions.builder().maxTokens(10).build();
+        }
 
         public ChatResponse call(Prompt prompt) {
             prompts.add(prompt);

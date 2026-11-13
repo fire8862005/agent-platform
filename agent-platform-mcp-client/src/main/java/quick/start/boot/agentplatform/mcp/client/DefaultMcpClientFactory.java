@@ -43,7 +43,7 @@ public final class DefaultMcpClientFactory implements McpClientFactory {
             .openConnectionOnStartup(false)
             .clientBuilder(HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER))
             .connectTimeout(connection.connectTimeout())
-            .customizeRequest(request -> {
+            .addHttpRequestCustomizer((request, method, uri, body, transportContext) -> {
                 token.authorize(request);
                 request.timeout(timeout);
             })

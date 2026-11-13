@@ -3,11 +3,11 @@ package quick.start.boot.agentplatform.sample.context;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.ToolCallAdvisor;
+import org.springframework.ai.chat.client.advisor.ToolCallingAdvisor;
 import org.springframework.ai.chat.messages.ToolResponseMessage;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.SystemMessage;
@@ -35,7 +35,7 @@ class ResearchHandoffTest {
             return response("{\"summary\":\"Save complete turns\",\"sourceIds\":[\"chunk-1\"]}");
         };
         String output = invoke(child);
-        assertThat(json.readTree(output).get("sourceIds").get(0).asText()).isEqualTo("chunk-1");
+        assertThat(json.readTree(output).get("sourceIds").get(0).asString()).isEqualTo("chunk-1");
         assertThat(childCalls).hasValue(1);
     }
 
@@ -86,7 +86,7 @@ class ResearchHandoffTest {
         };
         registry.register(AgentDefinition
             .builder("coordinator",
-                    ChatClient.builder(parent).defaultAdvisors(ToolCallAdvisor.builder().build()).build())
+                    ChatClient.builder(parent).defaultAdvisors(ToolCallingAdvisor.builder().build()).build())
             .toolResolver(request -> List.of(tool))
             .build());
         registry.register(AgentDefinition.builder(ResearchHandoff.TARGET, ChatClient.builder(child).build()).build());

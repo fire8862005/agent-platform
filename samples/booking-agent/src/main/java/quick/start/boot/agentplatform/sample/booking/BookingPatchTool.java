@@ -1,9 +1,9 @@
 package quick.start.boot.agentplatform.sample.booking;
 
 import java.util.Objects;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
@@ -22,9 +22,10 @@ public final class BookingPatchTool {
 
     private static final int MAX_OUTPUT_CHARS = 2048;
 
-    private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules()
+    private static final ObjectMapper JSON = tools.jackson.databind.json.JsonMapper.builder()
         .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-        .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+        .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+        .build();
 
     private static final String SCHEMA = """
             {"type":"object","properties":{"date":{"type":"string","format":"date"},"origin":{"type":"string"},"destination":{"type":"string"},"maxTotalCny":{"type":"number"}},"additionalProperties":false}
@@ -57,7 +58,7 @@ public final class BookingPatchTool {
                     return JSON
                         .writeValueAsString(TaskStatePatchToolSupport.toToolResult(patches.apply(context, changes)));
                 }
-                catch (JsonProcessingException invalid) {
+                catch (JacksonException invalid) {
                     throw new IllegalArgumentException("invalid booking constraint patch", invalid);
                 }
             }

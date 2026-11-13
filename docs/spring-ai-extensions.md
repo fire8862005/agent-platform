@@ -38,7 +38,7 @@ var rag = RetrievalAugmentationAdvisor.builder()
 
 `spring-ai-rag` 在平台模块中是可选依赖；使用该适配器的应用需显式引入它。`businessRetriever`、`businessReranker` 和 `toPublicSource` 由业务提供。简单检索省略重排即可。适配器记录合并、过滤和重排后交给查询增强器的文档，避免将全部候选结果当作回答来源；它仍不等于“模型实际引用清单”。多路查询的转换器/扩展器需要保留 `Query.context()`，不要依赖 ThreadLocal 传递本次 execution。
 
-普通 ChatClient 的上下文装配也可以复用：`AgentContextSupport.configure(client, budget, sources...)` 统一安装 `ToolCallAdvisor`、`ContextAssemblyAdvisor` 与最终 `ContextBudgetAdvisor`，避免应用手动维护顺序。持久化任务状态仍由 task-state 的 `TaskAgentSupport.configure` 在该入口上扩展；不需要任务状态的法律顾问或客服 Agent 不必依赖 task-state。
+普通 ChatClient 的上下文装配也可以复用：`AgentContextSupport.configure(client, budget, sources...)` 统一安装 `ToolCallingAdvisor`、`ContextAssemblyAdvisor` 与最终 `ContextBudgetAdvisor`，避免应用手动维护顺序。持久化任务状态仍由 task-state 的 `TaskAgentSupport.configure` 在该入口上扩展；不需要任务状态的法律顾问或客服 Agent 不必依赖 task-state。
 
 文本入口自动将执行上下文放入 Advisor 参数。原生请求需显式传递：
 

@@ -3,7 +3,7 @@ package quick.start.boot.agentplatform.demo;
 import quick.start.boot.agentplatform.core.*;
 import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import java.util.List;
@@ -54,7 +54,7 @@ class ExecutionContextEventsTest {
 
     @Test
     void runtimeCarriesMetadataThroughLifecycleResolverAndNativeToolContext() {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         var seen = new CopyOnWriteArrayList<ExecutionContext>();
         var tool = new ToolCallback() {
             public ToolDefinition getToolDefinition() {
@@ -125,7 +125,7 @@ class ExecutionContextEventsTest {
 
     @Test
     void streamsResolveDefinitionsLazilyAndGiveEachSubscriptionItsOwnIdentity() {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response("first")));
         var registry = new InMemoryAgentRegistry();
         var runtime = new AgentRuntime(registry, new AgentClientFactory(executor(properties, events::add), properties));
@@ -140,7 +140,7 @@ class ExecutionContextEventsTest {
             return List.of();
         }, new EvidencePolicy()));
         var first = stream.collectList().block(Duration.ofSeconds(5));
-        var replacement = mock(ChatModel.class);
+        var replacement = TestChatModels.create();
         when(replacement.stream(any(Prompt.class))).thenReturn(Flux.just(response("second")));
         registry.replace(new AgentDefinition("assistant", ChatClient.builder(replacement).build(), ignored -> List.of(),
                 new EvidencePolicy()));
@@ -155,7 +155,7 @@ class ExecutionContextEventsTest {
 
     @Test
     void blockedTextNeverEntersTheExecutionEventStream() {
-        var model = mock(ChatModel.class);
+        var model = TestChatModels.create();
         when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response("private draft")));
         var service = new AgentClientFactory(executor(properties, events::add), properties)
             .create(AgentDefinition.builder("strict", ChatClient.builder(model).build())

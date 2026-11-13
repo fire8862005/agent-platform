@@ -3,9 +3,9 @@ package quick.start.boot.agentplatform.sample.booking;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.ai.chat.model.ToolContext;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.core.JacksonException;
 import java.util.Map;
 import quick.start.boot.agentplatform.springai.tool.GuardedToolCallback;
 import quick.start.boot.agentplatform.state.TaskAgentSupport;
@@ -19,7 +19,9 @@ public final class BookingTool {
 
     private static final int MAX_OUTPUT_CHARS = 1024;
 
-    private static final ObjectMapper JSON = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+    private static final ObjectMapper JSON = tools.jackson.databind.json.JsonMapper.builder()
+        .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+        .build();
 
     private BookingTool() {
     }
@@ -56,7 +58,7 @@ public final class BookingTool {
             var parsed = JSON.readTree(input);
             BookingTask.require(parsed.isObject() && parsed.isEmpty(), "only an empty JSON object is accepted");
         }
-        catch (JsonProcessingException invalid) {
+        catch (JacksonException invalid) {
             throw new IllegalArgumentException("invalid tool JSON", invalid);
         }
     }
@@ -65,7 +67,7 @@ public final class BookingTool {
         try {
             return JSON.writeValueAsString(value);
         }
-        catch (JsonProcessingException invalid) {
+        catch (JacksonException invalid) {
             throw new IllegalStateException("cannot encode result", invalid);
         }
     }

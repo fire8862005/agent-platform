@@ -45,7 +45,8 @@ class McpClientFactoryTest {
                         .sync(HttpClientStreamableHttpTransport.builder(server.connection().baseUrl().toString())
                             .endpoint("/mcp")
                             .openConnectionOnStartup(false)
-                            .customizeRequest(request -> request.setHeader("X-Enterprise-User", caller.subjectId()))
+                            .addHttpRequestCustomizer((request, method, uri, body, transportContext) -> request
+                                .header("X-Enterprise-User", caller.subjectId()))
                             .build())
                         .requestTimeout(Duration.ofSeconds(3))
                         .build();

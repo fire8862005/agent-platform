@@ -1,7 +1,7 @@
 package quick.start.boot.agentplatform.sample.context;
 
 import java.util.List;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.ai.converter.BeanOutputConverter;
@@ -61,7 +61,7 @@ public final class ResearchHandoff implements AgentDelegationTool {
             validate(findings);
             return json.writeValueAsString(findings);
         }
-        catch (com.fasterxml.jackson.core.JsonProcessingException error) {
+        catch (tools.jackson.core.JacksonException error) {
             throw new IllegalArgumentException("invalid research findings or arguments", error);
         }
     }
