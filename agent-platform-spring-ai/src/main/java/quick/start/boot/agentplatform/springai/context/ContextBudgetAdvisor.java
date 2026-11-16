@@ -4,8 +4,11 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.ToLongFunction;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClientRequest;
 import org.springframework.ai.chat.client.ChatClientResponse;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisor;
@@ -14,11 +17,14 @@ import org.springframework.ai.chat.client.advisor.api.StreamAdvisor;
 import org.springframework.ai.chat.client.advisor.api.StreamAdvisorChain;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
+import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import reactor.core.publisher.Flux;
 
 /** 显式启用的最终输入检查；放在记忆、RAG 和原生工具循环之后。 */
 public final class ContextBudgetAdvisor implements CallAdvisor, StreamAdvisor {
+
+    private static final Logger log = LoggerFactory.getLogger(ContextBudgetAdvisor.class);
 
     public static final int DEFAULT_ORDER = Integer.MAX_VALUE - 100;
 
@@ -28,16 +34,36 @@ public final class ContextBudgetAdvisor implements CallAdvisor, StreamAdvisor {
 
     private final Consumer<ContextBudgetDecision> decisionObserver;
 
+    private final Optional<ContextOverflowReducer> overflowReducer;
+
     public ContextBudgetAdvisor(ContextBudget budget, ToLongFunction<Prompt> estimator) {
         this(budget, estimator, ignored -> {
-        });
+        }, Optional.empty());
     }
 
     public ContextBudgetAdvisor(ContextBudget budget, ToLongFunction<Prompt> estimator,
             Consumer<ContextBudgetDecision> decisionObserver) {
+        this(budget, estimator, decisionObserver, Optional.empty());
+    }
+
+    private ContextBudgetAdvisor(ContextBudget budget, ToLongFunction<Prompt> estimator,
+            Consumer<ContextBudgetDecision> decisionObserver, Optional<ContextOverflowReducer> overflowReducer) {
         this.budget = Objects.requireNonNull(budget, "budget");
         this.estimator = Objects.requireNonNull(estimator, "estimator");
         this.decisionObserver = Objects.requireNonNull(decisionObserver, "decisionObserver");
+        this.overflowReducer = Objects.requireNonNull(overflowReducer, "overflowReducer");
+    }
+
+    /** 创建显式启用超限缩减器的预算 Advisor；每次预算检查最多调用一次，且仅在可省略段处理后仍超限时调用。 */
+    public static ContextBudgetAdvisor withOverflowReducer(ContextBudget budget, ToLongFunction<Prompt> estimator,
+            ContextOverflowReducer overflowReducer) {
+        return new ContextBudgetAdvisor(budget, estimator, ignored -> {
+        }, Optional.of(Objects.requireNonNull(overflowReducer, "overflowReducer")));
+    }
+
+    /** Returns an advisor copy that reports decisions to the supplied observer. */
+    public ContextBudgetAdvisor withDecisionObserver(Consumer<ContextBudgetDecision> observer) {
+        return new ContextBudgetAdvisor(budget, estimator, observer, overflowReducer);
     }
 
     public String getName() {
@@ -59,16 +85,25 @@ public final class ContextBudgetAdvisor implements CallAdvisor, StreamAdvisor {
     }
 
     private ChatClientRequest validate(ChatClientRequest request) {
+        String executionId = ContextDiagnostics.executionId(request);
         Prompt prompt = request.prompt();
         var options = prompt.getOptions();
         if (options == null || options.getMaxTokens() == null) {
+            log.debug("agent.context.budget.invalid executionId={} reason=missing_max_tokens", executionId);
             throw new IllegalArgumentException("explicit maxTokens required for reserved output");
         }
         if (options.getMaxTokens() < 1 || options.getMaxTokens() > budget.reservedOutputTokens()) {
+            log.debug(
+                    "agent.context.budget.invalid executionId={} reason=invalid_max_tokens maxTokens={} reservedOutputTokens={}",
+                    executionId, options.getMaxTokens(), budget.reservedOutputTokens());
             throw new IllegalArgumentException("maxTokens exceeds reserved output or is not positive");
         }
         long initialTokens = estimate(prompt);
         var removableSections = removableSections(prompt.getInstructions());
+        log.debug(
+                "agent.context.budget.start executionId={} estimatedInputTokens={} inputLimit={} reservedOutputTokens={} safetyMarginTokens={} removableSections={}",
+                executionId, initialTokens, budget.inputLimit(), budget.reservedOutputTokens(),
+                budget.safetyMarginTokens(), removableSections.size());
         var omittedSectionIds = new ArrayList<String>();
         Prompt finalPrompt = prompt;
         long finalTokens = initialTokens;
@@ -80,16 +115,53 @@ public final class ContextBudgetAdvisor implements CallAdvisor, StreamAdvisor {
             finalPrompt = new Prompt(remaining, prompt.getOptions());
             finalTokens = estimate(finalPrompt);
             omittedSectionIds.add(sectionId(section));
+            log.debug("agent.context.budget.omit executionId={} sectionId={} priority={} estimatedInputTokens={}",
+                    executionId, ContextDiagnostics.sectionId(sectionId(section)), sectionPriority(section),
+                    finalTokens);
+        }
+
+        boolean reducerInvoked = finalTokens > budget.inputLimit() && overflowReducer.isPresent();
+        if (reducerInvoked) {
+            finalPrompt = reduce(finalPrompt, finalTokens);
+            finalTokens = estimate(finalPrompt);
+            log.debug("agent.context.budget.reducer executionId={} estimatedInputTokens={} inputLimit={} accepted={}",
+                    executionId, finalTokens, budget.inputLimit(), finalTokens <= budget.inputLimit());
         }
 
         var decision = new ContextBudgetDecision(initialTokens, finalTokens, budget.inputLimit(), omittedSectionIds,
                 finalTokens <= budget.inputLimit());
+        log.debug(
+                "agent.context.budget.decision executionId={} accepted={} initialTokens={} finalTokens={} inputLimit={} omittedSections={} reducerInvoked={}",
+                executionId, decision.accepted(), initialTokens, finalTokens, budget.inputLimit(),
+                omittedSectionIds.size(), reducerInvoked);
         decisionObserver.accept(decision);
         if (!decision.accepted()) {
             throw new IllegalStateException(
                     "context budget exceeded: estimated=" + finalTokens + ", limit=" + budget.inputLimit());
         }
-        return omittedSectionIds.isEmpty() ? request : request.mutate().prompt(finalPrompt).build();
+        return omittedSectionIds.isEmpty() && !reducerInvoked ? request : request.mutate().prompt(finalPrompt).build();
+    }
+
+    private Prompt reduce(Prompt prompt, long estimatedInputTokens) {
+        List<Message> originalMessages = prompt.getInstructions();
+        UserMessage currentRequest = currentUserMessage(originalMessages);
+        List<Message> reducedMessages = List.copyOf(Objects.requireNonNull(
+                overflowReducer.orElseThrow()
+                    .reduce(new ContextOverflowRequest(originalMessages, estimatedInputTokens, budget)),
+                "context overflow reducer returned null"));
+        if (currentRequest != null && reducedMessages.stream().noneMatch(message -> message == currentRequest)) {
+            throw new IllegalArgumentException("context overflow reducer must preserve the current user message");
+        }
+        return new Prompt(reducedMessages, prompt.getOptions());
+    }
+
+    private UserMessage currentUserMessage(List<Message> messages) {
+        for (int index = messages.size() - 1; index >= 0; index--) {
+            if (messages.get(index) instanceof UserMessage userMessage) {
+                return userMessage;
+            }
+        }
+        return null;
     }
 
     private long estimate(Prompt prompt) {

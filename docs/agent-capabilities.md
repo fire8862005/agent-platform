@@ -10,7 +10,7 @@
 
 复杂程度由“跨轮状态、外部副作用、恢复要求”决定，不由 Agent 数量决定。固定流程用代码/状态机更容易校验；模型用于理解和提出操作，多 Agent 仅在独立专业任务确有收益时使用。
 
-普通 Agent 可用 `AgentContextSupport.configure(client, budget, sources...)` 一次接入工具循环、上下文段装配和最终预算检查；它不要求依赖 task-state。需要持久任务状态时，`TaskAgentSupport.configure` 在该通用入口上追加本轮任务状态来源。上下文段默认必需；应用可显式标记可省略段及优先级，预算组件只会按策略移除这些段并发出不含正文的决策记录，其余超限继续拒绝。应用仍负责来源查询、权限过滤和最小字段投影；框架不从聊天记录自动抽取槽位、不压缩必需事实。外部文档知识继续走 RAG 与来源证据，不应把 RAG 当作任务状态库。
+普通 Agent 可用 `AgentContextSupport.configure(client, budget, sources...)` 一次接入工具循环、上下文段装配和最终预算检查；它不要求依赖 task-state。需要持久任务状态时，`TaskAgentSupport.configure` 在该通用入口上追加本轮任务状态来源。上下文段默认必需；应用可显式标记可省略段及优先级。预算超限时，先按优先级移除这些段；若仍超限，默认拒绝，或由应用显式提供 `ContextOverflowReducer` 缩减已装配消息，再重新估算，仍超限就拒绝。框架不内置摘要模型，也不从聊天记录自动抽取槽位或压缩必需事实；缩减策略负责保留本轮请求、业务约束和完整工具轮次。应用仍负责来源查询、权限过滤和最小字段投影。外部文档知识继续走 RAG 与来源证据，不应把 RAG 当作任务状态库。
 
 `TaskAgentSupport.statePatches(Dto.class, reviewer)` 可创建与 owner 绑定的补丁入口；工具侧调用 `apply(toolContext, changes)` 时，由框架从可信 ToolContext 读取本轮观察快照和版本，再交给 task-state 协调器。应用 reviewer 对比观察态和最新状态，明确返回澄清、字段冲突、拒绝、严格版本内应用或批准的无冲突重基；通过后再由 CAS 抵御审查期间的并发修改。工具可用 `TaskStatePatchToolSupport.authorize` 复用输入边界，并用 `TaskStatePatchToolSupport.toToolResult` 输出统一的结构化补丁结果。自然语言解析、补丁字段语义、冲突判断和领域不变量由应用提供；框架不自动抽取槽位，也不会静默重放旧补丁。下单、提交等副作用继续使用独立操作协议。
 

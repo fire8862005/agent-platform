@@ -13,6 +13,8 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.memory.MessageWindowChatMemory;
+import org.springframework.ai.chat.memory.InMemoryChatMemoryRepository;
 import org.springframework.ai.document.Document;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.task.SyncTaskExecutor;
@@ -110,6 +112,41 @@ class LegalCaseAgentTest {
             assertThat(((RetrievalSource) evidence).documentId()).isEqualTo(NPC_CIVIL_CODE);
         });
         assertThat(calls).hasValue(2);
+    }
+
+    @Test
+    void keepsInjectedConversationMemoryIsolatedByConversationId() throws IOException {
+        var initial = new LegalCaseAgent.CaseContext("case-2026-17", "Shanghai", "租赁物返还争议", "核对返还义务");
+        var state = new AtomicReference<>(new TaskSnapshot<>(4, initial));
+        var document = civilCodeArticle733();
+        var calls = new AtomicInteger();
+        ChatModel model = prompt -> {
+            int call = calls.getAndIncrement();
+            if (call == 1)
+                assertThat(prompt.getContents()).contains("first user detail");
+            if (call == 2)
+                assertThat(prompt.getContents()).doesNotContain("first user detail");
+            return new ChatResponse(List.of(new Generation(new AssistantMessage("继续处理。"))));
+        };
+        var memory = MessageWindowChatMemory.builder()
+            .chatMemoryRepository(new InMemoryChatMemoryRepository())
+            .maxMessages(10)
+            .build();
+        var agent = new LegalCaseAgent(new LegalCaseAgent.Dependencies(OWNER, store(state), query -> List.of(document),
+                source -> new RetrievalSource("civil-law", source.getMetadata().get("source").toString(),
+                        source.getMetadata().get("sourceUrl").toString(), source.getId(),
+                        source.getMetadata().get("knowledgeBase").toString(), source.getScore(),
+                        Map.of("promulgatedAt", source.getMetadata().get("promulgatedAt"), "effectiveAt",
+                                source.getMetadata().get("effectiveAt"), "issuingAuthority",
+                                source.getMetadata().get("issuingAuthority")),
+                        EvidenceRecord.Status.SUCCEEDED, Instant.now(), 0),
+                new SyncTaskExecutor()), model, memory);
+
+        agent.answer("conversation-a", "first user detail");
+        agent.answer("conversation-a", "continue");
+        agent.answer("conversation-b", "new conversation");
+
+        assertThat(calls).hasValue(3);
     }
 
     private Document civilCodeArticle733() throws IOException {

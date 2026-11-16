@@ -2,11 +2,14 @@ package quick.start.boot.agentplatform.springai.context;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
@@ -28,6 +31,21 @@ class ContextBudgetAdvisorTest {
 
         assertThatThrownBy(() -> source.omittableUnderBudget(-1)).isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("priority must not be negative");
+    }
+
+    @Test
+    void overflowRequestIsImmutableAndMustExceedTheConfiguredLimit() {
+        var budget = new ContextBudget(60, 10, 10);
+        var currentRequest = new UserMessage("question");
+        List<Message> messages = new ArrayList<>(List.of(currentRequest));
+        var overflow = new ContextOverflowRequest(messages, 41, budget);
+        messages.clear();
+
+        assertThat(overflow.messages()).containsExactly(currentRequest);
+        assertThatThrownBy(() -> overflow.messages().clear()).isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> new ContextOverflowRequest(List.of(currentRequest), budget.inputLimit(), budget))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("must exceed the input limit");
     }
 
     @org.junit.jupiter.api.Test
@@ -117,6 +135,111 @@ class ContextBudgetAdvisorTest {
 
         assertThat(model.prompts.getFirst().getInstructions().toString()).contains("optional hint");
         assertThat(decisions).containsExactly(new ContextBudgetDecision(21, 21, 40, List.of(), true));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void invokesOverflowReducerOnlyWhenThePromptStillExceedsBudget(boolean streaming) {
+        var model = new RecordingModel();
+        var reducerCalls = new AtomicInteger();
+        var currentRequest = new UserMessage("latest request");
+        var options = ToolCallingChatOptions.builder().maxTokens(10);
+        var promptOptions = options.build();
+        var client = ChatClient.builder(model)
+            .defaultOptions(options)
+            .defaultAdvisors(ContextBudgetAdvisor.withOverflowReducer(new ContextBudget(60, 10, 10),
+                    prompt -> prompt.getInstructions().stream().mapToLong(message -> message.getText().length()).sum(),
+                    overflow -> {
+                        reducerCalls.incrementAndGet();
+                        var messages = overflow.messages();
+                        return List.of(messages.get(messages.size() - 1));
+                    }))
+            .build();
+
+        assertThat(invoke(client, streaming)).isEqualTo("done");
+        assertThat(reducerCalls).hasValue(0);
+
+        var longConversation = new Prompt(List.of(new UserMessage("old question ".repeat(10)),
+                new AssistantMessage("old answer ".repeat(10)), currentRequest), promptOptions);
+        var request = client.prompt(longConversation);
+        var answer = streaming ? String.join("", request.stream().content().collectList().block())
+                : request.call().content();
+
+        assertThat(answer).isEqualTo("done");
+        assertThat(reducerCalls).hasValue(1);
+        assertThat(model.prompts.get(1).getInstructions()).containsExactly(currentRequest);
+        assertThat(model.prompts.get(1).getOptions().getMaxTokens()).isEqualTo(10);
+    }
+
+    @Test
+    void rejectsOverflowReducerThatDropsTheCurrentUserMessage() {
+        var model = new RecordingModel();
+        var options = ToolCallingChatOptions.builder().maxTokens(10);
+        var promptOptions = options.build();
+        var client = ChatClient.builder(model)
+            .defaultOptions(options)
+            .defaultAdvisors(ContextBudgetAdvisor.withOverflowReducer(new ContextBudget(60, 10, 10),
+                    prompt -> prompt.getInstructions().stream().mapToLong(message -> message.getText().length()).sum(),
+                    ignored -> List.of()))
+            .build();
+
+        assertThatThrownBy(
+                () -> client.prompt(new Prompt(List.of(new UserMessage("question ".repeat(10))), promptOptions))
+                    .call()
+                    .content())
+            .hasMessageContaining("preserve the current user message");
+
+        assertThat(model.prompts).isEmpty();
+    }
+
+    @Test
+    void skipsOverflowReducerWhenOmittableSectionsBringThePromptWithinBudget() {
+        var model = new RecordingModel();
+        var reducerCalls = new AtomicInteger();
+        var client = ChatClient.builder(model)
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(10))
+            .defaultAdvisors(
+                    new ContextAssemblyAdvisor(List.of(ContextSectionSource.of("required", () -> "keep"),
+                            ContextSectionSource.of("optional", () -> "discard ".repeat(20)).omittableUnderBudget(1))),
+                    ContextBudgetAdvisor.withOverflowReducer(new ContextBudget(60, 10, 10),
+                            prompt -> prompt.getInstructions()
+                                .stream()
+                                .mapToLong(message -> message.getText().length())
+                                .sum(),
+                            overflow -> {
+                                reducerCalls.incrementAndGet();
+                                return overflow.messages();
+                            }))
+            .build();
+
+        assertThat(client.prompt().user("question").call().content()).isEqualTo("done");
+
+        assertThat(reducerCalls).hasValue(0);
+        assertThat(model.prompts.getFirst().getInstructions().toString()).contains("keep").doesNotContain("discard");
+    }
+
+    @Test
+    void rejectsPromptThatRemainsOverBudgetAfterReduction() {
+        var model = new RecordingModel();
+        var reducerCalls = new AtomicInteger();
+        var decisions = new ArrayList<ContextBudgetDecision>();
+        var client = ChatClient.builder(model)
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(10))
+            .defaultAdvisors(ContextBudgetAdvisor.withOverflowReducer(new ContextBudget(60, 10, 10),
+                    prompt -> prompt.getInstructions().stream().mapToLong(message -> message.getText().length()).sum(),
+                    overflow -> {
+                        reducerCalls.incrementAndGet();
+                        return overflow.messages();
+                    })
+                .withDecisionObserver(decisions::add))
+            .build();
+
+        assertThatThrownBy(() -> client.prompt().user("question ".repeat(10)).call().content())
+            .hasMessageContaining("context budget exceeded");
+
+        assertThat(reducerCalls).hasValue(1);
+        assertThat(model.prompts).isEmpty();
+        assertThat(decisions).singleElement().satisfies(decision -> assertThat(decision.accepted()).isFalse());
     }
 
     private ChatClient client(RecordingModel model, List<ContextSectionSource> sources,

@@ -55,6 +55,21 @@ AgentDefinition Bean 自动汇总进默认 `InMemoryAgentRegistry`，重复 ID �
 
 随后调用 `context.executionContext()` 读取不可变关联信息。文本入口覆盖保留键 `AgentRequestContext.ADVISOR_CONTEXT_KEY`，其他工具上下文保持原值。元数据不拼进 Prompt，也不依赖 ThreadLocal；原生执行器仍由应用显式构造请求。ToolContext 不会自动跨 HTTP/MCP 传到远程服务。
 
+## 本地调试日志
+
+将 `logging.level.quick.start.boot.agentplatform` 配置为 `DEBUG`，可在应用已有的 SLF4J 日志出口查看下列记录，无须额外注册 `ExecutionEventSink`：
+
+| 日志前缀 | 可查看的信息 |
+| --- | --- |
+| `agent.context.assembly` / `agent.context.section` | 每轮装配的来源数、保留消息数、替换段数，各段加载、跳过、失败及字符数、耗时 |
+| `agent.context.budget` | 输入估算、输入上限、预留输出、安全余量、按优先级省略的段及最终接受或拒绝决策 |
+| `agent.state.patch` | 观察与当前版本、通过或显式 rebase、澄清、拒绝、字段冲突及 CAS 保存冲突 |
+| `agent.rag.evidence.recorded` | 成功送入查询增强器并写入证据轨迹的文档数、来源数 |
+
+上下文、预算和 RAG 日志带 `executionId`；普通 ChatClient 未携带平台执行上下文时标为 `unmanaged`，不会因此要求接入 Runtime。补丁工具入口关联 `executionId` 与 `taskId`，协调器用 `taskId` 记录内部审查和保存过程。段 ID 和任务 ID 的控制字符会被替换，段 ID 最多输出 128 个字符。
+
+日志不输出 Prompt、用户消息、状态值、补丁值、澄清问题、业务拒绝原因、文档正文和来源 metadata；失败只输出异常类型。Token 数来自应用提供的估算器，不代表供应商的最终计费。预算省略只针对显式标记为可省略的上下文段，不是摘要压缩；证据记录数也不证明模型实际引用了资料。应用的文件 Appender 仍需允许 `DEBUG` 级别才能落盘。
+
 ## 执行事件契约
 
 在 Spring 应用提供一个 `ExecutionEventSink` Bean，默认执行器会自动使用；未提供时使用 NOOP。若应用自行创建执行器，则显式通过构造器传入 Sink。多个存储或审计目的端由业务在一个 Sink 中组合。

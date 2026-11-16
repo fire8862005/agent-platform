@@ -3,6 +3,7 @@ package quick.start.boot.agentplatform.sample.booking;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
@@ -43,14 +44,17 @@ public final class BookingAgent {
     }
 
     public BookingAgent(Dependencies dependencies, ChatModel model) {
+        this(dependencies, model, MessageWindowChatMemory.builder().maxMessages(HISTORY_MESSAGES).build());
+    }
+
+    public BookingAgent(Dependencies dependencies, ChatModel model, ChatMemory memory) {
         owner = dependencies.owner();
         taskAgent = TaskAgentSupport.of(owner, dependencies.store(), BookingAgent::project);
-        var memory = MessageWindowChatMemory.builder().maxMessages(HISTORY_MESSAGES).build();
         var client = ChatClient.builder(model)
             .defaultSystem("依据当前任务状态协助订票。只能提交已确认方案；UNCERTAIN 表示待核实，不能宣称已出票。"
                     + "订票约束修改工具若返回 clarification_required、conflict 或 rejected，应向用户澄清或说明原因，不能声称已更新。")
             .defaultOptions(ToolCallingChatOptions.builder().maxTokens(MAX_OUTPUT_TOKENS))
-            .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build());
+            .defaultAdvisors(MessageChatMemoryAdvisor.builder(Objects.requireNonNull(memory, "memory")).build());
         taskAgent.configure(client, new ContextBudgetAdvisor(new ContextBudget(8192, MAX_OUTPUT_TOKENS, 512),
                 new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())));
         var configuredClient = client.build();

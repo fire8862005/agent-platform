@@ -4,10 +4,14 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.UUID;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
@@ -41,6 +45,8 @@ public final class LegalCaseAgent {
     private static final String AGENT_ID = "legal-case";
 
     private static final int OUTPUT_TOKENS = 512;
+
+    private static final int HISTORY_MESSAGES = 10;
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -78,6 +84,10 @@ public final class LegalCaseAgent {
     }
 
     public LegalCaseAgent(Dependencies dependencies, ChatModel model) {
+        this(dependencies, model, MessageWindowChatMemory.builder().maxMessages(HISTORY_MESSAGES).build());
+    }
+
+    public LegalCaseAgent(Dependencies dependencies, ChatModel model, ChatMemory memory) {
         taskAgent = TaskAgentSupport.of(dependencies.owner(), dependencies.store(), LegalCaseAgent::project);
         casePatches = taskAgent.statePatches(CaseContext.class, LegalCaseAgent::reviewObjective);
         var augmenter = new RetrievalEvidenceQueryAugmenter(
@@ -89,7 +99,8 @@ public final class LegalCaseAgent {
             .build();
         var client = ChatClient.builder(Objects.requireNonNull(model, "model"))
             .defaultSystem("你是法律信息助手。区分案件材料与法规资料；引用不足时说明不确定，不把检索结果当作法律意见。")
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(OUTPUT_TOKENS));
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(OUTPUT_TOKENS))
+            .defaultAdvisors(MessageChatMemoryAdvisor.builder(Objects.requireNonNull(memory, "memory")).build());
         taskAgent.configure(client, new ContextBudgetAdvisor(new ContextBudget(8192, OUTPUT_TOKENS, 512),
                 new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())));
         var registry = new InMemoryAgentRegistry();
@@ -119,8 +130,16 @@ public final class LegalCaseAgent {
     }
 
     public AgentClient.Answer answer(String message) {
-        return runtime.answer(
-                taskAgent.request(message).agentId(AGENT_ID).configure(request -> request.advisors(retrieval)).build());
+        return answer(UUID.randomUUID().toString(), message);
+    }
+
+    public AgentClient.Answer answer(String conversationId, String message) {
+        return runtime.answer(taskAgent.request(message)
+            .agentId(AGENT_ID)
+            .conversationId(conversationId)
+            .memoryConversationId(conversationId)
+            .configure(request -> request.advisors(retrieval))
+            .build());
     }
 
     private static String project(TaskSnapshot<CaseContext> snapshot) {

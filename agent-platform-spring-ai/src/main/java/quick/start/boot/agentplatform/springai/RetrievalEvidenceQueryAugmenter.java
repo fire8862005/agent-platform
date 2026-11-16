@@ -3,6 +3,8 @@ package quick.start.boot.agentplatform.springai;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.rag.Query;
 import org.springframework.ai.rag.generation.augmentation.QueryAugmenter;
@@ -10,6 +12,8 @@ import quick.start.boot.agentplatform.core.RetrievalSource;
 
 /** 在 Agent Runtime 中将成功送入 Spring AI 查询增强器的文档来源写入本次证据轨迹。 */
 public final class RetrievalEvidenceQueryAugmenter implements QueryAugmenter {
+
+    private static final Logger log = LoggerFactory.getLogger(RetrievalEvidenceQueryAugmenter.class);
 
     private final QueryAugmenter delegate;
 
@@ -29,6 +33,8 @@ public final class RetrievalEvidenceQueryAugmenter implements QueryAugmenter {
             .map(document -> Objects.requireNonNull(sourceMapper.apply(document), "source mapper returned null"))
             .toList();
         sources.forEach(execution::record);
+        log.debug("agent.rag.evidence.recorded executionId={} documentCount={} sourceCount={}", execution.executionId(),
+                documents.size(), sources.size());
         return augmented;
     }
 

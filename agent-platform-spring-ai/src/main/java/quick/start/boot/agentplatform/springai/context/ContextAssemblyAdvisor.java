@@ -8,7 +8,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClientRequest;
 import org.springframework.ai.chat.client.ChatClientResponse;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisor;
@@ -24,6 +27,8 @@ import reactor.core.scheduler.Schedulers;
 
 /** 每轮调用重建应用上下文段，位于工具循环后和最终预算检查前。 */
 public final class ContextAssemblyAdvisor implements CallAdvisor, StreamAdvisor {
+
+    private static final Logger log = LoggerFactory.getLogger(ContextAssemblyAdvisor.class);
 
     public static final int ORDER = Integer.MAX_VALUE - 150;
 
@@ -91,17 +96,35 @@ public final class ContextAssemblyAdvisor implements CallAdvisor, StreamAdvisor 
                 && message.getMetadata().containsKey(ContextSectionSource.SECTION_ID_METADATA);
     }
 
-    private void appendSections(List<Message> messages, Map<String, Object> toolContext) {
+    private void appendSections(List<Message> messages, Map<String, Object> toolContext, String executionId) {
         for (ContextSectionSource source : sources)
-            appendSection(messages, source, toolContext);
+            appendSection(messages, source, toolContext, executionId);
     }
 
-    private void appendSection(List<Message> messages, ContextSectionSource source, Map<String, Object> toolContext) {
-        var section = loadSection(source, toolContext);
-        if (section.isEmpty())
-            return;
-
-        messages.add(toSystemMessage(source, section.get()));
+    private void appendSection(List<Message> messages, ContextSectionSource source, Map<String, Object> toolContext,
+            String executionId) {
+        long started = System.nanoTime();
+        try {
+            var section = loadSection(source, toolContext);
+            if (section.isEmpty()) {
+                log.debug("agent.context.section.skipped executionId={} sectionId={} durationMs={}", executionId,
+                        ContextDiagnostics.sectionId(source.id()),
+                        TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));
+                return;
+            }
+            messages.add(toSystemMessage(source, section.get()));
+            log.debug(
+                    "agent.context.section.loaded executionId={} sectionId={} chars={} omittable={} priority={} durationMs={}",
+                    executionId, ContextDiagnostics.sectionId(source.id()), section.get().length(),
+                    source.omittableUnderBudget(), source.budgetPriority(),
+                    TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));
+        }
+        catch (RuntimeException failure) {
+            log.debug("agent.context.section.failed executionId={} sectionId={} errorType={} durationMs={}",
+                    executionId, ContextDiagnostics.sectionId(source.id()), failure.getClass().getName(),
+                    TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));
+            throw failure;
+        }
     }
 
     private Optional<String> loadSection(ContextSectionSource source, Map<String, Object> toolContext) {
@@ -129,10 +152,17 @@ public final class ContextAssemblyAdvisor implements CallAdvisor, StreamAdvisor 
     }
 
     private ChatClientRequest prepare(ChatClientRequest request) {
+        String executionId = ContextDiagnostics.executionId(request);
         var original = request.prompt().getOptions();
         var toolContext = toolContext(request, original);
         var messages = withoutGeneratedSections(request.prompt().getInstructions());
-        appendSections(messages, toolContext);
+        int retainedMessages = messages.size();
+        log.debug("agent.context.assembly.start executionId={} sourceCount={} retainedMessages={} replacedSections={}",
+                executionId, sources.size(), retainedMessages,
+                request.prompt().getInstructions().size() - retainedMessages);
+        appendSections(messages, toolContext, executionId);
+        log.debug("agent.context.assembly.end executionId={} loadedSections={} messageCount={}", executionId,
+                messages.size() - retainedMessages, messages.size());
         return request.mutate().prompt(new Prompt(messages, original)).build();
     }
 
