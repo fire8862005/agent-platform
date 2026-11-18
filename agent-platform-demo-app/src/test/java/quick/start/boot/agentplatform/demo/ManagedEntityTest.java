@@ -101,7 +101,8 @@ class ManagedEntityTest {
     @Test
     void genericEntityPreservesElementTypeAndConversionFailureFailsLifecycle() {
         var model = TestChatModels.create();
-        when(model.call(any(Prompt.class))).thenReturn(response("[{\"title\":\"one\"}]"), response("invalid json"));
+        when(model.call(any(Prompt.class))).thenReturn(response("[{\"title\":\"one\"}]"), response("invalid json"),
+                response("{\"title\":[]}"));
         var client = factory().create(AgentDefinition.builder("report", ChatClient.builder(model).build()).build());
         var type = new ParameterizedTypeReference<List<Summary>>() {
         };
@@ -121,8 +122,32 @@ class ManagedEntityTest {
                         stages.add("close");
                     }
                 }))
-            .isInstanceOf(AgentExecutionException.class);
+            .isInstanceOf(AgentExecutionException.class)
+            .hasCauseInstanceOf(AgentOutputConversionException.class);
         assertThat(stages).containsExactly("error", "close");
+        assertThatThrownBy(() -> client.entity(AgentRequest.of("summarize"), Summary.class))
+            .isInstanceOf(AgentExecutionException.class)
+            .hasCauseInstanceOf(AgentOutputConversionException.class);
+        verify(model, times(3)).call(any(Prompt.class));
+    }
+
+    @Test
+    void jacksonErrorsOutsideOutputConversionKeepTheirOriginalMeaning() {
+        var model = TestChatModels.create();
+        var providerError = catchThrowable(() -> new ObjectMapper().readTree("invalid provider payload"));
+        var businessError = catchThrowable(() -> new ObjectMapper().readTree("invalid business payload"));
+        when(model.call(any(Prompt.class))).thenThrow(providerError).thenReturn(response("{\"title\":\"ok\"}"));
+        var client = factory().create(AgentDefinition.builder("report", ChatClient.builder(model).build()).build());
+        var request = AgentRequest.of("summarize");
+
+        assertThatThrownBy(() -> client.entity(request, Summary.class)).isInstanceOf(AgentExecutionException.class)
+            .satisfies(error -> assertThat(error.getCause()).isSameAs(providerError));
+        assertThatThrownBy(() -> client.entity(request, Summary.class, () -> new AgentExecutionLifecycle<Summary>() {
+            public void onResult(Summary value) {
+                throw (RuntimeException) businessError;
+            }
+        })).isInstanceOf(AgentExecutionException.class)
+            .satisfies(error -> assertThat(error.getCause()).isSameAs(businessError));
     }
 
     private AgentClientFactory factory() {

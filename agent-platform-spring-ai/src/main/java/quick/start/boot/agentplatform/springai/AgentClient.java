@@ -9,8 +9,11 @@ import java.util.function.Supplier;
 import java.util.function.Function;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClientResponse;
+import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.core.ParameterizedTypeReference;
 import reactor.core.publisher.Flux;
+import tools.jackson.core.exc.StreamReadException;
+import tools.jackson.databind.exc.MismatchedInputException;
 
 /** 一个已绑定定义的 Agent；文本和原生响应共用请求、工具治理及生命周期。 */
 public final class AgentClient {
@@ -121,7 +124,17 @@ public final class AgentClient {
     <T> T entity(AgentRequest request, ParameterizedTypeReference<T> type,
             Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentChildInvoker invoker) {
         Objects.requireNonNull(type, "type");
-        return call(request, null, lifecycle, invoker, response -> response.entity(type));
+        return call(request, null, lifecycle, invoker, response -> response.entity(new BeanOutputConverter<T>(type) {
+            @Override
+            public T convert(String source) {
+                try {
+                    return super.convert(source);
+                }
+                catch (StreamReadException | MismatchedInputException error) {
+                    throw new AgentOutputConversionException(error);
+                }
+            }
+        }));
     }
 
     private <T> T call(AgentRequest request, AgentRequestContext parent,
