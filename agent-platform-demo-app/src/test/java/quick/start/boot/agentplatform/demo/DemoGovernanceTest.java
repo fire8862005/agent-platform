@@ -44,11 +44,12 @@ class DemoGovernanceTest {
     }
 
     @Test
-    void failureAfterToolCompletionRetainsEvidenceInHttpError() {
+    void failureAfterToolCompletionDoesNotExposeEvidenceInHttpError() {
         var response = http.getForEntity("/api/examples/governance/failure", JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(500);
         assertThat(response.getBody().path("executionId").asString()).isNotBlank();
-        assertThat(response.getBody().path("evidence").get(0).path("status").asString()).isEqualTo("SUCCEEDED");
+        assertThat(response.getBody().path("code").asString()).isEqualTo("EXECUTION_FAILED");
+        assertThat(response.getBody().has("evidence")).isFalse();
         assertThat(response.getBody().toString()).doesNotContain("演示工具成功后的后续失败");
     }
 

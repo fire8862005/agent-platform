@@ -158,8 +158,8 @@ class AgentFlowTest {
     void runtimeExampleReportsUnknownAgentWithoutCallingModel() {
         var response = http.postForEntity("/api/examples/runtime/missing", Map.of("message", "你好"), JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(404);
-        assertThat(response.getBody().path("detail").asString()).contains("Agent ID");
-        assertThat(response.getBody().has("executionId")).isFalse();
+        assertThat(response.getBody().path("code").asString()).isEqualTo("AGENT_NOT_FOUND");
+        assertThat(response.getBody().hasNonNull("executionId")).isFalse();
         assertThat(REQUESTS).isEmpty();
     }
 
@@ -256,12 +256,12 @@ class AgentFlowTest {
     }
 
     @Test
-    void modelFailureRetainsRetrievedSources() throws Exception {
+    void modelFailureDoesNotExposeRetrievedSourcesInHttpError() throws Exception {
         RESPONSES.add(toolCall("unregistered.tool", "C1001"));
         var response = http.postForEntity("/api/examples/rag", Map.of("message", "如何退货"), JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(500);
         assertThat(response.getBody().path("executionId").asString()).isNotBlank();
-        assertThat(response.getBody().path("evidence").get(0).path("kind").asString()).isEqualTo("RETRIEVAL_SOURCE");
+        assertPublicExecutionFailure(response.getBody());
     }
 
     @Test
@@ -334,12 +334,11 @@ class AgentFlowTest {
     }
 
     @Test
-    void directEndpointsReturnExecutionErrorsWithFailedEvidence() {
+    void directEndpointsReturnExecutionErrorsWithoutPublishingFailedEvidence() {
         for (String path : List.of("/api/tools/local-customer/unknown", "/api/tools/remote-customer/missing")) {
             var response = http.getForEntity(path, JsonNode.class);
             assertThat(response.getStatusCode().value()).isEqualTo(500);
-            assertThat(response.getBody().path("executionId").asString()).isNotBlank();
-            assertThat(response.getBody().path("evidence").get(0).path("status").asString()).isEqualTo("FAILED");
+            assertPublicExecutionFailure(response.getBody());
             assertThat(response.getBody().toString()).doesNotContain("secret-database-password");
         }
     }
@@ -444,7 +443,7 @@ class AgentFlowTest {
         var response = http.postForEntity("/api/examples/text/configured",
                 Map.of("message", "问候", "conversationId", "correlation-only"), JsonNode.class);
         assertThat(response.getStatusCode().value()).isEqualTo(400);
-        assertThat(response.getBody().path("detail").asString()).contains("memoryConversationId");
+        assertThat(response.getBody().path("code").asString()).isEqualTo("INVALID_REQUEST");
         assertThat(REQUESTS).isEmpty();
     }
 
@@ -464,17 +463,17 @@ class AgentFlowTest {
     void remoteFailureIsRecordedWithoutLeakingUpstreamBody(CapturedOutput output) throws Exception {
         RESPONSES.add(toolCall("legacy.customer.query", "missing"));
         var result = askFailed();
-        assertThat(result.path("evidence").get(0).path("status").asString()).isEqualTo("FAILED");
+        assertPublicExecutionFailure(result);
         assertThat(result.toString()).doesNotContain("secret-database-password");
         assertThat(output.getOut()).doesNotContain("secret-database-password");
         assertThat(REMOTE_CALLS.get()).isEqualTo(1);
     }
 
     @Test
-    void unknownLocalCustomerCannotProduceSuccessfulEvidence() throws Exception {
+    void unknownLocalCustomerFailsTheRequestWithoutPublishingEvidence() throws Exception {
         RESPONSES.add(toolCall("crm.customer.query", "unknown"));
         var result = askFailed();
-        assertThat(result.path("evidence").get(0).path("status").asString()).isEqualTo("FAILED");
+        assertPublicExecutionFailure(result);
     }
 
     @ParameterizedTest
@@ -482,8 +481,14 @@ class AgentFlowTest {
     void blankCustomerIdIsRejectedByBusinessToolBeforeRemoteCall(String tool) throws Exception {
         RESPONSES.add(toolCall(tool, ""));
         var result = askFailed();
-        assertThat(result.path("evidence").get(0).path("status").asString()).isEqualTo("FAILED");
+        assertPublicExecutionFailure(result);
         assertThat(REMOTE_CALLS.get()).isZero();
+    }
+
+    private static void assertPublicExecutionFailure(JsonNode error) {
+        assertThat(error.path("code").asString()).isEqualTo("EXECUTION_FAILED");
+        assertThat(error.path("executionId").asString()).isNotBlank();
+        assertThat(error.has("evidence")).isFalse();
     }
 
     @Test
@@ -500,8 +505,8 @@ class AgentFlowTest {
     void streamingToolFailureDoesNotExposeEvidenceOrUpstreamError(CapturedOutput output) throws Exception {
         RESPONSES.add(toolCall("legacy.customer.query", "missing"));
         var result = http.postForEntity("/api/agent/stream", Map.of("message", "查询客户"), String.class);
-        assertThat(result.getBody()).contains("event:error", "notice")
-            .doesNotContain("event:complete", "event:delta", "secret-database-password", "evidence", "FAILED");
+        assertThat(result.getBody()).contains("event:error", "notice", "EXECUTION_FAILED")
+            .doesNotContain("event:complete", "event:delta", "secret-database-password", "\"evidence\"", "\"status\"");
         assertThat(output.getOut()).doesNotContain("secret-database-password");
     }
 

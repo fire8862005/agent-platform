@@ -62,6 +62,7 @@ class AgentPublicErrorTest {
         assertThat(event.path("notice").asString()).isNotBlank().isEqualTo(problem.path("notice").asString());
         assertThat(problem.path("executionId").asString()).isEqualTo("execution-format");
         assertThat(event.path("executionId")).isEqualTo(problem.path("executionId"));
+        assertThat(failure.evidence()).containsExactly(evidence);
         assertThat(List.of(http, sse))
             .allSatisfy(body -> assertThat(body).doesNotContain("\"evidence\"", "private argument", "private result"));
     }
