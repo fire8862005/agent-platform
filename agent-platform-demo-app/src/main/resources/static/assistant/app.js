@@ -1,7 +1,7 @@
 (() => {
     "use strict";
 
-    const state = { controller: null, executionId: null, busy: false, eventCursor: 0, syncing: false, initialized: false };
+    const state = { controller: null, executionId: null, busy: false, eventCursor: 0, syncing: null, initialized: false };
     const list = document.querySelector("#message-list");
     const form = document.querySelector("#composer");
     const input = document.querySelector("#message-input");
@@ -109,10 +109,7 @@
     function appendTaskEvent(payload) {
         if (!payload) return;
         const cursor = Number(payload.cursor);
-        if (Number.isFinite(cursor) && cursor > state.eventCursor) {
-            state.eventCursor = cursor;
-            try { window.sessionStorage.setItem(cursorKey, String(cursor)); } catch (_) { /* cursor remains in memory */ }
-        }
+        if (!Number.isSafeInteger(cursor) || cursor <= state.eventCursor) return;
         const empty = eventList.querySelector(".empty-fact");
         if (empty) empty.remove();
         const row = document.createElement("div");
@@ -124,6 +121,8 @@
         row.append(summary, detail);
         eventList.prepend(row);
         while (eventList.children.length > 6) eventList.lastElementChild.remove();
+        state.eventCursor = cursor;
+        try { window.sessionStorage.setItem(cursorKey, String(cursor)); } catch (_) { /* cursor remains in memory */ }
     }
 
     function handleEvent(eventName, payload, assistantText) {
@@ -154,7 +153,7 @@
         } else if (eventName === "task") {
             appendTaskEvent(payload);
         } else if (eventName === "error") {
-            assistantText.textContent = payload.notice || "这次执行没有完成，请换一种方式描述或稍后重试。";
+            assistantText.textContent = payload.notice || "这次执行没有完成，请查看当前任务状态。";
             assistantText.parentElement.classList.add("error-bubble");
             showToast("执行未完成，请检查任务状态后继续");
         }
@@ -185,35 +184,44 @@
         }
     }
 
-    async function refreshTask() {
-        const response = await fetch("/api/booking/task", { headers: { Accept: "application/json" }, credentials: "same-origin" });
+    async function refreshTask(signal) {
+        const response = await fetch("/api/booking/task", {
+            headers: { Accept: "application/json" }, credentials: "same-origin", signal
+        });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        updateTask(await response.json());
+        const task = await response.json();
+        updateTask(task);
+        return task.eventCursor;
+    }
+
+    async function refreshTaskAndEvents() {
+        const signal = AbortSignal.timeout(10000);
+        // Catch up to a fixed snapshot cursor, not an ever-moving tail.
+        const target = await refreshTask(signal);
+        while (state.eventCursor < target) {
+            const before = state.eventCursor;
+            const response = await fetch("/api/booking/events", {
+                headers: { Accept: "text/event-stream", "Last-Event-ID": String(before) },
+                credentials: "same-origin", signal
+            });
+            await consumeStream(response, null, (name, payload) => {
+                if (name === "task") appendTaskEvent(payload);
+            });
+            if (state.eventCursor === before) throw new Error("Task event replay made no progress");
+        }
+        if (state.eventCursor > target) await refreshTask(signal);
         serviceStatus.textContent = "已连接";
     }
 
-    async function refreshEvents() {
-        const response = await fetch("/api/booking/events", {
-            headers: { Accept: "text/event-stream", "Last-Event-ID": String(state.eventCursor) },
-            credentials: "same-origin"
-        });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        await consumeStream(response, { textContent: "" }, handleEvent);
-    }
-
-    async function synchronize() {
+    function synchronize() {
         if (state.syncing || state.busy || document.hidden) return;
-        state.syncing = true;
-        try {
-            await refreshTask();
-            await refreshEvents();
-        } catch (_) {
+        state.syncing = refreshTaskAndEvents().catch(() => {
             serviceStatus.textContent = state.initialized ? "同步中断" : "离线";
             if (!state.initialized) showToast("无法载入任务，请检查服务是否已启动");
-        } finally {
+        }).finally(() => {
             state.initialized = true;
-            state.syncing = false;
-        }
+            state.syncing = null;
+        });
     }
 
     async function submit(message) {
@@ -223,6 +231,7 @@
         setBusy(true);
         state.controller = new AbortController();
         try {
+            if (state.syncing) await state.syncing;
             const response = await fetch("/api/booking/stream", {
                 method: "POST",
                 headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
@@ -231,19 +240,13 @@
                 signal: state.controller.signal
             });
             await consumeStream(response, assistantText, handleEvent);
-            try {
-                await refreshTask();
-                await refreshEvents();
-            } catch (_) {
-                serviceStatus.textContent = "同步中断";
-            }
         } catch (error) {
             if (error.name !== "AbortError") {
-                assistantText.textContent = "暂时无法连接助手，请确认服务已启动后重试。";
-                showToast("连接失败或任务正在处理中");
-                try { await refreshTask(); await refreshEvents(); } catch (_) { /* service may be offline */ }
+                assistantText.textContent = "与助手的连接中断，请查看当前任务状态。";
+                showToast("连接中断，正在同步任务状态");
             }
         } finally {
+            try { await refreshTaskAndEvents(); } catch (_) { serviceStatus.textContent = "同步中断"; }
             state.controller = null;
             setBusy(false);
         }

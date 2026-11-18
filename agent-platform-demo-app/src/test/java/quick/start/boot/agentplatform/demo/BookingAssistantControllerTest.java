@@ -144,7 +144,7 @@ class BookingAssistantControllerTest {
 
         assertThat(events).singleElement().satisfies(event -> {
             assertThat(event.event()).isEqualTo("error");
-            assertThat(event.data().notice()).contains("模型未按结构化补丁格式提交", "当前方案未变更");
+            assertThat(event.data().notice()).contains("模型未按结构化补丁格式提交", "以任务状态为准");
             assertThat(failure.evidence()).containsExactly(evidence);
             assertThat(event.data().toString()).doesNotContain("evidence", "下周五", "模型提议格式无效");
             assertThat(event.data().notice()).doesNotContain("internal details", "下周五");

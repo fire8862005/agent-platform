@@ -20,6 +20,8 @@ public final class BookingSseEventMapper implements AgentSseEventMapper<AgentSse
 
     private static final Logger log = LoggerFactory.getLogger(BookingSseEventMapper.class);
 
+    private static final String FAILED_NOTICE = "订票请求未完成，当前方案以任务状态为准。";
+
     private final DefaultAgentSseEventMapper delegate = new DefaultAgentSseEventMapper();
 
     @Override
@@ -31,7 +33,7 @@ public final class BookingSseEventMapper implements AgentSseEventMapper<AgentSse
     public ServerSentEvent<AgentSsePayload> mapError(Throwable error, String executionId) {
         var failure = error instanceof AgentExecutionException executionError ? executionError : null;
         var id = failure == null ? executionId : failure.executionId();
-        var notice = failure == null ? "订票请求未完成，当前方案未变更。请稍后重试。" : userNotice(failure.evidence());
+        var notice = userNotice(failure == null ? List.of() : failure.evidence());
         var evidence = failure == null ? List.<EvidenceRecord>of() : failure.evidence();
         if (!evidence.isEmpty())
             log.debug("订票执行失败，保留原始证据 executionId={} evidence={}", id, evidence);
@@ -50,8 +52,8 @@ public final class BookingSseEventMapper implements AgentSseEventMapper<AgentSse
             .filter(Objects::nonNull)
             .map(Object::toString)
             .anyMatch(reason -> reason.contains("模型提议格式无效")))
-            return "模型未按结构化补丁格式提交修改，当前方案未变更。请重新描述需要调整的日期、地点或预算。";
-        return "订票请求未完成，当前方案未变更。请稍后重试或补充更明确的信息。";
+            return FAILED_NOTICE + "模型未按结构化补丁格式提交修改，请明确需要调整的日期、地点或预算。";
+        return FAILED_NOTICE;
     }
 
 }

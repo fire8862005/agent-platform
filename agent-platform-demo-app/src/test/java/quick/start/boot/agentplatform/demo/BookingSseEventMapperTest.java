@@ -25,7 +25,7 @@ class BookingSseEventMapperTest {
 
         assertThat(event.event()).isEqualTo("error");
         AgentSsePayload payload = event.data();
-        assertThat(payload.notice()).contains("模型未按结构化补丁格式提交", "当前方案未变更");
+        assertThat(payload.notice()).contains("模型未按结构化补丁格式提交", "以任务状态为准").doesNotContain("未变更");
         assertThat(error.evidence()).containsExactly(evidence);
         assertThat(payload.toString()).doesNotContain("evidence", "下周五", "模型提议格式无效");
         assertThat(payload.format()).isEqualTo(AgentContentFormat.PLAIN_TEXT);
@@ -37,7 +37,7 @@ class BookingSseEventMapperTest {
 
         var event = new BookingSseEventMapper().mapError(error, "fallback");
 
-        assertThat(event.data().notice()).contains("订票请求未完成", "当前方案未变更");
+        assertThat(event.data().notice()).contains("订票请求未完成", "以任务状态为准").doesNotContain("未变更", "重试");
         assertThat(event.data().toString()).doesNotContain("evidence");
     }
 

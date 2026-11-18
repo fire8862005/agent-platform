@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -16,8 +17,12 @@ import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.server.ResponseStatusException;
 import quick.start.boot.agentplatform.sample.booking.AirlineGateway;
 import quick.start.boot.agentplatform.sample.booking.BookingRunFlow;
 import quick.start.boot.agentplatform.sample.booking.BookingAgentFactory;
@@ -28,8 +33,15 @@ import quick.start.boot.agentplatform.state.JdbcTaskRunStore;
 import quick.start.boot.agentplatform.state.JdbcTaskStateStore;
 import quick.start.boot.agentplatform.state.TaskRunStatus;
 import quick.start.boot.agentplatform.state.TaskKey;
+import quick.start.boot.agentplatform.web.AgentSseSupport;
+import quick.start.boot.agentplatform.web.config.AgentSseProperties;
+import reactor.core.publisher.Flux;
 import tools.jackson.databind.ObjectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class BookingAssistantServiceTest {
 
@@ -81,6 +93,102 @@ class BookingAssistantServiceTest {
         assertThat(assistant.eventsAfter(OWNER, 0, 100)).extracting("eventType")
             .contains("INPUT_RECEIVED", "TASK_STATE_UPDATED", "INPUT_REQUESTED");
         assertThat(assistant.eventsAfter(OWNER, 0, 100)).extracting("payload").doesNotContain("请把预算调整到 2200 元");
+    }
+
+    @Test
+    void failedModelFollowUpKeepsTheSavedBudgetAndDoesNotClaimRollback() {
+        var jdbc = database();
+        var json = new ObjectMapper();
+        var taskState = new JdbcTaskStateStore<>(jdbc, json, BookingTask.class);
+        var runStore = new JdbcTaskRunStore<>(jdbc, json, BookingRunFlow.State.class);
+        var clock = Clock.fixed(Instant.parse("2030-01-01T00:00:00Z"), ZoneOffset.UTC);
+        var bookings = new BookingService(taskState, gateway(), clock);
+        ChatModel model = new ChatModel() {
+            @Override
+            public ChatResponse call(org.springframework.ai.chat.prompt.Prompt request) {
+                if (request.getInstructions().stream().anyMatch(ToolResponseMessage.class::isInstance))
+                    throw new IllegalStateException("model follow-up failed");
+                return new ChatResponse(List.of(new Generation(answerFor(request))));
+            }
+
+            @Override
+            public Flux<ChatResponse> stream(org.springframework.ai.chat.prompt.Prompt request) {
+                return Flux.defer(() -> Flux.just(call(request)));
+            }
+        };
+        var assistant = new BookingAssistantService(bookings, taskState, new BookingRunFlow(runStore),
+                new BookingAgentFactory(model, MessageWindowChatMemory.builder().maxMessages(10).build()), clock);
+        assistant.initialize(OWNER);
+
+        var frames = new AgentSseSupport(new AgentSseProperties(Duration.ZERO))
+            .adapt(assistant.answer(OWNER, "conversation-failed", "请把预算调整到 2200 元"), new BookingSseEventMapper())
+            .collectList()
+            .block(Duration.ofSeconds(10));
+
+        var task = assistant.taskView(OWNER);
+        assertThat(task.maxTotalCny()).isEqualTo("2200.00");
+        assertThat(task.runStatus()).isEqualTo(TaskRunStatus.WAITING_FOR_INPUT.name());
+        assertThat(task.pendingPrompt()).contains("总预算：¥2200.00");
+        assertThat(assistant.eventsAfter(OWNER, 0, 100)).extracting("eventType")
+            .containsSubsequence("INPUT_RECEIVED", "TASK_STATE_UPDATED", "INPUT_REQUESTED");
+        assertThat(frames).filteredOn(frame -> "error".equals(frame.event()))
+            .singleElement()
+            .satisfies(frame -> assertThat(frame.data().notice()).contains("订票请求未完成", "以任务状态为准")
+                .doesNotContain("未变更", "重试", "model follow-up failed"));
+    }
+
+    @Test
+    void httpReplayPagesDurableEventsAndRestoresThePendingPromptWithoutCallingTheModel() throws Exception {
+        var jdbc = database();
+        var json = new ObjectMapper();
+        var state = new JdbcTaskStateStore<>(jdbc, json, BookingTask.class);
+        var runs = new BookingRunFlow(new JdbcTaskRunStore<>(jdbc, json, BookingRunFlow.State.class));
+        var clock = Clock.fixed(Instant.parse("2030-01-01T00:00:00Z"), ZoneOffset.UTC);
+        var modelCalls = new AtomicInteger();
+        ChatModel model = request -> {
+            modelCalls.incrementAndGet();
+            throw new AssertionError("replay started a model call");
+        };
+        var assistant = new BookingAssistantService(new BookingService(state, gateway(), clock), state, runs,
+                new BookingAgentFactory(model, MessageWindowChatMemory.builder().maxMessages(10).build()), clock);
+        assistant.initialize(OWNER);
+        var waiting = runs.load(OWNER);
+        for (int i = 0; i < 51; i++) {
+            var running = runs.submitInput(OWNER, waiting, waiting.pendingInteraction().id(), "received-" + i);
+            waiting = runs.requestInput(OWNER, running, "input-" + i, "pending prompt " + i, "pending-" + i);
+        }
+        var mvc = MockMvcBuilders.standaloneSetup(new BookingAssistantController(assistant,
+                new AgentSseSupport(new AgentSseProperties(Duration.ZERO)), ignored -> OWNER, (principal, owner) -> {
+                    if (principal == null || !owner.subject().equals(principal.getName())) {
+                        throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+                    }
+                }))
+            .build();
+
+        mvc.perform(get("/api/booking/events").principal(() -> "other-user")).andExpect(status().isForbidden());
+        var first = replayPage(mvc, 0);
+        var second = replayPage(mvc, first.getLast());
+        assertThat(first).hasSize(100).isSorted().doesNotHaveDuplicates();
+        assertThat(second).isNotEmpty().allMatch(cursor -> cursor > first.getLast()).isSorted().doesNotHaveDuplicates();
+        assertThat(second.getLast()).isEqualTo(waiting.eventCursor());
+        mvc.perform(get("/api/booking/task").principal(OWNER::subject))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.eventCursor").value(waiting.eventCursor()))
+            .andExpect(jsonPath("$.runStatus").value("WAITING_FOR_INPUT"))
+            .andExpect(jsonPath("$.pendingPrompt").value("pending prompt 50"));
+        assertThat(modelCalls).hasValue(0);
+    }
+
+    private static List<Long> replayPage(MockMvc mvc, long cursor) throws Exception {
+        var request = mvc.perform(get("/api/booking/events").principal(OWNER::subject).header("Last-Event-ID", cursor))
+            .andReturn();
+        var response = mvc.perform(asyncDispatch(request)).andExpect(status().isOk()).andReturn().getResponse();
+        var body = response.getContentAsString();
+        assertThat(body).contains("event:task").doesNotContain("event:delta", "pending prompt");
+        return body.lines()
+            .filter(line -> line.startsWith("id:"))
+            .map(line -> Long.parseLong(line.substring(3).trim()))
+            .toList();
     }
 
     @Test
