@@ -9,6 +9,8 @@ public final class DemoSseEventNames {
 
     public static final String FINISHED = "finished";
 
+    public static final String INTERACTION = "interaction";
+
     public static final String PROBLEM = "problem";
 
     public static final String TICK = "tick";

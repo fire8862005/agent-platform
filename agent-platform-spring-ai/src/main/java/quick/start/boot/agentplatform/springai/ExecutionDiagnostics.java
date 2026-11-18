@@ -44,6 +44,11 @@ final class ExecutionDiagnostics {
         return error;
     }
 
+    static String typeName(Throwable error) {
+        String simpleName = error.getClass().getSimpleName();
+        return simpleName.isBlank() ? error.getClass().getName() : simpleName;
+    }
+
     static String location(Throwable error) {
         var frames = error.getStackTrace();
         return frames.length == 0 ? "unknown" : frame(frames[0]);

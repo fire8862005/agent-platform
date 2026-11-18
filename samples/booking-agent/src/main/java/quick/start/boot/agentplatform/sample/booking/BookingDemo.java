@@ -53,7 +53,7 @@ public final class BookingDemo {
                 Map.of("workspace", workspace.toString(), "version", result.version(), "state", result.state())));
     }
 
-    private static ChatModel scriptedModel() {
+    static ChatModel scriptedModel() {
         return prompt -> {
             boolean completed = prompt.getInstructions().stream().anyMatch(ToolResponseMessage.class::isInstance);
             var message = completed ? new AssistantMessage("已调用工具，请以服务端任务状态为准。")
@@ -66,7 +66,7 @@ public final class BookingDemo {
         };
     }
 
-    private static JdbcTemplate database(Path file, String schema) {
+    static JdbcTemplate database(Path file, String schema) {
         var source = new JdbcDataSource();
         source.setURL("jdbc:h2:file:" + file);
         new ResourceDatabasePopulator(new ClassPathResource(schema)).execute(source);

@@ -122,10 +122,10 @@ SSE 协议：
 | --- | --- | --- |
 | `start` | `notice / executionId` | 标记任务开始，保留执行 ID 便于检索日志 |
 | `delta` | `text / executionId` | 追加正文；strict-evidence 下仅在已有成功工具结果或检索来源后发送 |
-| `complete` | `result / executionId` | 使用最终的 `answer / evidenceStatus / notice / evidence / executionId` 更新展示 |
-| `error` | `notice / executionId / evidence` | 执行失败或超时；保留已有证据，结束等待，不视为成功 |
+| `complete` | `result / executionId` | 使用仅含 `answer / executionId` 的交付结果更新展示；原始 evidence 保留在服务端执行结果 |
+| `error` | `notice / executionId` | 执行失败或超时；原始 evidence 保留在服务端，不序列化到 SSE |
 
-启用 `strict-evidence` 时会丢弃无证据的前置文本；没有成功工具时在 `complete` 返回拦截说明。已有工具记录但后续失败时返回 `error` 和实际工具记录，不生成成功的 complete；此前片段只能作为过程展示。默认策略放行无证据正文；通用执行器不筛选原生流。有任意工具成功仍不证明模型摘要里的每个事实正确，`delta` 也不例外。
+启用 `strict-evidence` 时会丢弃无证据的前置文本；没有成功工具时在 `complete` 返回拦截说明。已有工具记录但后续失败时，服务端执行异常仍保留原始证据，SSE 只返回安全提示，不生成成功的 complete；此前片段只能作为过程展示。默认策略放行无证据正文；通用执行器不筛选原生流。有任意工具成功仍不证明模型摘要里的每个事实正确，`delta` 也不例外。
 
 浏览器调用该 POST 接口时使用 `fetch` 读取响应流（原生 `EventSource` 不支持 POST），停止按钮用 `AbortController.abort()`。网络断开会取消上游订阅；每 2 秒的 SSE 注释心跳帮助检测等待中的断连。取消无法保证终止模型服务器已经开始的计算或撤销已执行的业务操作，也不会生成成功的 `complete`；当前没有持久化任务记录供断线后恢复。
 

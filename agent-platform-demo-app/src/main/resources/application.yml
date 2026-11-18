@@ -1,5 +1,8 @@
 server:
   port: 18180
+logging:
+  level:
+    quick.start.boot.agentplatform: DEBUG
 spring:
   reactor:
     context-propagation: auto
@@ -16,8 +19,12 @@ spring:
     ollama:
       base-url: ${OLLAMA_BASE_URL:http://127.0.0.1:11434}
       chat:
+        # Qwen3 在工具调用场景默认会进入 thinking；本地小模型默认关闭，仍可用 OLLAMA_THINK=true 覆盖。
+        think: ${OLLAMA_THINK:false}
         options:
           model: ${OLLAMA_MODEL:qwen3:1.7b}
+          temperature: ${OLLAMA_TEMPERATURE:0.1}
+          num-predict: ${OLLAMA_NUM_PREDICT:256}
 management:
   endpoints:
     web:

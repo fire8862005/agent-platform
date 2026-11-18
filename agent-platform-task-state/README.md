@@ -4,6 +4,25 @@
 
 `TaskStateStore<S>` 提供幂等 create、load、带 expectedVersion 的 save。适配器的 `save` 契约是：仅在存储版本匹配时写入；成功返回的版本必须恰好是 `expectedVersion + 1`；键不存在或版本冲突时抛出 `OptimisticLockingFailureException`。`JdbcTaskStateStore` 通过一条 UPDATE CAS 原子替换 JSON 和 revision。不存在和无权访问在应用边界应映射为一致响应。存储适配不运行模型，也不自动重试业务操作。
 
+需要跨进程等待用户输入或审批时，可选用 `TaskRunStore<S>`。它把任务生命周期、待处理交互和可重放事件放在同一事务边界内；`JdbcTaskRunStore` 使用 `AGENT_TASK_RUN` 与 `AGENT_TASK_RUN_EVENT` 表保存状态和游标。`WAITING_FOR_INPUT`、`WAITING_FOR_APPROVAL` 只表示任务已经安全停放，应用收到可信输入或审批后显式提交下一次 `transition`，再按保存的状态构造新的 `AgentRequest`。重复 `eventId` 且内容相同会幂等返回，旧版本或非法状态跳转会拒绝；框架不会尝试恢复崩溃时正在运行的模型/工具调用，也不会自动重放外部副作用。
+
+`TaskRunLifecycle<S>` 是 `TaskRunStore` 上的轻量接线助手，统一创建、读取、基于观察版本转换和待处理交互校验；它不定义业务阶段、不判定输入/审批内容，也不调度或重新调用 Agent。订票和法律样例分别保留自己的状态 DTO、授权与转换规则，并共享这层存储原语。
+
+```java
+var runs = new JdbcTaskRunStore<>(jdbc, objectMapper, BookingTask.class);
+var created = runs.create(key, initialTask, "request-1");
+var waiting = runs.transition(key, new TaskRunCommand<>(created.version(),
+        TaskRunStatus.WAITING_FOR_INPUT, created.state(),
+        TaskRunInteraction.input("destination", "请提供目的地"),
+        "question-1", "INPUT_REQUESTED", "请提供目的地"));
+// 应用把 waiting.pendingInteraction() 返回给客户端；下一次请求从认证主体重载 runs.load(key)。
+var resumed = runs.transition(key, new TaskRunCommand<>(waiting.version(), TaskRunStatus.RUNNING,
+        taskWithDestination, null, "answer-1", "USER_INPUT_RECEIVED", "Osaka"));
+var replay = runs.eventsAfter(key, lastCursor, 100);
+```
+
+该协议只负责持久化任务交互和事件续传；队列调度、租约、超时唤醒、人工审批策略、事件发布和业务副作用幂等仍由接入应用或工作流系统提供。
+
 ```java
 var states = new JdbcTaskStateStore<>(jdbc, objectMapper, BookingTask.class);
 var snapshot = states.create(key, initialState);
@@ -95,4 +114,4 @@ TaskStatePatchResult<Order> result = patches.apply(owner, observedSnapshot,
         new TaskStatePatch<>(observedSnapshot.version(), parsedChange));
 ```
 
-reviewer 必须是确定性的应用纯函数：它定义字段省略语义、冲突检测、重基合并和领域约束。只有显式 `Rebase` 允许将旧提议合并到更新后的状态；无冲突重基仍会在结果中保留原因。结果通过 `Applied`、`ClarificationRequired`、`Conflict`、`Rejected` 明确表达，由应用转换为用户提示或工具结果。CAS 窗口内再次并发写入会返回带最新快照的 `Conflict`，不自动重审或重试。模糊自然语言必须在生成 `P` 之前澄清；框架不解析自由文本或自动抽取槽位。reviewer 不得执行外部副作用；下单、提交等动作使用 `TaskOperationExecutor`。
+reviewer 必须是确定性的应用纯函数：它定义字段省略语义、冲突检测、重基合并和领域约束。只有显式 `Rebase` 允许将旧提议合并到更新后的状态；无冲突重基仍会在结果中保留原因。结果通过 `Applied`、`ClarificationRequired`、`Conflict`、`Rejected` 明确表达，由应用转换为用户提示或工具结果。CAS 窗口内再次并发写入会返回带最新快照的 `Conflict`，不自动重审或重试。自然语言解析由模型和业务适配器负责：业务适配器应校验结构化提议的字段、原文证据、类型和值，再转换为领域补丁。`FieldDefinition` 可注册纯字段归一化器，将已验证的字符串值转换为领域规范值；无法归一化时返回澄清，框架不会为任何业务维护关键词词典。task-state 不包含订票语义。reviewer 不得执行外部副作用；下单、提交等动作使用 `TaskOperationExecutor`。

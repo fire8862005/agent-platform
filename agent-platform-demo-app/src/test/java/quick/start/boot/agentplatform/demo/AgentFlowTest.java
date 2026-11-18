@@ -132,13 +132,13 @@ class AgentFlowTest {
         RESPONSES.add(answer("没有查询的客户信息"));
         var blocked = http.postForEntity("/api/examples/runtime/customer/stream", Map.of("message", "你好"),
                 String.class);
-        assertThat(blocked.getBody()).contains("event:start", "event:complete", "BLOCKED")
+        assertThat(blocked.getBody()).contains("event:start", "event:complete", "本次没有取得工具查询结果")
             .doesNotContain("event:delta", "event:error", "没有查询的客户信息");
 
         RESPONSES.add(answer("通用问答"));
         var allowed = http.postForEntity("/api/examples/runtime/assistant/stream", Map.of("message", "你好"),
                 String.class);
-        assertThat(allowed.getBody()).contains("event:start", "event:delta", "event:complete", "NO_SOURCE", "通用问答")
+        assertThat(allowed.getBody()).contains("event:start", "event:delta", "event:complete", "通用问答")
             .doesNotContain("event:error");
     }
 
@@ -248,12 +248,11 @@ class AgentFlowTest {
     }
 
     @Test
-    void ragSourcesAreAvailableBeforeStrictStreamingPublishesText() throws Exception {
+    void strictRagStreamPublishesTheAnswerWithoutSerializingSourceEvidence() throws Exception {
         RESPONSES.add(answer("退款按原渠道退回"));
         var response = http.postForEntity("/api/examples/rag/stream", Map.of("message", "退款如何处理"), String.class);
-        assertThat(response.getBody())
-            .contains("event:start", "event:delta", "event:complete", "RETRIEVAL_SOURCE_AVAILABLE", "demo-support")
-            .doesNotContain("event:error");
+        assertThat(response.getBody()).contains("event:start", "event:delta", "event:complete", "退款按原渠道退回")
+            .doesNotContain("event:error", "RETRIEVAL_SOURCE_AVAILABLE", "demo-support", "evidence");
     }
 
     @Test
@@ -301,7 +300,7 @@ class AgentFlowTest {
         RESPONSES.add(toolCall("crm.customer.query", "C1001"));
         RESPONSES.add(answer("查询完成"));
         var response = http.postForEntity("/api/agent/stream", Map.of("message", "查询客户 C1001"), String.class);
-        assertThat(response.getBody()).contains("TOOL_RESULT_AVAILABLE");
+        assertThat(response.getBody()).contains("查询完成");
         var execution = completed.stream()
             .filter(ctx -> ctx.getName().equals("agent.execution"))
             .findFirst()
@@ -380,18 +379,17 @@ class AgentFlowTest {
         RESPONSES.add(answer("业务流正文"));
         var response = http.postForEntity("/api/examples/text/custom-stream", Map.of("message", "查询客户"), String.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody())
-            .contains("event:ready", "event:content", "event:finished", "requestId", "业务流正文", "TOOL_RESULT_AVAILABLE")
-            .doesNotContain("event:start", "event:complete", "event:problem");
+        assertThat(response.getBody()).contains("event:ready", "event:content", "event:finished", "requestId", "业务流正文")
+            .doesNotContain("event:start", "event:complete", "event:problem", "evidence", "TOOL_RESULT_AVAILABLE");
         assertThat(REQUESTS).hasSize(2);
     }
 
     @Test
-    void customSseFailureKeepsEvidenceAndDoesNotBecomeACompletedBusinessEvent() throws Exception {
+    void customSseFailureUsesSafeNoticeAndDoesNotBecomeACompletedBusinessEvent() throws Exception {
         RESPONSES.add(toolCall("legacy.customer.query", "missing"));
         var response = http.postForEntity("/api/examples/text/custom-stream", Map.of("message", "查询客户"), String.class);
-        assertThat(response.getBody()).contains("event:ready", "event:problem", "requestId", "FAILED")
-            .doesNotContain("event:finished", "secret-database-password");
+        assertThat(response.getBody()).contains("event:ready", "event:problem", "requestId", "notice")
+            .doesNotContain("event:finished", "secret-database-password", "evidence", "FAILED");
     }
 
     @org.junit.jupiter.params.ParameterizedTest
@@ -494,16 +492,16 @@ class AgentFlowTest {
         var result = http.postForEntity("/api/agent/stream", Map.of("message", "查询客户 C1001"), String.class);
         assertThat(result.getStatusCode().value()).isEqualTo(200);
         assertThat(result.getHeaders().getContentType().toString()).startsWith("text/event-stream");
-        assertThat(result.getBody()).contains("event:start", "event:complete", "BLOCKED")
-            .doesNotContain("event:delta", "100 万");
+        assertThat(result.getBody()).contains("event:start", "event:complete", "本次没有取得工具查询结果")
+            .doesNotContain("event:delta", "100 万", "BLOCKED", "evidence");
     }
 
     @Test
-    void streamingToolFailureRetainsEvidenceAndDoesNotExposeUpstreamError(CapturedOutput output) throws Exception {
+    void streamingToolFailureDoesNotExposeEvidenceOrUpstreamError(CapturedOutput output) throws Exception {
         RESPONSES.add(toolCall("legacy.customer.query", "missing"));
         var result = http.postForEntity("/api/agent/stream", Map.of("message", "查询客户"), String.class);
-        assertThat(result.getBody()).contains("event:error", "FAILED")
-            .doesNotContain("event:complete", "event:delta", "secret-database-password");
+        assertThat(result.getBody()).contains("event:error", "notice")
+            .doesNotContain("event:complete", "event:delta", "secret-database-password", "evidence", "FAILED");
         assertThat(output.getOut()).doesNotContain("secret-database-password");
     }
 
@@ -534,7 +532,7 @@ class AgentFlowTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "crm.customer.query", "legacy.customer.query" })
-    void streamingEmitsDeltaBeforeModelFinishesAndCompletesWithEvidence(String tool) throws Exception {
+    void streamingEmitsDeltaBeforeModelFinishesAndCompletesWithoutEvidence(String tool) throws Exception {
         RESPONSES.add(toolCall(tool, "C1001"));
         RESPONSES.add(JSON.writeValueAsString(
                 Map.of("model", "qwen3:1.7b", "done", false, "message", Map.of("role", "assistant", "content", "客户")))
@@ -564,7 +562,8 @@ class AgentFlowTest {
             while ((line = reader.readLine()) != null) {
                 body.append(line).append('\n');
             }
-            assertThat(body.toString()).contains("event:complete", "TOOL_RESULT_AVAILABLE", "C1001", "SUCCEEDED");
+            assertThat(body.toString()).contains("event:complete", "查询完成")
+                .doesNotContain("evidence", "TOOL_RESULT_AVAILABLE", "C1001", "SUCCEEDED");
             assertThat(REQUESTS).hasSize(2);
         }
         finally {

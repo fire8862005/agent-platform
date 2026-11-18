@@ -74,7 +74,7 @@ public final class AgentClient {
                     .<AgentStreamEvent>map(text -> {
                         answer.append(text);
                         execution.publishDelta(text);
-                        return new AgentStreamEvent.Delta(execution.executionId(), text);
+                        return new AgentStreamEvent.Delta(execution.executionId(), text, prepared.contentFormat());
                     })
                     .concatWith(Flux
                         .defer(() -> Flux.just(new AgentStreamEvent.Complete(finish(answer.toString(), execution)))));

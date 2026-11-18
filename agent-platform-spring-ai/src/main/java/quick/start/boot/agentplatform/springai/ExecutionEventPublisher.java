@@ -34,7 +34,9 @@ final class ExecutionEventPublisher {
             sink.accept(notification);
         }
         catch (RuntimeException | Error failure) {
-            log.warn("agent.event.failed executionId={} sequence={} eventType={} errorType={}", context.executionId(),
+            log.warn("Agent 事件通知失败：事件类型={}，错误类型={}。", notification.getClass().getSimpleName(),
+                    ExecutionDiagnostics.typeName(failure));
+            log.debug("agent.event.failed executionId={} sequence={} eventType={} errorType={}", context.executionId(),
                     sequence, notification.getClass().getSimpleName(), failure.getClass().getName());
         }
     }

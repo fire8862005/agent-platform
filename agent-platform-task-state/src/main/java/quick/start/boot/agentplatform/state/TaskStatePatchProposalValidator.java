@@ -1,0 +1,195 @@
+package quick.start.boot.agentplatform.state;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Function;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+
+/**
+ * Validates model-produced field proposals without knowing a business domain.
+ * Applications register the fields they permit, their descriptions/questions, and the
+ * conversion from validated strings to a domain patch.
+ */
+public final class TaskStatePatchProposalValidator<P> {
+
+    private static final List<String> STATUSES = List.of("PROVIDED", "MISSING", "AMBIGUOUS", "UNCHANGED");
+
+    private final Map<String, FieldDefinition> fields;
+
+    private final Function<Map<String, String>, P> patchFactory;
+
+    private final List<String> noFieldsQuestions;
+
+    public TaskStatePatchProposalValidator(Map<String, FieldDefinition> fields,
+            Function<Map<String, String>, P> patchFactory, List<String> noFieldsQuestions) {
+        Objects.requireNonNull(fields, "fields");
+        if (fields.isEmpty())
+            throw new IllegalArgumentException("at least one proposal field must be registered");
+        var definitions = new LinkedHashMap<String, FieldDefinition>();
+        fields.forEach((name, definition) -> {
+            if (name == null || name.isBlank())
+                throw new IllegalArgumentException("proposal field name must not be blank");
+            definitions.put(name, Objects.requireNonNull(definition, "field definition"));
+        });
+        this.fields = Collections.unmodifiableMap(definitions);
+        this.patchFactory = Objects.requireNonNull(patchFactory, "patchFactory");
+        this.noFieldsQuestions = requireQuestions(noFieldsQuestions, "noFieldsQuestions");
+    }
+
+    public Validation<P> validate(TaskStatePatchProposal proposal, String userMessage) {
+        Objects.requireNonNull(proposal, "proposal");
+        Objects.requireNonNull(userMessage, "userMessage");
+        var questions = new ArrayList<String>();
+        var values = new LinkedHashMap<String, String>();
+        for (var entry : proposal.fields().entrySet()) {
+            var fieldName = entry.getKey();
+            var definition = fields.get(fieldName);
+            if (definition == null)
+                return Validation.rejected("unregistered proposal field: " + fieldName);
+            var field = entry.getValue();
+            if (field == null)
+                return Validation.rejected("proposal field must not be null: " + fieldName);
+            if (field.status() == TaskStatePatchProposal.Status.UNCHANGED) {
+                if (field.value() != null && !field.value().isBlank())
+                    return Validation.rejected("UNCHANGED field must not carry a value: " + fieldName);
+                continue;
+            }
+            if (!hasEvidence(field.evidence(), userMessage))
+                return Validation.rejected("proposal field evidence is not present in the user message: " + fieldName);
+            if (field.status() == TaskStatePatchProposal.Status.MISSING
+                    || field.status() == TaskStatePatchProposal.Status.AMBIGUOUS) {
+                if (field.value() != null)
+                    return Validation.rejected("pending proposal field must not carry a value: " + fieldName);
+                questions.add(definition.question().apply(field.status()));
+                continue;
+            }
+            if (field.value() == null || field.value().isBlank())
+                return Validation.rejected("provided proposal field must carry a value: " + fieldName);
+            Optional<String> normalizedValue;
+            try {
+                normalizedValue = Objects.requireNonNull(
+                        definition.normalizer().apply(new FieldInput(field.value(), field.evidence())),
+                        "proposal field normalizer returned null");
+            }
+            catch (RuntimeException invalidValue) {
+                return Validation.rejected("proposal value is invalid: " + Objects
+                    .requireNonNullElse(invalidValue.getMessage(), invalidValue.getClass().getSimpleName()));
+            }
+            if (normalizedValue.isEmpty()) {
+                questions.add(definition.question().apply(TaskStatePatchProposal.Status.AMBIGUOUS));
+                continue;
+            }
+            values.put(fieldName, normalizedValue.get());
+        }
+        if (!questions.isEmpty())
+            return Validation.clarify(questions);
+        if (values.isEmpty())
+            return Validation.clarify(noFieldsQuestions);
+        try {
+            return Validation.valid(patchFactory.apply(Collections.unmodifiableMap(values)));
+        }
+        catch (RuntimeException invalidValue) {
+            return Validation.rejected("proposal value is invalid: "
+                    + Objects.requireNonNullElse(invalidValue.getMessage(), invalidValue.getClass().getSimpleName()));
+        }
+    }
+
+    public String jsonSchema(ObjectMapper mapper) {
+        Objects.requireNonNull(mapper, "mapper");
+        var fieldSchemas = new LinkedHashMap<String, Object>();
+        fields.forEach((name, definition) -> fieldSchemas.put(name, fieldSchema(definition)));
+        var root = new LinkedHashMap<String, Object>();
+        root.put("type", "object");
+        root.put("properties", fieldSchemas);
+        root.put("additionalProperties", false);
+        try {
+            return mapper.writeValueAsString(root);
+        }
+        catch (JacksonException serializationFailure) {
+            throw new IllegalStateException("cannot encode proposal schema", serializationFailure);
+        }
+    }
+
+    private static Map<String, Object> fieldSchema(FieldDefinition definition) {
+        var properties = new LinkedHashMap<String, Object>();
+        properties.put("status", Map.of("type", "string", "enum", STATUSES));
+        properties.put("value", Map.of("type", "string"));
+        properties.put("evidence", Map.of("type", "string"));
+        var schema = new LinkedHashMap<String, Object>();
+        schema.put("type", "object");
+        schema.put("description", definition.description());
+        schema.put("properties", properties);
+        schema.put("required", List.of("status", "evidence"));
+        schema.put("additionalProperties", false);
+        return schema;
+    }
+
+    private static boolean hasEvidence(String evidence, String userMessage) {
+        return evidence != null && !evidence.isBlank() && userMessage.contains(evidence);
+    }
+
+    private static List<String> requireQuestions(List<String> questions, String name) {
+        var copy = List.copyOf(Objects.requireNonNull(questions, name));
+        if (copy.isEmpty() || copy.stream().anyMatch(question -> question == null || question.isBlank()))
+            throw new IllegalArgumentException(name + " must contain non-blank values");
+        return copy;
+    }
+
+    public record FieldDefinition(String description, Function<TaskStatePatchProposal.Status, String> question,
+            Function<FieldInput, Optional<String>> normalizer) {
+        public FieldDefinition(String description, Function<TaskStatePatchProposal.Status, String> question) {
+            this(description, question, input -> Optional.of(input.value()));
+        }
+
+        public FieldDefinition {
+            if (description == null || description.isBlank())
+                throw new IllegalArgumentException("field description must not be blank");
+            Objects.requireNonNull(question, "question");
+            Objects.requireNonNull(normalizer, "normalizer");
+            if (question.apply(TaskStatePatchProposal.Status.MISSING) == null
+                    || question.apply(TaskStatePatchProposal.Status.MISSING).isBlank()
+                    || question.apply(TaskStatePatchProposal.Status.AMBIGUOUS) == null
+                    || question.apply(TaskStatePatchProposal.Status.AMBIGUOUS).isBlank())
+                throw new IllegalArgumentException("field questions must not be blank");
+        }
+    }
+
+    public record FieldInput(String value, String evidence) {
+        public FieldInput {
+            Objects.requireNonNull(value, "value");
+            Objects.requireNonNull(evidence, "evidence");
+        }
+    }
+
+    public record Validation<P>(P patch, List<String> clarificationQuestions, String rejectionReason) {
+        public Validation {
+            clarificationQuestions = List
+                .copyOf(Objects.requireNonNull(clarificationQuestions, "clarificationQuestions"));
+            if (rejectionReason != null && rejectionReason.isBlank())
+                throw new IllegalArgumentException("rejectionReason must not be blank");
+            if (patch != null && (!clarificationQuestions.isEmpty() || rejectionReason != null))
+                throw new IllegalArgumentException("validation result has conflicting outcomes");
+            if (patch == null && clarificationQuestions.isEmpty() && rejectionReason == null)
+                throw new IllegalArgumentException("validation result has no outcome");
+        }
+
+        static <P> Validation<P> valid(P patch) {
+            return new Validation<>(Objects.requireNonNull(patch, "patch"), List.of(), null);
+        }
+
+        static <P> Validation<P> clarify(List<String> questions) {
+            return new Validation<>(null, questions, null);
+        }
+
+        static <P> Validation<P> rejected(String reason) {
+            return new Validation<>(null, List.of(), Objects.requireNonNull(reason, "reason"));
+        }
+    }
+
+}

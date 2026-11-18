@@ -31,6 +31,8 @@ public final class AgentRequest {
 
     private final AgentExecutionScope executionScope;
 
+    private final AgentContentFormat contentFormat;
+
     private AgentRequest(Builder builder) {
         metadata = new ExecutionMetadata(builder.agentId, builder.conversationId, builder.subjectId, builder.tenantId,
                 builder.workDir);
@@ -42,6 +44,7 @@ public final class AgentRequest {
         preparer = builder.preparer;
         executionPolicy = builder.executionPolicy;
         executionScope = builder.executionScope;
+        contentFormat = builder.contentFormat;
     }
 
     public static AgentRequest of(String message) {
@@ -66,6 +69,11 @@ public final class AgentRequest {
 
     public AgentExecutionScope executionScope() {
         return executionScope;
+    }
+
+    /** 由业务 Agent 声明前端可采用的展示格式，默认保持安全的纯文本。 */
+    public AgentContentFormat contentFormat() {
+        return contentFormat;
     }
 
     AgentRequest inScope(AgentExecutionScope scope) {
@@ -118,6 +126,7 @@ public final class AgentRequest {
         builder.preparer = preparer;
         builder.executionPolicy = executionPolicy;
         builder.executionScope = executionScope;
+        builder.contentFormat = contentFormat;
         return builder;
     }
 
@@ -165,6 +174,8 @@ public final class AgentRequest {
         private AgentExecutionPolicy executionPolicy = AgentExecutionPolicy.INHERIT;
 
         private AgentExecutionScope executionScope;
+
+        private AgentContentFormat contentFormat = AgentContentFormat.PLAIN_TEXT;
 
         private Map<String, Object> toolContext = Map.of();
 
@@ -250,6 +261,11 @@ public final class AgentRequest {
 
         public Builder executionScope(AgentExecutionScope value) {
             executionScope = Objects.requireNonNull(value, "executionScope");
+            return this;
+        }
+
+        public Builder contentFormat(AgentContentFormat value) {
+            contentFormat = Objects.requireNonNull(value, "contentFormat");
             return this;
         }
 

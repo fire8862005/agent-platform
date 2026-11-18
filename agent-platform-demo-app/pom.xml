@@ -41,6 +41,15 @@
     </dependency>
     <dependency>
       <groupId>org.dw</groupId>
+      <artifactId>quick-start-boot-booking-sample</artifactId>
+      <version>0.2.0-SNAPSHOT</version>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.dw</groupId>
       <artifactId>quick-start-boot-tool-local-sample</artifactId>
       <version>0.2.0-SNAPSHOT</version>
     </dependency>

@@ -99,7 +99,8 @@ public final class EvidenceToolCallback implements ToolCallback {
         String toolCallId = java.util.UUID.randomUUID().toString();
         String tool = getToolDefinition().name();
         long started = System.nanoTime();
-        log.info("agent.tool.start executionId={} toolCallId={} tool={}", executionId, toolCallId, tool);
+        log.info("Agent 开始调用工具：{}。", tool);
+        log.debug("agent.tool.start executionId={} toolCallId={} tool={}", executionId, toolCallId, tool);
         events.publish(
                 (sequence, time) -> new AgentExecutionEvent.ToolStarted(context, sequence, time, toolCallId, tool),
                 false);
@@ -129,12 +130,15 @@ public final class EvidenceToolCallback implements ToolCallback {
         events.publish((sequence, time) -> new AgentExecutionEvent.ToolCompleted(context, sequence, time, toolCallId,
                 tool, status), false);
         if (error == null) {
-            log.info("agent.tool.end executionId={} toolCallId={} tool={} status={} durationMs={}", executionId,
+            log.info("Agent 已收到工具结果：{} 返回 {}，耗时 {}ms。", tool, status == EvidenceRecord.Status.SUCCEEDED ? "成功" : "未成功",
+                    durationMs);
+            log.debug("agent.tool.end executionId={} toolCallId={} tool={} status={} durationMs={}", executionId,
                     toolCallId, tool, status, durationMs);
         }
         else {
             Throwable cause = ExecutionDiagnostics.rootCause(error);
-            log.warn(
+            log.warn("Agent 调用工具 {} 失败：{}。", tool, ExecutionDiagnostics.typeName(error));
+            log.debug(
                     "agent.tool.end executionId={} toolCallId={} tool={} status={} durationMs={} errorType={} causeType={} diagnostics={}",
                     executionId, toolCallId, tool, status, durationMs, error.getClass().getName(),
                     cause.getClass().getName(), ExecutionDiagnostics.describe(error));

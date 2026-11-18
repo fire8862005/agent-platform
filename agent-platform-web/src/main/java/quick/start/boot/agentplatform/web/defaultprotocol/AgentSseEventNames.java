@@ -9,6 +9,8 @@ public final class AgentSseEventNames {
 
     public static final String COMPLETE = "complete";
 
+    public static final String INTERACTION = "interaction";
+
     public static final String ERROR = "error";
 
     private AgentSseEventNames() {

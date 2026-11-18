@@ -67,7 +67,7 @@ class DemoGovernanceTest {
             var response = http.getForEntity("/api/examples/governance/" + path, String.class);
             assertThat(response.getStatusCode().value()).isEqualTo(200);
             assertThat(response.getBody()).contains("event:tick", "event:error", "executionId")
-                .doesNotContain("event:complete");
+                .doesNotContain("event:complete", "\"evidence\"");
         }
         assertThat(meters.get("agent.execution").tag("mode", "stream").tag("outcome", "timed_out").timer().count())
             .isGreaterThanOrEqualTo(2);

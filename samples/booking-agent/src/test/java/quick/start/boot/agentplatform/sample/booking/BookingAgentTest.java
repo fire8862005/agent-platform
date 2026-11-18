@@ -1,15 +1,25 @@
 package quick.start.boot.agentplatform.sample.booking;
 
 import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Function;
+import java.util.Optional;
 import tools.jackson.databind.ObjectMapper;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.ai.chat.messages.*;
+import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.model.*;
+import reactor.core.publisher.Flux;
+import java.time.Duration;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -18,6 +28,7 @@ import org.springframework.core.io.ClassPathResource;
 import quick.start.boot.agentplatform.state.*;
 import quick.start.boot.agentplatform.core.EvidenceTrace;
 import quick.start.boot.agentplatform.springai.EvidenceToolCallback;
+import quick.start.boot.agentplatform.springai.AgentStreamEvent;
 import quick.start.boot.agentplatform.springai.tool.GuardedToolCallback;
 import static quick.start.boot.agentplatform.sample.booking.BookingServiceTest.*;
 import static quick.start.boot.agentplatform.sample.booking.BookingTask.*;
@@ -96,6 +107,8 @@ class BookingAgentTest {
         var patchTool = BookingPatchTool.create(service, support);
         var slot = new TaskStateSlot();
         var projected = new java.util.concurrent.atomic.AtomicReference<ToolContext>();
+        var trustedContext = new java.util.LinkedHashMap<>(support.toolContext(slot));
+        trustedContext.put(BookingPatchTool.USER_MESSAGE_CONTEXT_KEY, "把预算改为5000元");
         ChatModel snapshotModel = new ChatModel() {
             public org.springframework.ai.model.tool.ToolCallingChatOptions getOptions() {
                 return org.springframework.ai.model.tool.ToolCallingChatOptions.builder().build();
@@ -113,7 +126,7 @@ class BookingAgentTest {
             .build()
             .prompt()
             .user("view")
-            .toolContext(support.toolContext(slot))
+            .toolContext(trustedContext)
             .call()
             .content();
         var context = projected.get();
@@ -125,8 +138,14 @@ class BookingAgentTest {
         assertThatThrownBy(() -> tool.call("{}")).isInstanceOf(RuntimeException.class);
         for (String input : List.of("{\"owner\":\"other\",\"maxTotalCny\":5000}",
                 "{\"expectedVersion\":0,\"maxTotalCny\":5000}", "{\"tenant\":\"other\"}")) {
-            assertThatThrownBy(() -> patchTool.call(input, context)).isInstanceOf(IllegalArgumentException.class);
+            assertThat(new ObjectMapper().readTree(patchTool.call(input, context)).path("status").asString())
+                .isEqualTo("rejected");
         }
+        var unsupportedStatus = patchTool
+            .call("{\"date\":{\"status\":\"CHANGED\",\"value\":\"2030-02-08\",\"evidence\":\"预算改为5000元\"}}", context);
+        assertThat(new ObjectMapper().readTree(unsupportedStatus).path("status").asString()).isEqualTo("rejected");
+        assertThat(new ObjectMapper().readTree(unsupportedStatus).path("reason").asString()).contains("PROVIDED",
+                "MISSING", "AMBIGUOUS", "UNCHANGED");
         assertThat(store.load(KEY).state().constraints()).isEqualTo(CONSTRAINTS);
         service.amend(KEY, new Patch(confirmed.version(), TRIP.date().plusDays(1), null, null, null));
         assertThatThrownBy(() -> tool.call("{}", context))
@@ -146,7 +165,7 @@ class BookingAgentTest {
                 return response(AssistantMessage.builder()
                     .content("")
                     .toolCalls(List.of(new AssistantMessage.ToolCall("patch-1", "function", BookingPatchTool.NAME,
-                            "{\"maxTotalCny\":1500.00}")))
+                            "{\"maxTotalCny\":{\"status\":\"PROVIDED\",\"value\":\"1500.00\",\"evidence\":\"预算改成1500元\"}}")))
                     .build());
             }
             assertThat(prompt.getContents()).contains("1500.00").doesNotContain("1800.00");
@@ -163,36 +182,214 @@ class BookingAgentTest {
     }
 
     @Test
-    void emptyConstraintPatchRequestsClarificationWithoutChangingTaskState() {
+    void configuredFieldNormalizerCanApplyRelativeDatePatch() {
         var store = store();
-        var service = new BookingService(store, BookingServiceTest.gateway(OFFER), CLOCK);
+        var relativeDateClock = Clock.fixed(Instant.parse("2030-01-01T12:00:00Z"), ZoneId.of("UTC"));
+        Map<String, Function<TaskStatePatchProposalValidator.FieldInput, Optional<String>>> normalizers = Map.of("date",
+                input -> input.value().equals("下周五")
+                        ? Optional.of(LocalDate.now(relativeDateClock).plusDays(10).toString()) : Optional.empty());
+        var service = new BookingService(store, BookingServiceTest.gateway(OFFER), relativeDateClock, normalizers);
+        service.create(KEY, CONSTRAINTS);
+        var modelCalls = new AtomicInteger();
+        ChatModel model = prompt -> {
+            var system = prompt.getInstructions()
+                .stream()
+                .filter(SystemMessage.class::isInstance)
+                .map(Message::getText)
+                .reduce("", (left, right) -> left + right);
+            assertThat(system).contains("日期 value 必须逐字摘录", "不得自行推断、计算或改写", "只有返回 applied")
+                .doesNotContain("当前日期：", "时区：", "下周五=2030-01-11");
+            if (modelCalls.getAndIncrement() == 0)
+                return response(AssistantMessage.builder()
+                    .content("")
+                    .toolCalls(List.of(new AssistantMessage.ToolCall("patch-relative", "function",
+                            BookingPatchTool.NAME,
+                            "{\"date\":{\"status\":\"PROVIDED\",\"value\":\"下周五\",\"evidence\":\"出发日期改到下周五\"},\"maxTotalCny\":{\"status\":\"PROVIDED\",\"value\":\"2200.00\",\"evidence\":\"预算提高到 2200 元\"}}")))
+                    .build());
+            assertThat(prompt.getContents()).contains("2030-01-11", "2200.00");
+            return response(new AssistantMessage("已改到下周五，预算提高到 2200 元。"));
+        };
+        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model,
+                MessageWindowChatMemory.builder().maxMessages(10).build());
+
+        var answer = agent.answer("conversation-relative-date", "把出发日期改到下周五，预算提高到 2200 元。");
+
+        assertThat(answer.answer()).isEqualTo("已改到下周五，预算提高到 2200 元。");
+        assertThat(store.load(KEY).state().constraints().trip().date()).isEqualTo(java.time.LocalDate.of(2030, 1, 11));
+        assertThat(store.load(KEY).state().constraints().maxTotalCny()).isEqualByComparingTo("2200.00");
+        assertThat(modelCalls).hasValue(2);
+    }
+
+    @Test
+    void defaultDateHandlingClarifiesNaturalLanguageAndLeavesTheTaskUnchanged() {
+        var store = store();
+        var relativeDateClock = Clock.fixed(Instant.parse("2030-01-01T12:00:00Z"), ZoneId.of("UTC"));
+        var service = new BookingService(store, BookingServiceTest.gateway(OFFER), relativeDateClock);
         var initial = service.create(KEY, CONSTRAINTS);
         var modelCalls = new AtomicInteger();
         ChatModel model = prompt -> {
             if (modelCalls.getAndIncrement() == 0)
                 return response(AssistantMessage.builder()
                     .content("")
-                    .toolCalls(List
-                        .of(new AssistantMessage.ToolCall("patch-empty", "function", BookingPatchTool.NAME, "{}")))
+                    .toolCalls(List.of(new AssistantMessage.ToolCall("relative-date", "function", BookingPatchTool.NAME,
+                            "{\"date\":{\"status\":\"PROVIDED\",\"value\":\"下周五\",\"evidence\":\"出发日期改到下周五\"}}")))
                     .build());
-            assertThat(prompt.getContents()).contains("1800.00");
-            var toolResult = prompt.getInstructions()
+            var toolResponse = prompt.getInstructions()
                 .stream()
-                .filter(org.springframework.ai.chat.messages.ToolResponseMessage.class::isInstance)
-                .map(org.springframework.ai.chat.messages.ToolResponseMessage.class::cast)
-                .findFirst()
-                .orElseThrow();
-            assertThat(toolResult.getResponses().getFirst().responseData()).contains("clarification_required",
-                    "请说明要调整的日期、出发地、目的地或总预算");
-            return response(new AssistantMessage("请告诉我需要调整哪些订票条件。"));
+                .filter(ToolResponseMessage.class::isInstance)
+                .map(ToolResponseMessage.class::cast)
+                .flatMap(message -> message.getResponses().stream())
+                .map(ToolResponseMessage.ToolResponse::responseData)
+                .reduce("", (left, right) -> left + right);
+            assertThat(toolResponse).contains("无法从原话解析出发日期", "请提供明确日期（格式：YYYY-MM-DD）");
+            return response(new AssistantMessage("‘下周五’无法可靠转换为具体日期，出发日期尚未修改。请按 YYYY-MM-DD 格式提供明确日期。"));
+        };
+        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model,
+                MessageWindowChatMemory.builder().maxMessages(10).build());
+
+        var answer = agent.answer("conversation-date-clarification", "把出发日期改到下周五");
+
+        assertThat(answer.answer()).contains("尚未修改", "YYYY-MM-DD");
+        assertThat(store.load(KEY)).isEqualTo(initial);
+        assertThat(modelCalls).hasValue(2);
+    }
+
+    @Test
+    void relativeDateIsPassedUnmodifiedWithoutPromptingModelToInterpretIt() {
+        var store = store();
+        var service = new BookingService(store, BookingServiceTest.gateway(OFFER), CLOCK);
+        service.create(KEY, CONSTRAINTS);
+        ChatModel model = prompt -> {
+            var userText = prompt.getInstructions()
+                .stream()
+                .filter(UserMessage.class::isInstance)
+                .map(Message::getText)
+                .reduce("", (left, right) -> left + right);
+            assertThat(userText).contains("下周五").doesNotContain("2026-02-06");
+            var system = prompt.getInstructions()
+                .stream()
+                .filter(SystemMessage.class::isInstance)
+                .map(Message::getText)
+                .reduce("", (left, right) -> left + right);
+            assertThat(system).contains("日期 value 必须逐字摘录", "不得自行推断、计算或改写").doesNotContain("当前日期：", "时区：", "下周五=");
+            return response(new AssistantMessage("请继续确认日期。"));
+        };
+        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model,
+                MessageWindowChatMemory.builder().maxMessages(10).build());
+
+        assertThat(agent.answer("conversation-relative-date-hint", "把出发日期改到下周五").answer()).isEqualTo("请继续确认日期。");
+    }
+
+    @Test
+    void modelSubmitsMissingDestinationAndReceivesBusinessClarification() {
+        var store = store();
+        var service = new BookingService(store, BookingServiceTest.gateway(OFFER), CLOCK);
+        var initial = service.create(KEY, CONSTRAINTS);
+        var calls = new AtomicInteger();
+        ChatModel model = prompt -> {
+            if (calls.getAndIncrement() == 0)
+                return response(
+                        AssistantMessage.builder()
+                            .content("")
+                            .toolCalls(List.of(new AssistantMessage.ToolCall("missing-destination", "function",
+                                    BookingPatchTool.NAME,
+                                    "{\"destination\":{\"status\":\"MISSING\",\"evidence\":\"目的地换了\"}}")))
+                            .build());
+            return response(new AssistantMessage("目的地尚未变更，请提供新的城市或机场。"));
         };
         var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model);
 
-        var answer = agent.answer("conversation-clarify", "请改一下订票条件");
+        var answer = agent.answer("conversation-missing-destination", "我说目的地换了");
 
-        assertThat(answer.answer()).isEqualTo("请告诉我需要调整哪些订票条件。");
+        assertThat(answer.answer()).contains("目的地尚未变更", "新的城市或机场");
         assertThat(store.load(KEY)).isEqualTo(initial);
-        assertThat(modelCalls).hasValue(2);
+        assertThat(calls).hasValue(2);
+    }
+
+    @Test
+    void modelSubmitsMissingBudgetAndDoesNotAskForAnUnrelatedField() {
+        var store = store();
+        var service = new BookingService(store, BookingServiceTest.gateway(OFFER), CLOCK);
+        var initial = service.create(KEY, CONSTRAINTS);
+        var calls = new AtomicInteger();
+        ChatModel model = prompt -> {
+            if (calls.getAndIncrement() == 0)
+                return response(AssistantMessage.builder()
+                    .content("")
+                    .toolCalls(List.of(new AssistantMessage.ToolCall("missing-budget", "function",
+                            BookingPatchTool.NAME, "{\"maxTotalCny\":{\"status\":\"MISSING\",\"evidence\":\"预算要换\"}}")))
+                    .build());
+            return response(new AssistantMessage("预算尚未变更，请提供具体金额。"));
+        };
+        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model);
+
+        var answer = agent.answer("conversation-missing-budget", "预算要换");
+
+        assertThat(answer.answer()).contains("预算尚未变更", "具体金额").doesNotContain("目的地");
+        assertThat(store.load(KEY)).isEqualTo(initial);
+    }
+
+    @Test
+    void structuredProposalWithAmbiguousFieldsClarifiesAllFieldsTogether() {
+        var store = store();
+        var service = new BookingService(store, BookingServiceTest.gateway(OFFER), CLOCK);
+        var initial = service.create(KEY, CONSTRAINTS);
+        var calls = new AtomicInteger();
+        ChatModel model = prompt -> {
+            if (calls.getAndIncrement() == 0)
+                return response(AssistantMessage.builder()
+                    .content("")
+                    .toolCalls(List.of(new AssistantMessage.ToolCall("ambiguous", "function", BookingPatchTool.NAME,
+                            "{\"date\":{\"status\":\"AMBIGUOUS\",\"evidence\":\"日期和目的地\"},\"destination\":{\"status\":\"AMBIGUOUS\",\"evidence\":\"日期和目的地\"}}")))
+                    .build());
+            return response(new AssistantMessage("请分别确认日期和目的地。"));
+        };
+        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model);
+
+        var answer = agent.answer("conversation-ambiguous", "日期和目的地都不确定");
+
+        assertThat(answer.answer()).contains("日期", "目的地");
+        assertThat(store.load(KEY)).isEqualTo(initial);
+    }
+
+    @Test
+    void requestValidationStillRunsBeforeTheModel() {
+        var store = store();
+        var service = new BookingService(store, BookingServiceTest.gateway(OFFER), CLOCK);
+        ChatModel model = prompt -> {
+            throw new AssertionError("model must not be called for invalid request");
+        };
+        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model);
+
+        assertThatThrownBy(() -> agent.answer(" ", "预算要换")).isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("conversationId");
+        assertThatThrownBy(() -> agent.answer("conversation-too-long", "预算要换" + "x".repeat(2000)))
+            .isInstanceOf(quick.start.boot.agentplatform.springai.AgentRequestValidationException.class);
+    }
+
+    @Test
+    void bookingAgentStreamsNaturalLanguageAnswerEvents() {
+        var store = store();
+        var service = new BookingService(store, BookingServiceTest.gateway(OFFER), CLOCK);
+        service.create(KEY, CONSTRAINTS);
+        ChatModel model = new ChatModel() {
+            @Override
+            public ChatResponse call(org.springframework.ai.chat.prompt.Prompt prompt) {
+                return response(new AssistantMessage("流式回答"));
+            }
+
+            @Override
+            public Flux<ChatResponse> stream(org.springframework.ai.chat.prompt.Prompt prompt) {
+                return Flux.just(response(new AssistantMessage("流式回答")));
+            }
+        };
+        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model);
+
+        var events = agent.answerStream("conversation-stream", "请总结当前订票任务").collectList().block(Duration.ofSeconds(5));
+        assertThat(events).extracting(Object::getClass)
+            .containsExactly(AgentStreamEvent.Start.class, AgentStreamEvent.Delta.class,
+                    AgentStreamEvent.Complete.class);
+        assertThat(((AgentStreamEvent.Delta) events.get(1)).text()).isEqualTo("流式回答");
     }
 
     @Test
@@ -213,6 +410,30 @@ class BookingAgentTest {
         var evidence = new EvidenceToolCallback(guarded, trace, new ObjectMapper(), "execution");
         assertThat(evidence.call("{}")).isEqualTo("public-value");
         assertThat(trace.snapshot().toString()).contains("public-value").doesNotContain("raw-secret");
+    }
+
+    @Test
+    void reusedAgentFactoryKeepsOwnerTaskContextIsolated() {
+        var store = store();
+        var service = new BookingService(store, BookingServiceTest.gateway(OFFER), CLOCK);
+        service.create(KEY, CONSTRAINTS);
+        TaskKey otherOwner = new TaskKey("tenant-b", "user-b", "booking-b");
+        service.create(otherOwner,
+                new Constraints(new Trip(TRIP.date().plusDays(2), "CAN", "LAX"), new java.math.BigDecimal("2400.00")));
+        var seenPrompts = new CopyOnWriteArrayList<String>();
+        ChatModel model = prompt -> {
+            seenPrompts.add(prompt.getContents());
+            return response(new AssistantMessage("ok"));
+        };
+        var factory = new BookingAgentFactory(model, MessageWindowChatMemory.builder().maxMessages(10).build());
+        var first = factory.create(KEY, store, service);
+        var second = factory.create(otherOwner, store, service);
+
+        assertThat(first.answer("owner-a", "查看状态").answer()).isEqualTo("ok");
+        assertThat(second.answer("owner-b", "查看状态").answer()).isEqualTo("ok");
+        assertThat(seenPrompts).hasSize(2);
+        assertThat(seenPrompts.get(0)).contains("1800.00", "SHA", "PEK");
+        assertThat(seenPrompts.get(1)).contains("2400.00", "CAN", "LAX");
     }
 
     private TaskStateStore<BookingTask> store() {

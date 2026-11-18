@@ -51,7 +51,8 @@ final class AgentExecution {
             // 执行 ID 不能作为指标标签，避免无限增长的时间序列。
             .highCardinalityKeyValue("execution.id", id)
             .start();
-        log.info("agent.execution.start executionId={} mode={} rootExecutionId={} parentExecutionId={} depth={}", id,
+        log.info("Agent 执行开始：模式={}。", mode);
+        log.debug("agent.execution.start executionId={} mode={} rootExecutionId={} parentExecutionId={} depth={}", id,
                 mode, context.rootExecutionId(), context.parentExecutionId(), context.depth());
         events.publish((sequence, time) -> new AgentExecutionEvent.Started(context, sequence, time, mode), false);
     }
@@ -95,7 +96,8 @@ final class AgentExecution {
             Throwable cause = ExecutionDiagnostics.rootCause(error);
             // 观测后端也只接收异常类型，避免异常消息携带下游响应正文。
             observation.error(new SanitizedExecutionFailure(error.getClass().getName()));
-            log.warn(
+            log.warn("Agent 执行未完成：{}，耗时 {}ms。", failureSummary(outcome, error), elapsedMs());
+            log.debug(
                     "agent.execution.end executionId={} outcome={} durationMs={} toolCount={} retrievalSourceCount={} errorType={} causeType={} errorAt={} rootExecutionId={} parentExecutionId={} depth={} diagnostics={}",
                     id, outcome, elapsedMs(), trace.toolEvidence().size(), trace.retrievalSources().size(),
                     error.getClass().getName(), cause.getClass().getName(), ExecutionDiagnostics.location(cause),
@@ -103,7 +105,9 @@ final class AgentExecution {
                     ExecutionDiagnostics.describe(error));
         }
         else {
-            log.info(
+            log.info("Agent 已完成回答：耗时 {}ms，调用工具 {} 次，使用检索来源 {} 个。", elapsedMs(), trace.toolEvidence().size(),
+                    trace.retrievalSources().size());
+            log.debug(
                     "agent.execution.end executionId={} outcome={} durationMs={} toolCount={} retrievalSourceCount={} rootExecutionId={} parentExecutionId={} depth={}",
                     id, outcome, elapsedMs(), trace.toolEvidence().size(), trace.retrievalSources().size(),
                     context.rootExecutionId(), context.parentExecutionId(), context.depth());
@@ -119,6 +123,14 @@ final class AgentExecution {
 
     private long elapsedMs() {
         return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
+    }
+
+    private String failureSummary(String outcome, Throwable error) {
+        return switch (outcome) {
+            case "cancelled" -> "执行已取消";
+            case "timed_out" -> "执行超时";
+            default -> "执行失败（" + ExecutionDiagnostics.typeName(error) + "）";
+        };
     }
 
     /** 不保留原始 cause、堆栈或 message，防止观测处理器导出下游敏感正文。 */

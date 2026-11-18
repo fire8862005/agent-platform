@@ -4,8 +4,11 @@ import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.*;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
+import java.util.Optional;
 import tools.jackson.databind.ObjectMapper;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.Test;
@@ -44,6 +47,19 @@ class BookingServiceTest {
             .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> service.amend(KEY, new Patch(changed.version(), null, null, null, null)))
             .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void reviewedDatePatchRejectsPastDateWithoutChangingTaskState() {
+        var store = store();
+        var service = new BookingService(store, gateway(OFFER), CLOCK);
+        var observed = service.create(KEY, CONSTRAINTS);
+
+        var result = service.amend(KEY, observed,
+                new Patch(observed.version(), LocalDate.of(2029, 12, 31), null, null, null));
+
+        assertThat(result).isEqualTo(new TaskStatePatchResult.Rejected<>(observed, "departure date is in the past"));
+        assertThat(store.load(KEY)).isEqualTo(observed);
     }
 
     @Test
@@ -121,6 +137,132 @@ class BookingServiceTest {
         assertThat(rejected).isEqualTo(
                 new TaskStatePatchResult.Rejected<>(beforeRejectedAmendment, "submitted task cannot be amended"));
         assertThat(store.load(KEY)).isEqualTo(beforeRejectedAmendment);
+    }
+
+    @Test
+    void emptyConstraintChangeRequestsClarificationFromTheBusinessReviewer() {
+        var store = store();
+        var service = new BookingService(store, gateway(OFFER), CLOCK);
+        var observed = service.create(KEY, CONSTRAINTS);
+
+        var resolution = service.amendmentReviewer()
+            .review(observed, observed, new ConstraintPatch(null, null, null, null));
+
+        assertThat(resolution).isEqualTo(new TaskStatePatchResolution.ClarificationRequired<>(
+                List.of("尚未提交任何具体变更，当前订票方案未修改。请说明要调整的日期、出发地、目的地或总预算。")));
+        assertThat(store.load(KEY)).isEqualTo(observed);
+    }
+
+    @Test
+    void blankConstraintFieldsAreRejectedByTheDomainReviewer() {
+        var store = store();
+        var service = new BookingService(store, gateway(OFFER), CLOCK);
+        var observed = service.create(KEY, CONSTRAINTS);
+
+        var resolution = service.amendmentReviewer()
+            .review(observed, observed, new ConstraintPatch(null, " ", "", null));
+
+        assertThat(resolution).isEqualTo(new TaskStatePatchResolution.Rejected<>("invalid text"));
+        assertThat(store.load(KEY)).isEqualTo(observed);
+    }
+
+    @Test
+    void proposalValidationUsesUserEvidenceAndReturnsAWholeProposalDecision() {
+        var store = store();
+        var service = new BookingService(store, gateway(OFFER), CLOCK);
+
+        var valid = service.validateProposal(new TaskStatePatchProposal(Map.of("date",
+                new TaskStatePatchProposal.Field(TaskStatePatchProposal.Status.PROVIDED, "2030-02-08",
+                        "日期改到2030-02-08"),
+                "maxTotalCny",
+                new TaskStatePatchProposal.Field(TaskStatePatchProposal.Status.PROVIDED, "2200", "预算提高到2200元"))),
+                "请把日期改到2030-02-08，预算提高到2200元");
+        assertThat(valid.patch())
+            .isEqualTo(new ConstraintPatch(LocalDate.of(2030, 2, 8), null, null, new BigDecimal("2200.00")));
+        assertThat(valid.clarificationQuestions()).isEmpty();
+
+        var missing = service.validateProposal(
+                new TaskStatePatchProposal(Map.of("destination",
+                        new TaskStatePatchProposal.Field(TaskStatePatchProposal.Status.MISSING, null, "目的地换了"))),
+                "我说目的地换了");
+        assertThat(missing.patch()).isNull();
+        assertThat(missing.clarificationQuestions()).singleElement().asString().contains("目的地", "未变更");
+
+        var forgedEvidence = service.validateProposal(
+                new TaskStatePatchProposal(Map.of("origin",
+                        new TaskStatePatchProposal.Field(TaskStatePatchProposal.Status.PROVIDED, "HGH", "用户想去杭州"))),
+                "把出发地改到杭州");
+        assertThat(forgedEvidence.rejectionReason()).contains("原文依据");
+    }
+
+    @Test
+    void proposalValidationNormalizesBudgetThroughTheRegisteredField() {
+        var service = new BookingService(store(), gateway(OFFER), CLOCK);
+
+        var result = service
+            .validateProposal(
+                    new TaskStatePatchProposal(Map.of("maxTotalCny", new TaskStatePatchProposal.Field(
+                            TaskStatePatchProposal.Status.PROVIDED, "¥2,200.00", "预算提高到 ¥2,200.00"))),
+                    "预算提高到 ¥2,200.00");
+
+        assertThat(result.patch()).isEqualTo(new ConstraintPatch(null, null, null, new BigDecimal("2200.00")));
+        assertThat(result.clarificationQuestions()).isEmpty();
+        assertThat(result.rejectionReason()).isNull();
+    }
+
+    @Test
+    void proposalValidationRejectsBudgetWithUnsupportedFractionalPrecision() {
+        var service = new BookingService(store(), gateway(OFFER), CLOCK);
+
+        var result = service.validateProposal(new TaskStatePatchProposal(
+                Map.of("maxTotalCny", new TaskStatePatchProposal.Field(TaskStatePatchProposal.Status.PROVIDED,
+                        "2200.001", "预算调整到 2200.001"))),
+                "预算调整到 2200.001");
+
+        assertThat(result.patch()).isNull();
+        assertThat(result.rejectionReason()).contains("proposal value is invalid");
+    }
+
+    @Test
+    void defaultDateHandlingDoesNotInterpretNaturalLanguage() {
+        var service = new BookingService(store(), gateway(OFFER),
+                Clock.fixed(Instant.parse("2030-01-01T12:00:00Z"), ZoneId.of("UTC")));
+
+        var unresolved = service.validateProposal(
+                new TaskStatePatchProposal(Map.of("date",
+                        new TaskStatePatchProposal.Field(TaskStatePatchProposal.Status.PROVIDED, "下周五", "出发日期改到下周五"))),
+                "把出发日期改到下周五");
+        assertThat(unresolved.patch()).isNull();
+        assertThat(unresolved.clarificationQuestions()).singleElement().asString().contains("请提供明确日期（格式：YYYY-MM-DD）");
+    }
+
+    @Test
+    void businessCanNormalizeDifferentFieldsThroughOneRegistry() {
+        var clock = Clock.fixed(Instant.parse("2030-01-01T12:00:00Z"), ZoneId.of("UTC"));
+        Map<String, Function<TaskStatePatchProposalValidator.FieldInput, Optional<String>>> normalizers = Map.of("date",
+                input -> input.value().equals("下周五") ? Optional.of(LocalDate.now(clock).plusDays(10).toString())
+                        : Optional.empty(),
+                "destination", input -> input.value().equals("东京") ? Optional.of("HND") : Optional.empty());
+        var service = new BookingService(store(), gateway(OFFER), clock, normalizers);
+
+        var parsedExpression = service
+            .validateProposal(
+                    new TaskStatePatchProposal(Map.of("date",
+                            new TaskStatePatchProposal.Field(TaskStatePatchProposal.Status.PROVIDED, "下周五",
+                                    "出发日期改到下周五"),
+                            "destination",
+                            new TaskStatePatchProposal.Field(TaskStatePatchProposal.Status.PROVIDED, "东京", "目的地改为东京"))),
+                    "把出发日期改到下周五，目的地改为东京");
+        assertThat(parsedExpression.patch().date()).isEqualTo(LocalDate.of(2030, 1, 11));
+        assertThat(parsedExpression.patch().destination()).isEqualTo("HND");
+    }
+
+    @Test
+    void normalizerRegistryRejectsFieldsThatAreNotRegistered() {
+        assertThatThrownBy(() -> new BookingService(store(), gateway(OFFER), CLOCK,
+                Map.of("unknown", input -> java.util.Optional.of(input.value()))))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("unknown");
     }
 
     @Test

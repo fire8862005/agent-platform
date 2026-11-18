@@ -1,12 +1,10 @@
 package quick.start.boot.agentplatform.demo;
 
-import quick.start.boot.agentplatform.core.EvidenceRecord;
 import quick.start.boot.agentplatform.springai.AgentExecutionException;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.web.defaultprotocol.AgentSseEventNames;
 import quick.start.boot.agentplatform.web.AgentSseSupport;
 import java.time.Duration;
-import java.util.List;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
@@ -66,15 +64,15 @@ public class GovernanceExamplesController {
 
     @GetMapping(value = "/idle", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<LabEvent>> idle() {
-        return deliver(executor
-            .stream(execution -> Flux.just(new LabEvent(execution.executionId(), 0L, "演示后续无信号，等待空闲超时。", List.of()))
-                .concatWith(Flux.never())));
+        return deliver(
+                executor.stream(execution -> Flux.just(new LabEvent(execution.executionId(), 0L, "演示后续无信号，等待空闲超时。"))
+                    .concatWith(Flux.never())));
     }
 
     @GetMapping(value = "/ticks", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<LabEvent>> ticks() {
         return deliver(executor.stream(execution -> Flux.interval(Duration.ofMillis(100))
-            .map(index -> new LabEvent(execution.executionId(), index, null, List.of()))));
+            .map(index -> new LabEvent(execution.executionId(), index, null))));
     }
 
     private Flux<ServerSentEvent<LabEvent>> deliver(Flux<LabEvent> values) {
@@ -84,13 +82,13 @@ public class GovernanceExamplesController {
                     var failure = error instanceof AgentExecutionException executionError ? executionError : null;
                     return ServerSentEvent
                         .builder(new LabEvent(failure == null ? null : failure.executionId(), null,
-                                DemoSseMessages.GOVERNANCE_FAILED, failure == null ? List.of() : failure.evidence()))
+                                DemoSseMessages.GOVERNANCE_FAILED))
                         .event(AgentSseEventNames.ERROR)
                         .build();
                 });
     }
 
-    public record LabEvent(String executionId, Long value, String notice, List<EvidenceRecord> evidence) {
+    public record LabEvent(String executionId, Long value, String notice) {
     }
 
 }

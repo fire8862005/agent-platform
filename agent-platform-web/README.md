@@ -22,6 +22,12 @@ quick.start.boot.agentplatform.web
 
 心跳是通用交付机制：`:keep-alive` 注释由适配器内部命名常量维护，不属于默认协议的事件名，也不产生业务 data。默认协议类型只定义在 `web.defaultprotocol`，通用扩展接口不要求业务复用默认 payload 或事件名。
 
+## 可恢复任务交互的 HTTP 辅助
+
+依赖 `agent-platform-task-state` 的应用可选用 `TaskOwnerResolver`、`TaskAccessAuthorizer` 和 `TaskRunSseSupport`：前者只定义从 HTTP `Principal` 映射到 `TaskKey` 的扩展点，第二个在映射后接入现有任务 ACL，二者都不执行登录、JWT 验证或授权策略；后者校验 `Last-Event-ID`/`after` 游标，并把应用提供的安全事件投影包装成带游标 ID 的 SSE。应用必须从可信认证上下文构造 owner，并自行白名单映射事件内容；辅助类不会暴露存储中的原始 payload，也不创建路由、调度或重连循环。完整接入示例见 [认证主体接入](../docs/authentication-integration.md)。
+
+`TaskRunStore` 负责跨进程保存任务运行状态和事件；Controller 决定何时读取、续传以及是否重新启动 Agent。应用仍负责认证、任务 ACL、领域校验和事件保留策略。
+
 ## 默认接入
 
 Web 应用引入此模块；只需执行增强的应用引入 `agent-platform-spring-ai` 即可：
@@ -48,20 +54,23 @@ public Flux<ServerSentEvent<AgentSsePayload>> stream(@RequestBody Question quest
 }
 ```
 
-文本入口返回 `Flux<AgentStreamEvent>`，具有三个明确的事件类型：
+文本入口返回 `Flux<AgentStreamEvent>`。普通内容和需要用户动作的交互是两类不同事件：
 
 | 核心事件 | 默认 SSE event | data |
 | --- | --- | --- |
 | `Start(executionId)` | `start` | executionId、notice |
-| `Delta(executionId, text)` | `delta` | executionId、text |
-| `Complete(result)` | `complete` | executionId、最终 Answer result |
-| 上游错误信号 | `error` | executionId、通用 notice、失败时已有 evidence |
+| `Delta(executionId, text, format)` | `delta` | executionId、text、format |
+| `Complete(result)` | `complete` | executionId、仅含 answer/executionId 的结果投影 |
+| `InteractionRequested(executionId, interactionId, kind, prompt, format)` | `interaction` | executionId、format、交互 ID/类型/提示 |
+| 上游错误信号 | `error` | executionId、通用 notice；不序列化原始 evidence |
 
 默认事件名和安全提示集中在 `AgentSseEventNames`、`AgentSseMessages` 中，业务不需要复制这些常量。自定义协议的事件名和文案由业务模块自行定义，例如 demo 的 `DemoSseEventNames` 与 `DemoSseMessages`；它们只代表业务线协议，不会改变核心 `AgentStreamEvent` 类型。
 
+`Delta` 和 `InteractionRequested` 带有 `AgentContentFormat`。默认值是 `PLAIN_TEXT`，前端应按纯文本处理；只有业务明确返回 `MARKDOWN` 时才使用安全 Markdown 渲染器。格式元数据由协议传递，框架不决定模型文案是否使用 Markdown；交互的提示、类型和何时进入等待状态仍由业务 Agent 决定。
+
 文本流的正常阶段由类型明确表达。执行错误继续通过 Reactor onError 传播；Web 适配器负责将其转换为一次 error 事件，不追加 complete。SSE 序列随后正常结束，客户端仍应把 error 当作业务失败。执行器在转换前已经记录 failed/timed_out，交付完成不会修改该终态。
 
-默认错误映射从 AgentExecutionException 读取执行 ID 和证据；其他错误使用本次订阅已看到的事件 ID，尚未收到事件时为 null。默认 payload 不含原始 cause、异常消息或堆栈。适配器不会虚构执行 ID，不负责生成或持久化证据。
+默认错误映射从 AgentExecutionException 读取执行 ID；其他错误使用本次订阅已看到的事件 ID，尚未收到事件时为 null。原始 evidence 继续保留在服务端异常和执行结果中，但默认 payload 及业务 SSE DTO 不应序列化 evidence、原始 cause、异常消息或堆栈。业务 mapper 可把证据转换为用户提示。适配器不会虚构执行 ID，不负责生成或持久化证据。
 
 调用 `answerStream` 时同步抛出的参数校验异常发生在适配前，仍由应用的 HTTP 异常处理器交付，例如 demo 返回 HTTP 400。响应写出后的 IO 错误及网络断开由 Web 容器处理；适配器只能传播上游取消，不能保证错误事件已送达客户端。
 
@@ -69,7 +78,7 @@ public Flux<ServerSentEvent<AgentSsePayload>> stream(@RequestBody Question quest
 
 自定义事件名称、payload 类型或错误文案时，实现 `AgentSseEventMapper<T>`。`map(event)` 负责正常事件的协议映射，`mapError(error, executionId)` 负责失败事件的格式和允许公开的内容。
 
-可运行实现见 [DemoSseEventMapper](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/DemoSseEventMapper.java)：它将 Start、Delta、Complete 映射为 `ready / content / finished`，错误映射为 `problem`，业务 DTO 使用 `requestId / value`。事件名和文案分别维护在 [DemoSseEventNames](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/DemoSseEventNames.java) 与 [DemoSseMessages](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/DemoSseMessages.java)，mapper 引用常量，不重复编写协议字符串。Controller 注入业务 mapper 后组合调用：
+可运行实现见 [DemoSseEventMapper](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/DemoSseEventMapper.java)：它将 Start、Delta、InteractionRequested、Complete 映射为 `ready / content / interaction / finished`，错误映射为 `problem`，业务 DTO 使用 `requestId / value`。事件名和文案分别维护在 [DemoSseEventNames](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/DemoSseEventNames.java) 与 [DemoSseMessages](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/DemoSseMessages.java)，mapper 引用常量，不重复编写协议字符串。Controller 注入业务 mapper 后组合调用：
 
 ```java
 return sse.adapt(agent.answerStream(AgentRequest.builder(message).toolContext(context).build()), businessMapper);

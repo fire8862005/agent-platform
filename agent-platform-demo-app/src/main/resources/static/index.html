@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0d1324">
+    <title>Agent Studio · 对话式业务助手</title>
+    <link rel="stylesheet" href="/assistant/app.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar-navigation" aria-label="工作区导航">
+        <div class="brand">
+            <div class="brand-mark" aria-hidden="true">A</div>
+            <div>
+                <strong>Agent Studio</strong>
+                <span>业务助手工作台</span>
+            </div>
+        </div>
+
+        <nav class="nav-list" id="primary-navigation" aria-label="主导航">
+            <a class="nav-item active" href="#conversation"><span class="nav-icon">⌁</span>对话工作台</a>
+            <a class="nav-item" href="#context"><span class="nav-icon">◈</span>任务上下文</a>
+            <a class="nav-item" href="#activity"><span class="nav-icon">↗</span>任务动态</a>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+        <div class="connection-card">
+            <span class="status-dot"></span>
+            <div>
+                <strong>本地演示环境</strong>
+                <span>接口与会话已连接</span>
+            </div>
+            <span class="connection-check" aria-label="已连接">✓</span>
+        </div>
+        <div class="sidebar-footer">自然语言驱动 · 服务端校验</div>
+    </aside>
+    <button class="sidebar-backdrop" type="button" tabindex="-1" aria-label="关闭导航" data-action="close-sidebar"></button>
+
+    <main class="workspace" id="conversation">
+        <header class="topbar">
+            <div class="topbar-title">
+                <button class="mobile-menu" type="button" aria-label="打开导航" aria-controls="sidebar-navigation"
+                        aria-expanded="false" data-action="toggle-sidebar">☰</button>
+                <div>
+                    <span class="eyebrow">CONVERSATION / 01</span>
+                    <h1>业务协作助手</h1>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <span class="live-label" id="service-status"><span class="status-dot"></span><span id="service-status-text">连接中</span></span>
+                <button class="icon-button" type="button" aria-label="清空本页对话消息" title="清空本页对话消息" data-action="clear">↺</button>
+            </div>
+        </header>
+
+        <section class="conversation-scroll" aria-label="对话内容">
+            <div class="welcome-card">
+                <div class="welcome-orb" aria-hidden="true"><span>✦</span></div>
+                <div class="welcome-copy">
+                    <span class="eyebrow accent">CONVERSATION FIRST</span>
+                    <h2>直接说出目标，条件可以在对话中逐步补齐。</h2>
+                    <p>不用寻找字段或填写表单。描述目标、补充信息或修改想法；有歧义时我会先问清，再由服务端校验后更新任务。</p>
+                </div>
+            </div>
+
+            <div class="suggestions" aria-label="示例话题">
+                <button type="button" class="suggestion-chip" data-prompt="帮我规划下周从上海到北京的出行，预算控制在 1800 元以内">描述一次出行 <span>→</span></button>
+                <button type="button" class="suggestion-chip" data-prompt="把当前行程预算调整到 2200 元，其他条件保持不变">用对话修改条件 <span>→</span></button>
+                <button type="button" class="suggestion-chip" data-prompt="请先梳理当前任务还缺哪些信息，再逐项问我">梳理待补信息 <span>→</span></button>
+            </div>
+
+            <div class="message-list" id="message-list" aria-live="polite">
+                <article class="message assistant-message">
+                    <div class="avatar assistant-avatar" aria-hidden="true">✦</div>
+                    <div class="message-body">
+                        <div class="message-meta"><strong>助手</strong><time>刚刚</time></div>
+                        <div class="bubble">
+                            <p>你好，我会用自然对话帮你完善这项出行任务。你可以说“预算改成 2200 元”或“目的地换成杭州”，不必记住任何字段名称。</p>
+                            <div class="message-note"><span class="note-icon">◇</span>每次变更都会先经过业务规则和版本校验</div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <div class="typing-row" id="typing-row" hidden>
+                <div class="avatar assistant-avatar" aria-hidden="true">✦</div>
+                <div class="typing-indicator" aria-label="助手正在思考"><i></i><i></i><i></i></div>
+            </div>
+        </section>
+
+        <form class="composer" id="composer">
+            <div class="composer-box">
+                <label class="sr-only" for="message-input">输入你的需求</label>
+                <textarea id="message-input" rows="1" maxlength="2000" placeholder="描述你的目标，或告诉我想怎么调整…" autocomplete="off"></textarea>
+                <div class="composer-toolbar">
+                    <span class="composer-hint"><kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span>
+                    <div class="composer-actions">
+                        <span class="char-count" id="char-count">0 / 2000</span>
+                        <button class="send-button" type="submit" aria-label="发送消息"><span>发送</span><b>↗</b></button>
+                    </div>
+                </div>
+            </div>
+            <p class="composer-disclaimer"><span>盾</span> 任务状态由服务端保存，助手不会绕过业务规则直接修改数据</p>
+        </form>
+    </main>
+
+    <aside class="context-panel" id="context" aria-label="任务上下文">
+        <div class="context-heading">
+            <div>
+                <span class="eyebrow">SAVED TASK</span>
+                <h2>任务上下文</h2>
+            </div>
+            <span class="context-live" title="每 12 秒同步任务摘要和续传事件"><span class="status-dot"></span>自动同步</span>
+        </div>
+
+        <section class="context-card task-card">
+            <div class="card-label-row"><span class="card-label">当前任务</span><span class="phase-badge" id="phase-badge">待开始</span></div>
+            <h3 id="task-title">等待你的目标</h3>
+            <p id="task-description">从一句自然语言开始，助手会逐步建立任务上下文。</p>
+        </section>
+
+        <section class="context-card">
+            <div class="card-label-row"><span class="card-label">任务信息</span><span class="lock-label">只读摘要</span></div>
+            <div class="fact-list" id="fact-list">
+                <div class="empty-fact"><span>◈</span><p>正在载入服务端保存的任务</p></div>
+            </div>
+        </section>
+
+        <section class="context-card" id="activity">
+            <div class="card-label-row"><span class="card-label">任务动态</span><span class="lock-label">可续传记录</span></div>
+            <div class="event-list" id="event-list" aria-live="polite">
+                <div class="empty-fact"><span>↗</span><p>自然语言补充和任务更新会按顺序记录</p></div>
+            </div>
+        </section>
+
+        <section class="context-card guardrail-card">
+            <div class="card-label-row"><span class="card-label">执行护栏</span><span class="shield">◇</span></div>
+            <ul class="guardrail-list">
+                <li><span class="guardrail-check">✓</span><span>自然语言先澄清，再形成补丁</span></li>
+                <li><span class="guardrail-check">✓</span><span>服务端校验版本与业务规则</span></li>
+                <li><span class="guardrail-check">✓</span><span>副作用操作需要明确确认</span></li>
+            </ul>
+        </section>
+
+        <div class="execution-footer"><span>执行 ID</span><code id="execution-id">等待首次请求</code></div>
+    </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/assistant/app.js"></script>
+</body>
+</html>

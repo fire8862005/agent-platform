@@ -23,6 +23,7 @@ import quick.start.boot.agentplatform.springai.AgentRegistry;
 import quick.start.boot.agentplatform.springai.AgentRequestValidationException;
 import quick.start.boot.agentplatform.springai.AgentExecutionLifecycle;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
+import quick.start.boot.agentplatform.springai.AgentContentFormat;
 import quick.start.boot.agentplatform.springai.EvidencePolicy;
 import quick.start.boot.agentplatform.springai.InMemoryAgentRegistry;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
@@ -59,6 +60,25 @@ import reactor.core.scheduler.Schedulers;
 import reactor.test.StepVerifier;
 
 class AgentRuntimeTest {
+
+    @Test
+    void streamCarriesTheBusinessSelectedContentFormatToSseClients() {
+        var model = TestChatModels.create();
+        when(model.stream(any(Prompt.class))).thenReturn(Flux
+            .just(new ChatResponse(List.of(new Generation(new AssistantMessage("[文档](https://example.com)"))))));
+        var registry = new InMemoryAgentRegistry();
+        registry.register(new AgentDefinition("assistant", ChatClient.builder(model).build(), ignored -> List.of(),
+                new EvidencePolicy()));
+        var runtime = runtime(registry, properties(2000, Duration.ofSeconds(5)), new CopyOnWriteArrayList<>());
+
+        var events = runtime.answerStream(
+                AgentRequest.builder("请给我链接").agentId("assistant").contentFormat(AgentContentFormat.MARKDOWN).build())
+            .collectList()
+            .block(Duration.ofSeconds(5));
+
+        assertThat(events).anySatisfy(event -> assertThat(event).isInstanceOfSatisfying(AgentStreamEvent.Delta.class,
+                delta -> assertThat(delta.format()).isEqualTo(AgentContentFormat.MARKDOWN)));
+    }
 
     @Test
     void routesNativeResponseAndMetadataWithoutImposingTextAnswerTypes() {

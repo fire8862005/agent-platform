@@ -102,7 +102,8 @@ final class AgentLifecycleScope<T> {
             }
             // 取消后没有可交付的错误通道；保留关联与安全位置，业务可在回调中实现持久化重试。
             if (failure != null) {
-                log.warn("agent.lifecycle.cancel.failed executionId={} errorType={} diagnostics={}", executionId,
+                log.warn("Agent 取消后的资源清理失败：{}。", ExecutionDiagnostics.typeName(failure));
+                log.debug("agent.lifecycle.cancel.failed executionId={} errorType={} diagnostics={}", executionId,
                         failure.getClass().getName(), ExecutionDiagnostics.describe(failure));
             }
         }

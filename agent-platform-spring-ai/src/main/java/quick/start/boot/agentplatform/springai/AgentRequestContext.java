@@ -106,7 +106,8 @@ public final class AgentRequestContext {
                 primary.addSuppressed(error);
             }
             else {
-                log.warn("agent.preparation.cleanup.failed executionId={} errorType={} diagnostics={}", executionId,
+                log.warn("Agent 准备阶段的资源清理失败：{}。", ExecutionDiagnostics.typeName(error));
+                log.debug("agent.preparation.cleanup.failed executionId={} errorType={} diagnostics={}", executionId,
                         error.getClass().getName(), ExecutionDiagnostics.describe(error));
             }
         }
@@ -311,7 +312,7 @@ public final class AgentRequestContext {
     /** 选择工具是可选增强；业务使用原生工具时可直接调用 wrap。 */
     public ToolCallback[] selectTools(AgentToolRequest request) {
         long started = System.nanoTime();
-        log.info("agent.tools.select.start executionId={}", executionId);
+        log.debug("agent.tools.select.start executionId={}", executionId);
         try {
             List<ToolCallback> tools = resolver.resolve(Objects.requireNonNull(request, "request"));
             if (tools == null) {
@@ -336,13 +337,15 @@ public final class AgentRequestContext {
                 .filter(AgentDelegationTool.class::isInstance)
                 .map(AgentDelegationTool.class::cast)
                 .forEach(tool -> delegationTargets.add(tool.targetAgentId()));
-            log.info("agent.tools.select.end executionId={} status=SUCCEEDED durationMs={} toolCount={} tools={}",
+            log.info("Agent 已准备工具：{}。", unique.keySet());
+            log.debug("agent.tools.select.end executionId={} status=SUCCEEDED durationMs={} toolCount={} tools={}",
                     executionId, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started), callbacks.length,
                     unique.keySet());
             return callbacks;
         }
         catch (RuntimeException | Error error) {
-            log.warn("agent.tools.select.end executionId={} status=FAILED durationMs={} errorType={}", executionId,
+            log.warn("Agent 无法准备工具，执行将停止：{}。", ExecutionDiagnostics.typeName(error));
+            log.debug("agent.tools.select.end executionId={} status=FAILED durationMs={} errorType={}", executionId,
                     TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started), error.getClass().getName());
             throw error;
         }

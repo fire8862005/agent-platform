@@ -1,10 +1,8 @@
 package quick.start.boot.agentplatform.demo;
 
-import quick.start.boot.agentplatform.core.EvidenceRecord;
 import quick.start.boot.agentplatform.springai.AgentExecutionException;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
 import quick.start.boot.agentplatform.web.AgentSseEventMapper;
-import java.util.List;
 import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.stereotype.Component;
 
@@ -23,10 +21,15 @@ public class DemoSseEventMapper implements AgentSseEventMapper<DemoSseEventMappe
                 ServerSentEvent.builder(new BusinessEvent(delta.executionId(), delta.text()))
                     .event(DemoSseEventNames.CONTENT)
                     .build();
-            case AgentStreamEvent.Complete complete ->
-                ServerSentEvent.builder(new BusinessEvent(complete.executionId(), complete.result()))
-                    .event(DemoSseEventNames.FINISHED)
+            case AgentStreamEvent.InteractionRequested interaction ->
+                ServerSentEvent.builder(new BusinessEvent(interaction.executionId(), interaction.prompt()))
+                    .event(DemoSseEventNames.INTERACTION)
                     .build();
+            case AgentStreamEvent.Complete complete -> ServerSentEvent
+                .builder(new BusinessEvent(complete.executionId(),
+                        new BusinessResult(complete.result().answer(), complete.executionId())))
+                .event(DemoSseEventNames.FINISHED)
+                .build();
         };
     }
 
@@ -35,8 +38,7 @@ public class DemoSseEventMapper implements AgentSseEventMapper<DemoSseEventMappe
         var failure = error instanceof AgentExecutionException executionError ? executionError : null;
         return ServerSentEvent
             .builder(new BusinessEvent(failure == null ? executionId : failure.executionId(),
-                    new BusinessFailure(DemoSseMessages.EXECUTION_FAILED,
-                            failure == null ? List.of() : failure.evidence())))
+                    new BusinessFailure(DemoSseMessages.EXECUTION_FAILED)))
             .event(DemoSseEventNames.PROBLEM)
             .build();
     }
@@ -44,7 +46,10 @@ public class DemoSseEventMapper implements AgentSseEventMapper<DemoSseEventMappe
     public record BusinessEvent(String requestId, Object value) {
     }
 
-    public record BusinessFailure(String notice, List<EvidenceRecord> evidence) {
+    public record BusinessResult(String answer, String executionId) {
+    }
+
+    public record BusinessFailure(String notice) {
     }
 
 }

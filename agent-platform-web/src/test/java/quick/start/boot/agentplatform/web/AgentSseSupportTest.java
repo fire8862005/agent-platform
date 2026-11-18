@@ -5,6 +5,7 @@ import quick.start.boot.agentplatform.core.ToolEvidence;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentExecutionException;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
+import quick.start.boot.agentplatform.springai.AgentContentFormat;
 import quick.start.boot.agentplatform.springai.AnswerEvidenceStatus;
 import quick.start.boot.agentplatform.web.config.AgentSseProperties;
 import java.time.Duration;
@@ -29,7 +30,8 @@ class AgentSseSupportTest {
         var answer = answer("execution-a");
         var source = Flux.defer(() -> {
             subscriptions.incrementAndGet();
-            return Flux.just(new AgentStreamEvent.Start("execution-a"), new AgentStreamEvent.Delta("execution-a", "片段"),
+            return Flux.just(new AgentStreamEvent.Start("execution-a"),
+                    new AgentStreamEvent.Delta("execution-a", "片段", AgentContentFormat.PLAIN_TEXT),
                     new AgentStreamEvent.Complete(answer));
         });
         var response = sse.adapt(source);
@@ -40,9 +42,12 @@ class AgentSseSupportTest {
         }).assertNext(event -> {
             assertThat(event.event()).isEqualTo("delta");
             assertThat(event.data().text()).isEqualTo("片段");
+            assertThat(event.data().format()).isEqualTo(AgentContentFormat.PLAIN_TEXT);
         }).assertNext(event -> {
             assertThat(event.event()).isEqualTo("complete");
-            assertThat(event.data().result()).isSameAs(answer);
+            assertThat(event.data().result().answer()).isEqualTo(answer.answer());
+            assertThat(event.data().result().executionId()).isEqualTo(answer.executionId());
+            assertThat(event.data().toString()).doesNotContain("private-tool-output", "evidence");
         }).verifyComplete();
         assertThat(subscriptions).hasValue(1);
     }
@@ -58,9 +63,24 @@ class AgentSseSupportTest {
         StepVerifier.create(sse.adapt(source)).expectNextCount(1).assertNext(event -> {
             assertThat(event.event()).isEqualTo("error");
             assertThat(event.data().executionId()).isEqualTo("execution-a");
-            assertThat(event.data().evidence()).containsExactly(evidence);
+            assertThat(failure.evidence()).containsExactly(evidence);
+            assertThat(event.data().toString()).doesNotContain("evidence", "工具执行失败");
             assertThat(event.data().notice()).doesNotContain("secret-downstream-body", "IllegalStateException");
             assertThat(event.data().result()).isNull();
+        }).verifyComplete();
+    }
+
+    @Test
+    void mapsInteractionAsASeparateActionRequestWithSafePromptFields() {
+        var interaction = new AgentStreamEvent.InteractionRequested("execution-a", "input-1", "CLARIFICATION",
+                "请确认出发日期。", AgentContentFormat.PLAIN_TEXT);
+        StepVerifier.create(sse.adapt(Flux.just(interaction))).assertNext(event -> {
+            assertThat(event.event()).isEqualTo("interaction");
+            assertThat(event.data().text()).isNull();
+            assertThat(event.data().interaction().id()).isEqualTo("input-1");
+            assertThat(event.data().interaction().kind()).isEqualTo("CLARIFICATION");
+            assertThat(event.data().interaction().prompt()).isEqualTo("请确认出发日期。");
+            assertThat(event.data().format()).isEqualTo(AgentContentFormat.PLAIN_TEXT);
         }).verifyComplete();
     }
 
@@ -229,7 +249,10 @@ class AgentSseSupportTest {
     }
 
     private AgentClient.Answer answer(String executionId) {
-        return new AgentClient.Answer("最终回答", AnswerEvidenceStatus.NO_SOURCE, "未记录成功工具证据。", List.of(), executionId);
+        var evidence = new ToolEvidence("private-tool", ToolEvidence.CALLBACK_SOURCE, Map.of(),
+                Map.of("private-tool-output", "sensitive"), EvidenceRecord.Status.SUCCEEDED, Instant.now(), 1);
+        return new AgentClient.Answer("最终回答", AnswerEvidenceStatus.TOOL_RESULT_AVAILABLE, "工具已执行。", List.of(evidence),
+                executionId);
     }
 
 }
