@@ -3,12 +3,14 @@ package quick.start.boot.agentplatform.springai;
 import quick.start.boot.agentplatform.core.ExecutionMetadata;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.content.Media;
 
 /** 一次 Agent 调用的配置；重复订阅时重新创建请求上下文，不保存执行状态。 */
 public final class AgentRequest {
@@ -33,6 +35,8 @@ public final class AgentRequest {
 
     private final AgentContentFormat contentFormat;
 
+    private final List<RequestImage> images;
+
     private AgentRequest(Builder builder) {
         metadata = new ExecutionMetadata(builder.agentId, builder.conversationId, builder.subjectId, builder.tenantId,
                 builder.workDir);
@@ -45,6 +49,7 @@ public final class AgentRequest {
         executionPolicy = builder.executionPolicy;
         executionScope = builder.executionScope;
         contentFormat = builder.contentFormat;
+        images = builder.images;
     }
 
     public static AgentRequest of(String message) {
@@ -53,6 +58,19 @@ public final class AgentRequest {
 
     public static Builder builder(String message) {
         return new Builder(message);
+    }
+
+    /** 返回附加一张已校验的 PNG/JPEG 图像的新请求；原请求和输入字节不会被修改。 */
+    public AgentRequest withImage(byte[] bytes) {
+        var builder = copy();
+        builder.images = RequestImage.append(images, bytes);
+        return builder.build();
+    }
+
+    void appendImages(ChatClient.ChatClientRequestSpec prompt) {
+        if (!images.isEmpty()) {
+            prompt.user(user -> user.media(images.stream().map(RequestImage::toMedia).toArray(Media[]::new)));
+        }
     }
 
     public ExecutionMetadata metadata() {
@@ -127,6 +145,7 @@ public final class AgentRequest {
         builder.executionPolicy = executionPolicy;
         builder.executionScope = executionScope;
         builder.contentFormat = contentFormat;
+        builder.images = images;
         return builder;
     }
 
@@ -176,6 +195,8 @@ public final class AgentRequest {
         private AgentExecutionScope executionScope;
 
         private AgentContentFormat contentFormat = AgentContentFormat.PLAIN_TEXT;
+
+        private List<RequestImage> images = List.of();
 
         private Map<String, Object> toolContext = Map.of();
 

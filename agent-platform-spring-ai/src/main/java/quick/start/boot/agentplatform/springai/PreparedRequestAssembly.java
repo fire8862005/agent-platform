@@ -28,6 +28,7 @@ final class PreparedRequestAssembly {
         var prompt = definition.client().prompt().user(request.message());
         request.configure(prompt);
         apply(prompt, result);
+        request.appendImages(prompt);
         String memory = result.memoryConversationId() != null ? result.memoryConversationId()
                 : request.memoryConversationId();
         if (memory != null) {
