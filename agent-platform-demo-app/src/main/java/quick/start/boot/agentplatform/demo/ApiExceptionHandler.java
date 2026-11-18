@@ -3,6 +3,7 @@ package quick.start.boot.agentplatform.demo;
 import quick.start.boot.agentplatform.springai.AgentExecutionException;
 import quick.start.boot.agentplatform.springai.AgentRequestValidationException;
 import quick.start.boot.agentplatform.springai.AgentNotFoundException;
+import quick.start.boot.agentplatform.web.AgentPublicError;
 import java.io.IOException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -15,26 +16,31 @@ import org.springframework.web.util.DisconnectedClientHelper;
 public class ApiExceptionHandler {
 
     @ExceptionHandler(AgentNotFoundException.class)
-    public ProblemDetail agentNotFound() {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "未找到可用的 Agent，请检查已注册的 Agent ID。");
+    public ProblemDetail agentNotFound(AgentNotFoundException error) {
+        return problem(HttpStatus.NOT_FOUND, AgentPublicError.from(error, null));
     }
 
     @ExceptionHandler(AgentExecutionException.class)
     public ProblemDetail executionFailed(AgentExecutionException error) {
-        var problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Agent 执行失败，请通过执行 ID 查询日志。");
-        problem.setProperty("executionId", error.executionId());
-        problem.setProperty("evidence", error.evidence());
-        return problem;
+        return problem(HttpStatus.INTERNAL_SERVER_ERROR, AgentPublicError.from(error, null));
     }
 
     @ExceptionHandler(AgentRequestValidationException.class)
-    public ProblemDetail invalidRequest(IllegalArgumentException error) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, error.getMessage());
+    public ProblemDetail invalidRequest(AgentRequestValidationException error) {
+        return problem(HttpStatus.BAD_REQUEST, AgentPublicError.from(error, null));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail invalidApplicationRequest() {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "请求参数不合法。");
+        return problem(HttpStatus.BAD_REQUEST, AgentPublicError.invalidRequest(null));
+    }
+
+    private static ProblemDetail problem(HttpStatus status, AgentPublicError error) {
+        var problem = ProblemDetail.forStatusAndDetail(status, error.notice());
+        problem.setProperty("code", error.code());
+        problem.setProperty("notice", error.notice());
+        problem.setProperty("executionId", error.executionId());
+        return problem;
     }
 
     @ExceptionHandler(IOException.class)

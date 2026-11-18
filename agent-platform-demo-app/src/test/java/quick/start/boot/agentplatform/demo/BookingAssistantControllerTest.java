@@ -44,7 +44,7 @@ class BookingAssistantControllerTest {
         var owner = new TaskKey("tenant-a", "bob", "booking-assistant");
         var assistant = mock(BookingAssistantService.class);
         when(assistant.taskView(owner)).thenReturn(new BookingAssistantService.TaskView("booking-assistant", 0, 1,
-                "CREATED", "DRAFT", LocalDate.of(2030, 2, 1).toString(), "SHA", "PEK", "1800.00", "", ""));
+                "CREATED", "DRAFT", LocalDate.of(2030, 2, 1).toString(), "SHA", "PEK", "1800.00", "", "", null));
         var controller = new BookingAssistantController(assistant,
                 new AgentSseSupport(new AgentSseProperties(Duration.ZERO)), principal -> {
                     if (principal == null)
@@ -63,7 +63,7 @@ class BookingAssistantControllerTest {
         var owner = new TaskKey("tenant-a", "bob", "booking-assistant");
         var assistant = mock(BookingAssistantService.class);
         when(assistant.taskView(owner)).thenReturn(new BookingAssistantService.TaskView("booking-assistant", 0, 1,
-                "CREATED", "DRAFT", LocalDate.of(2030, 2, 1).toString(), "SHA", "PEK", "1800.00", "", ""));
+                "CREATED", "DRAFT", LocalDate.of(2030, 2, 1).toString(), "SHA", "PEK", "1800.00", "", "", null));
         var controller = new BookingAssistantController(assistant,
                 new AgentSseSupport(new AgentSseProperties(Duration.ZERO)), principal -> owner,
                 (principal, task) -> assertThat(task).isEqualTo(owner));
@@ -80,8 +80,8 @@ class BookingAssistantControllerTest {
         var assistant = mock(BookingAssistantService.class);
         when(assistant.taskView(OWNER))
             .thenReturn(new BookingAssistantService.TaskView("booking-assistant", 2, 4, "WAITING_FOR_INPUT", "DRAFT",
-                    LocalDate.of(2030, 2, 1).toString(), "SHA", "PEK", "1800.00", "", "请继续描述出行条件"));
-        when(assistant.answer(org.mockito.ArgumentMatchers.eq(OWNER), anyString(), anyString()))
+                    LocalDate.of(2030, 2, 1).toString(), "SHA", "PEK", "1800.00", "", "请继续描述出行条件", "input-1"));
+        when(assistant.answer(org.mockito.ArgumentMatchers.eq(OWNER), anyString(), anyString(), anyString()))
             .thenReturn(Flux.just(new AgentStreamEvent.Start("execution-1"),
                     new AgentStreamEvent.Delta("execution-1", "已收到", AgentContentFormat.PLAIN_TEXT)));
         var controller = new BookingAssistantController(assistant,
@@ -96,11 +96,12 @@ class BookingAssistantControllerTest {
             .andExpect(jsonPath("$.editable").doesNotExist());
 
         var session = new MockHttpSession();
-        var emitted = controller.stream(null, new BookingAssistantController.ChatRequest("预算调整到2200元"), session)
+        var emitted = controller
+            .stream(null, new BookingAssistantController.ChatRequest("input-1", "预算调整到2200元"), session)
             .collectList()
             .block(Duration.ofSeconds(5));
         assertThat(emitted).hasSize(2);
-        verify(assistant).answer(OWNER, session.getId(), "预算调整到2200元");
+        verify(assistant).answer(OWNER, session.getId(), "input-1", "预算调整到2200元");
     }
 
     @Test
@@ -132,13 +133,13 @@ class BookingAssistantControllerTest {
         var failure = new AgentExecutionException("execution-booking", List.of(evidence),
                 new IllegalArgumentException("internal details"));
         var assistant = mock(BookingAssistantService.class);
-        when(assistant.answer(org.mockito.ArgumentMatchers.eq(OWNER), anyString(), anyString()))
+        when(assistant.answer(org.mockito.ArgumentMatchers.eq(OWNER), anyString(), anyString(), anyString()))
             .thenReturn(Flux.error(failure));
         var controller = new BookingAssistantController(assistant,
                 new AgentSseSupport(new AgentSseProperties(Duration.ZERO)), ignored -> OWNER);
 
         var events = controller
-            .stream(null, new BookingAssistantController.ChatRequest("把日期改到下周五"), new MockHttpSession())
+            .stream(null, new BookingAssistantController.ChatRequest("input-1", "把日期改到下周五"), new MockHttpSession())
             .collectList()
             .block(Duration.ofSeconds(5));
 

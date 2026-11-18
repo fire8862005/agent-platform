@@ -10,12 +10,14 @@ import java.util.concurrent.atomic.AtomicReference;
 import reactor.core.publisher.Flux;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
 import quick.start.boot.agentplatform.sample.booking.BookingAgent;
 import quick.start.boot.agentplatform.sample.booking.BookingAgentFactory;
 import quick.start.boot.agentplatform.sample.booking.BookingRunFlow;
 import quick.start.boot.agentplatform.sample.booking.BookingService;
 import quick.start.boot.agentplatform.sample.booking.BookingTask;
 import quick.start.boot.agentplatform.springai.AgentContentFormat;
+import quick.start.boot.agentplatform.springai.AgentRequestValidationException;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
 import quick.start.boot.agentplatform.state.TaskKey;
 import quick.start.boot.agentplatform.state.TaskRunEvent;
@@ -76,10 +78,11 @@ public final class BookingAssistantService {
         var run = runs.load(owner);
         var state = task.state();
         var trip = state.constraints().trip();
+        var pending = run.pendingInteraction();
         return new TaskView(BOOKING_TASK_ID, task.version(), run.eventCursor(), run.status().name(),
                 state.phase().name(), trip.date().toString(), trip.origin(), trip.destination(),
                 state.constraints().maxTotalCny().toPlainString(), Objects.requireNonNullElse(state.orderId(), ""),
-                run.pendingInteraction() == null ? "" : run.pendingInteraction().prompt());
+                pending == null ? "" : pending.prompt(), pending == null ? null : pending.id());
     }
 
     public TaskSnapshot<BookingTask> taskSnapshot(TaskKey owner) {
@@ -92,15 +95,14 @@ public final class BookingAssistantService {
         return runs.eventsAfter(owner, cursor, limit);
     }
 
-    public Flux<AgentStreamEvent> answer(TaskKey owner, String conversationId, String message) {
+    public Flux<AgentStreamEvent> answer(TaskKey owner, String conversationId, String interactionId, String message) {
         requireOwner(owner);
         requireMessage(conversationId, message);
-        log.info("订票助手开始处理自然语言请求：任务已进入等待状态。");
+        if (interactionId == null || interactionId.isBlank() || interactionId.length() > 128)
+            throw new AgentRequestValidationException("interaction ID is required");
         return Flux.defer(() -> {
-            var waiting = runs.load(owner);
-            if (waiting.status() != TaskRunStatus.WAITING_FOR_INPUT)
-                throw new IllegalStateException("booking assistant is not waiting for a message");
-            var active = runs.submitInput(owner, waiting, waiting.pendingInteraction().id(), eventId());
+            var active = claimInput(owner, interactionId);
+            log.info("订票助手开始处理自然语言请求。");
             long observedTaskVersion = taskState.load(owner).version();
             var agent = agents.create(owner, taskState, bookings);
             var resumed = new AtomicBoolean();
@@ -120,6 +122,19 @@ public final class BookingAssistantService {
                 .doOnError(error -> resumeInput(owner, active, observedTaskVersion, resumed))
                 .doFinally(signal -> resumeInput(owner, active, observedTaskVersion, resumed));
         });
+    }
+
+    private TaskRunSnapshot<BookingRunFlow.State> claimInput(TaskKey owner, String interactionId) {
+        var waiting = runs.load(owner);
+        if (waiting.status() != TaskRunStatus.WAITING_FOR_INPUT || waiting.pendingInteraction() == null
+                || !interactionId.equals(waiting.pendingInteraction().id()))
+            throw new StaleInteractionException();
+        try {
+            return runs.submitInput(owner, waiting, interactionId, eventId());
+        }
+        catch (OptimisticLockingFailureException conflict) {
+            throw new StaleInteractionException();
+        }
     }
 
     private TaskRunInteraction resumeInput(TaskKey owner, TaskRunSnapshot<BookingRunFlow.State> active,
@@ -178,7 +193,12 @@ public final class BookingAssistantService {
     }
 
     public record TaskView(String taskId, long version, long eventCursor, String runStatus, String phase, String date,
-            String origin, String destination, String maxTotalCny, String orderId, String pendingPrompt) {
+            String origin, String destination, String maxTotalCny, String orderId, String pendingPrompt,
+            String pendingInteractionId) {
+    }
+
+    static final class StaleInteractionException extends IllegalStateException {
+
     }
 
 }

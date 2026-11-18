@@ -1,8 +1,8 @@
 package quick.start.boot.agentplatform.web.defaultprotocol;
 
-import quick.start.boot.agentplatform.springai.AgentExecutionException;
 import quick.start.boot.agentplatform.springai.AgentContentFormat;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
+import quick.start.boot.agentplatform.web.AgentPublicError;
 import quick.start.boot.agentplatform.web.AgentSseEventMapper;
 import org.springframework.http.codec.ServerSentEvent;
 
@@ -14,11 +14,11 @@ public final class DefaultAgentSseEventMapper implements AgentSseEventMapper<Age
         return switch (event) {
             case AgentStreamEvent.Start start ->
                 ServerSentEvent.builder(new AgentSsePayload(start.executionId(), null, null, AgentSseMessages.STARTED,
-                        AgentContentFormat.PLAIN_TEXT, null))
+                        AgentContentFormat.PLAIN_TEXT, null, null))
                     .event(AgentSseEventNames.START)
                     .build();
             case AgentStreamEvent.Delta delta -> ServerSentEvent
-                .builder(new AgentSsePayload(delta.executionId(), delta.text(), null, null, delta.format(), null))
+                .builder(new AgentSsePayload(delta.executionId(), delta.text(), null, null, delta.format(), null, null))
                 .event(AgentSseEventNames.DELTA)
                 .build();
             case AgentStreamEvent.InteractionRequested interaction ->
@@ -26,13 +26,14 @@ public final class DefaultAgentSseEventMapper implements AgentSseEventMapper<Age
                     .builder(
                             new AgentSsePayload(interaction.executionId(), null, null, null, interaction.format(),
                                     new AgentSsePayload.Interaction(interaction.interactionId(), interaction.kind(),
-                                            interaction.prompt())))
+                                            interaction.prompt()),
+                                    null))
                     .event(AgentSseEventNames.INTERACTION)
                     .build();
             case AgentStreamEvent.Complete complete ->
                 ServerSentEvent.builder(new AgentSsePayload(complete.executionId(), null,
                         new AgentSsePayload.Result(complete.result().answer(), complete.executionId()), null,
-                        AgentContentFormat.PLAIN_TEXT, null))
+                        AgentContentFormat.PLAIN_TEXT, null, null))
                     .event(AgentSseEventNames.COMPLETE)
                     .build();
         };
@@ -40,10 +41,13 @@ public final class DefaultAgentSseEventMapper implements AgentSseEventMapper<Age
 
     @Override
     public ServerSentEvent<AgentSsePayload> mapError(Throwable error, String executionId) {
-        var failure = error instanceof AgentExecutionException executionError ? executionError : null;
+        return errorEvent(AgentPublicError.from(error, executionId));
+    }
+
+    public static ServerSentEvent<AgentSsePayload> errorEvent(AgentPublicError error) {
         return ServerSentEvent
-            .builder(new AgentSsePayload(failure == null ? executionId : failure.executionId(), null, null,
-                    AgentSseMessages.EXECUTION_FAILED, AgentContentFormat.PLAIN_TEXT, null))
+            .builder(new AgentSsePayload(error.executionId(), null, null, error.notice(), AgentContentFormat.PLAIN_TEXT,
+                    null, error.code()))
             .event(AgentSseEventNames.ERROR)
             .build();
     }

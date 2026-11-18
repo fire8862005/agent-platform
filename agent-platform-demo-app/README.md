@@ -35,7 +35,7 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profil
 
 服务启动后打开 <http://127.0.0.1:18180/>。页面只有自然语言输入；右侧任务信息只读展示服务端快照。可通过“预算改成 2200 元”等表达触发订票约束补丁，模糊或不合法的补丁会由助手继续澄清。任务状态保存在 `target/booking-assistant/` 的本地 H2 文件库，航空端也是无真实交易的模拟器。
 
-页面使用 `GET /api/booking/task` 读取快照、`POST /api/booking/stream` 发送 `{"message":"..."}`，并从 `GET /api/booking/events` 携带 `Last-Event-ID` 回放任务摘要。没有字段写入 API；身份和任务 owner 固定为单一的本地演示主体，因此该接口不适合暴露到不可信网络或作为生产认证方案。Agent 流与任务事件分别使用短请求和事件游标；事件负载不保存用户消息正文。模型对话记忆保存在进程内，进程重启后任务快照与事件保留，正在执行中的模型调用不会自动恢复。
+页面使用 `GET /api/booking/task` 读取快照、`POST /api/booking/stream` 发送 `{"interactionId":"<快照里的 pendingInteractionId>","message":"..."}`，并从 `GET /api/booking/events` 携带 `Last-Event-ID` 回放任务摘要。过期交互返回 `INTERACTION_STALE`，页面保留草稿并刷新，不会自动重发。没有字段写入 API；身份和任务 owner 固定为单一的本地演示主体，因此该接口不适合暴露到不可信网络或作为生产认证方案。Agent 流与任务事件分别使用短请求和事件游标；事件负载不保存用户消息正文。模型对话记忆保存在进程内，进程重启后任务快照与事件保留，正在执行中的模型调用不会自动恢复。
 
 订票字段由业务通过 task-state 的 `TaskStatePatchProposalValidator.FieldDefinition` 显式注册；字段描述、澄清问题、normalizer 和 patchFactory 都由业务提供，框架不自动发现字段，也不维护订票字段词典。订票 SSE 使用业务实现的 `AgentSseEventMapper` 转换失败文案：页面只显示业务 `notice`，原始 evidence 仍保留在服务端执行结果和日志中。
 

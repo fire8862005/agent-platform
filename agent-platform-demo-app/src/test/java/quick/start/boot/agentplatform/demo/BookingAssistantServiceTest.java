@@ -6,6 +6,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.Test;
@@ -18,9 +21,11 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.server.ResponseStatusException;
 import quick.start.boot.agentplatform.sample.booking.AirlineGateway;
@@ -36,10 +41,12 @@ import quick.start.boot.agentplatform.state.TaskKey;
 import quick.start.boot.agentplatform.web.AgentSseSupport;
 import quick.start.boot.agentplatform.web.config.AgentSseProperties;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Sinks;
 import tools.jackson.databind.ObjectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -73,7 +80,8 @@ class BookingAssistantServiceTest {
                 new BookingAgentFactory(model, MessageWindowChatMemory.builder().maxMessages(10).build()), clock);
         assistant.initialize(OWNER);
 
-        var events = assistant.answer(OWNER, "conversation-1", "请把预算调整到 2200 元")
+        var events = assistant
+            .answer(OWNER, "conversation-1", assistant.taskView(OWNER).pendingInteractionId(), "请把预算调整到 2200 元")
             .collectList()
             .block(Duration.ofSeconds(10));
 
@@ -121,7 +129,8 @@ class BookingAssistantServiceTest {
         assistant.initialize(OWNER);
 
         var frames = new AgentSseSupport(new AgentSseProperties(Duration.ZERO))
-            .adapt(assistant.answer(OWNER, "conversation-failed", "请把预算调整到 2200 元"), new BookingSseEventMapper())
+            .adapt(assistant.answer(OWNER, "conversation-failed", assistant.taskView(OWNER).pendingInteractionId(),
+                    "请把预算调整到 2200 元"), new BookingSseEventMapper())
             .collectList()
             .block(Duration.ofSeconds(10));
 
@@ -135,6 +144,80 @@ class BookingAssistantServiceTest {
             .singleElement()
             .satisfies(frame -> assertThat(frame.data().notice()).contains("订票请求未完成", "以任务状态为准")
                 .doesNotContain("未变更", "重试", "model follow-up failed"));
+    }
+
+    @Test
+    void concurrentAndStaleSubmissionsCannotConsumeANewerInteraction() throws Exception {
+        var jdbc = database();
+        var json = new ObjectMapper();
+        var state = new JdbcTaskStateStore<>(jdbc, json, BookingTask.class);
+        var runs = new BookingRunFlow(new JdbcTaskRunStore<>(jdbc, json, BookingRunFlow.State.class));
+        var clock = Clock.fixed(Instant.parse("2030-01-01T00:00:00Z"), ZoneOffset.UTC);
+        var modelCalls = new AtomicInteger();
+        var started = new CountDownLatch(1);
+        var finish = Sinks.<ChatResponse>one();
+        ChatModel model = new ChatModel() {
+            @Override
+            public ChatResponse call(org.springframework.ai.chat.prompt.Prompt request) {
+                throw new AssertionError("expected streaming execution");
+            }
+
+            @Override
+            public Flux<ChatResponse> stream(org.springframework.ai.chat.prompt.Prompt request) {
+                modelCalls.incrementAndGet();
+                started.countDown();
+                return finish.asMono().flux();
+            }
+        };
+        var assistant = new BookingAssistantService(new BookingService(state, gateway(), clock), state, runs,
+                new BookingAgentFactory(model, MessageWindowChatMemory.builder().maxMessages(10).build()), clock);
+        assistant.initialize(OWNER);
+        var mvc = MockMvcBuilders
+            .standaloneSetup(new BookingAssistantController(assistant,
+                    new AgentSseSupport(new AgentSseProperties(Duration.ZERO)), ignored -> OWNER))
+            .setControllerAdvice(new ApiExceptionHandler())
+            .build();
+        String originalId = runs.load(OWNER).pendingInteraction().id();
+        byte[] body = json.writeValueAsBytes(Map.of("interactionId", originalId, "message", "确认当前方案"));
+        mvc.perform(post("/api/booking/stream").contentType(MediaType.APPLICATION_JSON)
+            .content(json.writeValueAsBytes(Map.of("message", "确认当前方案"))))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+
+        var first = submit(mvc, body);
+        String concurrent;
+        try {
+            assertThat(started.await(5, TimeUnit.SECONDS)).isTrue();
+            concurrent = readStream(mvc, submit(mvc, body));
+        }
+        finally {
+            finish.tryEmitValue(new ChatResponse(List.of(new Generation(new AssistantMessage("已记录")))));
+        }
+        assertThat(readStream(mvc, first)).contains("event:interaction");
+        var next = runs.load(OWNER);
+        String stale = readStream(mvc, submit(mvc, body));
+
+        assertThat(modelCalls).hasValue(1);
+        assertThat(List.of(concurrent, stale))
+            .allSatisfy(rejected -> assertThat(rejected).contains("event:error", "INTERACTION_STALE")
+                .doesNotContain("event:start", "event:interaction"));
+        assertThat(runs.load(OWNER)).isEqualTo(next);
+        mvc.perform(get("/api/booking/task"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.pendingInteractionId").value(next.pendingInteraction().id()));
+    }
+
+    private static MvcResult submit(MockMvc mvc, byte[] body) throws Exception {
+        return mvc.perform(post("/api/booking/stream").contentType(MediaType.APPLICATION_JSON).content(body))
+            .andReturn();
+    }
+
+    private static String readStream(MockMvc mvc, MvcResult request) throws Exception {
+        return mvc.perform(asyncDispatch(request))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
     }
 
     @Test
@@ -214,7 +297,8 @@ class BookingAssistantServiceTest {
                 new BookingAgentFactory(model, MessageWindowChatMemory.builder().maxMessages(10).build()), clock);
         assistant.initialize(OWNER);
 
-        var events = assistant.answer(OWNER, "conversation-no-change", "不需要修改了")
+        var events = assistant
+            .answer(OWNER, "conversation-no-change", assistant.taskView(OWNER).pendingInteractionId(), "不需要修改了")
             .collectList()
             .block(Duration.ofSeconds(10));
 
@@ -250,7 +334,8 @@ class BookingAssistantServiceTest {
                 new BookingAgentFactory(model, MessageWindowChatMemory.builder().maxMessages(10).build()), clock);
         assistant.initialize(OWNER);
 
-        var events = assistant.answer(OWNER, "conversation-missing-budget", "预算要换")
+        var events = assistant
+            .answer(OWNER, "conversation-missing-budget", assistant.taskView(OWNER).pendingInteractionId(), "预算要换")
             .collectList()
             .block(Duration.ofSeconds(10));
 

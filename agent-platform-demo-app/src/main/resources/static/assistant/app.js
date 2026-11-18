@@ -1,7 +1,8 @@
 (() => {
     "use strict";
 
-    const state = { controller: null, executionId: null, busy: false, eventCursor: 0, syncing: null, initialized: false };
+    const state = { controller: null, executionId: null, busy: false, eventCursor: 0, syncing: null, initialized: false,
+        pendingInteractionId: null };
     const list = document.querySelector("#message-list");
     const form = document.querySelector("#composer");
     const input = document.querySelector("#message-input");
@@ -62,7 +63,7 @@
     function setBusy(value) {
         state.busy = value;
         typing.hidden = !value;
-        send.disabled = value;
+        send.disabled = value || !state.pendingInteractionId;
         input.disabled = value;
         if (!value) input.focus();
     }
@@ -78,6 +79,8 @@
     }
 
     function updateTask(task) {
+        state.pendingInteractionId = task.runStatus === "WAITING_FOR_INPUT" ? task.pendingInteractionId : null;
+        send.disabled = state.busy || !state.pendingInteractionId;
         if (state.eventCursor > task.eventCursor) {
             state.eventCursor = 0;
             try { window.sessionStorage.removeItem(cursorKey); } catch (_) { /* cursor remains in memory */ }
@@ -224,8 +227,11 @@
         });
     }
 
-    async function submit(message) {
-        if (!message || state.busy) return;
+    async function submit(message, fromComposer = false) {
+        // Bind the message to the snapshot the user saw, even if polling refreshes it meanwhile.
+        const interactionId = state.pendingInteractionId;
+        if (!message || state.busy || !interactionId) return;
+        if (fromComposer) setDraft("");
         appendMessage("user", message);
         const assistantText = appendMessage("assistant", "");
         setBusy(true);
@@ -235,11 +241,14 @@
             const response = await fetch("/api/booking/stream", {
                 method: "POST",
                 headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-                body: JSON.stringify({ message }),
+                body: JSON.stringify({ interactionId, message }),
                 credentials: "same-origin",
                 signal: state.controller.signal
             });
-            await consumeStream(response, assistantText, handleEvent);
+            await consumeStream(response, assistantText, (name, payload, text) => {
+                if (name === "error" && payload?.code === "INTERACTION_STALE" && !input.value) setDraft(message);
+                handleEvent(name, payload, text);
+            });
         } catch (error) {
             if (error.name !== "AbortError") {
                 assistantText.textContent = "与助手的连接中断，请查看当前任务状态。";
@@ -254,18 +263,21 @@
 
     form.addEventListener("submit", event => {
         event.preventDefault();
-        const message = input.value.trim();
-        input.value = "";
-        input.style.height = "auto";
-        count.textContent = "0 / 2000";
-        submit(message);
+        return submit(input.value.trim(), true);
     });
 
-    input.addEventListener("input", () => {
+    function setDraft(message) {
+        input.value = message;
+        updateDraft();
+    }
+
+    function updateDraft() {
         count.textContent = `${input.value.length} / 2000`;
         input.style.height = "auto";
         input.style.height = `${Math.min(input.scrollHeight, 132)}px`;
-    });
+    }
+
+    input.addEventListener("input", updateDraft);
 
     input.addEventListener("keydown", event => {
         if (event.key === "Enter" && !event.shiftKey) {
@@ -301,6 +313,7 @@
     } catch (_) {
         state.eventCursor = 0;
     }
+    send.disabled = true;
     synchronize();
     window.setInterval(synchronize, 12000);
     document.addEventListener("visibilitychange", () => {

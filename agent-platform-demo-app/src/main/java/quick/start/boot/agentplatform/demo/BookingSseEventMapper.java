@@ -3,13 +3,11 @@ package quick.start.boot.agentplatform.demo;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import quick.start.boot.agentplatform.core.EvidenceRecord;
 import quick.start.boot.agentplatform.core.ToolEvidence;
-import quick.start.boot.agentplatform.springai.AgentContentFormat;
 import quick.start.boot.agentplatform.springai.AgentExecutionException;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
+import quick.start.boot.agentplatform.web.AgentPublicError;
 import quick.start.boot.agentplatform.web.AgentSseEventMapper;
 import quick.start.boot.agentplatform.web.defaultprotocol.AgentSsePayload;
 import quick.start.boot.agentplatform.web.defaultprotocol.DefaultAgentSseEventMapper;
@@ -17,8 +15,6 @@ import org.springframework.http.codec.ServerSentEvent;
 
 /** 订票业务的交付适配；保留服务端证据，向用户只返回业务可读的失败提示。 */
 public final class BookingSseEventMapper implements AgentSseEventMapper<AgentSsePayload> {
-
-    private static final Logger log = LoggerFactory.getLogger(BookingSseEventMapper.class);
 
     private static final String FAILED_NOTICE = "订票请求未完成，当前方案以任务状态为准。";
 
@@ -31,15 +27,17 @@ public final class BookingSseEventMapper implements AgentSseEventMapper<AgentSse
 
     @Override
     public ServerSentEvent<AgentSsePayload> mapError(Throwable error, String executionId) {
-        var failure = error instanceof AgentExecutionException executionError ? executionError : null;
-        var id = failure == null ? executionId : failure.executionId();
-        var notice = userNotice(failure == null ? List.of() : failure.evidence());
-        var evidence = failure == null ? List.<EvidenceRecord>of() : failure.evidence();
-        if (!evidence.isEmpty())
-            log.debug("订票执行失败，保留原始证据 executionId={} evidence={}", id, evidence);
-        return ServerSentEvent.builder(new AgentSsePayload(id, null, null, notice, AgentContentFormat.PLAIN_TEXT, null))
-            .event("error")
-            .build();
+        if (error instanceof BookingAssistantService.StaleInteractionException) {
+            return DefaultAgentSseEventMapper
+                .errorEvent(new AgentPublicError("INTERACTION_STALE", "任务已更新，消息未提交。请核对当前方案。", executionId));
+        }
+        var publicError = AgentPublicError.from(error, executionId);
+        if (!AgentPublicError.EXECUTION_FAILED.equals(publicError.code()))
+            return DefaultAgentSseEventMapper.errorEvent(publicError);
+        var evidence = error instanceof AgentExecutionException failure ? failure.evidence()
+                : List.<EvidenceRecord>of();
+        return DefaultAgentSseEventMapper
+            .errorEvent(new AgentPublicError(publicError.code(), userNotice(evidence), publicError.executionId()));
     }
 
     private static String userNotice(List<EvidenceRecord> evidence) {

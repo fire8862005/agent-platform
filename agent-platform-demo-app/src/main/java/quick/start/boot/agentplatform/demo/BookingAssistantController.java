@@ -57,7 +57,9 @@ public class BookingAssistantController {
     @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<AgentSsePayload>> stream(Principal principal, @RequestBody ChatRequest request,
             HttpSession session) {
-        return sse.adapt(assistant.answer(owner(principal), session.getId(), request.message()), BOOKING_SSE_MAPPER);
+        var task = owner(principal);
+        return sse.adapt(assistant.answer(task, session.getId(), request.interactionId(), request.message()),
+                BOOKING_SSE_MAPPER);
     }
 
     @GetMapping(value = "/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
@@ -90,7 +92,7 @@ public class BookingAssistantController {
         };
     }
 
-    public record ChatRequest(String message) {
+    public record ChatRequest(String interactionId, String message) {
     }
 
     public record TaskEventPayload(long cursor, long taskVersion, String summary) {
