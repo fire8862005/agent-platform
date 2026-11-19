@@ -11,7 +11,9 @@ import java.util.Objects;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 
-/** Binds application-provided chat memory to ordinary Agent requests. */
+/**
+ * 将应用提供的聊天记忆绑定到普通 Agent 请求。
+ */
 public final class AgentConversations {
 
     private final String namespace;
@@ -23,13 +25,15 @@ public final class AgentConversations {
         this.advisor = MessageChatMemoryAdvisor.builder(Objects.requireNonNull(memory, "memory")).build();
     }
 
-    /** The application must authorize the key before making the request. */
+    /**
+     * 创建普通会话请求；调用方必须先确认当前主体有权访问该会话键。
+     */
     public AgentRequest request(Key key, String message) {
         return request(key, message, Map.of());
     }
 
     /**
-     * Adds tool context resolved by the application, never fields copied from the client.
+     * 添加由应用解析的可信工具上下文；不得直接复制客户端提交的字段。
      */
     public AgentRequest request(Key key, String message, Map<String, Object> trustedToolContext) {
         Objects.requireNonNull(key, "key");
@@ -51,8 +55,7 @@ public final class AgentConversations {
                 digest.update(ByteBuffer.allocate(Integer.BYTES).putInt(bytes.length).array());
                 digest.update(bytes);
             }
-            // 192 bits plus a version prefix fit the native JDBC schema's 36-character
-            // key.
+            // 192 位摘要加版本前缀不会超过原生 JDBC 表中 36 字符的键长度限制。
             return "ac1_" + Base64.getUrlEncoder().withoutPadding().encodeToString(Arrays.copyOf(digest.digest(), 24));
         }
         catch (NoSuchAlgorithmException error) {
@@ -69,8 +72,7 @@ public final class AgentConversations {
     }
 
     /**
-     * A conversation identity resolved by the application, not an authentication
-     * credential.
+     * 由应用解析的会话标识，不作为认证凭据使用。
      */
     public record Key(String tenant, String subject, String conversationId) {
 

@@ -16,8 +16,7 @@ import quick.start.boot.agentplatform.state.TaskRunStreamSupport;
 import reactor.core.publisher.Flux;
 
 /**
- * Legal-sample lifecycle; identity, case policy, and when to invoke the agent remain
- * application-owned.
+ * 法律案例样例的任务生命周期。用户身份、案件规则和 Agent 调用时机由应用决定。
  */
 public final class LegalCaseTaskFlow {
 
@@ -51,7 +50,7 @@ public final class LegalCaseTaskFlow {
                 TaskRunInteraction.input(interactionId, prompt), eventId, "CASE_MATERIALS_REQUESTED", interactionId);
     }
 
-    /** The application validates and stores the material before resuming this task. */
+    /** * 应用先校验并保存材料，再恢复任务。 */
     public TaskRunSnapshot<State> submitMaterials(TaskKey key, String interactionId, String materialsReference) {
         return lifecycle.resumeInput(key, interactionId, observed -> materialsReceived(observed, materialsReference),
                 "CASE_MATERIALS_RECEIVED", interactionId);
@@ -63,7 +62,7 @@ public final class LegalCaseTaskFlow {
     }
 
     /**
-     * Streams analysis of validated, saved materials and persists the request for review.
+     * 流式分析已校验并保存的材料，并持久化复核请求。
      */
     public Flux<AgentStreamEvent> analyzeMaterials(TaskKey key, String interactionId, String materialsReference,
             Supplier<Flux<AgentStreamEvent>> analysis) {

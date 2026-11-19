@@ -2,7 +2,9 @@ package quick.start.boot.agentplatform.state;
 
 import java.util.Objects;
 
-/** Durable task state plus a monotonic event cursor for client reconnects. */
+/**
+ * 持久化任务状态及单调递增的事件游标，用于客户端重连。
+ */
 public record TaskRunSnapshot<S>(long version, long eventCursor, TaskRunStatus status, S state,
         TaskRunInteraction pendingInteraction) {
 

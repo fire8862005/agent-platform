@@ -9,7 +9,7 @@ import quick.start.boot.agentplatform.state.TaskRunStatus;
 import quick.start.boot.agentplatform.state.TaskRunStore;
 import quick.start.boot.agentplatform.state.TaskRunLifecycle;
 
-/** Sample application boundary that parks booking work for input or approval. */
+/** * 预订样例的应用入口，在需要补充输入或审批时暂停任务。 */
 public final class BookingRunFlow {
 
     private final TaskRunStore<State> runs;

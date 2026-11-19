@@ -191,7 +191,7 @@ class SupportConversationHttpExampleTest {
         private AgentRequest request(Principal user, Question question) {
             if (user == null)
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
-            // Private per-user threads; a shared thread needs an ACL check here.
+            // 会话按用户隔离；允许共享会话时，需在此校验访问权限。
             String authorizedGroup = "alice".equals(user.getName()) ? "staff" : "public";
             return conversations.request(
                     new AgentConversations.Key("support-tenant", user.getName(), question.conversationId()),

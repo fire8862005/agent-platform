@@ -7,8 +7,7 @@ import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import quick.start.boot.agentplatform.state.TaskStateStore;
 
 /**
- * Creates one owner-independent booking agent definition backed by shared application
- * services.
+ * 基于共享的应用服务创建预订 Agent 定义，不将定义绑定到特定任务主体。
  */
 public final class BookingAgentFactory {
 

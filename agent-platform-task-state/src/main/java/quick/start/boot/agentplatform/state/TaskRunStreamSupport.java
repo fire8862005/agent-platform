@@ -11,13 +11,10 @@ import quick.start.boot.agentplatform.springai.AgentStreamEvent;
 import reactor.core.publisher.Flux;
 
 /**
- * Connects a durable task run to an agent text stream.
+ * 将持久化任务运行与 Agent 文本流关联。
  *
  * <p>
- * The helper deliberately owns only the successful completion path: it claims a run at
- * subscription time, persists the application's completion decision with one
- * compare-and-set command, and publishes Complete and any pending interaction only after
- * that command succeeds. Errors and cancellation remain application policy.
+ * 此类只处理正常完成的路径：订阅时认领任务运行，通过一次比较并更新命令持久化应用的完成决定， 写入成功后才发出完成事件及待处理的交互。错误与取消由应用自行处理。
  * </p>
  */
 public final class TaskRunStreamSupport<S> {
@@ -29,9 +26,7 @@ public final class TaskRunStreamSupport<S> {
     }
 
     /**
-     * Returns a single-use publisher that starts one run at subscription time and
-     * persists the application's normal completion decision. The callbacks return data
-     * only; the helper performs both durable CAS transitions.
+     * 返回只允许订阅一次的发布者。订阅时启动一次任务运行，正常结束时持久化应用的完成决定。 回调只返回数据，两次持久化的比较并更新均由此方法完成。
      */
     public Flux<AgentStreamEvent> stream(TaskKey key, Function<TaskRunSnapshot<S>, Update<S>> start,
             Function<TaskRunSnapshot<S>, Flux<AgentStreamEvent>> agent,
@@ -50,8 +45,7 @@ public final class TaskRunStreamSupport<S> {
     }
 
     /**
-     * Starts the stream only after consuming the input; a stale submission never calls
-     * the Agent.
+     * 仅在成功消费输入后启动流；过期的提交不会调用 Agent。
      */
     public Flux<AgentStreamEvent> resumeInput(TaskKey key, String interactionId,
             Function<TaskRunSnapshot<S>, S> nextState, String eventType, String eventPayload,
@@ -142,7 +136,7 @@ public final class TaskRunStreamSupport<S> {
     }
 
     /**
-     * One application-owned durable decision; the helper supplies the observed version.
+     * 由应用提供的待持久化决定；用于并发检查的版本由当前组件提供。
      */
     public record Update<S>(TaskRunStatus status, S state, TaskRunInteraction pendingInteraction, String eventId,
             String eventType, String eventPayload) {

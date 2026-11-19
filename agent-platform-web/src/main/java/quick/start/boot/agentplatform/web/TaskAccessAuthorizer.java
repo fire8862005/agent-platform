@@ -5,12 +5,10 @@ import java.util.Objects;
 import quick.start.boot.agentplatform.state.TaskKey;
 
 /**
- * Application hook for task-level authorization after identity resolution.
+ * 在身份解析完成后执行应用自己的任务级授权检查。
  *
  * <p>
- * The framework does not inspect JWT claims or infer ACLs. Applications can implement
- * this SPI with their existing authorization service and throw a security exception when
- * the principal cannot access the resolved task.
+ * 框架不解析 JWT 声明，也不推断 ACL。应用可接入现有授权服务， 并在主体无权访问已解析的任务时抛出安全异常。
  * </p>
  */
 @FunctionalInterface

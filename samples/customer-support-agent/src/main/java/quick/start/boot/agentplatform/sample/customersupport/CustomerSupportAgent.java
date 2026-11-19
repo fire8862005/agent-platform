@@ -26,8 +26,7 @@ import quick.start.boot.agentplatform.springai.context.AgentContextSupport;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
 
 /**
- * Read-only customer support. The application chooses the route and authorizes the
- * conversation key.
+ * 提供只读客服能力。应用负责选择处理路径，并校验调用者是否有权访问该会话。
  */
 public final class CustomerSupportAgent {
 
@@ -53,7 +52,7 @@ public final class CustomerSupportAgent {
             return publicReply(policy.answer(conversations.request(key, question)));
         }
         catch (AgentExecutionException ex) {
-            // The native RAG advisor can execute retrieval in a CompletionStage.
+            // 原生 RAG Advisor 可能在 CompletionStage 中执行检索。
             Throwable cause = ex.getCause();
             if (cause instanceof CompletionException completion) {
                 cause = completion.getCause();

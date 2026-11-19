@@ -57,7 +57,9 @@ public final class AgentClient {
         return answerStream(request, null);
     }
 
-    /** Creates one lazy text stream and a separate managed-tool completion signal. */
+    /**
+     * 创建一个延迟启动的文本流及独立的受管工具退出信号。
+     */
     public AgentStreamExecution streamExecution(AgentRequest request) {
         return new AgentStreamExecution(tools -> answerStream(request, null, null, tools));
     }

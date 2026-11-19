@@ -4,12 +4,10 @@ import java.util.List;
 import org.springframework.ai.chat.messages.Message;
 
 /**
- * Application supplied, opt-in reduction for an assembled prompt that remains over
- * budget. The reducer is called only after explicitly omittable sections have been
- * removed and the input still exceeds the configured limit. It should reduce older
- * conversation content while preserving the current user message, required constraints,
- * and complete tool exchanges. The advisor keeps the original model options and rejects a
- * result that is still over budget.
+ * 由应用显式接入的上下文裁剪策略。
+ * <p>
+ * 只有移除明确可省略的区段后仍超出预算时才调用。裁剪应压缩较早的会话内容， 保留当前用户消息、必要约束及完整的工具调用与响应。Advisor 保留原模型选项，
+ * 并拒绝仍超出预算的结果。
  */
 @FunctionalInterface
 public interface ContextOverflowReducer {

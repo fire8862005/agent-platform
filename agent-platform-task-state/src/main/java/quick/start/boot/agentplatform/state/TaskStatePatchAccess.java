@@ -39,7 +39,7 @@ public final class TaskStatePatchAccess<S, P> {
     }
 
     /**
-     * Validates this request's trusted task binding and returns its projected snapshot.
+     * 校验本次请求的可信任务绑定，并返回任务快照的投影。
      */
     public TaskSnapshot<S> observed(ToolContext context) {
         return support.observedSnapshot(context, stateType);

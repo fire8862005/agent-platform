@@ -12,6 +12,9 @@ import org.springframework.ai.document.Document;
 import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 
+/**
+ * 读取本地 UTF-8 资料，并根据资料的业务结构选择分块策略。
+ */
 final class KnowledgeFiles {
 
     private static final int MAX_BYTES = 65_536;

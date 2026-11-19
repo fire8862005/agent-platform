@@ -11,8 +11,7 @@ import quick.start.boot.agentplatform.state.TaskStatePatchToolSupport;
 import quick.start.boot.agentplatform.springai.tool.GuardedToolCallback;
 
 /**
- * Only proposes booking constraint updates; trusted owner, version, and domain review
- * stay server-side.
+ * 仅提出预订约束的变更建议；可信任务主体、版本和业务审核均由服务端处理。
  */
 public final class BookingPatchTool {
 

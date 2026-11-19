@@ -5,8 +5,7 @@ import java.util.Objects;
 import org.springframework.ai.chat.messages.Message;
 
 /**
- * Immutable, already assembled input presented to a reducer only after the context
- * exceeds its budget.
+ * 上下文超出预算时传给裁剪器的已组装输入；此输入不可变。
  */
 public record ContextOverflowRequest(List<Message> messages, long estimatedInputTokens, ContextBudget budget) {
 

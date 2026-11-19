@@ -8,7 +8,7 @@ import quick.start.boot.agentplatform.state.TaskRunEvent;
 import reactor.core.publisher.Flux;
 
 /**
- * Generic HTTP adapter for replaying durable task events without exposing event payloads.
+ * 通过 HTTP 回放持久化任务事件，默认不暴露事件载荷。
  */
 public final class TaskRunSseSupport {
 
@@ -23,7 +23,7 @@ public final class TaskRunSseSupport {
                     return parsed;
             }
             catch (NumberFormatException ignored) {
-                // Invalid reconnect cursors are rejected below.
+                // 无效的重连游标统一在下方拒绝。
             }
             throw new IllegalArgumentException("Last-Event-ID must be a non-negative integer");
         }

@@ -25,7 +25,9 @@ import quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimator;
 import reactor.core.scheduler.Schedulers;
 import tools.jackson.databind.ObjectMapper;
 
-/** Offline fixture: a scripted model drives the real advisors and tool loop. */
+/**
+ * 离线客服样例，使用预设响应的模型驱动真实的 Advisor 和工具调用循环。
+ */
 public final class CustomerSupportDemo {
 
     private CustomerSupportDemo() {
@@ -36,7 +38,7 @@ public final class CustomerSupportDemo {
             run();
         }
         finally {
-            // This standalone demo owns the schedulers for its process.
+            // 调度器属于本独立样例进程，由样例负责关闭。
             Schedulers.shutdownNow();
         }
     }

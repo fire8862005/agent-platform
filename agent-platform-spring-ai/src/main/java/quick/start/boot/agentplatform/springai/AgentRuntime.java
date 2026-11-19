@@ -41,7 +41,7 @@ public final class AgentRuntime {
     }
 
     /**
-     * Creates one lazy routed text stream and a separate managed-tool completion signal.
+     * 按 Agent 定义路由，创建延迟启动的文本流及独立的受管工具退出信号。
      */
     public AgentStreamExecution streamExecution(AgentRequest request) {
         return new AgentStreamExecution(tools -> answerStream(request, null, tools));

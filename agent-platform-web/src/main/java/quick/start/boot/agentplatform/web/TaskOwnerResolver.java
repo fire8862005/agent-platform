@@ -3,7 +3,9 @@ package quick.start.boot.agentplatform.web;
 import java.security.Principal;
 import quick.start.boot.agentplatform.state.TaskKey;
 
-/** Resolves tenant, subject and task identity at the HTTP boundary. */
+/**
+ * 在 HTTP 入口解析租户、主体和任务标识。
+ */
 @FunctionalInterface
 public interface TaskOwnerResolver {
 

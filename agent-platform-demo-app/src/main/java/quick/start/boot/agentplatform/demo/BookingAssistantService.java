@@ -28,7 +28,7 @@ import quick.start.boot.agentplatform.state.TaskSnapshot;
 import quick.start.boot.agentplatform.state.TaskStateStore;
 
 /**
- * Coordinates the local demo's natural-language turn with its durable task interaction.
+ * 协调本地预订样例的自然语言交互与持久化任务状态。
  */
 public final class BookingAssistantService {
 
@@ -57,7 +57,7 @@ public final class BookingAssistantService {
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
-    /** Seeds a fresh local task or reparks a run interrupted by a process restart. */
+    /** * 初始化本地任务，或将因进程重启中断的任务重新置为等待状态。 */
     public void initialize(TaskKey owner) {
         requireOwner(owner);
         var departure = clock.instant().atZone(clock.getZone()).toLocalDate().plusDays(30);
@@ -106,7 +106,7 @@ public final class BookingAssistantService {
             long observedTaskVersion = taskState.load(owner).version();
             var executionId = new AtomicReference<String>();
             var execution = agent.streamExecution(owner, conversationId, message);
-            // The single JDBC transition outlives SSE delivery.
+            // 即使 SSE 推送已结束，单次 JDBC 状态更新仍可继续。
             var park = execution.toolsDrained()
                 .then(Mono.fromCallable(() -> parkForInput(owner, active, observedTaskVersion))
                     .subscribeOn(Schedulers.boundedElastic()))

@@ -37,7 +37,7 @@ public class ContextRagApplication {
     private static final int OUTPUT_TOKENS = 1024;
 
     public static void main(String[] args) {
-        // This is a one-shot CLI; model advisors may own non-daemon workers.
+        // 这是一次性命令行应用；显式退出，避免模型 Advisor 的非守护线程阻止进程结束。
         System.exit(SpringApplication.exit(SpringApplication.run(ContextRagApplication.class, args)));
     }
 

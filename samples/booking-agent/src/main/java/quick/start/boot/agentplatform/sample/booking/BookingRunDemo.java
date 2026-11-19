@@ -17,7 +17,7 @@ import quick.start.boot.agentplatform.state.TaskRunStatus;
 import tools.jackson.databind.ObjectMapper;
 import static quick.start.boot.agentplatform.sample.booking.BookingTask.*;
 
-/** Demonstrates durable input/approval pauses and explicit application resumption. */
+/** * 演示如何持久化等待输入或审批的任务，以及如何由应用显式恢复。 */
 public final class BookingRunDemo {
 
     private static final String RUN_ID = "demo-booking-run";

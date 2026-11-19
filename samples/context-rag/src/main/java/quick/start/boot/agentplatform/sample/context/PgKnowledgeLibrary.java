@@ -27,7 +27,11 @@ import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
 
-/** 固定版本构建、校验和可见性顺序；资料形态由导入策略决定。 */
+/**
+ * 在 PostgreSQL 中暂存、验证和发布知识版本，并通过 pgvector 检索。
+ * <p>
+ * 暂存不改变生效版本。检索同时受租户、生效版本和文档可见性约束。
+ */
 final class PgKnowledgeLibrary {
 
     private static final String PUBLIC = "tenant";
@@ -65,6 +69,14 @@ final class PgKnowledgeLibrary {
         return new PgKnowledgeLibrary(dataSource, jdbc, vectors, model + ":" + dimensions);
     }
 
+    /**
+     * 暂存并验证完整知识快照，不将其发布。向量写入与检索验证在同一事务内完成。
+     * @param release 待暂存的租户和版本
+     * @param sources 该版本的全部资料
+     * @return 快照中的分块数，包括重复暂存同一快照时的分块数
+     * @throws IOException 无法读取资料时抛出
+     * @throws IllegalStateException 同一版本内容不一致或检索验证失败时抛出
+     */
     int stage(Release release, List<Source> sources) throws IOException {
         List<PreparedSource> prepared = prepare(sources);
         String fingerprint = fingerprint(prepared);
@@ -97,6 +109,13 @@ final class PgKnowledgeLibrary {
         return false;
     }
 
+    /**
+     * 将已验证的版本设为生效版本。
+     * @param release 待发布的租户和版本
+     * @param expectedVersion 预期的生效版本；首次发布传入 {@code null}
+     * @throws ConcurrentModificationException 生效版本与预期不同且尚未切换到目标版本时抛出
+     * @throws IllegalStateException 目标版本未暂存或向量化配置不匹配时抛出
+     */
     void publish(Release release, String expectedVersion) {
         String tenant = release.tenant();
         String version = release.version();
@@ -111,6 +130,12 @@ final class PgKnowledgeLibrary {
         }
     }
 
+    /**
+     * 检索当前租户生效版本中对调用者可见的资料，不接受调用者指定版本。
+     * @param reader 由应用提供的可信租户和主体身份
+     * @param question 非空的检索问题
+     * @return 相关资料；没有生效版本或未命中时返回空列表
+     */
     List<Document> retrieve(Reader reader, String question) {
         required(question, "question");
         String version = activeVersion(reader.tenant());
@@ -155,7 +180,7 @@ final class PgKnowledgeLibrary {
         var scope = filter.and(filter.eq("tenant_key", key(release.tenant())),
                 filter.eq("version_key", key(release.version())));
         var tenantVisible = filter.eq("audience_key", key(PUBLIC));
-        // The pgvector converter does not infer parentheses from the expression tree.
+        // pgvector 的过滤转换不会根据表达式树补括号；显式分组，防止 OR 绕过范围约束。
         var visibility = PUBLIC.equals(audience) ? tenantVisible
                 : filter.group(filter.or(tenantVisible, filter.eq("audience_key", key(audience))));
         return VectorStoreDocumentRetriever.builder()
@@ -202,8 +227,7 @@ final class PgKnowledgeLibrary {
         return subject == null ? PUBLIC : "subject:" + subject;
     }
 
-    // PgVectorStore renders metadata values into JSONPath; only emit safe ASCII filter
-    // keys.
+    // PgVectorStore 会把过滤值写入 JSONPath，因此先将其编码为仅含安全 ASCII 字符的键。
     private static String key(String text) {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(text.getBytes(StandardCharsets.UTF_8));
     }

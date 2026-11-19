@@ -44,8 +44,11 @@ final class KnowledgeCommands {
         return library;
     }
 
+    /**
+     * 返回本地命令行样例使用的身份。服务端接入必须改用已认证的身份。
+     * @return 本地样例的检索者
+     */
     PgKnowledgeLibrary.Reader reader() {
-        // Local CLI identity; a server must supply authenticated identity instead.
         return new PgKnowledgeLibrary.Reader(tenant(), options.getProperty("sample.knowledge.subject", "sample-user"));
     }
 

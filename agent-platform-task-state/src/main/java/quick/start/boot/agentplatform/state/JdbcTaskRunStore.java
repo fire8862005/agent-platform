@@ -17,7 +17,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** JDBC adapter for durable task interactions and replayable lifecycle events. */
+/**
+ * 通过 JDBC 持久化任务交互及可供回放的生命周期事件。
+ */
 public final class JdbcTaskRunStore<S> implements TaskRunStore<S> {
 
     private static final int MAX_EVENT_PAGE_SIZE = 1000;

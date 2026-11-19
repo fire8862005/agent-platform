@@ -3,8 +3,7 @@ package quick.start.boot.agentplatform.state;
 import java.util.Objects;
 
 /**
- * One compare-and-set lifecycle update and its idempotent event identity. Event types use
- * uppercase identifiers.
+ * 一次比较并更新的生命周期命令及其幂等事件标识。事件类型使用大写标识符。
  */
 public record TaskRunCommand<S>(long expectedVersion, TaskRunStatus status, S state,
         TaskRunInteraction pendingInteraction, String eventId, String eventType, String eventPayload) {

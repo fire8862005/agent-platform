@@ -229,8 +229,7 @@ class BookingAssistantServiceTest {
         doAnswer(call -> {
             saving.countDown();
             releaseSave.orTimeout(15, TimeUnit.SECONDS).join();
-            // The fake write does not honor cancellation, like a provider that already
-            // accepted it.
+            // 模拟已接受写入的服务端：即使调用方取消，写入仍继续。
             Thread.interrupted();
             return call.callRealMethod();
         }).when(state).save(eq(OWNER), any());

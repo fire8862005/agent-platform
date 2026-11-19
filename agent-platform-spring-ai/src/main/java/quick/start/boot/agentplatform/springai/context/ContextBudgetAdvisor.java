@@ -61,7 +61,9 @@ public final class ContextBudgetAdvisor implements CallAdvisor, StreamAdvisor {
         }, Optional.of(Objects.requireNonNull(overflowReducer, "overflowReducer")));
     }
 
-    /** Returns an advisor copy that reports decisions to the supplied observer. */
+    /**
+     * 返回一个向指定观察器报告预算决策的 Advisor 副本。
+     */
     public ContextBudgetAdvisor withDecisionObserver(Consumer<ContextBudgetDecision> observer) {
         return new ContextBudgetAdvisor(budget, estimator, observer, overflowReducer);
     }

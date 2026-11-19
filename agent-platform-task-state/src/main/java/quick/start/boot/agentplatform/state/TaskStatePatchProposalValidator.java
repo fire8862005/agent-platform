@@ -12,9 +12,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Validates model-produced field proposals without knowing a business domain.
- * Applications register the fields they permit, their descriptions/questions, and the
- * conversion from validated strings to a domain patch.
+ * 校验模型提出的字段变更，不依赖具体业务领域。应用注册允许修改的字段及其说明或问题， 并提供从校验通过的字符串到领域补丁的转换。
  */
 public final class TaskStatePatchProposalValidator<P> {
 

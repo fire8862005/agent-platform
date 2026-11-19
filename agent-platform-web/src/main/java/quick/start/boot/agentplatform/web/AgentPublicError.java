@@ -5,7 +5,9 @@ import quick.start.boot.agentplatform.springai.AgentNotFoundException;
 import quick.start.boot.agentplatform.springai.AgentOutputConversionException;
 import quick.start.boot.agentplatform.springai.AgentRequestValidationException;
 
-/** Safe application-facing failure fields for HTTP problem details and SSE. */
+/**
+ * 可在 HTTP 问题详情和 SSE 中公开的错误字段。
+ */
 public record AgentPublicError(String code, String notice, String executionId) {
 
     public static final String EXECUTION_FAILED = "EXECUTION_FAILED";

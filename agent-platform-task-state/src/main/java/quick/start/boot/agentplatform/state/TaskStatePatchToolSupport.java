@@ -12,7 +12,9 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.ObjectReader;
 
-/** Shared mechanics for strict task-state patch tools. */
+/**
+ * 为任务状态补丁工具提供共用的严格校验与执行支持。
+ */
 public final class TaskStatePatchToolSupport {
 
     private static final String APPLIED = "applied";

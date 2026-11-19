@@ -7,7 +7,7 @@ import org.springframework.ai.document.Document;
 import quick.start.boot.agentplatform.core.ExecutionMetadata;
 
 /**
- * Small, immutable fixture index. In production the same scope belongs in the data query.
+ * 客服样例使用的小型只读资料索引。生产接入应在数据查询时应用相同的可见性约束。
  */
 public final class SupportKnowledge {
 

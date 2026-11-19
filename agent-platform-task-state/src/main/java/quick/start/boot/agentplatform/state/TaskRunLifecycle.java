@@ -7,7 +7,7 @@ import java.util.function.Function;
 import org.springframework.dao.OptimisticLockingFailureException;
 
 /**
- * Framework helper for atomic lifecycle commands; applications retain their domain rules.
+ * 以原子命令执行任务生命周期迁移，领域规则由应用负责。
  */
 public final class TaskRunLifecycle<S> {
 
@@ -37,7 +37,7 @@ public final class TaskRunLifecycle<S> {
     }
 
     /**
-     * Consumes the current input once. The state decision must not perform side effects.
+     * 对当前输入只消费一次。状态决策不得执行有副作用的操作。
      */
     public TaskRunSnapshot<S> resumeInput(TaskKey key, String interactionId, Function<TaskRunSnapshot<S>, S> nextState,
             String eventType, String eventPayload) {
@@ -46,8 +46,7 @@ public final class TaskRunLifecycle<S> {
             throw new StaleInteractionException();
         var state = nextState.apply(observed);
         try {
-            // A claiming attempt must not be confused with an idempotent replay in the
-            // store.
+            // 为本次认领生成独立标识，避免把存储层的幂等重放误判为认领成功。
             return transition(key, observed, TaskRunStatus.RUNNING, state, null, UUID.randomUUID().toString(),
                     eventType, eventPayload);
         }

@@ -1,8 +1,7 @@
 package quick.start.boot.agentplatform.state;
 
 /**
- * Persisted lifecycle for a business task; RUNNING does not imply an in-flight model call
- * can be resumed.
+ * 业务任务的持久化生命周期状态。{@link #RUNNING} 不表示进行中的模型调用可以恢复。
  */
 public enum TaskRunStatus {
 

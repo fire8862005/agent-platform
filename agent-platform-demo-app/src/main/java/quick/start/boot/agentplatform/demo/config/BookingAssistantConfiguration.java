@@ -33,8 +33,7 @@ import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Local booking sample wiring; production applications provide their own storage and
- * identity.
+ * 配置本地预订样例。生产应用需接入自己的存储和身份解析。
  */
 @Configuration(proxyBeanMethods = false)
 public class BookingAssistantConfiguration {
@@ -43,15 +42,13 @@ public class BookingAssistantConfiguration {
 
     @Bean
     TaskOwnerResolver bookingTaskOwnerResolver() {
-        // This fixed principal is for the local sample only; production apps must resolve
-        // verified auth claims.
+        // 固定主体仅供本地演示；生产应用必须从已验证的认证信息中解析主体。
         return ignored -> LOCAL_DEMO_OWNER;
     }
 
     @Bean
     TaskAccessAuthorizer bookingTaskAccessAuthorizer() {
-        // The local sample has one fixed owner. Production apps replace this
-        // bean with their existing authorization service or policy adapter.
+        // 本地样例只允许固定的任务主体；生产应用应替换为现有授权服务或策略适配器。
         return TaskAccessAuthorizer.allowAll();
     }
 

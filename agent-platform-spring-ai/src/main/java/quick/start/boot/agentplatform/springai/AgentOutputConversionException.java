@@ -1,8 +1,7 @@
 package quick.start.boot.agentplatform.springai;
 
 /**
- * Indicates malformed JSON or an incompatible input shape in the model's structured
- * output.
+ * 模型的结构化输出不是有效 JSON，或其结构与目标类型不兼容时抛出的异常。
  */
 public final class AgentOutputConversionException extends RuntimeException {
 

@@ -8,8 +8,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 /**
- * Extend in the application's RestControllerAdvice to opt in to the default HTTP error
- * contract.
+ * 应用可在自己的 {@code @RestControllerAdvice} 中继承此类，启用默认 HTTP 错误响应契约。
  */
 public abstract class AgentHttpExceptionHandler {
 

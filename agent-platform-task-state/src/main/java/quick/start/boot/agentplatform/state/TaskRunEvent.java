@@ -4,8 +4,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Append-only task event. Payload is application data and must not be logged by the
- * framework.
+ * 只追加的任务事件。载荷属于应用数据，框架不得将其写入日志。
  */
 public record TaskRunEvent(long cursor, String eventId, String eventType, String payload, long resultingVersion,
         Instant occurredAt) {

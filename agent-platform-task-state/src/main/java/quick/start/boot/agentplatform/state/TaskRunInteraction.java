@@ -3,7 +3,7 @@ package quick.start.boot.agentplatform.state;
 import java.util.Objects;
 
 /**
- * An application-owned prompt that parks a task until trusted input or approval arrives.
+ * 由应用定义的待办交互；任务暂停，直到收到可信输入或审批结果。
  */
 public record TaskRunInteraction(Type type, String id, String prompt) {
 
