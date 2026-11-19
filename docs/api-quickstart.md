@@ -97,7 +97,7 @@ var toolsDrained = execution.toolsDrained(); // 独立观察，不启动执行
 | 状态补丁、确认、回执与重连 | [Booking](../samples/booking-agent/README.md) |
 | 普通客服会话、退款政策必查和排障工具按需查 | [Customer Support](../samples/customer-support-agent/README.md) |
 | 法规检索、类型化补丁、进入审阅 | [Legal](../samples/legal-agent/README.md) |
-| 记忆、向量检索与结构化交接 | [context-rag](../samples/context-rag/README.md) |
+| 记忆、文件导入与 pgvector 版本发布、结构化交接 | [context-rag](../samples/context-rag/README.md) |
 | 现有业务服务接 MCP | [MCP client](../agent-platform-mcp-client/README.md)、[RuoYi](../samples/ruoyi-mcp-adapter/README.md) |
 
 仓库全量验收（前端回放需要 Node.js）：
