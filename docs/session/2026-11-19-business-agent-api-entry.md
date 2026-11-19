@@ -23,3 +23,16 @@ mvn -o -B -ntp -pl agent-platform-demo-app -am '-Dtest=SupportConversationHttpEx
 - `toolGroup` 是应用定义的上下文键，不是框架保留字段或权限凭据。客服样例改用已有组目录和 resolver 复用两套工具。红测确认只传客户端字段时无工具；接入服务端选组后，普通用户在同步和 SSE 请求中自报员工组均只能使用基础工具。默认聊天、自定义 SSE 和专用场景路由的既有行为不变。
 - Booking 正常路径在任务状态变更时依次写入 `TASK_STATE_UPDATED`、`INPUT_REQUESTED`，两条都用于回放；现有流助手终态只写一条事件。本轮不删事件、不扩展公共存储接口，也不改变失败/取消后的恢复语义。
 - demo-app 及依赖模块的定向 `verify` 通过 11 项回归和 Java 格式检查；本轮变更通过 `encoding_guard --check-question-runs` 和差异检查。三项 ub-mode 分析工具仍因 Java 解析器清单下载被拒未出报告。快速上手与方案追踪只更新工作区，不夹带此前未提交内容。
+
+## 续做：订票断连后的并发写入
+
+- **先复现。** 用真实预算补丁和 H2 阻塞任务写入。在 SSE 适配层取消后，旧实现为下一次提交返回 `start`，而不是 `error` / `INTERACTION_STALE`，说明它在旧工具还可能写入时开放了下一轮。
+- **修复。** 每轮两个本地工具共用一个调用门控：结束时拒绝新调用，等已进入的同步回调都退出。正常结束、异常和取消共用一次异步 JDBC 持久化，仍核对活动 run 版本；任务有变更时按顺序保留 `TASK_STATE_UPDATED` 和 `INPUT_REQUESTED`。异常通知不等 JDBC 完成，恢复以任务快照和事件回放为准。不迁移 `TaskRunStreamSupport`，不新增框架 API。
+- **验收。** 同一回归验证取消后仍为 `RUNNING`，旧工具退出后保存预算、两条事件各写一次，并能用新交互 ID 发起下一轮。定向 Maven 验收覆盖 Booking Agent、RunFlow、HTTP 控制器和 SSE 服务，合计 33 项 Java 测试；前端续传 3 项通过。`crapper`、`dryer`、`mutator` 因 Java Tree-sitter 解析器清单下载超时或连接被拒，未出报告。
+- **边界。** 不回滚已完成写入；工具若不退出，不能自动开放新交互。此修复不覆盖远端异步副作用、跨进程写入隔离、进程重启或持久化失败后的自动对账。
+
+## 续做：由框架跟踪同步工具退出
+
+- **先复现。** 框架红测模拟受管工具阻塞，证明把 SSE 取消直接视为工具退出会提前发出信号；回归再验证取消后拒绝迟到调用、等旧调用返回后发出信号、单次订阅及在 Agent 查找期间取消。
+- **接入。** `1dc47f8` 在现有受管工具包装中关闭入口并跟踪在途调用；`AgentClient` 和按 ID 路由的 `AgentRuntime` 同用 `streamExecution(request)`。普通 `answerStream` 接线不变。Booking 删除私有门控、工具包装和信任上下文键，从 `toolsDrained()` 接入原有写回；是否恢复、两条回放事件和 JDBC 调度仍由业务决定。不提供后台/远端异步停止、回滚或自动对账。
+- **验收。** 隔离暂存快照通过 36 项 Java 测试及格式检查。工作区 `mvn -o -B -ntp -Djava.io.tmpdir=target/junit-tmp -Dspring-boot.repackage.skip=true verify` 验证 14 个模块，725 项通过、3 项 RuoYi 实机测试跳过；其中 Booking 的断连、回放和新交互续提仍通过。前端回放 3 项通过。格式、`encoding_guard --check-question-runs` 及差异检查通过；`crapper`、`dryer`、`mutator` 因 Java Tree-sitter 解析器清单连接被拒，未出报告。Booking 接线依赖既有未提交的共享 Agent 迁移，接线和工作区文档未混入框架提交；无 Git 远端。
