@@ -110,6 +110,47 @@ class JdbcTaskRunStoreTest {
     }
 
     @Test
+    void competingInputConsumersOnlyGrantOneClaim() throws Exception {
+        var first = new TaskRunLifecycle<>(open("input-race"));
+        var second = new TaskRunLifecycle<>(open("input-race"));
+        var created = first.create(key, new Order("draft", null), "created");
+        var waiting = first.transition(key, created, TaskRunStatus.WAITING_FOR_INPUT, created.state(),
+                TaskRunInteraction.input("destination", "Where to?"), "question", "INPUT_REQUESTED", "");
+        var bothObserved = new CountDownLatch(2);
+        try (var workers = Executors.newVirtualThreadPerTaskExecutor()) {
+            var claims = List.of(first, second).stream().map(lifecycle -> workers.submit(() -> {
+                try {
+                    lifecycle.resumeInput(key, "destination", observed -> {
+                        bothObserved.countDown();
+                        await(bothObserved);
+                        return new Order("planning", "Osaka");
+                    }, "INPUT_RECEIVED", "destination");
+                    return true;
+                }
+                catch (TaskRunLifecycle.StaleInteractionException stale) {
+                    return false;
+                }
+            })).toList();
+            assertThat(List.of(claims.getFirst().get(10, TimeUnit.SECONDS), claims.getLast().get(10, TimeUnit.SECONDS)))
+                .containsExactlyInAnyOrder(true, false);
+        }
+        assertThat(first.load(key).status()).isEqualTo(TaskRunStatus.RUNNING);
+        assertThat(first.eventsAfter(key, waiting.eventCursor(), 10)).extracting(TaskRunEvent::eventType)
+            .containsExactly("INPUT_RECEIVED");
+    }
+
+    private static void await(CountDownLatch latch) {
+        try {
+            if (!latch.await(5, TimeUnit.SECONDS))
+                throw new AssertionError("both submissions must observe the pending input");
+        }
+        catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError(error);
+        }
+    }
+
+    @Test
     void concurrentWritersCannotCommitTheSameTaskVersion() throws Exception {
         var first = open("concurrent");
         var second = open("concurrent");

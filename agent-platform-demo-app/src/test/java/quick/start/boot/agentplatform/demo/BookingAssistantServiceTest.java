@@ -237,7 +237,7 @@ class BookingAssistantServiceTest {
         assistant.initialize(OWNER);
         var waiting = runs.load(OWNER);
         for (int i = 0; i < 51; i++) {
-            var running = runs.submitInput(OWNER, waiting, waiting.pendingInteraction().id(), "received-" + i);
+            var running = runs.submitInput(OWNER, waiting.pendingInteraction().id());
             waiting = runs.requestInput(OWNER, running, "input-" + i, "pending prompt " + i, "pending-" + i);
         }
         var mvc = MockMvcBuilders.standaloneSetup(new BookingAssistantController(assistant,

@@ -47,11 +47,8 @@ public final class LegalCaseTaskFlow {
     }
 
     /** The application validates and stores the material before resuming this task. */
-    public TaskRunSnapshot<State> submitMaterials(TaskKey key, TaskRunSnapshot<State> observed, String interactionId,
-            String materialsReference, String eventId) {
-        requirePending(observed, TaskRunStatus.WAITING_FOR_INPUT, interactionId);
-        var next = new State(observed.state().caseId(), Stage.ANALYZING, materialsReference);
-        return lifecycle.transition(key, observed, TaskRunStatus.RUNNING, next, null, eventId,
+    public TaskRunSnapshot<State> submitMaterials(TaskKey key, String interactionId, String materialsReference) {
+        return lifecycle.resumeInput(key, interactionId, observed -> materialsReceived(observed, materialsReference),
                 "CASE_MATERIALS_RECEIVED", interactionId);
     }
 
@@ -82,6 +79,11 @@ public final class LegalCaseTaskFlow {
 
     public List<TaskRunEvent> eventsAfter(TaskKey key, long cursor, int limit) {
         return lifecycle.eventsAfter(key, cursor, limit);
+    }
+
+    private static State materialsReceived(TaskRunSnapshot<State> observed, String materialsReference) {
+        require(observed, TaskRunStatus.WAITING_FOR_INPUT, Stage.INTAKE);
+        return new State(observed.state().caseId(), Stage.ANALYZING, materialsReference);
     }
 
     private static void require(TaskRunSnapshot<State> observed, TaskRunStatus status, Stage stage) {

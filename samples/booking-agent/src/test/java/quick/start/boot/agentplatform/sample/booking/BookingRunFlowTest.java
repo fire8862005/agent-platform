@@ -27,7 +27,7 @@ class BookingRunFlowTest {
         var created = initialFlow.start(RUN_KEY, "booking-task", "run-created");
         var waitingForInput = initialFlow.requestInput(RUN_KEY, created, "trip-details", "请提供出行日期和路线",
                 "input-requested");
-        var running = initialFlow.submitInput(RUN_KEY, waitingForInput, "trip-details", "input-received");
+        var running = initialFlow.submitInput(RUN_KEY, "trip-details");
         assertThatThrownBy(() -> initialFlow.complete(RUN_KEY, running, "premature-completion"))
             .isInstanceOf(IllegalStateException.class);
         var waiting = initialFlow.requestApproval(RUN_KEY, running, "approval-1", "确认提交已报价方案", "approval-requested");
@@ -55,17 +55,29 @@ class BookingRunFlowTest {
     }
 
     @Test
+    void cannotClaimTheSameInteractionTwice() {
+        var flow = flow();
+        var created = flow.start(RUN_KEY, "booking-task", "run-created");
+        var waiting = flow.requestInput(RUN_KEY, created, "trip-details", "Details?", "input-requested");
+        var first = flow.submitInput(RUN_KEY, "trip-details");
+
+        assertThatThrownBy(() -> flow.submitInput(RUN_KEY, "trip-details"))
+            .isInstanceOf(quick.start.boot.agentplatform.state.TaskRunLifecycle.StaleInteractionException.class);
+        assertThat(flow.load(RUN_KEY)).isEqualTo(first);
+        assertThat(flow.eventsAfter(RUN_KEY, waiting.eventCursor(), 10)).hasSize(1);
+    }
+
+    @Test
     void mismatchedApprovalCannotResumeAndRejectedApprovalCancelsRun() {
         var flow = flow();
         var created = flow.start(RUN_KEY, "booking-task", "run-created");
         var waitingForInput = flow.requestInput(RUN_KEY, created, "trip-details", "请提供出行日期和路线", "input-requested");
-        var running = flow.submitInput(RUN_KEY, waitingForInput, "trip-details", "input-received");
+        var running = flow.submitInput(RUN_KEY, "trip-details");
         var waiting = flow.requestApproval(RUN_KEY, running, "approval-1", "确认提交已报价方案", "approval-requested");
 
         assertThatThrownBy(() -> flow.decideApproval(RUN_KEY, waiting, "another-approval", true, "wrong-response"))
             .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> flow.submitInput(RUN_KEY, waiting, "approval-1", "wrong-input-response"))
-            .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> flow.submitInput(RUN_KEY, "approval-1")).isInstanceOf(IllegalArgumentException.class);
         assertThat(flow.load(RUN_KEY).status()).isEqualTo(TaskRunStatus.WAITING_FOR_APPROVAL);
 
         assertThatThrownBy(() -> flow.complete(RUN_KEY, waiting, "premature-completion"))
@@ -81,11 +93,11 @@ class BookingRunFlowTest {
         var flow = flow();
         var created = flow.start(RUN_KEY, "booking-task", "run-created");
         var waiting = flow.requestInput(RUN_KEY, created, "trip-details", "请提供日期和路线", "input-requested");
-        var running = flow.submitInput(RUN_KEY, waiting, "trip-details", "input-received");
+        var running = flow.submitInput(RUN_KEY, "trip-details");
         var waitingAgain = flow.requestInput(RUN_KEY, running, "budget", "请补充预算", "budget-requested");
 
         assertThat(waitingAgain.pendingInteraction().id()).isEqualTo("budget");
-        var runningAgain = flow.submitInput(RUN_KEY, waitingAgain, "budget", "budget-received");
+        var runningAgain = flow.submitInput(RUN_KEY, "budget");
         var approval = flow.requestApproval(RUN_KEY, runningAgain, "approval-1", "确认提交", "approval-requested");
         var approved = flow.decideApproval(RUN_KEY, approval, "approval-1", true, "approval-granted");
 
@@ -101,7 +113,7 @@ class BookingRunFlowTest {
         var flow = flow();
         var created = flow.start(RUN_KEY, "booking-task", "run-created");
         var waiting = flow.requestInput(RUN_KEY, created, "input-1", "请描述出行条件", "input-requested");
-        var running = flow.submitInput(RUN_KEY, waiting, "input-1", "input-received");
+        var running = flow.submitInput(RUN_KEY, "input-1");
 
         var updated = flow.recordTaskStateChange(RUN_KEY, running, 3, "task-updated");
 

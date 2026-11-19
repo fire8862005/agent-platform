@@ -7,6 +7,7 @@ import quick.start.boot.agentplatform.core.EvidenceRecord;
 import quick.start.boot.agentplatform.core.ToolEvidence;
 import quick.start.boot.agentplatform.springai.AgentExecutionException;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
+import quick.start.boot.agentplatform.state.TaskRunLifecycle.StaleInteractionException;
 import quick.start.boot.agentplatform.web.AgentPublicError;
 import quick.start.boot.agentplatform.web.AgentSseEventMapper;
 import quick.start.boot.agentplatform.web.defaultprotocol.AgentSsePayload;
@@ -27,7 +28,7 @@ public final class BookingSseEventMapper implements AgentSseEventMapper<AgentSse
 
     @Override
     public ServerSentEvent<AgentSsePayload> mapError(Throwable error, String executionId) {
-        if (error instanceof BookingAssistantService.StaleInteractionException) {
+        if (error instanceof StaleInteractionException) {
             return DefaultAgentSseEventMapper
                 .errorEvent(new AgentPublicError("INTERACTION_STALE", "任务已更新，消息未提交。请核对当前方案。", executionId));
         }

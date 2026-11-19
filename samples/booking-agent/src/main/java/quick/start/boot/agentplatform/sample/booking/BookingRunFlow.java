@@ -55,13 +55,8 @@ public final class BookingRunFlow {
                 "INPUT_REQUESTED", interactionId);
     }
 
-    public TaskRunSnapshot<State> submitInput(TaskKey key, TaskRunSnapshot<State> observed, String interactionId,
-            String eventId) {
-        // The application validates and persists the answer in its domain store before
-        // resuming this run.
-        requirePending(observed, TaskRunStatus.WAITING_FOR_INPUT, interactionId);
-        return lifecycle.transition(key, observed, TaskRunStatus.RUNNING, observed.state(), null, eventId,
-                "INPUT_RECEIVED", interactionId);
+    public TaskRunSnapshot<State> submitInput(TaskKey key, String interactionId) {
+        return lifecycle.resumeInput(key, interactionId, TaskRunSnapshot::state, "INPUT_RECEIVED", interactionId);
     }
 
     public TaskRunSnapshot<State> requestApproval(TaskKey key, TaskRunSnapshot<State> observed, String interactionId,

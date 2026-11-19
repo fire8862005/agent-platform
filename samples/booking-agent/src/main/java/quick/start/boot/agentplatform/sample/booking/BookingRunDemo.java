@@ -77,7 +77,7 @@ public final class BookingRunDemo {
             TaskKey bookingKey = bookingKey();
             var constraints = parseValidatedForm(LocalDate.now(Clock.systemUTC()).plusDays(30) + ",SHA,PEK,1800.00");
             services.service().create(bookingKey, constraints);
-            run = flow.submitInput(runKey, run, "trip-details", "trip-details-received");
+            run = flow.submitInput(runKey, "trip-details");
         }
         if (run.status() == TaskRunStatus.RUNNING && run.state().decision() == BookingRunFlow.Decision.NOT_REQUESTED) {
             var services = bookingServices(workspace, json);

@@ -10,7 +10,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import reactor.core.publisher.Flux;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.OptimisticLockingFailureException;
 import quick.start.boot.agentplatform.sample.booking.BookingAgent;
 import quick.start.boot.agentplatform.sample.booking.BookingAgentFactory;
 import quick.start.boot.agentplatform.sample.booking.BookingRunFlow;
@@ -101,7 +100,7 @@ public final class BookingAssistantService {
         if (interactionId == null || interactionId.isBlank() || interactionId.length() > 128)
             throw new AgentRequestValidationException("interaction ID is required");
         return Flux.defer(() -> {
-            var active = claimInput(owner, interactionId);
+            var active = runs.submitInput(owner, interactionId);
             log.info("订票助手开始处理自然语言请求。");
             long observedTaskVersion = taskState.load(owner).version();
             var agent = agents.create(owner, taskState, bookings);
@@ -122,19 +121,6 @@ public final class BookingAssistantService {
                 .doOnError(error -> resumeInput(owner, active, observedTaskVersion, resumed))
                 .doFinally(signal -> resumeInput(owner, active, observedTaskVersion, resumed));
         });
-    }
-
-    private TaskRunSnapshot<BookingRunFlow.State> claimInput(TaskKey owner, String interactionId) {
-        var waiting = runs.load(owner);
-        if (waiting.status() != TaskRunStatus.WAITING_FOR_INPUT || waiting.pendingInteraction() == null
-                || !interactionId.equals(waiting.pendingInteraction().id()))
-            throw new StaleInteractionException();
-        try {
-            return runs.submitInput(owner, waiting, interactionId, eventId());
-        }
-        catch (OptimisticLockingFailureException conflict) {
-            throw new StaleInteractionException();
-        }
     }
 
     private TaskRunInteraction resumeInput(TaskKey owner, TaskRunSnapshot<BookingRunFlow.State> active,
@@ -195,10 +181,6 @@ public final class BookingAssistantService {
     public record TaskView(String taskId, long version, long eventCursor, String runStatus, String phase, String date,
             String origin, String destination, String maxTotalCny, String orderId, String pendingPrompt,
             String pendingInteractionId) {
-    }
-
-    static final class StaleInteractionException extends IllegalStateException {
-
     }
 
 }

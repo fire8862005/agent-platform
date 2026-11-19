@@ -31,7 +31,7 @@ class LegalCaseTaskFlowTest {
         assertThat(restored.status()).isEqualTo(TaskRunStatus.WAITING_FOR_INPUT);
         assertThat(restored.pendingInteraction().id()).isEqualTo("materials");
 
-        var analyzing = restarted.submitMaterials(KEY, restored, "materials", "sha256:case-docs", "materials-received");
+        var analyzing = restarted.submitMaterials(KEY, "materials", "sha256:case-docs");
         var review = restarted.requestReview(KEY, analyzing, "review", "确认案件目标后继续分析。", "review-requested");
         var approved = restarted.decideReview(KEY, review, "review", true, "review-approved");
         var complete = restarted.complete(KEY, approved, "completed");
@@ -49,7 +49,7 @@ class LegalCaseTaskFlowTest {
                 LegalCaseTaskFlow.State.class));
         var run = flow.begin(KEY, flow.create(KEY, "case-1042", "created"), "started");
         run = flow.requestMaterials(KEY, run, "materials", "请补充案件材料。", "input-requested");
-        run = flow.submitMaterials(KEY, run, "materials", "sha256:case-docs", "materials-received");
+        run = flow.submitMaterials(KEY, "materials", "sha256:case-docs");
         run = flow.requestReview(KEY, run, "review", "确认案件目标后继续分析。", "review-requested");
         var rejected = flow.decideReview(KEY, run, "review", false, "review-rejected");
 
