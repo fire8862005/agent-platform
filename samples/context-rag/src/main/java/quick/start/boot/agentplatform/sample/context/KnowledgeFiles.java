@@ -31,7 +31,12 @@ final class KnowledgeFiles {
             if (bytes.length > MAX_BYTES) {
                 throw new IllegalArgumentException("knowledge file exceeds 64 KiB");
             }
-            String text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString().strip();
+            String text = StandardCharsets.UTF_8.newDecoder()
+                .decode(ByteBuffer.wrap(bytes))
+                .toString()
+                .replace("\r\n", "\n")
+                .replace('\r', '\n')
+                .strip();
             if (text.isBlank()) {
                 throw new IllegalArgumentException("knowledge file is empty");
             }

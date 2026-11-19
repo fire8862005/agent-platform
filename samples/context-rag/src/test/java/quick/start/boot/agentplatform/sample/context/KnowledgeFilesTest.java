@@ -22,6 +22,14 @@ class KnowledgeFilesTest {
     }
 
     @Test
+    void windowsLineEndingsDoNotSplitEveryLineIntoASeparateChunk() throws Exception {
+        Path file = Files.writeString(directory.resolve("windows.txt"),
+                "Rule\r\nRefund.\r\nException.\r\n\r\nPayment.");
+        assertThat(KnowledgeFiles.read(file, KnowledgeFiles.Kind.POLICY)).containsExactly("Rule\nRefund.\nException.",
+                "Payment.");
+    }
+
+    @Test
     void faqKeepsEachQuestionAndAnswerTogether() throws Exception {
         Path file = Files.writeString(directory.resolve("faq.txt"), "When?\tTomorrow.\nWhere?\tTo the original card.");
         assertThat(KnowledgeFiles.read(file, KnowledgeFiles.Kind.FAQ)).containsExactly("When?\nTomorrow.",
