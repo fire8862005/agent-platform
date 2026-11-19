@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.1-pg17
+    environment:
+      POSTGRES_DB: context_rag
+      POSTGRES_USER: context_rag
+      POSTGRES_PASSWORD: context_rag_local
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - knowledge-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U context_rag -d context_rag"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+volumes:
+  knowledge-data:

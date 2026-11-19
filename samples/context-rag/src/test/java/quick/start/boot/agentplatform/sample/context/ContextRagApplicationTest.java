@@ -39,12 +39,6 @@ class ContextRagApplicationTest {
     }
 
     @Test
-    void ragCommandReportsRetrievedSources(CapturedOutput output) throws Exception {
-        run("rag", "rag", prompt -> response("sample answer"));
-        assertThat(output).contains("sample answer", "rag-guide", "retrievedSources");
-    }
-
-    @Test
     void handoffCommandUsesTheConfiguredRuntimeAndStructuredBrief(CapturedOutput output) throws Exception {
         ChatModel model = prompt -> {
             if (prompt.getUserMessage().getText().startsWith("{")) {

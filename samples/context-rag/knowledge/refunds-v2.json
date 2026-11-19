@@ -1,0 +1,6 @@
+{
+  "sources": [
+    {"id": "refund-policy", "file": "refund-policy-v2.txt", "kind": "POLICY", "probe": "退款什么时候到账？"},
+    {"id": "support-faq", "file": "support-faq.tsv", "kind": "FAQ", "subject": "sample-user", "probe": "怎样查看客服工单的人工复核进度？"}
+  ]
+}

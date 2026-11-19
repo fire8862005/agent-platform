@@ -43,8 +43,8 @@ class KnowledgeIndexTest {
             assertThat(prompt.getContents()).contains("RAG reference material").doesNotContain("secret", "obsolete");
             return new ChatResponse(List.of(new Generation(new AssistantMessage("answer from references"))));
         };
-        var service = new RagAnswerService(ChatClient.builder(model).build(), index);
-        var answer = service.answer(new RagAnswerService.Question(CURRENT, "rag"));
+        var service = new RagAnswerService(ChatClient.builder(model).build());
+        var answer = service.answer("rag", index.retrieve("rag", CURRENT));
         assertThat(answer.text()).isEqualTo("answer from references");
         assertThat(answer.retrievedSources()).isNotEmpty().allSatisfy(source -> {
             assertThat(source.sourceId()).isEqualTo("rag-guide");
@@ -58,8 +58,8 @@ class KnowledgeIndexTest {
         ChatModel forbidden = prompt -> {
             throw new AssertionError("model must not run");
         };
-        var service = new RagAnswerService(ChatClient.builder(forbidden).build(), index(new LexicalEmbeddings()));
-        var answer = service.answer(new RagAnswerService.Question(CURRENT, "unknown"));
+        var service = new RagAnswerService(ChatClient.builder(forbidden).build());
+        var answer = service.answer("unknown", index(new LexicalEmbeddings()).retrieve("unknown", CURRENT));
         assertThat(answer.text()).contains("未找到");
         assertThat(answer.retrievedSources()).isEmpty();
     }

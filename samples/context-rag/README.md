@@ -7,11 +7,10 @@
 需要 JDK 21+ 和 Maven。先在本地 Ollama 准备模型，样例不会自动下载：
 
 ```powershell
-ollama pull qwen2.5:7b
-ollama pull nomic-embed-text
+ollama pull qwen3:1.7b
+ollama pull qwen3-embedding:0.6b
 mvn -pl samples/context-rag -am package -DskipTests
 java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=help
-java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=rag "--sample.question=RAG 如何保留资料来源？"
 java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=memory "--sample.question=请记住我正在学习 Agent。"
 java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=memory "--sample.question=我正在学习什么？"
 java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=handoff "--sample.question=RAG 如何保留资料来源？"
@@ -24,10 +23,11 @@ java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-S
 | 模式 | 验证的机制 | 主要代码 |
 | --- | --- | --- |
 | memory | 读取历史 → 模型生成 → revision CAS 和完整问答原子提交 | `PersistentConversation` |
-| rag | 资料切片 → embedding → 带范围过滤的向量检索 → 原生 RAG Advisor → 来源返回 | `KnowledgeIndex`、`RagAnswerService` |
+| stage / publish | 文件分块 → pgvector 入库 → 检索验证 → 显式切换生效版本 | `KnowledgeFiles`、`PgKnowledgeLibrary` |
+| search / rag | 只查当前版本和有权限的片段；`search` 只返回来源，`rag` 也生成回答 | `PgKnowledgeLibrary`、`RagAnswerService` |
 | handoff | 固定目标工具 → 结构化 Brief → 托管子调用 → JSON 与来源白名单校验 | `ResearchHandoff` |
 
-三种模式都显式挂载 [上下文预算](../../docs/architecture.md#执行与扩展契约)，有工具时通过原生 ToolCallingAdvisor 逐轮检查。memory 的独立示例不挂 MessageChatMemoryAdvisor：它可能提前写入 user 消息，和此处“完整成功轮次才提交”的业务语义不同。
+调用聊天模型的模式显式挂载 [上下文预算](../../docs/architecture.md#执行与扩展契约)，有工具时通过原生 ToolCallingAdvisor 逐轮检查。`memory` 的独立示例不挂 MessageChatMemoryAdvisor：它可能提前写入 user 消息，和此处“完整成功轮次才提交”的业务语义不同。`handoff` 沿用独立的内存知识示例，不依赖 PostgreSQL。
 
 ## 会话边界
 
@@ -39,19 +39,51 @@ java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-S
 
 `sample-schema.sql` 使用 Spring AI 2 的原生 memory 字段（包含 `sequence_id`）并扩长会话 ID，额外增加 revision 表。该脚本供新版样例初始化新库使用；新版不兼容 Spring AI 1.x 的旧表结构，本项目也不提供旧表迁移脚本。升级版样例请使用独立的新数据库。
 
-## RAG 边界与评估
+## 导入、发布与问答
 
-知识库在构造时完成切片、embedding 和 SimpleVectorStore 索引，构造成功后只读。每次 CLI 启动重建小型内存快照；同范围、同版本、同 sourceId 重复输入会被拒绝，chunk ID 在相同切片配置和输入顺序下稳定。修改资料需发布新版本。SimpleVectorStore 适用于教学和小数据集；大规模、多副本、索引发布与备份应替换为业务选定的向量库和索引流水线。
-
-检索固定 topK=3、相似度阈值 0.55，在检索时用类型化 FilterExpression 同时限制 tenant 和 version，避免把过滤字符串拼接进查询。真实业务还需加入用户可访问文档 ACL；这里只演示租户级共享知识。Scope 必须由应用根据权限构造，不能直接信任模型或请求中的 tenant。版本、模型和分块参数改变后需重新索引和评估。
-
-无命中直接返回资料不足。命中时通过原生 RetrievalAugmentationAdvisor 注入同一批文档，返回 `retrievedSources`（chunkId、sourceId、version）。它表示实际检索来源，不表示每条生成结论已得到支持；系统提示也不能保证抵御所有资料中的恶意指令。需要业务级逐结论核对时，应接入自己的验证与证据策略。
+从仓库根目录运行。Compose 仅监听本机 `127.0.0.1:55432`，使用独立数据库和命名卷，不连接其他业务数据库。Ollama 需运行并已装好上述模型。
 
 ```powershell
-mvn -pl samples/context-rag -am test -Dtest=PersistentConversationTest,KnowledgeIndexTest,ResearchHandoffTest,ContextRagApplicationTest -Dsurefire.failIfNoSpecifiedTests=false
+docker compose -f samples/context-rag/compose.yml -p agent-platform-context-rag up -d --wait
+$jar = 'samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-SNAPSHOT.jar'
+$manifest = 'samples/context-rag/knowledge/refunds-v1.json'
+java -jar $jar --sample.mode=stage --sample.knowledge.version=v1 "--sample.knowledge.manifest=$manifest"
+java -jar $jar --sample.mode=search
+java -jar $jar --sample.mode=publish --sample.knowledge.version=v1
+java -jar $jar --sample.mode=search
+java -jar $jar --sample.mode=rag
 ```
 
-`KnowledgeIndexTest` 用真实切片器、向量存储和 RAG Advisor，embedding 使用可重复的词项向量替身。标注集演示 source 级 Recall@3 和 MRR@3（同一 source 的多个切片去重）。这里的 1.0 只证明接线正确，不能代表真实 embedding 的检索质量，也不评价生成真实性。上线前需换业务标注集与真实 embedding，另行测量生成正确率、延迟和 token 成本。
+要验证更新，导入 `v2` 后先执行 `search`，来源版本仍是 `v1`；发布后再查，来源版本变为 `v2`：
+
+```powershell
+java -jar $jar --sample.mode=stage --sample.knowledge.version=v2 --sample.knowledge.manifest=samples/context-rag/knowledge/refunds-v2.json
+java -jar $jar --sample.mode=search
+java -jar $jar --sample.mode=publish --sample.knowledge.version=v2 --sample.knowledge.expected-version=v1
+java -jar $jar --sample.mode=search
+```
+
+`stage` 读取清单和同目录资料；每条资料都需要一个探针问题，并须命中自己的来源。所有文件解析成功之后才开启事务；向量写入和探针验证在同一个 PostgreSQL 事务内，任何探针失败都回滚该版，旧版仍可查询。同一版本可重复导入内容相同的清单，但不允许修改已经暂存的内容。清单是完整知识快照，不是增量补丁。
+
+`publish` 单独切换生效版本。首次发布不带 `expected-version`；从 `v1` 切到 `v2` 加 `--sample.knowledge.expected-version=v1`，防止覆盖并发发布。这个命令相当于管理员批准后的动作，不实现身份认证或审批流。`search` 与 `rag` 都不接受查询版本，从 PostgreSQL 选择生效版；同一批命中同时用于模型上下文与来源。未命中不调用聊天模型。
+
+| 清单 `kind` | 分块单位 | 适用资料 |
+| --- | --- | --- |
+| `POLICY` | 以空行分隔小节，标题、规则、例外同块；超出预算时报错并人工调整小节 | 政策、制度、条款 |
+| `FAQ` | UTF-8 TSV，每行一个以 Tab 分隔的问答；问题和答案同块 | 客服问答 |
+| `TEXT` | `TokenTextSplitter` 按约 256 token 和标点分割 | 普通长文本 |
+
+文件格式决定用哪个 Reader，资料结构决定用哪种分块，两者不必一一对应。CLI 信任本机操作者提供的清单和文件路径；不适合作为文件上传服务。样例访问规则是同租户共享（清单不填 `subject`）或指定用户可读（清单填 `subject`）。服务端部署应从认证会话注入租户和用户，不能采信 CLI 参数、用户请求或模型提供的身份。样例使用本地初始账号、精确向量检索和单租户内全量快照，不提供数据库级 RLS、大规模异步导入、清理历史或审批系统。
+
+PostgreSQL 连接可用 `sample.knowledge.jdbc-url`、`username`、`password` 覆盖（都在 `sample.knowledge` 前缀下）。查询固定 `topK=4`、阈值 `0.35`，只是样例参数。换 Embedding 模型时用新的数据库重新导入，特别是向量维度变化时须同步调整 `sample.knowledge.dimensions`。实际评估要覆盖标题同义问法、规则与例外、跨权限和更新撤回场景，不能只依赖清单里的一条探针；`retrievedSources` 也不是逐结论核对的证明。
+
+```powershell
+docker compose -f samples/context-rag/compose.yml -p agent-platform-context-rag exec -T postgres createdb -U context_rag context_rag_test
+$env:CONTEXT_RAG_PG_TEST = 'true'
+mvn -pl samples/context-rag -am test '-Dtest=KnowledgeFilesTest,PgKnowledgeLibraryTest,KnowledgeIndexTest,PersistentConversationTest,ResearchHandoffTest,ContextRagApplicationTest' '-Dsurefire.failIfNoSpecifiedTests=false'
+```
+
+`PgKnowledgeLibraryTest` 使用真实 PostgreSQL/pgvector 和可重复的词项向量替身，不依赖 Ollama；未设置变量时跳过。`KnowledgeIndexTest` 的内存评估用于验证接线，不代表实际模型的召回质量。
 
 ## 编排边界
 

@@ -37,25 +37,31 @@ public class ContextRagApplication {
     private static final int OUTPUT_TOKENS = 1024;
 
     public static void main(String[] args) {
-        SpringApplication.run(ContextRagApplication.class, args);
+        // This is a one-shot CLI; model advisors may own non-daemon workers.
+        System.exit(SpringApplication.exit(SpringApplication.run(ContextRagApplication.class, args)));
     }
 
     @Bean
     CommandLineRunner sample(Environment environment, ChatModel model, EmbeddingModel embeddings, ObjectMapper json) {
         return args -> {
-            String question = environment.getProperty("sample.question", "RAG 如何保留资料来源？");
+            String question = environment.getProperty("sample.question", "退款什么时候到账？");
             Mode mode = Mode.valueOf(environment.getProperty("sample.mode", "HELP").toUpperCase(Locale.ROOT));
-            var client = client(model);
             switch (mode) {
-                case HELP -> System.out.println(
-                        "使用 --sample.mode=memory|rag|handoff --sample.question=你的问题；模型与 embedding 通过 spring.ai.ollama 配置。");
-                case MEMORY -> System.out.println(conversation(client,
+                case HELP ->
+                    System.out.println("使用 --sample.mode=memory|rag|handoff|stage|publish|search；RAG 导入与发布参数见 README。");
+                case MEMORY -> System.out.println(conversation(client(model),
                         Path.of(environment.getProperty("sample.workspace", "target/context-rag-sample")))
                     .answer(new ConversationKey(SCOPE.tenant(), "sample-user", "learning"), question));
-                case RAG ->
-                    System.out.println(json.writeValueAsString(new RagAnswerService(client, knowledge(embeddings))
-                        .answer(new RagAnswerService.Question(SCOPE, question))));
-                case HANDOFF -> System.out.println(handoff(client, knowledge(embeddings), json, question));
+                case HANDOFF -> System.out.println(handoff(client(model), knowledge(embeddings), json, question));
+                case STAGE -> new KnowledgeCommands(environment, embeddings, json).stage();
+                case PUBLISH -> new KnowledgeCommands(environment, embeddings, json).publish();
+                case RAG, SEARCH -> {
+                    var knowledge = new KnowledgeCommands(environment, embeddings, json);
+                    var hits = knowledge.library().retrieve(knowledge.reader(), question);
+                    Object result = mode == Mode.SEARCH ? RagAnswerService.citations(hits)
+                            : new RagAnswerService(client(model)).answer(question, hits);
+                    System.out.println(json.writeValueAsString(result));
+                }
             }
         };
     }
@@ -115,7 +121,7 @@ public class ContextRagApplication {
 
     private enum Mode {
 
-        HELP, MEMORY, RAG, HANDOFF
+        HELP, MEMORY, RAG, HANDOFF, STAGE, PUBLISH, SEARCH
 
     }
 
