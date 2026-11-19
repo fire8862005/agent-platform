@@ -17,3 +17,9 @@ mvn -o -B -ntp -pl agent-platform-demo-app -am '-Dtest=SupportConversationHttpEx
 - 同一提交移除了自定义 SSE 示例的客户端 `toolGroup` 接线。分组 profile 回归验证传入 `toolGroup` 仍交付业务终态，但不给模型挂载该分组的工具；专用分组示例及自定义 SSE 协议保留。
 - 核查结果见 [交付追踪](../business-agent-api-assessment.md#交付追踪)：P1 与 P2 首版已验收，Booking 全流程没有迁移到流助手。通用错误/取消恢复仍有旧执行写入和重入对账的门槛；审批辅助、自动修复重试和更多媒体不纳入本轮。
 - 工作区使用 `mvn -o -B -ntp -Dspring-boot.repackage.skip=true -Djava.io.tmpdir=target/junit-tmp verify` 验证 14 个模块：721 项 Java 通过，3 项 RuoYi 实机测试跳过；订票续传前端 3 项通过。格式、`encoding_guard --check-question-runs` 和差异检查通过。`crapper`、`dryer`、`mutator` 的 Java 解析器清单下载被拒，未产出分析报告。Quickstart 和评估方案的本次更新留在原有工作区文档中，未把此前未提交的改动一并提交。
+
+## 续做：服务端选工具组
+
+- `toolGroup` 是应用定义的上下文键，不是框架保留字段或权限凭据。客服样例改用已有组目录和 resolver 复用两套工具。红测确认只传客户端字段时无工具；接入服务端选组后，普通用户在同步和 SSE 请求中自报员工组均只能使用基础工具。默认聊天、自定义 SSE 和专用场景路由的既有行为不变。
+- Booking 正常路径在任务状态变更时依次写入 `TASK_STATE_UPDATED`、`INPUT_REQUESTED`，两条都用于回放；现有流助手终态只写一条事件。本轮不删事件、不扩展公共存储接口，也不改变失败/取消后的恢复语义。
+- demo-app 及依赖模块的定向 `verify` 通过 11 项回归和 Java 格式检查；本轮变更通过 `encoding_guard --check-question-runs` 和差异检查。三项 ub-mode 分析工具仍因 Java 解析器清单下载被拒未出报告。快速上手与方案追踪只更新工作区，不夹带此前未提交内容。

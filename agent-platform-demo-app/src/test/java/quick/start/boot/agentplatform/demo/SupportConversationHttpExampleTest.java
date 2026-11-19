@@ -40,6 +40,8 @@ import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestContext;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
+import quick.start.boot.agentplatform.springai.AgentToolGroupRegistry;
+import quick.start.boot.agentplatform.springai.AgentToolGroupResolver;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
 import quick.start.boot.agentplatform.web.AgentPublicAnswer;
 import quick.start.boot.agentplatform.web.AgentSseSupport;
@@ -55,6 +57,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class SupportConversationHttpExampleTest {
+
+    private static final String TOOL_GROUP = "toolGroup";
 
     @TempDir
     Path workspace;
@@ -77,24 +81,14 @@ class SupportConversationHttpExampleTest {
         assertThat(sync).contains("support answer").doesNotContain("evidence\"", "private result", "private argument");
 
         var restarted = open(prompts);
-        var stream = restarted
-            .perform(post("/support/stream").principal(() -> "alice")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(body("alice follow-up")))
-            .andReturn();
-        var events = restarted.perform(asyncDispatch(stream))
-            .andExpect(status().isOk())
-            .andReturn()
-            .getResponse()
-            .getContentAsString();
-        assertThat(events).contains("event:complete", "support answer")
-            .doesNotContain("evidence", "private result", "private argument");
+        assertPublicStream(restarted, "alice", "alice follow-up");
         var reopened = open(prompts);
         reopened
             .perform(post("/support").principal(() -> "bob")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body("bob first turn")))
             .andExpect(status().isOk());
+        assertPublicStream(reopened, "bob", "bob follow-up");
         reopened
             .perform(post("/support").principal(() -> "alice")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -103,17 +97,31 @@ class SupportConversationHttpExampleTest {
         assertThat(prompts.get(0).messages()).containsExactly("alice first turn");
         assertThat(prompts.get(1).messages()).contains("alice first turn", "support answer", "alice follow-up");
         assertThat(prompts.get(2).messages()).containsExactly("bob first turn");
-        assertThat(prompts.get(3).messages()).contains("alice first turn", "alice follow-up", "alice third turn")
-            .doesNotContain("bob first turn");
+        assertThat(prompts.get(3).messages()).contains("bob first turn", "bob follow-up")
+            .doesNotContain("alice first turn", "alice follow-up");
+        assertThat(prompts.get(4).messages()).contains("alice first turn", "alice follow-up", "alice third turn")
+            .doesNotContain("bob first turn", "bob follow-up");
         var staffTools = List.of("lookup", "internal_lookup");
+        var publicTools = List.of("lookup");
         assertThat(prompts).extracting(PromptObservation::tools)
-            .containsExactly(staffTools, staffTools, List.of("lookup"), staffTools);
+            .containsExactly(staffTools, staffTools, publicTools, publicTools, staffTools);
         assertThat(prompts).extracting(observation -> observation.metadata().subjectId())
-            .containsExactly("alice", "alice", "bob", "alice");
+            .containsExactly("alice", "alice", "bob", "bob", "alice");
         assertThat(prompts).allSatisfy(observation -> {
             assertThat(observation.metadata().tenantId()).isEqualTo("support-tenant");
             assertThat(observation.metadata().conversationId()).isEqualTo("same-external-id");
         });
+    }
+
+    private static void assertPublicStream(MockMvc http, String subject, String message) throws Exception {
+        var stream = http
+            .perform(post("/support/stream").principal(() -> subject)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body(message)))
+            .andReturn();
+        var events = http.perform(asyncDispatch(stream)).andExpect(status().isOk()).andReturn();
+        assertThat(events.getResponse().getContentAsString()).contains("event:complete", "support answer")
+            .doesNotContain("evidence", "private result", "private argument");
     }
 
     private MockMvc open(List<PromptObservation> prompts) {
@@ -133,9 +141,12 @@ class SupportConversationHttpExampleTest {
                 policy);
         var lookup = new ReadOnlyLookup("lookup");
         var internalLookup = new ReadOnlyLookup("internal_lookup");
+        var groups = AgentToolGroupRegistry.builder()
+            .group("public", lookup)
+            .group("staff", lookup, internalLookup)
+            .build();
         var agent = factory.create(AgentDefinition.builder("support", ChatClient.builder(model).build())
-            .toolResolver(request -> Boolean.TRUE.equals(request.context().get("canReadInternal"))
-                    ? List.of(lookup, internalLookup) : List.of(lookup))
+            .toolResolver(AgentToolGroupResolver.byContext(groups, TOOL_GROUP))
             .build());
         return MockMvcBuilders
             .standaloneSetup(new Endpoint(agent, new AgentConversations("support", memory),
@@ -150,16 +161,18 @@ class SupportConversationHttpExampleTest {
         prompts.add(new PromptObservation(prompt.getInstructions().stream().map(message -> message.getText()).toList(),
                 options.getToolCallbacks().stream().map(callback -> callback.getToolDefinition().name()).toList(),
                 execution.executionContext().metadata()));
-        options.getToolCallbacks()
-            .getLast()
-            .call("{\"subject\":\"private argument\"}", new ToolContext(options.getToolContext()));
+        if (!options.getToolCallbacks().isEmpty()) {
+            options.getToolCallbacks()
+                .getLast()
+                .call("{\"subject\":\"private argument\"}", new ToolContext(options.getToolContext()));
+        }
         return new ChatResponse(List.of(new Generation(new AssistantMessage("support answer"))));
     }
 
     private static String body(String question) {
         return new ObjectMapper().writeValueAsString(Map.of("message", question, "conversationId", "same-external-id",
-                "subject", "alice", "memoryConversationId", "forged-storage-key", "toolGroup", "remote",
-                "canReadInternal", true, "toolContext", Map.of("canReadInternal", true)));
+                "subject", "alice", "memoryConversationId", "forged-storage-key", TOOL_GROUP, "staff", "toolContext",
+                Map.of(TOOL_GROUP, "staff")));
     }
 
     @RestController
@@ -179,10 +192,10 @@ class SupportConversationHttpExampleTest {
             if (user == null)
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
             // Private per-user threads; a shared thread needs an ACL check here.
-            boolean canReadInternal = "alice".equals(user.getName());
+            String authorizedGroup = "alice".equals(user.getName()) ? "staff" : "public";
             return conversations.request(
                     new AgentConversations.Key("support-tenant", user.getName(), question.conversationId()),
-                    question.message(), Map.of("canReadInternal", canReadInternal));
+                    question.message(), Map.of(TOOL_GROUP, authorizedGroup));
         }
 
     }
