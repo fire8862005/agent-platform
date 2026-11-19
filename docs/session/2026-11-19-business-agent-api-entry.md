@@ -10,3 +10,10 @@
 ```powershell
 mvn -o -B -ntp -pl agent-platform-demo-app -am '-Dtest=SupportConversationHttpExampleTest' '-Dsurefire.failIfNoSpecifiedTests=false' '-Djava.io.tmpdir=target/junit-tmp' test
 ```
+
+## 续做：多轮工具权限与首版核查
+
+- `13dced5`：客服红测先复现有权限的用户拿不到受限工具；新增 `AgentConversations.request(key, message, trustedToolContext)`，从同一会话键写入执行元数据、隔离记忆并使用应用提供的权限上下文。不新增授权规则或历史存储策略。MockMvc 样例验证同步/SSE 共用请求入口、JDBC 重连、主体隔离及客户端伪造权限无效。
+- 同一提交移除了自定义 SSE 示例的客户端 `toolGroup` 接线。分组 profile 回归验证传入 `toolGroup` 仍交付业务终态，但不给模型挂载该分组的工具；专用分组示例及自定义 SSE 协议保留。
+- 核查结果见 [交付追踪](../business-agent-api-assessment.md#交付追踪)：P1 与 P2 首版已验收，Booking 全流程没有迁移到流助手。通用错误/取消恢复仍有旧执行写入和重入对账的门槛；审批辅助、自动修复重试和更多媒体不纳入本轮。
+- 工作区使用 `mvn -o -B -ntp -Dspring-boot.repackage.skip=true -Djava.io.tmpdir=target/junit-tmp verify` 验证 14 个模块：721 项 Java 通过，3 项 RuoYi 实机测试跳过；订票续传前端 3 项通过。格式、`encoding_guard --check-question-runs` 和差异检查通过。`crapper`、`dryer`、`mutator` 的 Java 解析器清单下载被拒，未产出分析报告。Quickstart 和评估方案的本次更新留在原有工作区文档中，未把此前未提交的改动一并提交。
