@@ -95,6 +95,7 @@ var toolsDrained = execution.toolsDrained(); // 独立观察，不启动执行
 | --- | --- |
 | 原生响应、SSE、用量、准备和委派 | [demo](../agent-platform-demo-app/README.md) |
 | 状态补丁、确认、回执与重连 | [Booking](../samples/booking-agent/README.md) |
+| 普通客服会话、退款政策必查和排障工具按需查 | [Customer Support](../samples/customer-support-agent/README.md) |
 | 法规检索、类型化补丁、进入审阅 | [Legal](../samples/legal-agent/README.md) |
 | 记忆、向量检索与结构化交接 | [context-rag](../samples/context-rag/README.md) |
 | 现有业务服务接 MCP | [MCP client](../agent-platform-mcp-client/README.md)、[RuoYi](../samples/ruoyi-mcp-adapter/README.md) |

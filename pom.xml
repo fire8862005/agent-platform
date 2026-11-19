@@ -28,6 +28,7 @@
     <module>samples/ruoyi-mcp-adapter</module>
     <module>samples/context-rag</module>
     <module>samples/booking-agent</module>
+    <module>samples/customer-support-agent</module>
     <module>samples/legal-agent</module>
   </modules>
   <dependencyManagement>
