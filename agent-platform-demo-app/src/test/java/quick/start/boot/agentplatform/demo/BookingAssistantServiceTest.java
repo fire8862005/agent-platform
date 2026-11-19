@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -19,6 +20,7 @@ import org.springframework.ai.chat.messages.ToolResponseMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -44,6 +46,12 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Sinks;
 import tools.jackson.databind.ObjectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -134,10 +142,12 @@ class BookingAssistantServiceTest {
             .collectList()
             .block(Duration.ofSeconds(10));
 
-        var task = assistant.taskView(OWNER);
-        assertThat(task.maxTotalCny()).isEqualTo("2200.00");
-        assertThat(task.runStatus()).isEqualTo(TaskRunStatus.WAITING_FOR_INPUT.name());
-        assertThat(task.pendingPrompt()).contains("总预算：¥2200.00");
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
+            var task = assistant.taskView(OWNER);
+            assertThat(task.maxTotalCny()).isEqualTo("2200.00");
+            assertThat(task.runStatus()).isEqualTo(TaskRunStatus.WAITING_FOR_INPUT.name());
+            assertThat(task.pendingPrompt()).contains("总预算：¥2200.00");
+        });
         assertThat(assistant.eventsAfter(OWNER, 0, 100)).extracting("eventType")
             .containsSubsequence("INPUT_RECEIVED", "TASK_STATE_UPDATED", "INPUT_REQUESTED");
         assertThat(frames).filteredOn(frame -> "error".equals(frame.event()))
@@ -205,6 +215,73 @@ class BookingAssistantServiceTest {
         mvc.perform(get("/api/booking/task"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.pendingInteractionId").value(next.pendingInteraction().id()));
+    }
+
+    @Test
+    void cancelledDeliveryDoesNotReopenInputWhileBookingToolCanStillSave() throws Exception {
+        var jdbc = database();
+        var json = new ObjectMapper();
+        var state = spy(new JdbcTaskStateStore<>(jdbc, json, BookingTask.class));
+        var runs = new BookingRunFlow(new JdbcTaskRunStore<>(jdbc, json, BookingRunFlow.State.class));
+        var clock = Clock.fixed(Instant.parse("2030-01-01T00:00:00Z"), ZoneOffset.UTC);
+        var saving = new CountDownLatch(1);
+        var releaseSave = new CompletableFuture<Void>();
+        doAnswer(call -> {
+            saving.countDown();
+            releaseSave.orTimeout(15, TimeUnit.SECONDS).join();
+            // The fake write does not honor cancellation, like a provider that already
+            // accepted it.
+            Thread.interrupted();
+            return call.callRealMethod();
+        }).when(state).save(eq(OWNER), any());
+        ChatModel model = TestChatModels.create();
+        when(model.stream(any(Prompt.class)))
+            .thenAnswer(call -> Flux.just(new ChatResponse(List.of(new Generation(answerFor(call.getArgument(0)))))));
+        var assistant = new BookingAssistantService(new BookingService(state, gateway(), clock), state, runs,
+                new BookingAgentFactory(model, MessageWindowChatMemory.builder().build()), clock);
+        assistant.initialize(OWNER);
+        var original = runs.load(OWNER).pendingInteraction().id();
+        var sse = new AgentSseSupport(new AgentSseProperties(Duration.ZERO));
+        var mapper = new BookingSseEventMapper();
+        String message = "请把预算调整到 2200 元";
+        long cursor = assistant.taskView(OWNER).eventCursor();
+        var old = sse.adapt(assistant.answer(OWNER, "booking-cancel", original, message), mapper).subscribe();
+        try {
+            assertThat(saving.await(5, TimeUnit.SECONDS)).isTrue();
+            old.dispose();
+
+            var during = assistant.taskView(OWNER);
+            String submitted = java.util.Objects.requireNonNullElse(during.pendingInteractionId(), original);
+            var rejected = sse.adapt(assistant.answer(OWNER, "booking-cancel", submitted, message), mapper)
+                .next()
+                .block(Duration.ofSeconds(5));
+            assertThat(rejected).isNotNull().satisfies(frame -> {
+                assertThat(frame.event()).isEqualTo("error");
+                assertThat(frame.data().code()).isEqualTo("INTERACTION_STALE");
+            });
+            assertThat(during.runStatus()).isEqualTo("RUNNING");
+            assertThat(during.pendingInteractionId()).isNull();
+        }
+        finally {
+            old.dispose();
+            releaseSave.complete(null);
+        }
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
+            var settled = assistant.taskView(OWNER);
+            assertThat(settled.runStatus()).isEqualTo("WAITING_FOR_INPUT");
+            assertThat(settled.pendingInteractionId()).isNotBlank().isNotEqualTo(original);
+            assertThat(settled.pendingPrompt()).contains("2200.00");
+        });
+        assertThat(assistant.eventsAfter(OWNER, cursor, 100)).extracting("eventType")
+            .containsExactly("INPUT_RECEIVED", "TASK_STATE_UPDATED", "INPUT_REQUESTED");
+
+        String fresh = assistant.taskView(OWNER).pendingInteractionId();
+        when(model.stream(any(Prompt.class)))
+            .thenReturn(Flux.just(new ChatResponse(List.of(new Generation(new AssistantMessage("已记录"))))));
+        var next = sse.adapt(assistant.answer(OWNER, "booking-cancel", fresh, "确认当前方案"), mapper)
+            .collectList()
+            .block(Duration.ofSeconds(10));
+        assertThat(next).extracting("event").contains("start", "interaction").doesNotContain("error");
     }
 
     private static MvcResult submit(MockMvc mvc, byte[] body) throws Exception {

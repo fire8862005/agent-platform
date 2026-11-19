@@ -10,10 +10,10 @@ import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import quick.start.boot.agentplatform.springai.AgentDefinition;
-import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.AgentRequestValidationException;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
+import quick.start.boot.agentplatform.springai.AgentStreamExecution;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
 import quick.start.boot.agentplatform.springai.context.*;
 import quick.start.boot.agentplatform.state.*;
@@ -47,9 +47,8 @@ public final class BookingAgent {
 
     private final AgentClient client;
 
-    public record Dependencies(TaskKey owner, TaskStateStore<BookingTask> store, BookingService service) {
+    public record Dependencies(TaskStateStore<BookingTask> store, BookingService service) {
         public Dependencies {
-            Objects.requireNonNull(owner, "owner");
             Objects.requireNonNull(store, "store");
             Objects.requireNonNull(service, "service");
         }
@@ -65,7 +64,7 @@ public final class BookingAgent {
 
     public BookingAgent(Dependencies dependencies, ChatModel model, ChatMemory memory,
             AgentClientFactory clientFactory) {
-        taskAgent = TaskAgentSupport.of(dependencies.owner(), dependencies.store(), BookingAgent::project);
+        taskAgent = TaskAgentSupport.of(dependencies.store(), BookingAgent::project);
         var chatClient = ChatClient.builder(model)
             .defaultSystem("依据当前任务状态协助订票。只能提交已确认方案；UNCERTAIN 表示待核实，不能宣称已出票。"
                     + "订票约束修改工具只有返回 applied 才代表变更成功；返回 clarification_required、conflict 或 rejected 时，必须按工具结果向用户澄清或说明，"
@@ -82,25 +81,32 @@ public final class BookingAgent {
         var callback = BookingTool.create(dependencies.service(), taskAgent);
         var patchCallback = BookingPatchTool.create(dependencies.service(), taskAgent);
         var definition = AgentDefinition.builder(AGENT_ID, configuredClient)
-            .toolResolver(ignored -> List.of(callback, patchCallback))
+            .toolResolver(request -> List.of(callback, patchCallback))
             .build();
         this.client = Objects.requireNonNull(clientFactory, "clientFactory").create(definition);
     }
 
-    public AgentClient.Answer answer(String conversationId, String message) {
-        validateRequest(conversationId, message);
-        return client.answer(request(message).agentId(AGENT_ID)
-            .conversationId(conversationId)
-            .memoryConversationId(conversationId)
-            .build());
+    public AgentClient.Answer answer(TaskKey owner, String message) {
+        return answer(owner, null, message);
     }
 
-    public Flux<AgentStreamEvent> answerStream(String conversationId, String message) {
+    public AgentClient.Answer answer(TaskKey owner, String conversationId, String message) {
         validateRequest(conversationId, message);
-        return client.answerStream(request(message).agentId(AGENT_ID)
-            .conversationId(conversationId)
-            .memoryConversationId(conversationId)
-            .build());
+        return client.answer(taskAgent.request(owner, conversationId, message));
+    }
+
+    public Flux<AgentStreamEvent> answerStream(TaskKey owner, String message) {
+        return answerStream(owner, null, message);
+    }
+
+    public Flux<AgentStreamEvent> answerStream(TaskKey owner, String conversationId, String message) {
+        validateRequest(conversationId, message);
+        return client.answerStream(taskAgent.request(owner, conversationId, message));
+    }
+
+    public AgentStreamExecution streamExecution(TaskKey owner, String conversationId, String message) {
+        validateRequest(conversationId, message);
+        return client.streamExecution(taskAgent.request(owner, conversationId, message));
     }
 
     static AgentClientFactory standaloneClientFactory() {
@@ -127,12 +133,8 @@ public final class BookingAgent {
         }
     }
 
-    private AgentRequest.Builder request(String message) {
-        return taskAgent.request(message).toolContext(Map.of(BookingPatchTool.USER_MESSAGE_CONTEXT_KEY, message));
-    }
-
     private void validateRequest(String conversationId, String message) {
-        if (conversationId == null || conversationId.isBlank())
+        if (conversationId != null && conversationId.isBlank())
             throw new IllegalArgumentException("conversationId must not be blank");
         if (message == null || message.isBlank() || message.length() > MAX_MESSAGE_LENGTH)
             throw new AgentRequestValidationException("问题长度必须为 1–" + MAX_MESSAGE_LENGTH + " 字符");

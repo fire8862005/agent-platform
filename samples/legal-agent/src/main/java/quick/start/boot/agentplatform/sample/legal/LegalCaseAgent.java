@@ -4,7 +4,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
-import java.util.UUID;
+import reactor.core.publisher.Flux;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
@@ -25,8 +25,7 @@ import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentRuntime;
-import quick.start.boot.agentplatform.springai.InMemoryAgentRegistry;
+import quick.start.boot.agentplatform.springai.AgentStreamEvent;
 import quick.start.boot.agentplatform.springai.RetrievalEvidenceQueryAugmenter;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
 import quick.start.boot.agentplatform.springai.context.ContextBudget;
@@ -52,16 +51,15 @@ public final class LegalCaseAgent {
 
     private final TaskAgentSupport<CaseContext> taskAgent;
 
-    private final AgentRuntime runtime;
+    private final AgentClient client;
 
     private final RetrievalAugmentationAdvisor retrieval;
 
     private final TaskStatePatchAccess<CaseContext, LegalCasePatchTool.Patch> casePatches;
 
-    public record Dependencies(TaskKey owner, TaskStateStore<CaseContext> store, DocumentRetriever retriever,
+    public record Dependencies(TaskStateStore<CaseContext> store, DocumentRetriever retriever,
             Function<Document, RetrievalSource> sourceMapper, TaskExecutor retrievalExecutor) {
         public Dependencies {
-            Objects.requireNonNull(owner, "owner");
             Objects.requireNonNull(store, "store");
             Objects.requireNonNull(retriever, "retriever");
             Objects.requireNonNull(sourceMapper, "sourceMapper");
@@ -88,7 +86,7 @@ public final class LegalCaseAgent {
     }
 
     public LegalCaseAgent(Dependencies dependencies, ChatModel model, ChatMemory memory) {
-        taskAgent = TaskAgentSupport.of(dependencies.owner(), dependencies.store(), LegalCaseAgent::project);
+        taskAgent = TaskAgentSupport.of(dependencies.store(), LegalCaseAgent::project);
         casePatches = taskAgent.statePatches(CaseContext.class, LegalCaseAgent::reviewObjective);
         var augmenter = new RetrievalEvidenceQueryAugmenter(
                 ContextualQueryAugmenter.builder().allowEmptyContext(false).build(), dependencies.sourceMapper());
@@ -100,17 +98,18 @@ public final class LegalCaseAgent {
         var client = ChatClient.builder(Objects.requireNonNull(model, "model"))
             .defaultSystem("你是法律信息助手。区分案件材料与法规资料；引用不足时说明不确定，不把检索结果当作法律意见。")
             .defaultOptions(ToolCallingChatOptions.builder().maxTokens(OUTPUT_TOKENS))
-            .defaultAdvisors(MessageChatMemoryAdvisor.builder(Objects.requireNonNull(memory, "memory")).build());
+            .defaultAdvisors(MessageChatMemoryAdvisor.builder(Objects.requireNonNull(memory, "memory")).build(),
+                    retrieval);
         taskAgent.configure(client, new ContextBudgetAdvisor(new ContextBudget(8192, OUTPUT_TOKENS, 512),
                 new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())));
-        var registry = new InMemoryAgentRegistry();
         var patchTool = LegalCasePatchTool.create(casePatches);
-        registry.register(
-                AgentDefinition.builder(AGENT_ID, client.build()).toolResolver(ignored -> List.of(patchTool)).build());
+        var definition = AgentDefinition.builder(AGENT_ID, client.build())
+            .toolResolver(ignored -> List.of(patchTool))
+            .build();
         var properties = new AgentProperties(2000, 32000, "", Duration.ofMinutes(1), Duration.ofSeconds(30),
                 Duration.ofSeconds(10));
         var executor = new AgentRequestExecutor(ignored -> List.of(), JSON, properties, ObservationRegistry.NOOP);
-        runtime = new AgentRuntime(registry, new AgentClientFactory(executor, properties));
+        this.client = new AgentClientFactory(executor, properties).create(definition);
     }
 
     private static TaskStatePatchResolution<CaseContext> reviewObjective(TaskSnapshot<CaseContext> observed,
@@ -129,17 +128,20 @@ public final class LegalCaseAgent {
         return new TaskStatePatchResolution.Rebase<>(updated, "案件身份和案件事实保持当前值，仅更新工作目标");
     }
 
-    public AgentClient.Answer answer(String message) {
-        return answer(UUID.randomUUID().toString(), message);
+    public AgentClient.Answer answer(TaskKey owner, String message) {
+        return client.answer(taskAgent.request(owner, message));
     }
 
-    public AgentClient.Answer answer(String conversationId, String message) {
-        return runtime.answer(taskAgent.request(message)
-            .agentId(AGENT_ID)
-            .conversationId(conversationId)
-            .memoryConversationId(conversationId)
-            .configure(request -> request.advisors(retrieval))
-            .build());
+    public AgentClient.Answer answer(TaskKey owner, String conversationId, String message) {
+        return client.answer(taskAgent.request(owner, conversationId, message));
+    }
+
+    public Flux<AgentStreamEvent> answerStream(TaskKey owner, String message) {
+        return client.answerStream(taskAgent.request(owner, message));
+    }
+
+    public Flux<AgentStreamEvent> answerStream(TaskKey owner, String conversationId, String message) {
+        return client.answerStream(taskAgent.request(owner, conversationId, message));
     }
 
     private static String project(TaskSnapshot<CaseContext> snapshot) {

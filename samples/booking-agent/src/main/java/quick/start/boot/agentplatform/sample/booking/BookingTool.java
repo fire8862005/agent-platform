@@ -42,7 +42,7 @@ public final class BookingTool {
 
             public String call(String input, ToolContext context) {
                 long version = support.observedVersion(context);
-                var result = service.submit(support.owner(), version);
+                var result = service.submit(support.owner(context), version);
                 return encode(Map.of("phase", result.state().phase().name(), "version", result.version(), "orderId",
                         java.util.Objects.requireNonNullElse(result.state().orderId(), "")));
             }

@@ -1,7 +1,7 @@
 package quick.start.boot.agentplatform.state;
 
-import java.util.function.Supplier;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import org.springframework.ai.chat.client.*;
 import org.springframework.ai.chat.client.advisor.api.*;
 import org.springframework.ai.chat.messages.SystemMessage;

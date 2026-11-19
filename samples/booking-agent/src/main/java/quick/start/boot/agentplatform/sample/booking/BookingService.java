@@ -100,8 +100,8 @@ public final class BookingService {
         return reason;
     }
 
-    public String proposalSchema(tools.jackson.databind.ObjectMapper mapper) {
-        return proposalValidator.jsonSchema(mapper);
+    public TaskStatePatchProposalValidator<ConstraintPatch> amendmentProposalValidator() {
+        return proposalValidator;
     }
 
     public record ProposalValidation(ConstraintPatch patch, List<String> clarificationQuestions,

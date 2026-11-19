@@ -4,10 +4,12 @@ import java.util.Objects;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.model.ChatModel;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.state.TaskKey;
 import quick.start.boot.agentplatform.state.TaskStateStore;
 
-/** 创建绑定当前 owner 的订票 Agent；共享执行器由应用容器提供。 */
+/**
+ * Creates one owner-independent booking agent definition backed by shared application
+ * services.
+ */
 public final class BookingAgentFactory {
 
     private final ChatModel model;
@@ -27,8 +29,8 @@ public final class BookingAgentFactory {
         this(model, memory, BookingAgent.standaloneClientFactory());
     }
 
-    public BookingAgent create(TaskKey owner, TaskStateStore<BookingTask> store, BookingService service) {
-        return new BookingAgent(new BookingAgent.Dependencies(owner, store, service), model, memory, clients);
+    public BookingAgent create(TaskStateStore<BookingTask> store, BookingService service) {
+        return new BookingAgent(new BookingAgent.Dependencies(store, service), model, memory, clients);
     }
 
 }

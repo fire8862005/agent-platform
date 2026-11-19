@@ -24,17 +24,25 @@ public final class TaskStatePatchAccess<S, P> {
     }
 
     public TaskStatePatchResult<S> apply(ToolContext context, P changes) {
-        var observed = support.observedSnapshot(context, stateType);
+        var observed = observed(context);
         var patch = new TaskStatePatch<>(observed.version(), Objects.requireNonNull(changes, "changes"));
         Object value = context.getContext().get(AgentRequestContext.ADVISOR_CONTEXT_KEY);
         String executionId = value instanceof AgentRequestContext execution ? execution.executionId() : "unmanaged";
-        String taskId = support.owner().taskId().replaceAll("[\\p{Cntrl}\\p{Zl}\\p{Zp}]", "_");
+        var owner = support.owner(context);
+        String taskId = owner.taskId().replaceAll("[\\p{Cntrl}\\p{Zl}\\p{Zp}]", "_");
         log.debug("agent.state.patch.start executionId={} taskId={} observedVersion={}", executionId, taskId,
                 observed.version());
-        var result = coordinator.apply(support.owner(), observed, patch);
+        var result = coordinator.apply(owner, observed, patch);
         log.debug("agent.state.patch.end executionId={} taskId={} resultType={}", executionId, taskId,
                 result.getClass().getSimpleName());
         return result;
+    }
+
+    /**
+     * Validates this request's trusted task binding and returns its projected snapshot.
+     */
+    public TaskSnapshot<S> observed(ToolContext context) {
+        return support.observedSnapshot(context, stateType);
     }
 
 }

@@ -116,10 +116,9 @@ public final class BookingRunDemo {
             if (booking.state().phase() == Phase.SUBMITTING || booking.state().phase() == Phase.UNCERTAIN)
                 booking = services.service().reconcile(bookingKey);
             if (booking.state().phase() == Phase.CONFIRMED) {
-                var agent = new BookingAgent(
-                        new BookingAgent.Dependencies(bookingKey, services.tasks(), services.service()),
+                var agent = new BookingAgent(new BookingAgent.Dependencies(services.tasks(), services.service()),
                         BookingDemo.scriptedModel());
-                agent.answer(RUN_ID, "已批准，请提交该方案");
+                agent.answer(bookingKey, RUN_ID, "已批准，请提交该方案");
                 booking = services.tasks().load(bookingKey);
             }
             if (booking.state().phase() == Phase.BOOKED)

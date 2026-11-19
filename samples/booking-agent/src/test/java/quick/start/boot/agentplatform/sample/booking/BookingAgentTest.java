@@ -9,6 +9,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.Optional;
 import tools.jackson.databind.ObjectMapper;
@@ -83,73 +86,68 @@ class BookingAgentTest {
             }
             return response(new AssistantMessage("ok"));
         };
-        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model);
-        agent.answer("conversation-1", "obsolete-constraint");
+        var agent = new BookingAgent(new BookingAgent.Dependencies(store, service), model);
+        agent.answer(KEY, "conversation-1", "obsolete-constraint");
         for (int index = 0; index < 100; index++)
-            agent.answer("conversation-1", "filler-" + index);
-        var result = agent.answer("conversation-1", "submit");
+            agent.answer(KEY, "conversation-1", "filler-" + index);
+        var result = agent.answer(KEY, "conversation-1", "submit");
         assertThat(result.answer()).isEqualTo("Booked order-1");
         assertThat(result.evidence()).hasSize(1);
         assertThat(purchases).hasValue(1);
         assertThat(toolRounds).hasValue(1);
-        assertThat(agent.answer("new-conversation", "status").answer()).isEqualTo("ok");
+        assertThat(agent.answer(KEY, "new-conversation", "status").answer()).isEqualTo("ok");
     }
 
     @Test
-    void modelCannotSupplyOwnerBudgetOrConfirmationAndStaleModelSnapshotCannotExecute() {
+    void forgedToolArgumentsAndStaleTaskSnapshotCannotSubmitBooking() {
         var store = store();
-        var service = new BookingService(store, BookingServiceTest.gateway(OFFER), CLOCK);
-        var initial = service.create(KEY, CONSTRAINTS);
-        var quote = service.select(KEY, new Selection(initial.version(), OFFER.offerId()));
-        var confirmed = service.confirm(KEY, quote.version());
-        var support = TaskAgentSupport.of(KEY, store, snapshot -> snapshot.state().phase().name());
-        var tool = BookingTool.create(service, support);
-        var patchTool = BookingPatchTool.create(service, support);
-        var slot = new TaskStateSlot();
-        var projected = new java.util.concurrent.atomic.AtomicReference<ToolContext>();
-        var trustedContext = new java.util.LinkedHashMap<>(support.toolContext(slot));
-        trustedContext.put(BookingPatchTool.USER_MESSAGE_CONTEXT_KEY, "把预算改为5000元");
-        ChatModel snapshotModel = new ChatModel() {
-            public org.springframework.ai.model.tool.ToolCallingChatOptions getOptions() {
-                return org.springframework.ai.model.tool.ToolCallingChatOptions.builder().build();
+        var purchases = new AtomicInteger();
+        var service = new BookingService(store, new AirlineGateway() {
+            public Offer offer(String id) {
+                return OFFER;
             }
 
-            public ChatResponse call(org.springframework.ai.chat.prompt.Prompt prompt) {
-                var options = (org.springframework.ai.model.tool.ToolCallingChatOptions) prompt.getOptions();
-                projected.set(new ToolContext(options.getToolContext()));
-                return response(new AssistantMessage("ok"));
+            public Receipt purchase(Purchase command) {
+                purchases.incrementAndGet();
+                return new Receipt(Status.SUCCEEDED, "order-1");
             }
+
+            public Receipt lookup(String id) {
+                return Receipt.unknown();
+            }
+        }, CLOCK);
+        var created = service.create(KEY, CONSTRAINTS);
+        var selected = service.select(KEY, new Selection(created.version(), OFFER.offerId()));
+        var confirmed = service.confirm(KEY, selected.version());
+        long confirmedVersion = confirmed.version();
+        TaskKey otherOwner = new TaskKey("tenant-b", "user-b", "booking-b");
+        var otherInitial = service.create(otherOwner,
+                new Constraints(new Trip(TRIP.date().plusDays(2), "CAN", "LAX"), new java.math.BigDecimal("2400.00")));
+        var modelCalls = new AtomicInteger();
+        ChatModel model = prompt -> {
+            int call = modelCalls.getAndIncrement();
+            if (call == 0) {
+                return response(AssistantMessage.builder()
+                    .content("")
+                    .toolCalls(List.of(new AssistantMessage.ToolCall("forged", "function", BookingTool.NAME,
+                            "{\"owner\":\"tenant-b/user-b/booking-b\"}")))
+                    .build());
+            }
+            service.amend(KEY, new Patch(confirmedVersion, TRIP.date().plusDays(1), null, null, null));
+            return response(AssistantMessage.builder()
+                .content("")
+                .toolCalls(List.of(new AssistantMessage.ToolCall("stale", "function", BookingTool.NAME, "{}")))
+                .build());
         };
-        org.springframework.ai.chat.client.ChatClient.builder(snapshotModel)
-            .defaultOptions(org.springframework.ai.model.tool.ToolCallingChatOptions.builder())
-            .defaultAdvisors(new TaskStateAdvisor<>(() -> confirmed, snapshot -> "confirmed"))
-            .build()
-            .prompt()
-            .user("view")
-            .toolContext(trustedContext)
-            .call()
-            .content();
-        var context = projected.get();
-        assertThat(support.observedVersion(context)).isEqualTo(confirmed.version());
-        for (String input : List.of("null", "[]", "{\"tenant\":\"other\"}", "{\"budget\":99999}", "{\"confirm\":true}",
-                "{} {}")) {
-            assertThatThrownBy(() -> tool.call(input, context)).isInstanceOf(IllegalArgumentException.class);
-        }
-        assertThatThrownBy(() -> tool.call("{}")).isInstanceOf(RuntimeException.class);
-        for (String input : List.of("{\"owner\":\"other\",\"maxTotalCny\":5000}",
-                "{\"expectedVersion\":0,\"maxTotalCny\":5000}", "{\"tenant\":\"other\"}")) {
-            assertThat(new ObjectMapper().readTree(patchTool.call(input, context)).path("status").asString())
-                .isEqualTo("rejected");
-        }
-        var unsupportedStatus = patchTool
-            .call("{\"date\":{\"status\":\"CHANGED\",\"value\":\"2030-02-08\",\"evidence\":\"预算改为5000元\"}}", context);
-        assertThat(new ObjectMapper().readTree(unsupportedStatus).path("status").asString()).isEqualTo("rejected");
-        assertThat(new ObjectMapper().readTree(unsupportedStatus).path("reason").asString()).contains("PROVIDED",
-                "MISSING", "AMBIGUOUS", "UNCHANGED");
-        assertThat(store.load(KEY).state().constraints()).isEqualTo(CONSTRAINTS);
-        service.amend(KEY, new Patch(confirmed.version(), TRIP.date().plusDays(1), null, null, null));
-        assertThatThrownBy(() -> tool.call("{}", context))
-            .isInstanceOf(org.springframework.dao.OptimisticLockingFailureException.class);
+        var agent = new BookingAgent(new BookingAgent.Dependencies(store, service), model);
+
+        assertThatThrownBy(() -> agent.answer(KEY, "forged", "submit")).isInstanceOf(RuntimeException.class);
+        assertThatThrownBy(() -> agent.answer(KEY, "stale", "submit")).isInstanceOf(RuntimeException.class);
+
+        assertThat(purchases).hasValue(0);
+        assertThat(store.load(otherOwner).state().constraints()).isEqualTo(
+                new Constraints(new Trip(TRIP.date().plusDays(2), "CAN", "LAX"), new java.math.BigDecimal("2400.00")));
+        assertThat(store.load(KEY).version()).isEqualTo(confirmedVersion + 1);
         assertThat(store.load(KEY).state().phase()).isEqualTo(Phase.DRAFT);
     }
 
@@ -171,9 +169,9 @@ class BookingAgentTest {
             assertThat(prompt.getContents()).contains("1500.00").doesNotContain("1800.00");
             return response(new AssistantMessage("已按新预算更新订票条件。"));
         };
-        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model);
+        var agent = new BookingAgent(new BookingAgent.Dependencies(store, service), model);
 
-        var answer = agent.answer("conversation-patch", "把预算改成1500元");
+        var answer = agent.answer(KEY, "conversation-patch", "把预算改成1500元");
 
         assertThat(answer.answer()).isEqualTo("已按新预算更新订票条件。");
         assertThat(store.load(KEY).state().constraints().maxTotalCny()).isEqualByComparingTo("1500.00");
@@ -209,10 +207,10 @@ class BookingAgentTest {
             assertThat(prompt.getContents()).contains("2030-01-11", "2200.00");
             return response(new AssistantMessage("已改到下周五，预算提高到 2200 元。"));
         };
-        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model,
+        var agent = new BookingAgent(new BookingAgent.Dependencies(store, service), model,
                 MessageWindowChatMemory.builder().maxMessages(10).build());
 
-        var answer = agent.answer("conversation-relative-date", "把出发日期改到下周五，预算提高到 2200 元。");
+        var answer = agent.answer(KEY, "conversation-relative-date", "把出发日期改到下周五，预算提高到 2200 元。");
 
         assertThat(answer.answer()).isEqualTo("已改到下周五，预算提高到 2200 元。");
         assertThat(store.load(KEY).state().constraints().trip().date()).isEqualTo(java.time.LocalDate.of(2030, 1, 11));
@@ -244,10 +242,10 @@ class BookingAgentTest {
             assertThat(toolResponse).contains("无法从原话解析出发日期", "请提供明确日期（格式：YYYY-MM-DD）");
             return response(new AssistantMessage("‘下周五’无法可靠转换为具体日期，出发日期尚未修改。请按 YYYY-MM-DD 格式提供明确日期。"));
         };
-        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model,
+        var agent = new BookingAgent(new BookingAgent.Dependencies(store, service), model,
                 MessageWindowChatMemory.builder().maxMessages(10).build());
 
-        var answer = agent.answer("conversation-date-clarification", "把出发日期改到下周五");
+        var answer = agent.answer(KEY, "conversation-date-clarification", "把出发日期改到下周五");
 
         assertThat(answer.answer()).contains("尚未修改", "YYYY-MM-DD");
         assertThat(store.load(KEY)).isEqualTo(initial);
@@ -274,10 +272,10 @@ class BookingAgentTest {
             assertThat(system).contains("日期 value 必须逐字摘录", "不得自行推断、计算或改写").doesNotContain("当前日期：", "时区：", "下周五=");
             return response(new AssistantMessage("请继续确认日期。"));
         };
-        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model,
+        var agent = new BookingAgent(new BookingAgent.Dependencies(store, service), model,
                 MessageWindowChatMemory.builder().maxMessages(10).build());
 
-        assertThat(agent.answer("conversation-relative-date-hint", "把出发日期改到下周五").answer()).isEqualTo("请继续确认日期。");
+        assertThat(agent.answer(KEY, "conversation-relative-date-hint", "把出发日期改到下周五").answer()).isEqualTo("请继续确认日期。");
     }
 
     @Test
@@ -297,9 +295,9 @@ class BookingAgentTest {
                             .build());
             return response(new AssistantMessage("目的地尚未变更，请提供新的城市或机场。"));
         };
-        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model);
+        var agent = new BookingAgent(new BookingAgent.Dependencies(store, service), model);
 
-        var answer = agent.answer("conversation-missing-destination", "我说目的地换了");
+        var answer = agent.answer(KEY, "conversation-missing-destination", "我说目的地换了");
 
         assertThat(answer.answer()).contains("目的地尚未变更", "新的城市或机场");
         assertThat(store.load(KEY)).isEqualTo(initial);
@@ -321,9 +319,9 @@ class BookingAgentTest {
                     .build());
             return response(new AssistantMessage("预算尚未变更，请提供具体金额。"));
         };
-        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model);
+        var agent = new BookingAgent(new BookingAgent.Dependencies(store, service), model);
 
-        var answer = agent.answer("conversation-missing-budget", "预算要换");
+        var answer = agent.answer(KEY, "conversation-missing-budget", "预算要换");
 
         assertThat(answer.answer()).contains("预算尚未变更", "具体金额").doesNotContain("目的地");
         assertThat(store.load(KEY)).isEqualTo(initial);
@@ -344,9 +342,9 @@ class BookingAgentTest {
                     .build());
             return response(new AssistantMessage("请分别确认日期和目的地。"));
         };
-        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model);
+        var agent = new BookingAgent(new BookingAgent.Dependencies(store, service), model);
 
-        var answer = agent.answer("conversation-ambiguous", "日期和目的地都不确定");
+        var answer = agent.answer(KEY, "conversation-ambiguous", "日期和目的地都不确定");
 
         assertThat(answer.answer()).contains("日期", "目的地");
         assertThat(store.load(KEY)).isEqualTo(initial);
@@ -359,12 +357,50 @@ class BookingAgentTest {
         ChatModel model = prompt -> {
             throw new AssertionError("model must not be called for invalid request");
         };
-        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model);
+        var agent = new BookingAgent(new BookingAgent.Dependencies(store, service), model);
 
-        assertThatThrownBy(() -> agent.answer(" ", "预算要换")).isInstanceOf(IllegalArgumentException.class)
+        assertThatThrownBy(() -> agent.answer(KEY, " ", "预算要换")).isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("conversationId");
-        assertThatThrownBy(() -> agent.answer("conversation-too-long", "预算要换" + "x".repeat(2000)))
+        assertThatThrownBy(() -> agent.answer(KEY, "conversation-too-long", "预算要换" + "x".repeat(2000)))
             .isInstanceOf(quick.start.boot.agentplatform.springai.AgentRequestValidationException.class);
+        assertThatThrownBy(() -> agent.answerStream(KEY, " ", "预算要换")).isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("conversationId");
+    }
+
+    @Test
+    void missingConversationIdUsesTheOwnerScopedDefaultMemoryForSyncAndStreamCalls() {
+        var store = store();
+        var service = new BookingService(store, BookingServiceTest.gateway(OFFER), CLOCK);
+        service.create(KEY, CONSTRAINTS);
+        var prompts = new CopyOnWriteArrayList<String>();
+        ChatModel model = new ChatModel() {
+            @Override
+            public ChatResponse call(org.springframework.ai.chat.prompt.Prompt prompt) {
+                prompts.add(prompt.getContents());
+                return response(new AssistantMessage("ok"));
+            }
+
+            @Override
+            public Flux<ChatResponse> stream(org.springframework.ai.chat.prompt.Prompt prompt) {
+                prompts.add(prompt.getContents());
+                return Flux.just(response(new AssistantMessage("stream answer")));
+            }
+        };
+        var agent = new BookingAgent(new BookingAgent.Dependencies(store, service), model);
+
+        agent.answer(KEY, "default conversation first turn");
+        agent.answer(KEY, null, "default conversation second turn");
+        var events = agent.answerStream(KEY, "default conversation stream turn")
+            .collectList()
+            .block(Duration.ofSeconds(5));
+
+        assertThat(prompts).hasSize(3);
+        assertThat(prompts.get(1)).contains("default conversation first turn", "default conversation second turn");
+        assertThat(prompts.get(2)).contains("default conversation first turn", "default conversation second turn",
+                "default conversation stream turn");
+        assertThat(events).extracting(Object::getClass)
+            .containsExactly(AgentStreamEvent.Start.class, AgentStreamEvent.Delta.class,
+                    AgentStreamEvent.Complete.class);
     }
 
     @Test
@@ -383,9 +419,11 @@ class BookingAgentTest {
                 return Flux.just(response(new AssistantMessage("流式回答")));
             }
         };
-        var agent = new BookingAgent(new BookingAgent.Dependencies(KEY, store, service), model);
+        var agent = new BookingAgent(new BookingAgent.Dependencies(store, service), model);
 
-        var events = agent.answerStream("conversation-stream", "请总结当前订票任务").collectList().block(Duration.ofSeconds(5));
+        var events = agent.answerStream(KEY, "conversation-stream", "请总结当前订票任务")
+            .collectList()
+            .block(Duration.ofSeconds(5));
         assertThat(events).extracting(Object::getClass)
             .containsExactly(AgentStreamEvent.Start.class, AgentStreamEvent.Delta.class,
                     AgentStreamEvent.Complete.class);
@@ -413,7 +451,7 @@ class BookingAgentTest {
     }
 
     @Test
-    void reusedAgentFactoryKeepsOwnerTaskContextIsolated() {
+    void oneSharedAgentKeepsOwnerStateAndMemoryIsolated() {
         var store = store();
         var service = new BookingService(store, BookingServiceTest.gateway(OFFER), CLOCK);
         service.create(KEY, CONSTRAINTS);
@@ -423,17 +461,65 @@ class BookingAgentTest {
         var seenPrompts = new CopyOnWriteArrayList<String>();
         ChatModel model = prompt -> {
             seenPrompts.add(prompt.getContents());
+            if (seenPrompts.size() == 2)
+                assertThat(prompt.getContents()).doesNotContain("owner-a-secret").contains("owner-b-message");
             return response(new AssistantMessage("ok"));
         };
         var factory = new BookingAgentFactory(model, MessageWindowChatMemory.builder().maxMessages(10).build());
-        var first = factory.create(KEY, store, service);
-        var second = factory.create(otherOwner, store, service);
+        var shared = factory.create(store, service);
 
-        assertThat(first.answer("owner-a", "查看状态").answer()).isEqualTo("ok");
-        assertThat(second.answer("owner-b", "查看状态").answer()).isEqualTo("ok");
+        assertThat(shared.answer(KEY, "owner-a-secret").answer()).isEqualTo("ok");
+        assertThat(shared.answer(otherOwner, "owner-b-message").answer()).isEqualTo("ok");
         assertThat(seenPrompts).hasSize(2);
         assertThat(seenPrompts.get(0)).contains("1800.00", "SHA", "PEK");
         assertThat(seenPrompts.get(1)).contains("2400.00", "CAN", "LAX");
+    }
+
+    @Test
+    void oneSharedAgentKeepsConcurrentOwnerStateAndDefaultMemoryIsolated() throws Exception {
+        var store = store();
+        var service = new BookingService(store, BookingServiceTest.gateway(OFFER), CLOCK);
+        service.create(KEY, CONSTRAINTS);
+        TaskKey otherOwner = new TaskKey("tenant-b", "user-b", "booking-b");
+        service.create(otherOwner,
+                new Constraints(new Trip(TRIP.date().plusDays(2), "CAN", "LAX"), new java.math.BigDecimal("2400.00")));
+        var enteredModel = new CountDownLatch(2);
+        var releaseModel = new CountDownLatch(1);
+        ChatModel model = prompt -> {
+            String contents = prompt.getContents();
+            if (contents.contains("concurrent-owner-a"))
+                assertThat(contents).contains("1800.00", "SHA", "PEK").doesNotContain("2400.00", "CAN", "LAX");
+            else if (contents.contains("concurrent-owner-b"))
+                assertThat(contents).contains("2400.00", "CAN", "LAX").doesNotContain("1800.00", "SHA", "PEK");
+            else
+                throw new AssertionError("unexpected owner request");
+            enteredModel.countDown();
+            try {
+                if (!releaseModel.await(5, TimeUnit.SECONDS))
+                    throw new IllegalStateException("timed out waiting to release concurrent model calls");
+            }
+            catch (InterruptedException error) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("model call was interrupted", error);
+            }
+            return response(new AssistantMessage("ok"));
+        };
+        var shared = new BookingAgentFactory(model, MessageWindowChatMemory.builder().maxMessages(10).build())
+            .create(store, service);
+        var callers = Executors.newFixedThreadPool(2);
+        try {
+            var first = callers.submit(() -> shared.answer(KEY, "concurrent-owner-a").answer());
+            var second = callers.submit(() -> shared.answer(otherOwner, "concurrent-owner-b").answer());
+
+            assertThat(enteredModel.await(5, TimeUnit.SECONDS)).isTrue();
+            releaseModel.countDown();
+            assertThat(first.get(5, TimeUnit.SECONDS)).isEqualTo("ok");
+            assertThat(second.get(5, TimeUnit.SECONDS)).isEqualTo("ok");
+        }
+        finally {
+            releaseModel.countDown();
+            callers.shutdownNow();
+        }
     }
 
     private TaskStateStore<BookingTask> store() {

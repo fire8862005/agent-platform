@@ -43,7 +43,7 @@ class TaskAgentSupportTest {
                 throw new UnsupportedOperationException();
             }
         };
-        var support = TaskAgentSupport.of(KEY, store, TaskSnapshot::state);
+        var support = TaskAgentSupport.of(store, TaskSnapshot::state);
         ChatModel model = new ChatModel() {
             public ToolCallingChatOptions getOptions() {
                 return ToolCallingChatOptions.builder().build();
@@ -60,7 +60,7 @@ class TaskAgentSupportTest {
                             prompt -> prompt.getContents().length()))
             .build();
         var slot = new TaskStateSlot();
-        var context = support.toolContext(slot);
+        var context = support.taskContext(KEY, "hello", slot);
 
         assertThat(client.prompt().user("hello").toolContext(context).call().content()).isEqualTo("ok");
         assertThat(support.observedSnapshot(new ToolContext(context), String.class)).isEqualTo(snapshot.get());
@@ -86,7 +86,7 @@ class TaskAgentSupportTest {
                 throw new UnsupportedOperationException();
             }
         };
-        var support = TaskAgentSupport.of(KEY, store, TaskSnapshot::state);
+        var support = TaskAgentSupport.of(store, TaskSnapshot::state);
         var slots = new java.util.ArrayList<Object>();
         var tool = new ToolCallback() {
             public ToolDefinition getToolDefinition() {
@@ -149,24 +149,23 @@ class TaskAgentSupportTest {
                 ContextSectionSource.optional("optional-state",
                         () -> java.util.Optional.ofNullable(optionalContext.get())))
             .build();
-        var registry = new InMemoryAgentRegistry();
-        registry.register(AgentDefinition.builder("task", client).toolResolver(r -> List.of(tool)).build());
         var properties = new AgentProperties(2000, 32000, "", java.time.Duration.ofSeconds(10),
                 java.time.Duration.ofSeconds(5), java.time.Duration.ofSeconds(5));
-        var runtime = new AgentRuntime(registry, new AgentClientFactory(
+        var agent = new AgentClientFactory(
                 new AgentRequestExecutor(r -> List.of(), new ObjectMapper(), properties, ObservationRegistry.NOOP),
-                properties));
-        var request = support.request("change").agentId("task").build();
+                properties)
+            .create(AgentDefinition.builder("task", client).toolResolver(r -> List.of(tool)).build());
+        var request = support.request(KEY, "change");
         assertThat(request.metadata().tenantId()).isEqualTo(KEY.tenant());
         assertThat(request.metadata().subjectId()).isEqualTo(KEY.subject());
         if (stream) {
-            var response = runtime.answerStream(request);
+            var response = agent.answerStream(request);
             response.collectList().block();
             response.collectList().block();
         }
         else {
-            assertThat(runtime.answer(request).answer()).isEqualTo("done");
-            assertThat(runtime.answer(request).answer()).isEqualTo("done");
+            assertThat(agent.answer(request).answer()).isEqualTo("done");
+            assertThat(agent.answer(request).answer()).isEqualTo("done");
         }
         assertThat(slots).hasSize(2);
         assertThat(slots.getFirst()).isNotSameAs(slots.getLast());
@@ -194,14 +193,15 @@ class TaskAgentSupportTest {
                 return saved;
             }
         };
-        var support = TaskAgentSupport.of(KEY, store, snapshot -> snapshot.state().toString());
+        var support = TaskAgentSupport.of(store, snapshot -> snapshot.state().toString());
         TaskStatePatchAccess<Transfer, TransferPatch> access = support.statePatches(Transfer.class,
                 (base, latest, patch) -> new TaskStatePatchResolution.Apply<>(
                         new Transfer(patch.destination(), latest.state().budget())));
         var slot = new TaskStateSlot();
         slot.refresh(observed);
 
-        var result = access.apply(new ToolContext(support.toolContext(slot)), new TransferPatch("CAN"));
+        var result = access.apply(new ToolContext(support.taskContext(KEY, "change destination to CAN", slot)),
+                new TransferPatch("CAN"));
 
         assertThat(result)
             .isEqualTo(new TaskStatePatchResult.Applied<>(new TaskSnapshot<>(4, new Transfer("CAN", 3000))));
@@ -209,7 +209,7 @@ class TaskAgentSupportTest {
 
     @Test
     void missingForeignOrUninitializedContextIsRejected() {
-        var support = TaskAgentSupport.of(KEY, new TaskStateStore<String>() {
+        var support = TaskAgentSupport.of(new TaskStateStore<String>() {
             public TaskSnapshot<String> create(TaskKey k, String s) {
                 throw new UnsupportedOperationException();
             }
@@ -229,7 +229,7 @@ class TaskAgentSupportTest {
         assertThatThrownBy(() -> support.observedVersion(null)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> support.observedSnapshot(null, String.class))
             .isInstanceOf(IllegalArgumentException.class);
-        var foreign = TaskAgentSupport.of(new TaskKey("other-tenant", "user", "task"), new TaskStateStore<String>() {
+        var foreign = TaskAgentSupport.of(new TaskStateStore<String>() {
             public TaskSnapshot<String> create(TaskKey key, String value) {
                 throw new UnsupportedOperationException();
             }
@@ -242,9 +242,11 @@ class TaskAgentSupportTest {
                 throw new UnsupportedOperationException();
             }
         }, TaskSnapshot::state);
-        assertThatThrownBy(() -> support.observedVersion(new ToolContext(foreign.toolContext(new TaskStateSlot()))))
+        assertThatThrownBy(() -> support
+            .observedVersion(new ToolContext(foreign.taskContext(KEY, "foreign", new TaskStateSlot()))))
             .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> support.observedVersion(new ToolContext(support.toolContext(new TaskStateSlot()))))
+        assertThatThrownBy(() -> support
+            .observedVersion(new ToolContext(support.taskContext(KEY, "uninitialized", new TaskStateSlot()))))
             .isInstanceOf(IllegalStateException.class);
     }
 

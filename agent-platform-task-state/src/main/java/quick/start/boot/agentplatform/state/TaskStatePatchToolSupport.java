@@ -3,8 +3,16 @@ package quick.start.boot.agentplatform.state;
 import java.util.Map;
 import java.util.Objects;
 import org.springframework.ai.chat.model.ToolContext;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.definition.ToolDefinition;
+import quick.start.boot.agentplatform.springai.tool.GuardedToolCallback;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectReader;
 
-/** 提供任务状态补丁工具共用的输入边界与结构化结果协议。 */
+/** Shared mechanics for strict task-state patch tools. */
 public final class TaskStatePatchToolSupport {
 
     private static final String APPLIED = "applied";
@@ -25,6 +33,92 @@ public final class TaskStatePatchToolSupport {
             throw new IllegalArgumentException("tool input is required");
     }
 
+    public static <S, P> ToolCallback directTool(String name, String description, String inputSchema,
+            Class<P> patchType, ObjectMapper json, TaskStatePatchAccess<S, P> patches,
+            GuardedToolCallback.Limits limits) {
+        requireDefinition(name, description, inputSchema);
+        Objects.requireNonNull(patchType, "patchType");
+        Objects.requireNonNull(json, "json");
+        Objects.requireNonNull(patches, "patches");
+        Objects.requireNonNull(limits, "limits");
+        var reader = strictReader(json.readerFor(patchType));
+        ToolCallback delegate = new ToolCallback() {
+            public ToolDefinition getToolDefinition() {
+                return definition(name, description, inputSchema);
+            }
+
+            public String call(String input) {
+                throw new IllegalArgumentException("task context required");
+            }
+
+            public String call(String input, ToolContext context) {
+                var observed = patches.observed(context);
+                P patch;
+                try {
+                    patch = reader.readValue(input);
+                }
+                catch (JacksonException invalidModelInput) {
+                    return encode(json, new TaskStatePatchResult.Rejected<>(observed,
+                            "invalid patch JSON; task state was not changed"));
+                }
+                if (patch == null)
+                    return encode(json, new TaskStatePatchResult.Rejected<>(observed,
+                            "patch input must not be null; task state was not changed"));
+                return encode(json, patches.apply(context, patch));
+            }
+        };
+        return guarded(delegate, limits);
+    }
+
+    public static <S, P> ToolCallback proposalTool(String name, String description,
+            TaskStatePatchProposalValidator<P> validator, ObjectMapper json, TaskAgentSupport<S> support,
+            TaskStatePatchAccess<S, P> patches, GuardedToolCallback.Limits limits) {
+        Objects.requireNonNull(validator, "validator");
+        Objects.requireNonNull(support, "support");
+        Objects.requireNonNull(patches, "patches");
+        Objects.requireNonNull(json, "json");
+        Objects.requireNonNull(limits, "limits");
+        requireDefinition(name, description, "{}");
+        String inputSchema = validator.jsonSchema(json);
+        var proposalType = new TypeReference<Map<String, TaskStatePatchProposal.Field>>() {
+        };
+        var reader = strictReader(json.readerFor(proposalType));
+        ToolCallback delegate = new ToolCallback() {
+            public ToolDefinition getToolDefinition() {
+                return definition(name, description, inputSchema);
+            }
+
+            public String call(String input) {
+                throw new IllegalArgumentException("task context required");
+            }
+
+            public String call(String input, ToolContext context) {
+                var observed = patches.observed(context);
+                String userMessage = support.observedUserMessage(context);
+                TaskStatePatchProposal proposal;
+                try {
+                    Map<String, TaskStatePatchProposal.Field> fields = reader.readValue(input);
+                    if (fields == null)
+                        return encode(json, new TaskStatePatchResult.Rejected<>(observed,
+                                "invalid proposal JSON; task state was not changed"));
+                    proposal = new TaskStatePatchProposal(fields);
+                }
+                catch (JacksonException invalidModelInput) {
+                    return encode(json, new TaskStatePatchResult.Rejected<>(observed,
+                            "invalid proposal JSON; task state was not changed"));
+                }
+                var validation = validator.validate(proposal, userMessage);
+                if (validation.rejectionReason() != null)
+                    return encode(json, new TaskStatePatchResult.Rejected<>(observed, validation.rejectionReason()));
+                if (!validation.clarificationQuestions().isEmpty())
+                    return encode(json, new TaskStatePatchResult.ClarificationRequired<>(observed,
+                            validation.clarificationQuestions()));
+                return encode(json, patches.apply(context, validation.patch()));
+            }
+        };
+        return guarded(delegate, limits);
+    }
+
     public static Map<String, Object> toToolResult(TaskStatePatchResult<?> result) {
         Objects.requireNonNull(result, "result");
         if (result instanceof TaskStatePatchResult.Applied<?> applied)
@@ -37,6 +131,35 @@ public final class TaskStatePatchToolSupport {
                     "reason", conflict.reason());
         var rejected = (TaskStatePatchResult.Rejected<?>) result;
         return Map.of("status", REJECTED, "version", rejected.current().version(), "reason", rejected.reason());
+    }
+
+    private static ToolDefinition definition(String name, String description, String inputSchema) {
+        return ToolDefinition.builder().name(name).description(description).inputSchema(inputSchema).build();
+    }
+
+    private static void requireDefinition(String name, String description, String inputSchema) {
+        if (name == null || name.isBlank() || description == null || description.isBlank() || inputSchema == null
+                || inputSchema.isBlank())
+            throw new IllegalArgumentException("tool name, description and schema must not be blank");
+    }
+
+    private static ObjectReader strictReader(ObjectReader reader) {
+        return reader.with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            .with(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+    }
+
+    private static String encode(ObjectMapper json, TaskStatePatchResult<?> result) {
+        try {
+            return json.writeValueAsString(toToolResult(result));
+        }
+        catch (JacksonException serializationFailure) {
+            throw new IllegalStateException("cannot encode task state patch result", serializationFailure);
+        }
+    }
+
+    private static ToolCallback guarded(ToolCallback tool, GuardedToolCallback.Limits limits) {
+        return new GuardedToolCallback(tool,
+                new GuardedToolCallback.Policy(limits, TaskStatePatchToolSupport::authorize, value -> value));
     }
 
 }

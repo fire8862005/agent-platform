@@ -5,9 +5,10 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import quick.start.boot.agentplatform.sample.booking.BookingAgent;
@@ -43,7 +44,7 @@ public final class BookingAssistantService {
 
     private final BookingRunFlow runs;
 
-    private final BookingAgentFactory agents;
+    private final BookingAgent agent;
 
     private final Clock clock;
 
@@ -52,7 +53,7 @@ public final class BookingAssistantService {
         this.bookings = Objects.requireNonNull(bookings, "bookings");
         this.taskState = Objects.requireNonNull(taskState, "taskState");
         this.runs = Objects.requireNonNull(runs, "runs");
-        this.agents = Objects.requireNonNull(agents, "agents");
+        this.agent = Objects.requireNonNull(agents, "agents").create(taskState, bookings);
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
@@ -103,30 +104,36 @@ public final class BookingAssistantService {
             var active = runs.submitInput(owner, interactionId);
             log.info("订票助手开始处理自然语言请求。");
             long observedTaskVersion = taskState.load(owner).version();
-            var agent = agents.create(owner, taskState, bookings);
-            var resumed = new AtomicBoolean();
             var executionId = new AtomicReference<String>();
-            return Flux.defer(() -> agent.answerStream(conversationId, message))
+            var execution = agent.streamExecution(owner, conversationId, message);
+            // The single JDBC transition outlives SSE delivery.
+            var park = execution.toolsDrained()
+                .then(Mono.fromCallable(() -> parkForInput(owner, active, observedTaskVersion))
+                    .subscribeOn(Schedulers.boundedElastic()))
+                .doOnError(failure -> log.warn("订票任务恢复等待失败，需核对当前状态：{}。", failure.getClass().getSimpleName()))
+                .cache();
+            return execution.events()
                 .doOnNext(event -> executionId.set(event.executionId()))
-                .concatWith(Flux.defer(() -> {
-                    var pending = resumeInput(owner, active, observedTaskVersion, resumed);
-                    if (pending == null)
-                        return Flux.empty();
+                .doOnError(error -> recoverAfterDelivery(park))
+                .concatWith(park.map(pending -> {
                     var id = Objects.requireNonNullElse(executionId.get(), "execution-" + UUID.randomUUID());
                     log.info("订票助手已整理当前方案，任务等待用户继续补充或调整。");
-                    return Flux.just(new AgentStreamEvent.InteractionRequested(id, pending.id(),
+                    return new AgentStreamEvent.InteractionRequested(id, pending.id(),
                             pending.type() == TaskRunInteraction.Type.APPROVAL ? "APPROVAL" : "CLARIFICATION",
-                            pending.prompt(), AgentContentFormat.PLAIN_TEXT));
+                            pending.prompt(), AgentContentFormat.PLAIN_TEXT);
                 }))
-                .doOnError(error -> resumeInput(owner, active, observedTaskVersion, resumed))
-                .doFinally(signal -> resumeInput(owner, active, observedTaskVersion, resumed));
+                .doOnCancel(() -> recoverAfterDelivery(park));
         });
     }
 
-    private TaskRunInteraction resumeInput(TaskKey owner, TaskRunSnapshot<BookingRunFlow.State> active,
-            long observedTaskVersion, AtomicBoolean resumed) {
-        if (!resumed.compareAndSet(false, true))
-            return null;
+    private static void recoverAfterDelivery(Mono<TaskRunInteraction> park) {
+        park.subscribe(ignored -> {
+        }, ignored -> {
+        });
+    }
+
+    private TaskRunInteraction parkForInput(TaskKey owner, TaskRunSnapshot<BookingRunFlow.State> active,
+            long observedTaskVersion) {
         var currentRun = runs.load(owner);
         if (currentRun.status() != TaskRunStatus.RUNNING || currentRun.version() != active.version())
             return null;

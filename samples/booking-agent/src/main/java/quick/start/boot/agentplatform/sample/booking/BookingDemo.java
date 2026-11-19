@@ -45,8 +45,8 @@ public final class BookingDemo {
             var quote = service.select(key, new Selection(state.version(), offer.offerId()));
             System.out.println("演示程序模拟用户确认方案；此步骤不交给模型。");
             service.confirm(key, quote.version());
-            var agent = new BookingAgent(new BookingAgent.Dependencies(key, store, service), scriptedModel());
-            agent.answer("demo-conversation", "提交已确认方案");
+            var agent = new BookingAgent(new BookingAgent.Dependencies(store, service), scriptedModel());
+            agent.answer(key, "demo-conversation", "提交已确认方案");
         }
         var result = service.reconcile(key);
         System.out.println(json.writeValueAsString(
