@@ -10,6 +10,9 @@ import quick.start.boot.agentplatform.springai.AgentToolRequest;
 import quick.start.boot.agentplatform.springai.AgentToolResolver;
 import quick.start.boot.agentplatform.springai.AnswerEvidenceStatus;
 import quick.start.boot.agentplatform.springai.config.AgentAutoConfiguration;
+import quick.start.boot.agentplatform.web.AgentSseSupport;
+import quick.start.boot.agentplatform.web.config.AgentSseProperties;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -19,17 +22,23 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.model.chat.client.autoconfigure.ChatClientAutoConfiguration;
+import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.mockito.ArgumentCaptor;
 import reactor.core.publisher.Flux;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class DemoProfilesTest {
 
@@ -90,6 +99,28 @@ class DemoProfilesTest {
             }
             assertThat(resolver.resolve(new AgentToolRequest("查询", Map.of("toolGroup", "unknown")))).isEmpty();
             assertThat(resolver.resolve(new AgentToolRequest("查询", Map.of()))).isEmpty();
+        });
+    }
+
+    @Test
+    void customSseDoesNotForwardClientToolGroupInGroupedProfile() {
+        context.withPropertyValues("spring.profiles.active=grouped-tools").run(application -> {
+            var model = application.getBean(ChatModel.class);
+            when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response()));
+            var sse = new AgentSseSupport(new AgentSseProperties(Duration.ZERO));
+            var http = MockMvcBuilders
+                .standaloneSetup(new CustomStreamController(application.getBean(AgentClient.class), sse,
+                        new DemoSseEventMapper()))
+                .build();
+            var stream = http
+                .perform(post("/api/examples/text/custom-stream").contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"message\":\"hello\",\"toolGroup\":\"remote\"}"))
+                .andReturn();
+            var body = http.perform(asyncDispatch(stream)).andExpect(status().isOk()).andReturn();
+            assertThat(body.getResponse().getContentAsString()).contains("event:finished");
+            var prompt = ArgumentCaptor.forClass(Prompt.class);
+            verify(model).stream(prompt.capture());
+            assertThat(((ToolCallingChatOptions) prompt.getValue().getOptions()).getToolCallbacks()).isEmpty();
         });
     }
 

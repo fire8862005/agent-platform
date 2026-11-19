@@ -6,6 +6,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.Map;
 import java.util.Objects;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -24,10 +25,20 @@ public final class AgentConversations {
 
     /** The application must authorize the key before making the request. */
     public AgentRequest request(Key key, String message) {
+        return request(key, message, Map.of());
+    }
+
+    /**
+     * Adds tool context resolved by the application, never fields copied from the client.
+     */
+    public AgentRequest request(Key key, String message, Map<String, Object> trustedToolContext) {
         Objects.requireNonNull(key, "key");
         return AgentRequest.builder(message)
             .conversationId(key.conversationId())
+            .tenantId(key.tenant())
+            .subjectId(key.subject())
             .memoryConversationId(storageId(key))
+            .toolContext(Objects.requireNonNull(trustedToolContext, "trustedToolContext"))
             .configure(spec -> spec.advisors(advisor))
             .build();
     }

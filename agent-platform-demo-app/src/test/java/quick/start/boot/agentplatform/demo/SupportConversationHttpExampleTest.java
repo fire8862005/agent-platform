@@ -19,7 +19,6 @@ import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tool.ToolCallback;
-import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
@@ -33,11 +32,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import quick.start.boot.agentplatform.core.ExecutionMetadata;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import quick.start.boot.agentplatform.springai.AgentConversations;
 import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRequest;
+import quick.start.boot.agentplatform.springai.AgentRequestContext;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
 import quick.start.boot.agentplatform.web.AgentPublicAnswer;
@@ -59,8 +60,8 @@ class SupportConversationHttpExampleTest {
     Path workspace;
 
     @Test
-    void reopensJdbcHistoryAndIsolatesAnotherUserWithSameExternalId() throws Exception {
-        var prompts = new CopyOnWriteArrayList<List<String>>();
+    void reopensJdbcHistoryAndIsolatesToolPermissionsForUsersWithSameExternalId() throws Exception {
+        var prompts = new CopyOnWriteArrayList<PromptObservation>();
         var first = open(prompts);
         first.perform(post("/support").contentType(MediaType.APPLICATION_JSON).content(body("not authorized")))
             .andExpect(status().isUnauthorized());
@@ -99,14 +100,23 @@ class SupportConversationHttpExampleTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body("alice third turn")))
             .andExpect(status().isOk());
-        assertThat(prompts.get(0)).containsExactly("alice first turn");
-        assertThat(prompts.get(1)).contains("alice first turn", "support answer", "alice follow-up");
-        assertThat(prompts.get(2)).containsExactly("bob first turn");
-        assertThat(prompts.get(3)).contains("alice first turn", "alice follow-up", "alice third turn")
+        assertThat(prompts.get(0).messages()).containsExactly("alice first turn");
+        assertThat(prompts.get(1).messages()).contains("alice first turn", "support answer", "alice follow-up");
+        assertThat(prompts.get(2).messages()).containsExactly("bob first turn");
+        assertThat(prompts.get(3).messages()).contains("alice first turn", "alice follow-up", "alice third turn")
             .doesNotContain("bob first turn");
+        var staffTools = List.of("lookup", "internal_lookup");
+        assertThat(prompts).extracting(PromptObservation::tools)
+            .containsExactly(staffTools, staffTools, List.of("lookup"), staffTools);
+        assertThat(prompts).extracting(observation -> observation.metadata().subjectId())
+            .containsExactly("alice", "alice", "bob", "alice");
+        assertThat(prompts).allSatisfy(observation -> {
+            assertThat(observation.metadata().tenantId()).isEqualTo("support-tenant");
+            assertThat(observation.metadata().conversationId()).isEqualTo("same-external-id");
+        });
     }
 
-    private MockMvc open(List<List<String>> prompts) {
+    private MockMvc open(List<PromptObservation> prompts) {
         var source = new DriverManagerDataSource("jdbc:h2:file:" + workspace.resolve("memory"), "sa", "");
         new ResourceDatabasePopulator(
                 new ClassPathResource("org/springframework/ai/chat/memory/repository/jdbc/schema-h2.sql"))
@@ -121,8 +131,11 @@ class SupportConversationHttpExampleTest {
         var factory = new AgentClientFactory(
                 new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), policy, ObservationRegistry.NOOP),
                 policy);
+        var lookup = new ReadOnlyLookup("lookup");
+        var internalLookup = new ReadOnlyLookup("internal_lookup");
         var agent = factory.create(AgentDefinition.builder("support", ChatClient.builder(model).build())
-            .tools(ToolCallbackProvider.from(new ReadOnlyLookup()))
+            .toolResolver(request -> Boolean.TRUE.equals(request.context().get("canReadInternal"))
+                    ? List.of(lookup, internalLookup) : List.of(lookup))
             .build());
         return MockMvcBuilders
             .standaloneSetup(new Endpoint(agent, new AgentConversations("support", memory),
@@ -131,18 +144,22 @@ class SupportConversationHttpExampleTest {
             .build();
     }
 
-    private static ChatResponse respond(Prompt prompt, List<List<String>> prompts) {
-        prompts.add(prompt.getInstructions().stream().map(message -> message.getText()).toList());
+    private static ChatResponse respond(Prompt prompt, List<PromptObservation> prompts) {
         var options = (ToolCallingChatOptions) prompt.getOptions();
+        var execution = AgentRequestContext.fromContext(options.getToolContext());
+        prompts.add(new PromptObservation(prompt.getInstructions().stream().map(message -> message.getText()).toList(),
+                options.getToolCallbacks().stream().map(callback -> callback.getToolDefinition().name()).toList(),
+                execution.executionContext().metadata()));
         options.getToolCallbacks()
-            .getFirst()
+            .getLast()
             .call("{\"subject\":\"private argument\"}", new ToolContext(options.getToolContext()));
         return new ChatResponse(List.of(new Generation(new AssistantMessage("support answer"))));
     }
 
     private static String body(String question) {
         return new ObjectMapper().writeValueAsString(Map.of("message", question, "conversationId", "same-external-id",
-                "subject", "alice", "memoryConversationId", "forged-storage-key", "toolGroup", "remote"));
+                "subject", "alice", "memoryConversationId", "forged-storage-key", "toolGroup", "remote",
+                "canReadInternal", true, "toolContext", Map.of("canReadInternal", true)));
     }
 
     @RestController
@@ -161,11 +178,11 @@ class SupportConversationHttpExampleTest {
         private AgentRequest request(Principal user, Question question) {
             if (user == null)
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
-            // This sample has private per-user threads; shared threads would need an ACL
-            // check here.
+            // Private per-user threads; a shared thread needs an ACL check here.
+            boolean canReadInternal = "alice".equals(user.getName());
             return conversations.request(
                     new AgentConversations.Key("support-tenant", user.getName(), question.conversationId()),
-                    question.message());
+                    question.message(), Map.of("canReadInternal", canReadInternal));
         }
 
     }
@@ -173,15 +190,14 @@ class SupportConversationHttpExampleTest {
     record Question(String conversationId, String message) {
     }
 
-    private static final class ReadOnlyLookup implements ToolCallback {
+    private record PromptObservation(List<String> messages, List<String> tools, ExecutionMetadata metadata) {
+    }
+
+    private record ReadOnlyLookup(String name) implements ToolCallback {
 
         @Override
         public ToolDefinition getToolDefinition() {
-            return ToolDefinition.builder()
-                .name("lookup")
-                .description("Read a sample record")
-                .inputSchema("{}")
-                .build();
+            return ToolDefinition.builder().name(name).description("Read a sample record").inputSchema("{}").build();
         }
 
         @Override

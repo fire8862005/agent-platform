@@ -26,9 +26,11 @@ public class CustomStreamController {
     }
 
     @PostMapping(value = "/api/examples/text/custom-stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<ServerSentEvent<DemoSseEventMapper.BusinessEvent>> stream(@RequestBody AgentQuestion question) {
-        return sse.adapt(agent.answerStream(
-                AgentRequest.builder(question.message()).toolContext(question.toolContext()).build()), mapper);
+    public Flux<ServerSentEvent<DemoSseEventMapper.BusinessEvent>> stream(@RequestBody Question question) {
+        return sse.adapt(agent.answerStream(AgentRequest.of(question.message())), mapper);
+    }
+
+    public record Question(String message) {
     }
 
 }
