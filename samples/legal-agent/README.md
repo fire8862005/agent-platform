@@ -6,6 +6,15 @@
 
 `LegalCaseTaskFlow` 作为第二个可恢复交互样例，复用 `TaskRunStore` 和 `TaskRunLifecycle` 保存等待补充案件材料、等待人工审阅及事件游标；案件阶段、材料引用、审阅决定和恢复时机仍由法律应用定义。它与订票流程共享框架存储协议，但不共享 booking 的业务规则或副作用操作协议。
 
+案件处于等待材料状态、应用已验证并保存材料后，直接用 `analyzeMaterials` 启动下一轮，不必先单独调用 `submitMaterials`：
+
+```java
+return flow.analyzeMaterials(owner, pendingInteractionId, materialsReference,
+    () -> agent.answerStream(owner, message));
+```
+
+该入口核对本次答复与当前等待交互是否匹配；应用决定案件阶段和审阅提示，`TaskRunStreamSupport` 负责 CAS 和事件交付。只有审批等待已持久化，调用方才收到 `Complete` 和随后的 `InteractionRequested`。订阅断开后可以用 `eventsAfter` 读取已提交的事件，不会自动重跑 Agent。
+
 在仓库根目录用 JDK 21+ 运行：
 
 ```powershell

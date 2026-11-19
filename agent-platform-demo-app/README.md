@@ -2,7 +2,7 @@
 
 demo 是业务应用，示例控制器、业务协议定制、工具分组、审核策略和会话管理在此模块中。框架核心提供执行增强，业务直接使用 Spring AI 原生 API；可选 `agent-platform-web` 提供默认 SSE 交付、心跳、错误转换与订阅生命周期处理。
 
-首次接入见 [API 快速上手及推荐顺序](../docs/api-quickstart.md#5-运行示例与推荐顺序)。启用 `runtime-examples,strict-evidence` 可运行三个 Agent：`customer` 仅使用本地工具并显式绑定严格策略，`assistant` 无工具且使用通用策略，`coordinator` 只能委派 `customer`；不需要远程样例服务或数据库。
+首次接入见 [API 快速上手及推荐顺序](../docs/api-quickstart.md#5-按需运行示例)。启用 `runtime-examples,strict-evidence` 可运行三个 Agent：`customer` 仅使用本地工具并显式绑定严格策略，`assistant` 无工具且使用通用策略，`coordinator` 只能委派 `customer`；不需要远程样例服务或数据库。
 
 ## 启动与请求
 
@@ -37,6 +37,8 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profil
 
 页面使用 `GET /api/booking/task` 读取快照、`POST /api/booking/stream` 发送 `{"interactionId":"<快照里的 pendingInteractionId>","message":"..."}`，并从 `GET /api/booking/events` 携带 `Last-Event-ID` 回放任务摘要。过期交互返回 `INTERACTION_STALE`，页面保留草稿并刷新，不会自动重发。没有字段写入 API；身份和任务 owner 固定为单一的本地演示主体，因此该接口不适合暴露到不可信网络或作为生产认证方案。Agent 流与任务事件分别使用短请求和事件游标；事件负载不保存用户消息正文。模型对话记忆保存在进程内，进程重启后任务快照与事件保留，正在执行中的模型调用不会自动恢复。
 
+断开 SSE 不会回滚订票工具已完成的写入。只要本轮还有本地同步工具未退出，任务就保持 `RUNNING`，不能开始下一轮。工具退出后，如方案有变更，先记 `TASK_STATE_UPDATED`，再记 `INPUT_REQUESTED`；客户端以快照中的新交互 ID 继续提交。该策略不保证跨进程或远端异步操作停止。
+
 订票字段由业务通过 task-state 的 `TaskStatePatchProposalValidator.FieldDefinition` 显式注册；字段描述、澄清问题、normalizer 和 patchFactory 都由业务提供，框架不自动发现字段，也不维护订票字段词典。订票 SSE 使用业务实现的 `AgentSseEventMapper` 转换失败文案：页面只显示业务 `notice`，原始 evidence 仍保留在服务端执行结果和日志中。
 
 这个场景使用 BookingRunFlow 的明确状态转换，不接入 LiteFlow 或通用工作流引擎。只有需要定时唤醒、跨服务重试/补偿、租约或长时间自动推进时，才评估完整工作流运行时；代码优先的持久长流程优先评估 Temporal，需要 BPMN 和人工任务运营时评估 Flowable/Camunda。LiteFlow 适合可动态配置的业务规则链，不承担持久化任务恢复。
@@ -51,7 +53,7 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profil
 | Runtime 原生托管 | `runtime-examples` + `POST /api/examples/runtime/{agentId}/native`、`/{agentId}/native/stream` | 保留 ChatResponse；仍托管工具，不应用文本 EvidencePolicy，原生流不生成 start/complete |
 | Runtime 子 Agent 委派 | `runtime-examples` + `POST /api/examples/runtime/coordinator`；CustomerAgentDelegationTool | 固定委派 customer，再由子 Agent 查询本地工具；子模型摘要不视为父执行的事实证据，父回答仍为 NO_SOURCE |
 | 并行子 Agent 与跨轮 scope | `ParallelAgentExample` / `ParallelExampleTest`，离线运行 | 每轮最多两个子调用，累计两轮，共享工具/子调用预算及截止时间；边界由 ParallelAgentTest、ExecutionScopeTest 验证 |
-| MCP 通用接入 | `mcp-example` + `POST /api/examples/mcp` 或 `/stream` | 公共客户端模块按执行准备连接；可信单操作者配置与工具白名单，参见 [统一指南](../docs/mcp-integration.md) |
+| MCP 通用接入 | `mcp-example` + `POST /api/examples/mcp` 或 `/stream` | 公共客户端模块按执行准备连接；可信单操作者配置与工具白名单，参见 [统一指南](../docs/architecture.md#mcp-接入) |
 | 受治理准备与动态工具 | `PreparedAgentExample` / `PreparationExampleTest`，离线 Java 示例 | 本地资料匹配后生成显式准备结果，resolver 读取本轮上下文选工具；输出 `system=Use permitted references; tools=[lookup]` |
 | 准备治理及八入口一致性 | `PreparationContractTest` / `PreparationGovernanceTest` | 固定阶段、每订阅独立、共享期限、实际资源取消、阻塞/迟到生命周期、配置复制与工具门禁 |
 | 业务生命周期 | `runtime-examples` + `POST /api/examples/runtime/{agentId}/lifecycle`、`/{agentId}/lifecycle/stream`；DemoAnswerLifecycle | 每次执行独立实例，demo.task.* 展示启动、结果、成功、失败、取消与清理；customer/unknown 演示失败 |

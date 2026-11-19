@@ -2,7 +2,7 @@
 
 这是可选模块，供独立 MCP 服务把普通业务 HTTP API 接给 Agent。不依赖 Agent 核心，不包含 RuoYi 登录、`clientid`、业务 URI、角色表或响应信封；业务系统无需引入 AI 依赖。MCP 协议、Provider 与 JWT 校验复用官方实现。
 
-Agent 侧可使用独立的 [MCP 客户端模块](../agent-platform-mcp-client/README.md)。两侧依赖、可信用户绑定、按次执行和本机/生产接入的统一口径见 [MCP 接入范式](../docs/mcp-integration.md)。
+Agent 侧可使用独立的 [MCP 客户端模块](../agent-platform-mcp-client/README.md)。两侧依赖、可信用户绑定、按次执行和本机/生产接入的统一口径见 [MCP 接入范式](../docs/architecture.md#mcp-接入)。
 
 | 位置 | 职责 |
 | --- | --- |

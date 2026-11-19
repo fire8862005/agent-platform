@@ -25,18 +25,12 @@ var replay = runs.eventsAfter(key, lastCursor, 100);
 
 ```java
 var states = new JdbcTaskStateStore<>(jdbc, objectMapper, BookingTask.class);
-var snapshot = states.create(key, initialState);
-var updated = states.save(key, new StateUpdate<>(snapshot.version(), nextState));
-var advisor = new TaskStateAdvisor<>(() -> states.load(key),
-    current -> renderPermittedTaskFields(current));
-// 每次调用/流式订阅创建独立引用；不能把它注册成单例。
-var request = AgentRequest.builder(message)
-    .toolContextFactory(() -> Map.of(TaskStateAdvisor.STATE_CONTEXT_KEY,
-        new TaskStateSlot()))
-    .build();
+var tasks = TaskAgentSupport.of(states, snapshot -> renderPermittedTaskFields(snapshot.state()));
+tasks.configure(clientBuilder, contextBudgetAdvisor);
+var request = tasks.request(owner, conversationId, message);
 ```
 
-每次模型调用加载最新状态并替换上一版投影，保留基础 SystemMessage、历史和工具协议。低层 `TaskStateAdvisor` 必须位于原生 ToolCallingAdvisor 之后、ContextBudgetAdvisor 之前；请求使用 `ToolCallingChatOptions`，并提前绑定下述请求独立的状态槽；Spring AI 2 已移除内部工具执行开关，低层手工装配仍须保证每轮经过此 Advisor。手工接线不能在预算检查之后修改输入。应用也可使用下文的 `TaskAgentSupport` 简化状态和通用上下文接线。状态加载器、投影器必须线程安全，外部存储应设置自身超时；流式加载在 boundedElastic 调度。
+每次模型调用加载最新状态并替换上一版投影，保留基础 SystemMessage、历史和工具协议。低层 `TaskStateAdvisor` 必须位于原生 ToolCallingAdvisor 之后、ContextBudgetAdvisor 之前；请求使用 `ToolCallingChatOptions`，并提前绑定下述请求独立的状态槽；Spring AI 2 已移除内部工具执行开关，低层手工装配仍须保证每轮经过此 Advisor。手工接线不能在预算检查之后修改输入。业务 Agent 建议优先使用下文的 `TaskAgentSupport` 请求级 API；本节手工接线仅作为需自定义 Advisor 生命周期时的低层逃生口。状态加载器、投影器必须线程安全，外部存储应设置自身超时；流式加载在 boundedElastic 调度。
 
 `TaskStateAdvisor.STATE_CONTEXT_KEY` 必须提前绑定请求独立的 `TaskStateSlot`。Advisor 每次模型调用更新其快照，工具用 `((TaskStateSlot) context.getContext().get(STATE_CONTEXT_KEY)).snapshot()` 读取本轮模型所见版本。原生 ToolCallingAdvisor 执行工具时使用外层请求，不能依赖后置 Advisor 替换 options 的 Map 来传播上下文；共享引用解决浅复制边界，不能跨请求复用。模型只看到投影文本，凭据不能进入投影。工具执行前仍应核对数据库中的最新状态及版本；发往 MCP 的上下文继续采用显式白名单。
 
@@ -46,26 +40,28 @@ var request = AgentRequest.builder(message)
 
 ## 有副作用任务操作协议
 
-`TaskAgentSupport` 为已认证的 `TaskKey` 接线任务状态投影、上下文装配、原生 ToolCallingAdvisor 与预算 Advisor，并在每个请求/订阅中创建 owner 绑定及独立 `TaskStateSlot`。`support.request(message)` 生成请求，`support.configure(clientBuilder, budget)` 安装 Advisor，工具从 `support.observedVersion(toolContext)` 读取模型本轮所见 revision。它不会替应用做身份认证、记忆配置或工具授权。
+`TaskAgentSupport` 本身不绑定 owner，可与共享 Agent 配置一起复用；请求显式传入已认证的 `TaskKey`，每次调用/订阅都创建独立 `TaskStateSlot`，且默认记忆 ID 已纳入 owner 命名空间。它负责接线任务状态投影、上下文装配、原生 ToolCallingAdvisor 与预算 Advisor。`support.request(owner, message)` 或 `support.request(owner, conversationId, message)` 生成请求，`support.configure(clientBuilder, budget)` 安装 Advisor，工具从可信 `ToolContext` 通过 `support.owner(toolContext)`、`support.observedSnapshot(toolContext, State.class)` 和 `support.observedUserMessage(toolContext)` 读取本轮数据。它不会替应用做身份认证、记忆配置或工具授权。
 
 `configure` 也可接收应用自定义的 `ContextSectionSource`，用于逐模型回合装配用户画像、任务外的可信业务事实等内容：
 
 ```java
 tasks.configure(clientBuilder, contextBudget,
-    ContextSectionSource.of("user-profile", () -> profileService.loadSummary(owner)),
-    ContextSectionSource.optional("workflow-hint", () -> workflowService.currentHint(owner)));
+    ContextSectionSource.fromContext("user-profile", context ->
+        java.util.Optional.ofNullable((String) context.get("app.user-profile"))));
+var additionalContext = Map.of("app.user-profile", profileService.loadSummary(owner));
+var request = tasks.request(owner, message, additionalContext);
 ```
 
-`of` 用于必需内容，`optional` 表示来源本轮可能返回 `Optional.empty()`；它有内容时仍然是必需上下文。`fromContext` 可读取可信 `toolContext`。只有内容即使已加载、在预算不足时仍允许丢弃，才追加 `omittableUnderBudget(priority)`；两者语义独立，可按示例组合。每轮工具调用后来源都会重新加载，上一轮由同一来源注入的段会先移除；预算 Advisor 随后检查包含这些内容的完整 prompt。来源 ID 在一次装配中必须唯一，返回的文本不能为 null 或空白。来源的数据访问、授权、字段投影与超时由应用负责；只返回模型确实需要的字段，不放入凭据。该扩展不自动抽取对话事实，也不替代独立任务状态存储或 RAG 检索。
+`of` 用于必需内容，`optional` 表示来源本轮可能返回 `Optional.empty()`；它有内容时仍然是必需上下文。`fromContext` 可读取可信 `toolContext`。只有内容即使已加载、在预算不足时仍允许丢弃，才追加 `omittableUnderBudget(priority)`；两者语义独立，可按示例组合。每轮工具调用后来源都会重新加载，上一轮由同一来源注入的段会先移除；预算 Advisor 随后检查包含这些内容的完整 prompt。来源 ID 在一次装配中必须唯一，返回的文本不能为 null 或空白。来源的数据访问、授权、字段投影与超时由应用负责；只返回模型确实需要的字段，不放入凭据。共享 Agent 的来源闭包不要捕获某个请求的 owner；owner 相关内容应从本轮请求的 `additionalContext` 读取。该扩展不自动抽取对话事实，也不替代独立任务状态存储或 RAG 检索。
 
 上下文段默认必需。只有明确可丢弃的附加提示才调用 `source.omittableUnderBudget(priority)`；数字越小越先省略。最终预算检查会逐段重新估算，删除记录通过 `ContextBudgetAdvisor` 的 `ContextBudgetDecision` observer 提供，仅含估算值、段 ID 和是否通过，不含文本。若必需内容仍超限，请精简检索结果或状态投影并重新发起请求；框架不会自动摘要或截断它们。
 
 `TaskOperation<P>` 是可嵌入业务 DTO 的有副作用操作状态；`TaskOperationExecutor` 提供 `confirm / execute / reconcile`。确认绑定 proposal、确认后的任务 revision 和有效期；执行时重新运行应用校验，先 CAS 写入 SUBMITTING 与随机 operationKey，再调用 `OperationGateway`。异常、PENDING、ABSENT 不会自动重试，恢复只查询下游回执。Adapter 负责读写 operation 和业务 validate；不变量须在业务状态 DTO 自身保证。
 
 ```java
-var tasks = TaskAgentSupport.of(owner, store, this::allowedProjection);
+var tasks = TaskAgentSupport.of(store, this::allowedProjection);
 tasks.configure(clientBuilder, contextBudgetAdvisor);
-var request = tasks.request(message).agentId("orders").build();
+var request = tasks.request(owner, message);
 long observedVersion = tasks.observedVersion(toolContext);
 
 var adapter = TaskOperationAdapter.of(OrderTask::operation, OrderTask::withOperation, this::validateOrder);
@@ -107,7 +103,7 @@ var patches = new TaskStatePatchCoordinator<Order, OrderChange>(store, (observed
                 new Order(change.destination(), current.state().budget()), "目的地未被其他请求修改");
     return new TaskStatePatchResolution.Conflict<>(List.of("destination"), "目的地已被其他请求修改");
 });
-var tasks = TaskAgentSupport.of(owner, store, this::projectOrderState);
+var tasks = TaskAgentSupport.of(store, this::projectOrderState);
 // 在模型工具回调中，从可信 ToolContext 读取这个请求所见状态，不要在此重新读取最新状态冒充观察态。
 TaskSnapshot<Order> observedSnapshot = tasks.observedSnapshot(toolContext, Order.class);
 TaskStatePatchResult<Order> result = patches.apply(owner, observedSnapshot,

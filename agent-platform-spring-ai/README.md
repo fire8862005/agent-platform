@@ -1,6 +1,6 @@
 # Spring AI 请求增强
 
-首次接入见 [API 快速上手](../docs/api-quickstart.md)。当前聊天 API 只接收 AgentRequest，AgentDefinition 是唯一完整配置；旧长参数重载已移除。
+首次接入见 [API 快速上手](../docs/api-quickstart.md)。聊天 API 接收 `AgentRequest`，共享配置由 `AgentDefinition` 声明。
 
 ## 组件与装配
 
@@ -49,17 +49,17 @@ var summary = agent.entity(request, Summary.class);
 
 Runtime 提供相同的聊天方法，请求必须含 agentId；AgentClient 可省略 ID，显式不匹配时拒绝。所有入口都校验消息、选择并托管工具。answer/answerStream 额外应用文本长度和 EvidencePolicy；chatResponse/chatResponseStream 保留 ChatClientResponse，不应用文本输出限制或策略。
 
-Runtime 与 Client 还提供 `entity(request, Class<T>/ParameterizedTypeReference<T>, lifecycle)`，保留原生 Schema 提示，并在同一治理边界内完成转换。转换后才交给类型化生命周期，转换失败进入失败终态；结构化入口同样不应用文本 EvidencePolicy 或文本长度限制。定义和请求可通过 `executionPolicy` 逐字段收紧全局执行期限、流空闲期限及调用预算；子树计数与所有祖先共享约束，详见 [快速上手](../docs/api-quickstart.md#按-agent-和请求收紧期限预算)。
+Runtime 与 Client 还提供 `entity(request, Class<T>/ParameterizedTypeReference<T>, lifecycle)`，保留原生 Schema 提示，并在同一治理边界内完成转换。转换后才交给类型化生命周期，转换失败进入失败终态；结构化入口同样不应用文本 EvidencePolicy 或文本长度限制。定义和请求可通过 `executionPolicy` 逐字段收紧全局执行期限、流空闲期限及调用预算；子树计数与所有祖先共享约束，详见 [执行与扩展契约](../docs/architecture.md#执行与扩展契约)。
 
-`context.callAgents(requests, maxConcurrency, failureMode)` 在已授权目标内受控并行，按输入顺序返回成功或失败；`AgentExecutionScope` 为顺序根执行叠加跨轮期限、轮次及累计调用预算。官方 MCP Client/provider 的配置、元数据白名单及离线组合示例见 [场景接入指南](../docs/agent-scenarios.md)。
+`context.callAgents(requests, maxConcurrency, failureMode)` 在已授权目标内受控并行，按输入顺序返回成功或失败；`AgentExecutionScope` 为顺序根执行叠加跨轮期限、轮次及累计调用预算。MCP 配置与接入示例见 [客户端模块](../agent-platform-mcp-client/README.md)。
 
 每次执行依次完成生命周期 onStart、可选 prepare、onPrepared，再新建 RequestSpec：设置 user(message)、应用 configure、显式准备结果和最终记忆参数，最后选择工具并挂载本次上下文与 ManagedToolsAdvisor。配置函数只构造请求，不调用 call/stream，也不缓存 RequestSpec。未使用 prepare 时保持原生配置方式。ManagedToolsAdvisor 在工具循环前替换 callbacks 并绑定本次可信 ToolContext，未被 resolver 选中的默认/追加工具不能执行；工具实际副作用授权仍由业务处理。
 
-准备策略通过 `AgentRequest.builder(message).prepare((input, context) -> result)` 组合。结果不含原生执行函数，不返回另一个 AgentRequest；准备、onPrepared、模型和工具共享执行期限。结果字段、复制支持范围、context 合并和资源唯一所有者的完整契约见 [请求准备与固定顺序](../docs/extension-contracts.md#请求准备与固定顺序)，可运行离线示例见 [PreparedAgentExample](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/PreparedAgentExample.java)。
+准备策略通过 `AgentRequest.builder(message).prepare((input, context) -> result)` 组合。结果不含原生执行函数，不返回另一个 AgentRequest；准备、onPrepared、模型和工具共享执行期限。准备顺序及资源所有权见 [请求准备与固定顺序](../docs/architecture.md#执行与扩展契约)，可运行离线示例见 [PreparedAgentExample](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/PreparedAgentExample.java)。
 
 静态 toolContext 做浅层只读快照，嵌套对象稳定性由业务保证；toolContextFactory 每次调用或订阅求值一次，适合预算等可变状态。同名键依次由 factory、准备结果覆盖，平台保留键禁止应用写入。resolver 使用合并后的工具上下文，不读取 configure 临时增加的字段。ToolContext 不自动跨 HTTP/MCP 传播。
 
-conversationId 与 metadata 只设置执行关联，memoryConversationId 独立设置 ChatMemory.CONVERSATION_ID；两类参数互不清除。Client 必须安装记忆 Advisor，并按其要求显式提供记忆 ID。关联字段不是授权凭据，不自动注入 Prompt 或下游工具。子调用继承父关联，不继承父记忆；自己的记忆和上下文显式提供。详见 [Runtime](../docs/runtime-context-events.md)。
+conversationId 与 metadata 只设置执行关联，memoryConversationId 独立设置 ChatMemory.CONVERSATION_ID；两类参数互不清除。Client 必须安装记忆 Advisor，并按其要求显式提供记忆 ID。关联字段不是授权凭据，不自动注入 Prompt 或下游工具。子调用继承父关联，不继承父记忆；自己的记忆和上下文显式提供。详见 [请求与身份](../docs/architecture.md#2-请求身份和信任边界)。
 
 answerStream 返回 Start/Delta/Complete，Complete 携带最终 Answer；错误走原生 onError，不产生成功 Complete。HTTP SSE 可用独立的 [Web 模块](../agent-platform-web/README.md)，核心不依赖交付协议。
 
@@ -84,7 +84,7 @@ selectTools 调用 resolver，拒绝 null、空工具名和重复名称，并包
 
 原生 executor.call/stream(operation, lifecycle, resolver) 可传本次 resolver，省略时使用执行器默认 resolver；定义创建的服务始终使用定义自己的 resolver，生命周期 onStart 中的选择也不例外。工具分组可组合 AgentToolGroupRegistry 与 AgentToolGroupResolver；领域规则、可信上下文和最终授权由应用提供。
 
-RAG、结构化输出和原生扩展方式见 [Spring AI 扩展指南](../docs/spring-ai-extensions.md)。来源统一为 evidence，通过 kind 区分工具结果与检索来源。ToolResultPolicy 可解释业务返回的成功含义，默认只表示回调正常结束，详见 [扩展契约](../docs/extension-contracts.md)。
+检索和证据边界见 [架构文档](../docs/architecture.md#检索与观测)。来源统一为 evidence，通过 kind 区分工具结果与检索来源。ToolResultPolicy 可解释业务返回的成功含义，默认只表示回调正常结束，详见 [扩展契约](../docs/architecture.md#执行与扩展契约)。
 
 ## 可选的请求级生命周期
 

@@ -27,7 +27,7 @@ java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-S
 | rag | 资料切片 → embedding → 带范围过滤的向量检索 → 原生 RAG Advisor → 来源返回 | `KnowledgeIndex`、`RagAnswerService` |
 | handoff | 固定目标工具 → 结构化 Brief → 托管子调用 → JSON 与来源白名单校验 | `ResearchHandoff` |
 
-三种模式都显式挂载 [上下文预算](../../docs/context-budget.md)，有工具时通过原生 ToolCallingAdvisor 逐轮检查。memory 的独立示例不挂 MessageChatMemoryAdvisor：它可能提前写入 user 消息，和此处“完整成功轮次才提交”的业务语义不同。
+三种模式都显式挂载 [上下文预算](../../docs/architecture.md#执行与扩展契约)，有工具时通过原生 ToolCallingAdvisor 逐轮检查。memory 的独立示例不挂 MessageChatMemoryAdvisor：它可能提前写入 user 消息，和此处“完整成功轮次才提交”的业务语义不同。
 
 ## 会话边界
 

@@ -100,7 +100,7 @@ Invoke-RestMethod http://127.0.0.1:18180/api/examples/mcp -Method Post `
 
 上面的 demo 已使用公共 `quick-start-boot-mcp-client`，登录脚本同时设置 `MCP_SUBJECT_ID / MCP_TENANT_ID / MCP_TOKEN_EXPIRES_AT`，每次执行/订阅按可信主体重新获取 token 并创建连接，执行结束或取消后回收。地址默认 `http://127.0.0.1:18081`，可用 `SAMPLE_MCP_BASE_URL` 覆盖。工具白名单默认两个部门工具，名称加 `business__` 前缀；`/api/examples/mcp/stream` 提供流式交付。
 
-这是只监听本机的单操作者示例。多用户应用必须从认证入口建立身份，以自己的 `McpTokenResolver` 替换 demo 配置，并隔离会话记忆；不能向所有 HTTP 用户提供固定操作者身份。依赖、配置、生产 token exchange、每次准备及资源生命周期的统一口径见 [MCP 接入范式](../../docs/mcp-integration.md)。RuoYi 登录和角色逻辑不进入框架核心。
+这是只监听本机的单操作者示例。多用户应用必须从认证入口建立身份，以自己的 `McpTokenResolver` 替换 demo 配置，并隔离会话记忆；不能向所有 HTTP 用户提供固定操作者身份。生产链路见[架构文档](../../docs/architecture.md#mcp-接入)，客户端配置见 [MCP 客户端模块](../../agent-platform-mcp-client/README.md)。RuoYi 登录和角色逻辑不进入框架核心。
 
 ## 确定性验证
 

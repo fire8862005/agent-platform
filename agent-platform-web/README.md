@@ -24,7 +24,7 @@ quick.start.boot.agentplatform.web
 
 ## 可恢复任务交互的 HTTP 辅助
 
-依赖 `agent-platform-task-state` 的应用可选用 `TaskOwnerResolver`、`TaskAccessAuthorizer` 和 `TaskRunSseSupport`：前者只定义从 HTTP `Principal` 映射到 `TaskKey` 的扩展点，第二个在映射后接入现有任务 ACL，二者都不执行登录、JWT 验证或授权策略；后者校验 `Last-Event-ID`/`after` 游标，并把应用提供的安全事件投影包装成带游标 ID 的 SSE。应用必须从可信认证上下文构造 owner，并自行白名单映射事件内容；辅助类不会暴露存储中的原始 payload，也不创建路由、调度或重连循环。完整接入示例见 [认证主体接入](../docs/authentication-integration.md)。
+依赖 `agent-platform-task-state` 的应用可选用 `TaskOwnerResolver`、`TaskAccessAuthorizer` 和 `TaskRunSseSupport`：前者只定义从 HTTP `Principal` 映射到 `TaskKey` 的扩展点，第二个在映射后接入现有任务 ACL，二者都不执行登录、JWT 验证或授权策略；后者校验 `Last-Event-ID`/`after` 游标，并把应用提供的安全事件投影包装成带游标 ID 的 SSE。应用必须从可信认证上下文构造 owner，并自行白名单映射事件内容；辅助类不会暴露存储中的原始 payload，也不创建路由、调度或重连循环。认证与授权边界见 [请求、身份和信任边界](../docs/architecture.md#2-请求身份和信任边界)。
 
 `TaskRunStore` 负责跨进程保存任务运行状态和事件；Controller 决定何时读取、续传以及是否重新启动 Agent。应用仍负责认证、任务 ACL、领域校验和事件保留策略。
 

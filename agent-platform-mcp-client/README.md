@@ -2,7 +2,79 @@
 
 可选制品 `org.dw:quick-start-boot-mcp-client`，包名 `quick.start.boot.agentplatform.mcp.client`。统一连接配置、每次执行的身份凭据、工具范围、元数据和资源生命周期；默认接入 Streamable HTTP/Bearer，也可用工厂扩展原生同步 Client 的创建。底层仍使用官方 MCP Java SDK 与 Spring AI `SyncMcpToolCallbackProvider`。
 
-完整范式、可复制的装配代码、本机与生产链路见 [统一 MCP 接入指南](../docs/mcp-integration.md)。普通 HTTP 业务系统的服务端边界见 [MCP 适配模块](../agent-platform-mcp-adapter/README.md)。两个模块可分别使用，客户端不依赖适配模块或 RuoYi。
+整体链路和信任边界见 [架构文档](../docs/architecture.md#mcp-接入)。普通 HTTP 业务系统的服务端边界见 [MCP 适配模块](../agent-platform-mcp-adapter/README.md)。两个模块可分别使用，客户端不依赖适配模块或 RuoYi。
+
+## 配置与装配
+
+引入客户端模块，不需要依赖服务端适配模块：
+
+```xml
+<dependency>
+  <groupId>org.dw</groupId>
+  <artifactId>quick-start-boot-mcp-client</artifactId>
+  <version>0.2.0-SNAPSHOT</version>
+</dependency>
+```
+
+第一步，部署配置指定连接与最大工具集合。默认工厂要求公网连接使用 HTTPS，HTTP 仅允许本机 loopback，不跟随重定向。连接名以字母开头，最多 32 位，由字母、数字、`_`、`-` 组成，不含 `__`。默认 HTTP 接入的 `base-url` 只写 origin，路径放 `endpoint`。
+
+```yaml
+agent:
+  platform:
+    mcp:
+      client:
+        enabled: true
+        connections:
+          business:
+            transport: streamable-http
+            authentication: bearer
+            base-url: https://mcp.example.com
+            endpoint: /mcp
+            connect-timeout: 5s
+            request-timeout: 10s
+            tools: [find_order, get_order]
+            metadata-keys: [requestRef]
+```
+
+`tools` 必填且非空，匹配远端原始工具名；不会自动暴露新发布的工具。向模型提供的名称为 `business__find_order`，远端调用仍使用 `find_order`。不同连接自动分开命名，Schema 和发现复用官方 Provider，托管调用通过原生 SDK 并收敛错误。远端名称与前缀的总长度还需符合所用模型供应商限制。
+
+`transport / authentication` 可省略，默认分别为 `streamable-http / bearer`。默认工厂不支持其他值时启动失败，错误说明支持范围和 `McpClientFactory` 扩展入口；未知字段（包括拼写错误）也会启动失败，不会静默回退默认方式。
+
+第二步，实现一个 `McpTokenResolver` Bean，按 `connection`、`caller.tenantId()`、`caller.subjectId()` 从企业 token exchange、受托凭据服务或既有 SDK 获取**面向目标 MCP audience 的短期凭据**，返回 `new McpAccessToken(accessToken, expiresAt)`。没有授权、获取失败、撤销或到期均失败，不回退匿名或管理员。resolver 必须设置自己的网络超时并遵守中断；每次执行重新调用，不在模块内跨用户缓存。一次执行中的 token 到期后拒绝后续出站请求；应用可在执行前主动刷新，不在可能产生副作用的工具调用中自动刷新重试。
+
+第三步，把本次准备的工具显式绑定到 Agent：
+
+```java
+@Bean
+AgentDefinition orders(ChatClient.Builder builder, McpAgentTools mcp) {
+    return AgentDefinition.builder("orders", builder.build())
+        .toolResolver(mcp::resolve)
+        .build();
+}
+```
+
+`McpAgentTools` 不注册为全局 `AgentToolResolver`，不会替换其他 Agent 的默认工具。若需叠加业务工具筛选或组合本地工具，在这个 resolver 中组合 `mcp.resolve(input)`；业务最终授权仍在 MCP 服务和业务 API 执行。
+
+第四步，认证入口取得可信主体后构建请求；身份不从模型参数、请求正文或普通 `toolContext` 读取：
+
+```java
+// authenticatedSubject / authenticatedTenant 来自服务端已验证的登录上下文。
+var request = AgentRequest.builder(question)
+    .agentId("orders")
+    .subjectId(authenticatedSubject)
+    .tenantId(authenticatedTenant)
+    .prepare(mcp.prepare("business"))
+    .toolContext(Map.of("requestRef", traceReference))
+    .build();
+var answer = runtime.answer(request);
+// 同一 request 也可使用 runtime.answerStream(request)。
+```
+
+`ExecutionMetadata` 是执行关联信息，设置 `subjectId` 本身不等于完成认证。多租户应用必须同时验证主体所属租户，并在 resolver 中绑定目标 audience 与委托关系。异步准备阶段可能运行在其他线程，resolver 应使用传入的可信 metadata 或应用显式捕获的认证材料，不依赖未传播的 ThreadLocal。
+
+准备器是每次执行/订阅调用，连接不会在启动时创建；同一个请求对象重复执行或重复订阅也不会复用前次凭据和会话。缺少准备阶段会明确失败。多个连接使用 `mcp.prepare("business", "knowledge")`；任何一个连接失败都终止本次准备，并关闭此前已打开的连接。若已有自定义准备器，应在**同一个**准备器内组合工作并保留 MCP 返回的 `toolContext`，不要连续调用 builder 的 `.prepare(...)` 误以为自动叠加。
+
+## 连接与诊断
 
 | 入口 | 职责 |
 | --- | --- |
