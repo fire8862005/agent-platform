@@ -63,6 +63,9 @@ class AgentFlowTest {
     @Autowired
     io.micrometer.observation.ObservationRegistry observations;
 
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+    quick.start.boot.agentplatform.springai.AgentToolResolver tools;
+
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("spring.ai.ollama.base-url", AgentFlowTest::baseUrl);
@@ -88,16 +91,15 @@ class AgentFlowTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "crm.customer.query", "legacy.customer.query" })
-    void actualToolLoopPublishesEvidenceAndReturnsResultToModel(String tool) throws Exception {
+    void actualToolLoopReturnsResultToModelButDoesNotPublishRawEvidence(String tool) throws Exception {
         RESPONSES.add(toolCall(tool, "C1001"));
         RESPONSES.add(answer("客户查询完成"));
         var result = ask();
         assertThat(result.path("evidenceStatus").asString()).isEqualTo("TOOL_RESULT_AVAILABLE");
         assertThat(result.path("executionId").asString()).isNotBlank();
         assertThat(result.path("notice").asString()).contains("尚未逐项校验");
-        assertThat(result.path("evidence").size()).isEqualTo(1);
-        assertThat(result.path("evidence").get(0).path("status").asString()).isEqualTo("SUCCEEDED");
-        assertThat(result.path("evidence").get(0).path("result").path("customerId").asString()).isEqualTo("C1001");
+        assertThat(result.has("evidence")).isFalse();
+        assertThat(result.toString()).doesNotContain("C1001");
         assertThat(REQUESTS).hasSize(2);
         assertThat(REQUESTS.get(0).path("tools").toString()).contains("crm.customer.query", "legacy.customer.query");
         assertThat(REQUESTS.get(1).path("messages").toString()).contains("tool", "C1001");
@@ -105,6 +107,19 @@ class AgentFlowTest {
         assertThat(meters.find("agent.execution").tag("mode", "sync").tag("outcome", "succeeded").timer()).isNotNull();
         assertThat(meters.find("gen_ai.client.operation").timers()).isNotEmpty();
         assertThat(meters.find("spring.ai.tool").timers()).isNotEmpty();
+    }
+
+    @Test
+    void publicChatDoesNotUseClientToolGroupAsServerContext() throws Exception {
+        RESPONSES.add(answer("hello"));
+        var response = http.postForEntity("/api/agent", Map.of("message", "hello", "toolGroup", "local"),
+                JsonNode.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(REQUESTS).hasSize(1);
+        var captured = org.mockito.ArgumentCaptor
+            .forClass(quick.start.boot.agentplatform.springai.AgentToolRequest.class);
+        org.mockito.Mockito.verify(tools).resolve(captured.capture());
+        assertThat(captured.getValue().context()).doesNotContainKey("toolGroup");
     }
 
     @Test
@@ -451,12 +466,12 @@ class AgentFlowTest {
     void modelClaimsWithoutToolAreBlockedAndTraceDoesNotLeakBetweenRequests() throws Exception {
         RESPONSES.add(toolCall("crm.customer.query", "C1001"));
         RESPONSES.add(answer("第一次查询完成"));
-        assertThat(ask().path("evidence").size()).isEqualTo(1);
+        assertThat(ask().path("evidenceStatus").asString()).isEqualTo("TOOL_RESULT_AVAILABLE");
         RESPONSES.add(answer("企业系统显示客户资产 100 万"));
         var result = ask();
         assertThat(result.path("evidenceStatus").asString()).isEqualTo("BLOCKED");
         assertThat(result.path("answer").asString()).doesNotContain("100 万");
-        assertThat(result.path("evidence").size()).isZero();
+        assertThat(result.has("evidence")).isFalse();
     }
 
     @Test

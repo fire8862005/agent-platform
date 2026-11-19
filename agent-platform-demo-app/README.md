@@ -46,7 +46,7 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profil
 | 框架能力 | 示例入口 / 实现 | 检查方式 |
 | --- | --- | --- |
 | 缺失时默认装配 | 平台默认空工具；demo 自己声明 resolver 绑定两个样例 provider | 无证据正文放行；自动配置测试验证无模型时也能装配 executor |
-| 同步文本便捷组合 | `POST /api/agent` | Answer 含 evidenceStatus、executionId 和统一 evidence 来源记录 |
+| 同步文本便捷组合 | `POST /api/agent` | 返回公开答复、来源状态和执行 ID，不发送原始工具证据 |
 | Runtime 按 ID 路由 | `runtime-examples` + `POST /api/examples/runtime/{agentId}`、`/{agentId}/stream` | customer/assistant 的工具与文本策略独立，流式复用默认 SSE |
 | Runtime 原生托管 | `runtime-examples` + `POST /api/examples/runtime/{agentId}/native`、`/{agentId}/native/stream` | 保留 ChatResponse；仍托管工具，不应用文本 EvidencePolicy，原生流不生成 start/complete |
 | Runtime 子 Agent 委派 | `runtime-examples` + `POST /api/examples/runtime/coordinator`；CustomerAgentDelegationTool | 固定委派 customer，再由子 Agent 查询本地工具；子模型摘要不视为父执行的事实证据，父回答仍为 NO_SOURCE |
@@ -64,7 +64,7 @@ mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profil
 | 托管结构化输出 | `runtime-examples` + `POST /api/examples/runtime/{agentId}/entity` | `runtime.entity(request, Summary.class)`，复用定义、准备、工具治理与类型化生命周期 |
 | 原生响应流 | `POST /api/examples/native/stream` | `Flux<ChatResponse>` 直接交付；不补文本协议事件，不做证据过滤 |
 | demo 工具选择 | `POST /api/examples/tools/selected` | demo 显式绑定本地和远程 provider；返回实际执行的证据，选中集合查看 select 日志 |
-| 工具分组与 context 选择 | `grouped-tools` + `/api/agent` 或 `/api/examples/tools/selected` | body 中 toolGroup=local/remote；未知或缺失组为空集合 |
+| 工具分组与 context 选择 | `grouped-tools` + `/api/examples/tools/selected` | body 中 toolGroup=local/remote；未知或缺失组为空集合 |
 | 业务分类器与工具组组合 | `custom-routing` + 同上入口 | message 以“本地”或“远程”开头选组；未匹配时为空集合 |
 | 单 callback 装饰 | `POST /api/examples/tools/callback` | 仅本地工具，不使用 resolver；观察证据及工具日志 |
 | provider 装饰 | `POST /api/examples/tools/provider` | 仅远程工具，不使用 resolver；观察证据及工具日志 |
@@ -112,10 +112,10 @@ Spring AI 原生多模态、特定模型 options、手动工具循环等仍直�
 普通问题请求：
 
 ```json
-{"message":"查询客户 C1001","toolGroup":"local"}
+{"message":"查询客户 C1001"}
 ```
 
-toolGroup 仅用于场景选择，不是身份、租户或授权。平台 context 的业务字段仍由业务管理；callback 示例演示服务端设置 source。生产入口应从可信认证主体生成权限相关 context。
+默认 `/api/agent` 和 `/api/agent/stream` 不接收工具上下文。专用工具分组示例中的 `toolGroup` 仅用于场景选择，不是身份、租户或授权。生产入口应在服务端根据可信认证主体和业务 ACL 构造所需上下文。
 
 配置及会话请求：
 

@@ -112,7 +112,7 @@ Content-Type: application/json
 {"message":"本地查询客户 C1001","toolGroup":"local"}
 
 ### 分组选择远程工具：启用 grouped-tools，先启动远程样例
-POST {{baseUrl}}/api/agent
+POST {{baseUrl}}/api/examples/tools/selected
 Content-Type: application/json
 
 {"message":"查询客户 C1001","toolGroup":"remote"}
