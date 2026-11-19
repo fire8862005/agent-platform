@@ -52,6 +52,8 @@ context 顺序为静态值、factory 覆盖、准备值覆盖，平台执行上�
 
 应用须登记实际 I/O 取消句柄或设置不超过 remaining 的下游期限，不能以 Future.cancel、Reactor timeout 或工作线程中断当作实际 I/O 已停止的证明。应用节点排空 scope 应仅接异常终止桥接，不能放入会在正常模型完成时关闭的资源列表；会话提交和交付继续由应用负责。
 
+`AgentClient/AgentRuntime.streamExecution(request)` 的 `toolsDrained()` 不依赖 SSE 交付，且不会启动 Agent。该信号只证明已关闭本执行树的受管同步工具入口，且由工具选择器或 `AgentRequestContext.wrap(...)` 装饰的回调都已退出；不证明模型、准备回调、资源清理或工具外的后台 I/O 已停止。新调度的业务收尾不应阻塞信号发出线程；持久化失败、业务状态选择和跨进程恢复仍由应用定义。
+
 离线可运行示例：`PreparedAgentExample`；验证命令 `mvn -o -B -ntp -pl agent-platform-demo-app -am test -Dtest=PreparationExampleTest -Dsurefire.failIfNoSpecifiedTests=false`。输出 `system=Use permitted references; tools=[lookup]`，展示无需 Lingclaw 类型的准备与动态工具选择。
 
 ## 工具结果 SPI

@@ -63,6 +63,8 @@ public final class AgentRequestContext {
 
     private AgentExecutionScope scope;
 
+    private ManagedToolCalls tools = new ManagedToolCalls();
+
     private AgentExecutionLimits limits = AgentExecutionLimits.DEFAULT;
 
     private long deadline = Long.MAX_VALUE;
@@ -122,8 +124,19 @@ public final class AgentRequestContext {
     }
 
     void govern(AgentRequestContext parent, Duration duration, AgentExecutionLimits limits, AgentExecutionScope scope) {
+        govern(parent, duration, limits, scope, null);
+    }
+
+    void govern(AgentRequestContext parent, Duration duration, AgentExecutionLimits limits, AgentExecutionScope scope,
+            ManagedToolCalls tools) {
         this.parent = parent;
         this.scope = parent == null ? scope : parent.scope;
+        if (parent != null) {
+            this.tools = parent.tools;
+        }
+        else if (tools != null) {
+            this.tools = tools;
+        }
         this.limits = limits;
         long localDeadline = System.nanoTime() + duration.toNanos();
         this.deadline = parent == null ? localDeadline : Math.min(localDeadline, parent.deadline);
@@ -174,6 +187,8 @@ public final class AgentRequestContext {
 
     void end() {
         ended.set(true);
+        if (parent == null)
+            tools.close();
         termination.tryEmitEmpty();
     }
 
@@ -354,7 +369,10 @@ public final class AgentRequestContext {
     /** 装饰业务原生回调，不经过工具选择器。包装结果仅供本次执行使用。 */
     public ToolCallback wrap(ToolCallback tool) {
         return new EvidenceToolCallback(Objects.requireNonNull(tool, "tool"), trace, json, executionContext, events,
-                this::beforeTool, !(tool instanceof AgentDelegationTool), toolResultPolicy);
+                call -> tools.invoke(() -> {
+                    beforeTool();
+                    return call.get();
+                }), !(tool instanceof AgentDelegationTool), toolResultPolicy);
     }
 
     public ToolCallbackProvider wrap(ToolCallbackProvider provider) {

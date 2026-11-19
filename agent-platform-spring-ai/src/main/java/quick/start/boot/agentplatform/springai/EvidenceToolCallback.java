@@ -13,6 +13,8 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
@@ -35,7 +37,7 @@ public final class EvidenceToolCallback implements ToolCallback {
 
     private final ExecutionEventPublisher events;
 
-    private final Runnable guard;
+    private final Function<Supplier<String>, String> managedCall;
 
     private final boolean recordEvidence;
 
@@ -47,24 +49,19 @@ public final class EvidenceToolCallback implements ToolCallback {
 
     EvidenceToolCallback(ToolCallback delegate, EvidenceTrace trace, ObjectMapper json, ExecutionContext context,
             ExecutionEventPublisher events) {
-        this(delegate, trace, json, context, events, () -> {
-        }, true);
+        this(delegate, trace, json, context, events, Supplier::get, true, ToolResultPolicy.DEFAULT);
     }
 
     EvidenceToolCallback(ToolCallback delegate, EvidenceTrace trace, ObjectMapper json, ExecutionContext context,
-            ExecutionEventPublisher events, Runnable guard, boolean recordEvidence) {
-        this(delegate, trace, json, context, events, guard, recordEvidence, ToolResultPolicy.DEFAULT);
-    }
-
-    EvidenceToolCallback(ToolCallback delegate, EvidenceTrace trace, ObjectMapper json, ExecutionContext context,
-            ExecutionEventPublisher events, Runnable guard, boolean recordEvidence, ToolResultPolicy resultPolicy) {
+            ExecutionEventPublisher events, Function<Supplier<String>, String> managedCall, boolean recordEvidence,
+            ToolResultPolicy resultPolicy) {
         this.delegate = delegate;
         this.trace = trace;
         this.json = json;
         this.executionId = context.executionId();
         this.context = context;
         this.events = events == null ? new ExecutionEventPublisher(context, ExecutionEventSink.NOOP) : events;
-        this.guard = guard;
+        this.managedCall = managedCall;
         this.recordEvidence = recordEvidence;
         this.resultPolicy = Objects.requireNonNull(resultPolicy, "resultPolicy");
     }
@@ -86,16 +83,15 @@ public final class EvidenceToolCallback implements ToolCallback {
 
     @Override
     public String call(String input) {
-        return record(input, () -> delegate.call(input));
+        return managedCall.apply(() -> record(input, () -> delegate.call(input)));
     }
 
     @Override
     public String call(String input, ToolContext context) {
-        return record(input, () -> delegate.call(input, context));
+        return managedCall.apply(() -> record(input, () -> delegate.call(input, context)));
     }
 
-    private String record(String input, java.util.function.Supplier<String> invocation) {
-        guard.run();
+    private String record(String input, Supplier<String> invocation) {
         String toolCallId = java.util.UUID.randomUUID().toString();
         String tool = getToolDefinition().name();
         long started = System.nanoTime();

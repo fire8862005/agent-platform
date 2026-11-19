@@ -114,9 +114,16 @@ public final class AgentRequestExecutor {
     <T> Flux<T> stream(ExecutionMetadata metadata, Function<AgentRequestContext, Flux<T>> operation,
             Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentToolResolver toolResolver,
             AgentRequestContext parent, AgentExecutionPolicy policy, AgentExecutionScope scope) {
+        return stream(metadata, operation, lifecycle, toolResolver, parent, policy, scope, null);
+    }
+
+    <T> Flux<T> stream(ExecutionMetadata metadata, Function<AgentRequestContext, Flux<T>> operation,
+            Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentToolResolver toolResolver,
+            AgentRequestContext parent, AgentExecutionPolicy policy, AgentExecutionScope scope,
+            ManagedToolCalls tools) {
         var effective = executionPolicy(policy);
         return governed(metadata, operation, lifecycle, toolResolver, parent, "stream", effective,
-                effective.streamIdleTimeout(), scope);
+                effective.streamIdleTimeout(), scope, tools);
     }
 
     <T> T managedCall(ExecutionMetadata metadata, Function<AgentRequestContext, T> operation,
@@ -136,7 +143,7 @@ public final class AgentRequestExecutor {
             AgentRequestContext parent, AgentExecutionPolicy policy, AgentExecutionScope scope) {
         var effective = executionPolicy(policy);
         return governed(metadata, context -> Mono.justOrEmpty(operation.apply(context)).flux(), lifecycle, toolResolver,
-                parent, "sync", effective, effective.executionTimeout(), scope)
+                parent, "sync", effective, effective.executionTimeout(), scope, null)
             .singleOrEmpty()
             .block();
     }
@@ -149,7 +156,7 @@ public final class AgentRequestExecutor {
     private <T> Flux<T> governed(ExecutionMetadata metadata, Function<AgentRequestContext, Flux<T>> operation,
             Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentToolResolver toolResolver,
             AgentRequestContext parent, String mode, AgentExecutionPolicy policy, java.time.Duration idleTimeout,
-            AgentExecutionScope scope) {
+            AgentExecutionScope scope, ManagedToolCalls tools) {
         Objects.requireNonNull(metadata, "metadata");
         Objects.requireNonNull(operation, "operation");
         Objects.requireNonNull(toolResolver, "toolResolver");
@@ -167,7 +174,7 @@ public final class AgentRequestExecutor {
                     metadata, events, parent == null ? null : parent.executionContext());
             var context = new AgentRequestContext(execution.context(), toolResolver, json, execution.events(),
                     toolResultPolicy, execution.observation());
-            context.govern(parent, policy.executionTimeout(), policy.limits(), scope);
+            context.govern(parent, policy.executionTimeout(), policy.limits(), scope, tools);
             var source = executionSource(operation, execution.observation(), context, parent, policy.executionTimeout(),
                     idleTimeout);
             source = withLifecycle(source, lifecycle, context);

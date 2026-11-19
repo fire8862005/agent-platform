@@ -57,13 +57,19 @@ public final class AgentClient {
         return answerStream(request, null);
     }
 
+    /** Creates one lazy text stream and a separate managed-tool completion signal. */
+    public AgentStreamExecution streamExecution(AgentRequest request) {
+        return new AgentStreamExecution(tools -> answerStream(request, null, null, tools));
+    }
+
     public Flux<AgentStreamEvent> answerStream(AgentRequest request,
             Supplier<? extends AgentExecutionLifecycle<Answer>> lifecycle) {
-        return answerStream(request, lifecycle, null);
+        return answerStream(request, lifecycle, null, null);
     }
 
     Flux<AgentStreamEvent> answerStream(AgentRequest request,
-            Supplier<? extends AgentExecutionLifecycle<Answer>> lifecycle, AgentChildInvoker invoker) {
+            Supplier<? extends AgentExecutionLifecycle<Answer>> lifecycle, AgentChildInvoker invoker,
+            ManagedToolCalls tools) {
         validate(request);
         return Flux.defer(() -> {
             var prepared = request.materializeContext().bind(definition.id());
@@ -84,7 +90,7 @@ public final class AgentClient {
                 return Flux.<AgentStreamEvent>just(new AgentStreamEvent.Start(execution.executionId()))
                     .concatWith(content);
             }, lifecycle == null ? null : () -> answerLifecycle(lifecycle.get()), definition.toolResolver(), null,
-                    executionPolicy(prepared), prepared.executionScope());
+                    executionPolicy(prepared), prepared.executionScope(), tools);
         });
     }
 

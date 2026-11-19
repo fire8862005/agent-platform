@@ -37,9 +37,21 @@ public final class AgentRuntime {
 
     public Flux<AgentStreamEvent> answerStream(AgentRequest request,
             Supplier<? extends AgentExecutionLifecycle<AgentClient.Answer>> lifecycle) {
+        return answerStream(request, lifecycle, null);
+    }
+
+    /**
+     * Creates one lazy routed text stream and a separate managed-tool completion signal.
+     */
+    public AgentStreamExecution streamExecution(AgentRequest request) {
+        return new AgentStreamExecution(tools -> answerStream(request, null, tools));
+    }
+
+    private Flux<AgentStreamEvent> answerStream(AgentRequest request,
+            Supplier<? extends AgentExecutionLifecycle<AgentClient.Answer>> lifecycle, ManagedToolCalls tools) {
         validate(request);
-        return resolve(request)
-            .flatMapMany(resolved -> resolved.client().answerStream(resolved.request(), lifecycle, this::callChild));
+        return resolve(request).flatMapMany(
+                resolved -> resolved.client().answerStream(resolved.request(), lifecycle, this::callChild, tools));
     }
 
     public ChatClientResponse chatResponse(AgentRequest request) {
