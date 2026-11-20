@@ -29,7 +29,7 @@ flowchart TB
 | `agent-platform-task-state` | 逐轮状态投影、版本 CAS、补丁、外部操作和持久交互 | 领域规则、通用工作流引擎、模型续跑 |
 | `agent-platform-mcp-client` | 可信连接、按执行取凭据、工具发现、选择和回收 | 服务端工具授权和数据权限 |
 | `agent-platform-mcp-adapter` | 独立业务 MCP 服务入口、认证与凭据委托边界 | Agent 执行或业务 API 自身授权 |
-| `agent-platform-demo-app`、`samples/*` | 应用装配、HTTP 协议与领域策略示例 | 不被核心反向依赖 |
+| `agent-platform-app`、`samples/*` | 应用装配、HTTP 协议与领域策略示例 | 不被核心反向依赖 |
 
 普通 Agent 只需要 Spring AI 扩展层和模型 starter。多个定义通过 `AgentRuntime` 按 ID 路由；固定定义用 `AgentClient`。默认注册表收集 `AgentDefinition` Bean；重复 ID 拒绝注册。有唯一或 `@Primary` 定义时自动提供绑定的 Client；没有定义且存在唯一或主 `ChatClient` 时可装配 `default` 定义。手工装配可用 `AgentClientFactory`，不必复制执行器。
 

@@ -10,10 +10,10 @@
 ollama pull qwen3:1.7b
 ollama pull qwen3-embedding:0.6b
 mvn -pl samples/context-rag -am package -DskipTests
-java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=help
-java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=memory "--sample.question=请记住我正在学习 Agent。"
-java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=memory "--sample.question=我正在学习什么？"
-java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=handoff "--sample.question=RAG 如何保留资料来源？"
+java -jar samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=help
+java -jar samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=memory "--sample.question=请记住我正在学习 Agent。"
+java -jar samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=memory "--sample.question=我正在学习什么？"
+java -jar samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=handoff "--sample.question=RAG 如何保留资料来源？"
 ```
 
 从仓库根目录执行时，H2 文件位于 `target/context-rag-sample/`；也可传 `--sample.workspace=你的独立输出目录`。同一会话的两次 memory 命令展示进程重启后的恢复。模型地址和名称用 `--spring.ai.ollama.base-url=...`、`--spring.ai.ollama.chat.options.model=...`、`--spring.ai.ollama.embedding.options.model=...` 覆盖。模型窗口与 `num-ctx`、预算参数需保持一致；tokenizer 和安全余量需按实际模型校准。
@@ -45,7 +45,7 @@ java -jar samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-S
 
 ```powershell
 docker compose -f samples/context-rag/compose.yml -p agent-platform-context-rag up -d --wait
-$jar = 'samples/context-rag/target/quick-start-boot-context-rag-sample-0.2.0-SNAPSHOT.jar'
+$jar = 'samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0.2.0-SNAPSHOT.jar'
 $manifest = 'samples/context-rag/knowledge/refunds-v1.json'
 java -jar $jar --sample.mode=stage --sample.knowledge.version=v1 "--sample.knowledge.manifest=$manifest"
 java -jar $jar --sample.mode=search

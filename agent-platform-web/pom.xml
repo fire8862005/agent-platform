@@ -14,7 +14,7 @@
     </dependency>
     <dependency>
       <groupId>org.dw</groupId>
-      <artifactId>quick-start-boot-task-state</artifactId>
+      <artifactId>quick-start-boot-agent-task-state</artifactId>
       <version>0.2.0-SNAPSHOT</version>
     </dependency>
     <dependency>

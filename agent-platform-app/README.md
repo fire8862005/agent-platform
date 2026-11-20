@@ -11,8 +11,8 @@ demo 是业务应用，示例控制器、业务协议定制、工具分组、审
 ```powershell
 python scripts/legacy-server.py
 # 在另一个终端运行；使用本机 Ollama 或通过环境变量指定模型地址和名称
-mvn -pl agent-platform-demo-app -am install -DskipTests
-mvn -f agent-platform-demo-app/pom.xml spring-boot:run
+mvn -pl agent-platform-app -am install -DskipTests
+mvn -f agent-platform-app/pom.xml spring-boot:run
 ```
 
 不需要模型的示例包括直接工具调用及 `/api/examples/governance/*`；它们仍使用统一执行器。远程工具需要 Python 样例服务。原生响应、结构化结果、文本及会话示例需要模型在线。工具调用是否发生由模型决定，确定性测试使用 Ollama 协议替身验证完整工具循环。
@@ -28,7 +28,7 @@ curl.exe -N http://127.0.0.1:18180/api/examples/governance/ticks
 `Ctrl+C` 停止流请求。选择一个可选场景启动：
 
 ```powershell
-mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profiles=grouped-tools,strict-evidence'
+mvn -f agent-platform-app/pom.xml spring-boot:run '-Dspring-boot.run.profiles=grouped-tools,strict-evidence'
 ```
 
 ## 对话式订票助手

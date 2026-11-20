@@ -3,3 +3,12 @@ target/
 *.iml
 .classpath
 .project
+# 本地 CodeGraph 索引和质量分析产物
+.codegraph/
+.metrics/
+
+# 本地构建日志
+/target-platform-install.log
+
+# 与已跟踪 legacy-server.py 重复的本地脚本副本
+/scripts/customer-service-mock.py

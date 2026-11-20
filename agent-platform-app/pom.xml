@@ -9,7 +9,7 @@
   <dependencies>
     <dependency>
       <groupId>org.dw</groupId>
-      <artifactId>quick-start-boot-mcp-client</artifactId>
+      <artifactId>quick-start-boot-agent-mcp-client</artifactId>
       <version>0.2.0-SNAPSHOT</version>
     </dependency>
     <dependency>
@@ -46,7 +46,7 @@
     </dependency>
     <dependency>
       <groupId>org.dw</groupId>
-      <artifactId>quick-start-boot-booking-sample</artifactId>
+      <artifactId>quick-start-boot-agent-booking-sample</artifactId>
       <version>0.2.0-SNAPSHOT</version>
     </dependency>
     <dependency>

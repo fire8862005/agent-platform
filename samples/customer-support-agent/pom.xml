@@ -6,7 +6,7 @@
     <version>0.2.0-SNAPSHOT</version>
     <relativePath>../../pom.xml</relativePath>
   </parent>
-  <artifactId>quick-start-boot-customer-support-sample</artifactId>
+  <artifactId>quick-start-boot-agent-customer-support-sample</artifactId>
   <dependencies>
     <dependency>
       <groupId>org.dw</groupId>

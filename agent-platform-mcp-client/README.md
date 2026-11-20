@@ -1,6 +1,6 @@
 # MCP Agent 客户端
 
-可选制品 `org.dw:quick-start-boot-mcp-client`，包名 `quick.start.boot.agentplatform.mcp.client`。统一连接配置、每次执行的身份凭据、工具范围、元数据和资源生命周期；默认接入 Streamable HTTP/Bearer，也可用工厂扩展原生同步 Client 的创建。底层仍使用官方 MCP Java SDK 与 Spring AI `SyncMcpToolCallbackProvider`。
+可选制品 `org.dw:quick-start-boot-agent-mcp-client`，包名 `quick.start.boot.agentplatform.mcp.client`。统一连接配置、每次执行的身份凭据、工具范围、元数据和资源生命周期；默认接入 Streamable HTTP/Bearer，也可用工厂扩展原生同步 Client 的创建。底层仍使用官方 MCP Java SDK 与 Spring AI `SyncMcpToolCallbackProvider`。
 
 整体链路和信任边界见 [架构文档](../docs/architecture.md#mcp-接入)。普通 HTTP 业务系统的服务端边界见 [MCP 适配模块](../agent-platform-mcp-adapter/README.md)。两个模块可分别使用，客户端不依赖适配模块或 RuoYi。
 
@@ -11,7 +11,7 @@
 ```xml
 <dependency>
   <groupId>org.dw</groupId>
-  <artifactId>quick-start-boot-mcp-client</artifactId>
+  <artifactId>quick-start-boot-agent-mcp-client</artifactId>
   <version>0.2.0-SNAPSHOT</version>
 </dependency>
 ```

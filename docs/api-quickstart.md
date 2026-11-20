@@ -7,16 +7,16 @@
 使用 JDK 21+ 和 Maven。先运行 `mvn -version` 检查实际使用的 JDK。在仓库根目录运行：
 
 ~~~powershell
-mvn -B -ntp -pl agent-platform-demo-app -am '-Dtest=SupportConversationHttpExampleTest' '-Dsurefire.failIfNoSpecifiedTests=false' '-Djava.io.tmpdir=target/junit-tmp' test
+mvn -B -ntp -pl agent-platform-app -am '-Dtest=SupportConversationHttpExampleTest' '-Dsurefire.failIfNoSpecifiedTests=false' '-Djava.io.tmpdir=target/junit-tmp' test
 ~~~
 
 这个样例不需要 API Key、模型服务或登录服务。确定性模型和本地 H2 验证同步与 SSE 共用入口、重连续聊、不同主体隔离，以及客户端不能自行选取高权限工具。
 
-要体验浏览器里的订票流程，按 [demo 启动步骤](../agent-platform-demo-app/README.md#启动与请求)启动并访问首页。页面需要本机 Ollama 或已配置模型；航空端是模拟器，身份是固定演示主体。
+要体验浏览器里的订票流程，按 [demo 启动步骤](../agent-platform-app/README.md#启动与请求)启动并访问首页。页面需要本机 Ollama 或已配置模型；航空端是模拟器，身份是固定演示主体。
 
 ## 2. 接入 Spring Boot 应用
 
-在本仓库构建可用 `mvn -B -ntp -DskipTests install`。应用引入 `org.dw:quick-start-boot-spring-ai:0.2.0-SNAPSHOT` 和所选模型的 Spring AI starter，使用 Jackson 3 `ObjectMapper`。Web 和任务再分别按需引入同版本的 `quick-start-boot-web`、`quick-start-boot-task-state`。
+在本仓库构建可用 `mvn -B -ntp -DskipTests install`。应用引入 `org.dw:quick-start-boot-spring-ai:0.2.0-SNAPSHOT` 和所选模型的 Spring AI starter，使用 Jackson 3 `ObjectMapper`。Web 和任务再分别按需引入同版本的 `quick-start-boot-web`、`quick-start-boot-agent-task-state`。
 
 ~~~java
 @Bean
@@ -87,13 +87,13 @@ var events = execution.events();            // 交给 SSE，仅允许订阅一�
 var toolsDrained = execution.toolsDrained(); // 独立观察，不启动执行
 ~~~
 
-断连后也要收尾时，将业务写回接在退出信号之后，写回订阅独立于 SSE，阻塞 JDBC 另行调度。不要把退出信号当作远端交易已回滚。完整路径见 [BookingAssistantService](../agent-platform-demo-app/src/main/java/quick/start/boot/agentplatform/demo/BookingAssistantService.java)。
+断连后也要收尾时，将业务写回接在退出信号之后，写回订阅独立于 SSE，阻塞 JDBC 另行调度。不要把退出信号当作远端交易已回滚。完整路径见 [BookingAssistantService](../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingAssistantService.java)。
 
 ## 5. 按需运行示例
 
 | 路径 | 示例 |
 | --- | --- |
-| 原生响应、SSE、用量、准备和委派 | [demo](../agent-platform-demo-app/README.md) |
+| 原生响应、SSE、用量、准备和委派 | [demo](../agent-platform-app/README.md) |
 | 状态补丁、确认、回执与重连 | [Booking](../samples/booking-agent/README.md) |
 | 普通客服会话、退款政策必查和排障工具按需查 | [Customer Support](../samples/customer-support-agent/README.md) |
 | 法规检索、类型化补丁、进入审阅 | [Legal](../samples/legal-agent/README.md) |
@@ -104,7 +104,7 @@ var toolsDrained = execution.toolsDrained(); // 独立观察，不启动执行
 
 ~~~powershell
 mvn -B -ntp '-Djava.io.tmpdir=target/junit-tmp' verify
-node --test agent-platform-demo-app/src/test/js/booking-replay.test.cjs
+node --test agent-platform-app/src/test/js/booking-replay.test.cjs
 ~~~
 
 依赖已缓存时 Maven 可加 `-o`。不启用 RuoYi 实机环境时相关测试按条件跳过；测试报告在各模块 `target/surefire-reports/`。

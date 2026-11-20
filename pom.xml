@@ -20,10 +20,10 @@
     <module>agent-platform-spring-ai</module>
     <module>agent-platform-task-state</module>
     <module>agent-platform-web</module>
-    <module>agent-platform-tool-local-sample</module>
-    <module>agent-platform-tool-remote-sample</module>
+    <module>samples/local-sample</module>
+    <module>samples/remote-sample</module>
     <module>agent-platform-mcp-client</module>
-    <module>agent-platform-demo-app</module>
+    <module>agent-platform-app</module>
     <module>agent-platform-mcp-adapter</module>
     <module>samples/ruoyi-mcp-adapter</module>
     <module>samples/context-rag</module>

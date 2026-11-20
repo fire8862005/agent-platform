@@ -6,7 +6,7 @@
     <version>0.2.0-SNAPSHOT</version>
     <relativePath>../../pom.xml</relativePath>
   </parent>
-  <artifactId>quick-start-boot-ruoyi-mcp-adapter-sample</artifactId>
+  <artifactId>quick-start-boot-agent-ruoyi-mcp-adapter-sample</artifactId>
   <description>独立 MCP 适配服务，只调用 RuoYi 普通 HTTP API</description>
   <dependencies>
     <dependency>
@@ -25,7 +25,7 @@
     </dependency>
     <dependency>
       <groupId>org.dw</groupId>
-      <artifactId>quick-start-boot-mcp-client</artifactId>
+      <artifactId>quick-start-boot-agent-mcp-client</artifactId>
       <version>0.2.0-SNAPSHOT</version>
       <scope>test</scope>
     </dependency>

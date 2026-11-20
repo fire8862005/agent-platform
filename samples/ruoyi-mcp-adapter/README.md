@@ -50,7 +50,7 @@ Compose 创建本例专用 MySQL `13306` 和 Redis `16379`，仅绑定本机，�
 $password = Read-Host 'RuoYi password' -AsSecureString
 ./samples/ruoyi-mcp-adapter/connect-ruoyi.ps1 -Password $password
 mvn -pl samples/ruoyi-mcp-adapter -am package '-DskipTests'
-java -jar samples/ruoyi-mcp-adapter/target/quick-start-boot-ruoyi-mcp-adapter-sample-0.2.0-SNAPSHOT.jar
+java -jar samples/ruoyi-mcp-adapter/target/quick-start-boot-agent-ruoyi-mcp-adapter-sample-0.2.0-SNAPSHOT.jar
 ```
 
 登录脚本通过 RuoYi `/auth/login` 和 `/system/user/getInfo` 建立业务身份，生成独立的随机 MCP Bearer token；**RuoYi token 不用作 MCP token**。服务端委托文件只保存 MCP token 的 SHA-256、已登录主体、对应 RuoYi 凭据及有效期，默认位于 ignored `target/ruoyi-live/delegations.json`，ACL 仅允许当前 Windows 用户访问。脚本使用互斥锁和文件替换更新记录。MCP token 只放入当前终端 `RUOYI_MCP_TOKEN / SAMPLE_MCP_TOKEN`，不会打印；RuoYi 凭据存储于这个受保护的本机文件，不进入模型。
@@ -72,7 +72,7 @@ $env:MCP_AUDIENCE = 'ruoyi-mcp'
 $env:MCP_CREDENTIAL_BROKER_URI = 'https://credentials.example/delegations/resolve'
 $env:RUOYI_BASE_URL = 'https://business.example'
 # MCP_CREDENTIAL_BROKER_TOKEN 由 Secret 注入。
-java -jar samples/ruoyi-mcp-adapter/target/quick-start-boot-ruoyi-mcp-adapter-sample-0.2.0-SNAPSHOT.jar --spring.profiles.active=production
+java -jar samples/ruoyi-mcp-adapter/target/quick-start-boot-agent-ruoyi-mcp-adapter-sample-0.2.0-SNAPSHOT.jar --spring.profiles.active=production
 ```
 
 链路为 `用户身份 → Agent 持有面向 ruoyi-mcp 的 JWT → MCP 入口 → 凭据 broker → RuoYi 用户 token → 业务 API`。JWT 需含 `scope: mcp.invoke`。broker 的请求资源固定为 `ruoyi-api`，返回该用户对应的 `headers.Authorization / headers.clientid`、有效期及身份绑定字段；完整契约和替换企业 SDK 的扩展点见 [通用模块生产说明](../../agent-platform-mcp-adapter/README.md#生产接入)。RuoYi 最终校验接口与数据权限。
@@ -84,8 +84,8 @@ java -jar samples/ruoyi-mcp-adapter/target/quick-start-boot-ruoyi-mcp-adapter-sa
 在平台根目录安装 demo 依赖，再复用已有 MCP profile：
 
 ```powershell
-mvn -pl agent-platform-demo-app -am install '-DskipTests'
-mvn -f agent-platform-demo-app/pom.xml spring-boot:run '-Dspring-boot.run.profiles=mcp-example'
+mvn -pl agent-platform-app -am install '-DskipTests'
+mvn -f agent-platform-app/pom.xml spring-boot:run '-Dspring-boot.run.profiles=mcp-example'
 ```
 
 demo 使用既有 Ollama 模型配置，按本机环境设置模型地址和名称。调用：
@@ -98,7 +98,7 @@ Invoke-RestMethod http://127.0.0.1:18180/api/examples/mcp -Method Post `
 
 成功调用应包含 `executionId`、`TOOL_RESULT_AVAILABLE` 和成功的 `ToolEvidence`；是否实际调用工具取决于模型。没有调用工具时不会伪造成功证据。
 
-上面的 demo 已使用公共 `quick-start-boot-mcp-client`，登录脚本同时设置 `MCP_SUBJECT_ID / MCP_TENANT_ID / MCP_TOKEN_EXPIRES_AT`，每次执行/订阅按可信主体重新获取 token 并创建连接，执行结束或取消后回收。地址默认 `http://127.0.0.1:18081`，可用 `SAMPLE_MCP_BASE_URL` 覆盖。工具白名单默认两个部门工具，名称加 `business__` 前缀；`/api/examples/mcp/stream` 提供流式交付。
+上面的 demo 已使用公共 `quick-start-boot-agent-mcp-client`，登录脚本同时设置 `MCP_SUBJECT_ID / MCP_TENANT_ID / MCP_TOKEN_EXPIRES_AT`，每次执行/订阅按可信主体重新获取 token 并创建连接，执行结束或取消后回收。地址默认 `http://127.0.0.1:18081`，可用 `SAMPLE_MCP_BASE_URL` 覆盖。工具白名单默认两个部门工具，名称加 `business__` 前缀；`/api/examples/mcp/stream` 提供流式交付。
 
 这是只监听本机的单操作者示例。多用户应用必须从认证入口建立身份，以自己的 `McpTokenResolver` 替换 demo 配置，并隔离会话记忆；不能向所有 HTTP 用户提供固定操作者身份。生产链路见[架构文档](../../docs/architecture.md#mcp-接入)，客户端配置见 [MCP 客户端模块](../../agent-platform-mcp-client/README.md)。RuoYi 登录和角色逻辑不进入框架核心。
 
