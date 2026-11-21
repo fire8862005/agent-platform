@@ -13,6 +13,7 @@ flowchart TB
     R --> C["core：关联、执行事件、证据"]
     A -.-> W["web：公开结果与 SSE"]
     A -.-> T["task-state：状态、CAS 与事件日志"]
+    A -.-> I["identity：可信 OIDC 身份与下游会话租约"]
     T -.->|逐轮状态投影| R
     R -.->|按请求准备| P["mcp-client：连接与工具发现"]
     P -.->|MCP| B["MCP 服务：原生服务或独立 mcp-adapter"]
@@ -23,7 +24,8 @@ flowchart TB
 
 | 模块 | 职责 | 不负责 |
 | --- | --- | --- |
-| `agent-platform-core` | 执行关联、事件、证据模型和请求内轨迹；不依赖 Spring AI | Spring 容器、HTTP、领域权限 |
+| `agent-platform-core` | 执行关联、事件、证据模型、请求内轨迹和结构化查询结果；不依赖 Spring AI | Spring 容器、HTTP、领域权限 |
+| `agent-platform-identity` | 可信 OIDC 身份解析；按 Servlet 会话隔离和撤销下游业务会话租约 | 登录配置、角色/资源授权、领域账号映射 |
 | `agent-platform-spring-ai` | `AgentDefinition`、Client/Runtime、准备与治理、同步工具装饰、记忆与检索接入 | 登录、业务授权、交易状态 |
 | `agent-platform-web` | 公开答复投影、SSE、心跳、错误和事件游标适配 | 路由或认证、持久任务调度 |
 | `agent-platform-task-state` | 逐轮状态投影、版本 CAS、补丁、外部操作和持久交互 | 领域规则、通用工作流引擎、模型续跑 |
@@ -31,7 +33,7 @@ flowchart TB
 | `agent-platform-mcp-adapter` | 独立业务 MCP 服务入口、认证与凭据委托边界 | Agent 执行或业务 API 自身授权 |
 | `agent-platform-app`、`samples/*` | 应用装配、HTTP 协议与领域策略示例 | 不被核心反向依赖 |
 
-普通 Agent 只需要 Spring AI 扩展层和模型 starter。多个定义通过 `AgentRuntime` 按 ID 路由；固定定义用 `AgentClient`。默认注册表收集 `AgentDefinition` Bean；重复 ID 拒绝注册。有唯一或 `@Primary` 定义时自动提供绑定的 Client；没有定义且存在唯一或主 `ChatClient` 时可装配 `default` 定义。手工装配可用 `AgentClientFactory`，不必复制执行器。
+身份接入和查询结果 envelope 的复用边界见[公共身份与查询结果模块](identity-and-query-result.md)。普通 Agent 只需要 Spring AI 扩展层和模型 starter。多个定义通过 `AgentRuntime` 按 ID 路由；固定定义用 `AgentClient`。默认注册表收集 `AgentDefinition` Bean；重复 ID 拒绝注册。有唯一或 `@Primary` 定义时自动提供绑定的 Client；没有定义且存在唯一或主 `ChatClient` 时可装配 `default` 定义。手工装配可用 `AgentClientFactory`，不必复制执行器。
 
 ## 2. 请求、身份和信任边界
 

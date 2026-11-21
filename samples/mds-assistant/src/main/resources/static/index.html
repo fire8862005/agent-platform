@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0d1324">
+    <title>MDS Assistant · 业务查询工作台</title>
+    <link rel="stylesheet" href="/app.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar-navigation" aria-label="工作区导航">
+        <div class="brand">
+            <div class="brand-mark mds-mark" aria-hidden="true">MDS</div>
+            <div><strong>MDS Assistant</strong><span>制造业务查询工作台</span></div>
+        </div>
+        <nav class="nav-list" aria-label="主导航">
+            <a class="nav-item active" href="#conversation"><span class="nav-icon">⌁</span>业务对话</a>
+            <a class="nav-item" href="#context"><span class="nav-icon">◈</span>查询上下文</a>
+            <a class="nav-item" href="#guide"><span class="nav-icon">✓</span>数据说明</a>
+        </nav>
+        <div class="sidebar-spacer"></div>
+        <div class="connection-card">
+            <span class="status-dot"></span>
+            <div><strong>真实 MDS 数据</strong><span id="connection-text">正在建立会话</span></div>
+            <span class="connection-check" aria-label="连接状态">✓</span>
+        </div>
+        <div class="sidebar-footer">MaxKey 单点登录 · 服务端权限校验</div>
+    </aside>
+    <button class="sidebar-backdrop" type="button" tabindex="-1" aria-label="关闭导航" data-action="close-sidebar"></button>
+
+    <main class="workspace" id="conversation">
+        <header class="topbar">
+            <div class="topbar-title">
+                <button class="mobile-menu" type="button" aria-label="打开导航" aria-controls="sidebar-navigation" aria-expanded="false" data-action="toggle-sidebar">☰</button>
+                <div><span class="eyebrow">MDS / BUSINESS QUERY</span><h1>业务查询助手</h1></div>
+            </div>
+            <div class="topbar-actions">
+                <span class="live-label" id="service-status"><span class="status-dot"></span><span id="service-status-text">连接中</span></span>
+                <span class="identity-label" id="identity" title="当前登录用户"></span>
+                <div class="assistant-actions">
+                    <a href="/launch/mds">打开 MDS</a>
+                    <form action="/logout" method="post" id="logout-form" class="logout-form"><input type="hidden" id="logout-csrf" value=""><button type="submit">退出</button></form>
+                </div>
+                <button class="icon-button" type="button" aria-label="清空本页对话消息" title="清空本页对话消息" data-action="clear">↺</button>
+            </div>
+        </header>
+
+        <section class="conversation-scroll" aria-label="对话内容">
+            <div class="welcome-card">
+                <div class="welcome-orb" aria-hidden="true"><span>✦</span></div>
+                <div class="welcome-copy">
+                    <span class="eyebrow accent">REAL DATA / READ ONLY</span>
+                    <h2>直接问 MDS 业务，先看结果再定位记录。</h2>
+                    <p>助手会按当前账号权限查询真实 MDS 数据，并把结构化结果和数据来源一起展示。</p>
+                </div>
+            </div>
+            <div class="suggestions" aria-label="常用查询">
+                <button type="button" class="suggestion-chip" data-prompt="查询最新版流程"><strong>查询最新版流程</strong><span>查看流程标识、类型和部署状态 →</span></button>
+                <button type="button" class="suggestion-chip" data-prompt="统计最新版流程数量"><strong>统计流程数量</strong><span>快速获取当前可见流程总数 →</span></button>
+                <button type="button" class="suggestion-chip" data-draft="查询流程历史版本："><strong>查询流程历史版本</strong><span>填入流程 ID 查看版本和部署状态 →</span></button>
+                <button type="button" class="suggestion-chip" data-draft="查询设备主数据："><strong>查询设备主数据</strong><span>填入设备 ID 查看设备资料 →</span></button>
+            </div>
+            <div class="message-list" id="message-list" aria-live="polite">
+                <article class="message assistant-message">
+                    <div class="avatar assistant-avatar" aria-hidden="true">✦</div>
+                    <div class="message-body"><div class="message-meta"><strong>助手</strong><time>刚刚</time></div>
+                        <div class="bubble"><p>你好，我可以查询 MDS 流程和设备主数据。试试“查询最新版流程”。</p><div class="message-note"><span class="note-icon">◇</span>按当前账号权限查询 MDS</div></div>
+                    </div>
+                </article>
+            </div>
+            <div class="typing-row" id="typing-row" hidden><div class="avatar assistant-avatar" aria-hidden="true">✦</div><div class="typing-indicator" aria-label="助手正在查询"><i></i><i></i><i></i></div></div>
+        </section>
+
+        <form class="composer" id="composer">
+            <div class="composer-box"><label class="sr-only" for="message-input">输入业务问题</label><textarea id="message-input" rows="1" maxlength="500" placeholder="例如：查询最新版流程" autocomplete="off"></textarea>
+                <div class="composer-toolbar"><span class="composer-hint"><kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span><div class="composer-actions"><span class="char-count" id="char-count">0 / 500</span><button class="send-button" type="submit" aria-label="发送消息" disabled><span>查询</span><b>↗</b></button></div></div>
+            </div><p class="composer-disclaimer"><span>盾</span> 当前助手只读查询 MDS，不绕过账号权限直接修改业务数据</p>
+        </form>
+    </main>
+
+    <aside class="context-panel" id="context" aria-label="查询上下文">
+        <div class="context-heading"><div><span class="eyebrow">QUERY CONTEXT</span><h2>查询上下文</h2></div><span class="context-live"><span class="status-dot"></span>实时查询</span></div>
+        <section class="context-card task-card"><div class="card-label-row"><span class="card-label">当前问题</span><span class="phase-badge" id="query-state">待查询</span></div><h3 id="query-title">等待你的问题</h3><p id="query-description">从一句自然语言开始，助手会保留本次查询的来源和结果摘要。</p></section>
+        <section class="context-card"><div class="card-label-row"><span class="card-label">本次查询摘要</span><span class="lock-label">只读</span></div><div class="fact-list" id="fact-list"><div class="empty-fact"><span>◈</span><p>查询后显示匹配数量和数据来源</p></div></div></section>
+        <section class="context-card" id="guide"><div class="card-label-row"><span class="card-label">数据说明</span><span class="lock-label">当前会话</span></div><ul class="guardrail-list"><li><span class="guardrail-check">✓</span><span>按当前 MaxKey 身份和业务权限查询</span></li><li><span class="guardrail-check">✓</span><span>结果来自 MDS 实时接口</span></li><li><span class="guardrail-check">✓</span><span>失败时显示明确的查询状态</span></li></ul></section>
+        <div class="execution-footer"><span>执行 ID</span><code id="execution-id">等待首次请求</code></div>
+    </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

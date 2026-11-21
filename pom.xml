@@ -17,6 +17,7 @@
   </properties>
   <modules>
     <module>agent-platform-core</module>
+    <module>agent-platform-identity</module>
     <module>agent-platform-spring-ai</module>
     <module>agent-platform-task-state</module>
     <module>agent-platform-web</module>
@@ -25,6 +26,7 @@
     <module>agent-platform-mcp-client</module>
     <module>agent-platform-app</module>
     <module>agent-platform-mcp-adapter</module>
+    <module>samples/mds-assistant</module>
     <module>samples/ruoyi-mcp-adapter</module>
     <module>samples/context-rag</module>
     <module>samples/booking-agent</module>

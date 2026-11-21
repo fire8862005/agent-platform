@@ -1,0 +1,221 @@
+package quick.start.boot.mdsassistant;
+
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import quick.start.boot.agentplatform.core.AgentQueryResult;
+import quick.start.boot.agentplatform.web.defaultprotocol.AgentSsePayload;
+import reactor.test.StepVerifier;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+class MdsWebAuthorizationTest {
+
+    @Test
+    void requiresTheApplicationToHaveBeenLaunchedForThisBrowserSession() throws Exception {
+        var user = mock(OidcUser.class);
+        when(user.getIssuer()).thenReturn(java.net.URI.create("https://issuer.test").toURL());
+        when(user.getSubject()).thenReturn("subject-1");
+        var session = new MockHttpSession();
+
+        MdsWeb.LaunchAccess.remember(session, authentication(user, "mds"));
+
+        assertThat(MdsWeb.LaunchAccess.decide(session, user, "mds").isGranted()).isTrue();
+        assertThat(MdsWeb.LaunchAccess.decide(session, user, "assistant").isGranted()).isFalse();
+        var other = mock(OidcUser.class);
+        when(other.getIssuer()).thenReturn(java.net.URI.create("https://issuer.test").toURL());
+        when(other.getSubject()).thenReturn("subject-2");
+        assertThat(MdsWeb.LaunchAccess.decide(session, other, "mds").isGranted()).isFalse();
+        assertThat(MdsWeb.LaunchAccess.decide(null, user, "mds").isGranted()).isFalse();
+    }
+
+    @Test
+    void aSecondExplicitApplicationLaunchAddsOnlyThatApplication() throws Exception {
+        var user = mock(OidcUser.class);
+        when(user.getIssuer()).thenReturn(java.net.URI.create("https://issuer.test").toURL());
+        when(user.getSubject()).thenReturn("subject-1");
+        var session = new MockHttpSession();
+        MdsWeb.LaunchAccess.remember(session, authentication(user, "mds"));
+        MdsWeb.LaunchAccess.remember(session, authentication(user, "assistant"));
+
+        assertThat(MdsWeb.LaunchAccess.decide(session, user, "mds").isGranted()).isTrue();
+        assertThat(MdsWeb.LaunchAccess.decide(session, user, "assistant").isGranted()).isTrue();
+    }
+
+    @Test
+    void deniedBusinessQueryReturnsAnErrorWithoutRowsOrSuccess() {
+        var sessions = mock(MdsSessions.class);
+        when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("restricted-token", "refresh", 123));
+        var queries = mock(MdsQueries.class);
+        when(queries.flowDetail("restricted-token", "P1.0")).thenThrow(new MdsQueries.QueryDenied());
+
+        StepVerifier
+            .create(web(sessions, queries).chat(mock(OidcUser.class), new MockHttpSession(),
+                    new MdsWeb.Chat("查询流程详情：P1.0")))
+            .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
+            .assertNext(event -> {
+                assertThat(event.event()).isEqualTo("error");
+                var payload = (AgentSsePayload) event.data();
+                assertThat(payload.code()).isEqualTo("BUSINESS_PERMISSION_DENIED");
+                assertThat(payload.notice()).contains("没有访问该 MDS 数据的权限");
+            })
+            .verifyComplete();
+    }
+
+    @Test
+    void latestFlowIntentUsesTheRealMdsQueryWithoutDependingOnModelToolSelection() throws Exception {
+        var user = mock(OidcUser.class);
+        var session = new MockHttpSession();
+        var sessions = mock(MdsSessions.class);
+        when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("token", "refresh", 123));
+        var queries = mock(MdsQueries.class);
+        when(queries.flows("token", "")).thenReturn(new AgentQueryResult<>(2,
+                List.of(new MdsQueries.Flow("FLOW-1", "Main", "Deployed")), MdsQueries.SOURCE));
+        var web = web(sessions, queries);
+
+        StepVerifier.create(web.chat(user, session, new MdsWeb.Chat("查询最新版流程")))
+            .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
+            .assertNext(event -> {
+                assertThat(event.event()).isEqualTo("mds-result");
+                assertThat(((MdsWeb.QueryResult) event.data()).total()).isEqualTo(2);
+            })
+            .assertNext(event -> {
+                assertThat(event.event()).isEqualTo("complete");
+                var payload = (AgentSsePayload) event.data();
+                assertThat(payload.result().answer()).contains("2");
+            })
+            .verifyComplete();
+    }
+
+    @Test
+    void flowDetailIntentUsesTheRealMdsDetailQueryWithoutDependingOnModelToolSelection() throws Exception {
+        var user = mock(OidcUser.class);
+        var session = new MockHttpSession();
+        var sessions = mock(MdsSessions.class);
+        when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("token", "refresh", 123));
+        var queries = mock(MdsQueries.class);
+        when(queries.flowDetail("token", "B08DDFOXDWOXB.0")).thenReturn(
+                new AgentQueryResult<>(
+                        1, List.of(new MdsQueries.FlowDetail("B08DDFOXDWOXB.0", "B08DDFOXDWOXB", "0", "test flow",
+                                "Main", 1, List.of(new MdsQueries.FlowOperation("10", "STEP-1")))),
+                        MdsQueries.DETAIL_SOURCE));
+        var web = web(sessions, queries);
+
+        StepVerifier
+            .create(web.chat(user, session,
+                    new MdsWeb.Chat("\u67e5\u8be2\u6d41\u7a0b\u8be6\u60c5\uff1aB08DDFOXDWOXB.0")))
+            .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
+            .assertNext(event -> {
+                assertThat(event.event()).isEqualTo("mds-result");
+                assertThat(((MdsWeb.QueryResult) event.data()).total()).isEqualTo(1);
+            })
+            .assertNext(event -> {
+                assertThat(event.event()).isEqualTo("complete");
+                assertThat(((AgentSsePayload) event.data()).result().answer()).contains("B08DDFOXDWOXB.0");
+            })
+            .verifyComplete();
+    }
+
+    @Test
+    void flowDetailIntentExplainsWhichParameterIsMissing() throws Exception {
+        var user = mock(OidcUser.class);
+        var session = new MockHttpSession();
+        var sessions = mock(MdsSessions.class);
+        when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("token", "refresh", 123));
+        var queries = mock(MdsQueries.class);
+        var web = web(sessions, queries);
+
+        StepVerifier.create(web.chat(user, session, new MdsWeb.Chat("\u67e5\u8be2\u6d41\u7a0b\u8be6\u60c5")))
+            .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
+            .assertNext(event -> {
+                assertThat(event.event()).isEqualTo("mds-notice");
+                assertThat(((AgentSsePayload) event.data()).notice()).contains("流程标识");
+            })
+            .verifyComplete();
+    }
+
+    @Test
+    void combinedFlowStepQueryReturnsTheMatrixResultAndAnswer() throws Exception {
+        var user = mock(OidcUser.class);
+        var session = new MockHttpSession();
+        var sessions = mock(MdsSessions.class);
+        when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("token", "refresh", 123));
+        var queries = mock(MdsQueries.class);
+        when(queries.flowStepOverview("token", "B08DDFOXDWOXB.0")).thenReturn(new AgentQueryResult<>(1,
+                List.of(new MdsQueries.FlowStepOverview("B08DDFOXDWOXB.0", "1000.100", "ACME_NOR_MEAS02.0",
+                        "NORMAL MEASUREMENT", "KK-MEASURE", "Measurement", "Deployed")),
+                "flow-detail + step-master", "flow.step.overview", "matrix"));
+        var web = web(sessions, queries);
+
+        StepVerifier.create(web.chat(user, session, new MdsWeb.Chat("B08DDFOXDWOXB.0 有哪些步骤，每个步骤的能力和部署状态是什么？")))
+            .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
+            .assertNext(event -> {
+                assertThat(event.event()).isEqualTo("mds-result");
+                var result = (MdsWeb.QueryResult) event.data();
+                assertThat(result.capability()).isEqualTo("flow.step.overview");
+                assertThat(result.displayMode()).isEqualTo("matrix");
+            })
+            .assertNext(event -> assertThat(event.event()).isEqualTo("complete"))
+            .verifyComplete();
+    }
+
+    @Test
+    void logoutRevokesTheBusinessSessionBeforeInvalidatingTheBrowserSession() throws Exception {
+        var user = mock(OidcUser.class);
+        var session = new MockHttpSession();
+        var sessions = mock(MdsSessions.class);
+        var web = web(sessions, mock(MdsQueries.class));
+
+        var response = web.logoutMds(user, session, "http://localhost:3000");
+
+        org.mockito.Mockito.verify(sessions).revoke(session);
+        assertThat(session.isInvalid()).isTrue();
+        assertThat(response.getBody()).containsEntry("logoutUrl", "http://localhost:8096/logout");
+    }
+
+    @Test
+    void logoutStillInvalidatesTheBrowserSessionWhenBusinessRevocationFails() throws Exception {
+        var user = mock(OidcUser.class);
+        var session = new MockHttpSession();
+        var sessions = mock(MdsSessions.class);
+        org.mockito.Mockito.doThrow(new IllegalStateException("downstream unavailable")).when(sessions).revoke(session);
+        var web = web(sessions, mock(MdsQueries.class));
+
+        var response = web.logoutMds(user, session, "http://localhost:3000");
+
+        org.mockito.Mockito.verify(sessions).revoke(session);
+        assertThat(session.isInvalid()).isTrue();
+        assertThat(response.getBody()).containsEntry("logoutUrl", "http://localhost:8096/logout");
+    }
+
+    private static MdsWeb web(MdsSessions sessions, MdsQueries queries) {
+        var business = new MdsBusinessQuery(queries, (catalog, message) -> {
+            if (message.contains("步骤") && message.contains("B08DDFOXDWOXB.0")) {
+                return new MdsBusinessQuery.Proposal("flow.step.overview", Map.of("ident", "B08DDFOXDWOXB.0"));
+            }
+            if (message.contains("最新版")) {
+                return new MdsBusinessQuery.Proposal("flow.latest", Map.of());
+            }
+            if (message.contains("详情")) {
+                var ident = message.contains("B08DDFOXDWOXB.0") ? "B08DDFOXDWOXB.0"
+                        : message.contains("P1.0") ? "P1.0" : "";
+                return new MdsBusinessQuery.Proposal(message.contains("步骤") ? "flow.step.overview" : "flow.detail",
+                        ident.isBlank() ? Map.of() : Map.of("ident", ident));
+            }
+            return new MdsBusinessQuery.Proposal("unsupported", Map.of());
+        });
+        return new MdsWeb(sessions, business, java.net.URI.create("http://localhost:3000"),
+                java.net.URI.create("http://localhost:8096/logout"));
+    }
+
+    private static OAuth2AuthenticationToken authentication(OidcUser user, String registration) {
+        return new OAuth2AuthenticationToken(user, AuthorityUtils.createAuthorityList("ROLE_USER"), registration);
+    }
+
+}

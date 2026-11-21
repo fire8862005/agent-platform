@@ -1,0 +1,50 @@
+server:
+  address: ${MDS_ASSISTANT_BIND:127.0.0.1}
+  port: ${MDS_ASSISTANT_PORT:8095}
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        name: MDS_SSO_SESSION
+        same-site: lax
+        secure: ${MDS_SECURE_COOKIE:true}
+mds:
+  base-url: ${MDS_BASE_URL:http://127.0.0.1:8082}
+  ui-origin: ${MDS_UI_ORIGIN:http://127.0.0.1:3000}
+  bridge-key: ${MDS_SSO_BRIDGE_KEY}
+spring:
+  mvc:
+    async:
+      request-timeout: 75s
+  ai:
+    ollama:
+      base-url: ${MDS_OLLAMA_URL:http://127.0.0.1:11434}
+      chat:
+        options:
+          model: ${MDS_OLLAMA_MODEL:qwen3:1.7b}
+          temperature: 0
+  security:
+    oauth2:
+      client:
+        provider:
+          maxkey-assistant:
+            issuer-uri: ${MAXKEY_ISSUER}
+            jwk-set-uri: ${MAXKEY_ASSISTANT_JWKS}
+          maxkey-mds:
+            issuer-uri: ${MAXKEY_ISSUER}
+            jwk-set-uri: ${MAXKEY_MDS_JWKS}
+        registration:
+          assistant:
+            provider: maxkey-assistant
+            client-id: ${MAXKEY_ASSISTANT_CLIENT_ID}
+            client-secret: ${MAXKEY_ASSISTANT_CLIENT_SECRET}
+            client-authentication-method: client_secret_post
+            authorization-grant-type: authorization_code
+            scope: openid,profile
+          mds:
+            provider: maxkey-mds
+            client-id: ${MAXKEY_MDS_CLIENT_ID}
+            client-secret: ${MAXKEY_MDS_CLIENT_SECRET}
+            client-authentication-method: client_secret_post
+            authorization-grant-type: authorization_code
+            scope: openid,profile

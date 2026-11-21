@@ -1,0 +1,182 @@
+package quick.start.boot.mdsassistant;
+
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.Test;
+import quick.start.boot.agentplatform.core.AgentQueryResult;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+class MdsBusinessQueryTest {
+
+    private final MdsQueries queries = mock(MdsQueries.class);
+
+    private final AtomicInteger issued = new AtomicInteger();
+
+    @Test
+    void informalQuestionUsesAValidatedPlanAndActualVersionData() {
+        when(queries.flowVersions("current-user", "P1")).thenReturn(
+                new AgentQueryResult<>(2, List.of(), MdsQueries.SOURCE, "flow.versions", "table"));
+        var business = new MdsBusinessQuery(queries, (catalog, message) -> {
+            assertThat(catalog).contains("flow.versions");
+            assertThat(catalog).contains("ident (required)");
+            assertThat(catalog).contains("routing hints: 查询某流程有哪些版本");
+            assertThat(message).isEqualTo("P1 以前还有哪些版本？");
+            return new MdsBusinessQuery.Proposal("flow.versions", Map.of("ident", "P1"));
+        });
+        var result = business.run("P1 以前还有哪些版本？", this::credential);
+        assertThat(result.data().total()).isEqualTo(2);
+        assertThat(result.answer()).contains("P1", "2");
+        assertThat(issued).hasValue(1);
+    }
+
+    @Test
+    void guessedIdentifiersInvalidCapabilitiesAndMissingParametersNeverQueryMds() {
+        for (var proposal : List.of(new MdsBusinessQuery.Proposal("flow.detail", Map.of("ident", "Y.0")),
+                new MdsBusinessQuery.Proposal("flow.versions", Map.of()),
+                new MdsBusinessQuery.Proposal("flow.versions", Map.of("ident", "X", "unexpected", "value")),
+                new MdsBusinessQuery.Proposal("/utility/flow/deploy", Map.of("ident", "X.0")))) {
+            var business = new MdsBusinessQuery(queries, (catalog, message) -> proposal);
+            assertThatThrownBy(() -> business.run("帮我看一下 X.0", this::credential))
+                .isInstanceOf(MdsBusinessQuery.Notice.class);
+        }
+        assertThat(issued).hasValue(0);
+        verifyNoInteractions(queries);
+    }
+
+    @Test
+    void aPlannerProposalWithMultipleIdentifiersIsRejectedBeforeMds() {
+        var business = new MdsBusinessQuery(queries, (catalog, message) -> {
+            assertThat(message).contains("X.0", "Y.0");
+            return new MdsBusinessQuery.Proposal("flow.detail", Map.of("ident", "X.0"));
+        });
+        assertThatThrownBy(() -> business.run("查询流程详情：X.0 和 Y.0", this::credential))
+            .isInstanceOf(MdsBusinessQuery.Notice.class)
+            .hasMessageContaining("一个");
+        assertThat(issued).hasValue(0);
+    }
+
+    @Test
+    void deploymentResponseUsesTheBusinessStatusReturnedByMds() {
+        when(queries.flowDeployment("current-user", "P1.0")).thenReturn(
+                new AgentQueryResult<>(1, List.of(new MdsQueries.Flow("P1.0", "Main", "WaitForDeploy")),
+                        MdsQueries.SOURCE, "flow.deployment", "table"));
+        var business = new MdsBusinessQuery(queries,
+                (catalog, message) -> new MdsBusinessQuery.Proposal("flow.deployment", Map.of("ident", "P1.0")));
+        assertThat(business.run("P1.0 已经部署了吗？", this::credential).answer()).contains("P1.0", "待部署");
+    }
+
+    @Test
+    void anUnsupportedPlannerProposalReportsTheSupportedScope() {
+        var business = new MdsBusinessQuery(queries,
+                (catalog, message) -> new MdsBusinessQuery.Proposal("unsupported", Map.of()));
+        assertThatThrownBy(() -> business.run("看看设备现在的运行状态", this::credential))
+            .isInstanceOf(MdsBusinessQuery.Notice.class)
+            .hasMessageContaining("最新版流程");
+        assertThat(issued).hasValue(0);
+    }
+
+    @Test
+    void allBusinessQueriesUseThePlannerBeforeMds() {
+        when(queries.flowVersions("current-user", "P1")).thenReturn(
+                new AgentQueryResult<>(0, List.of(), MdsQueries.SOURCE, "flow.versions", "table"));
+        when(queries.flowDeployment("current-user", "P1.0")).thenReturn(
+                new AgentQueryResult<>(0, List.of(), MdsQueries.SOURCE, "flow.deployment", "table"));
+        when(queries.equipment("current-user", "EQP01")).thenReturn(
+                new AgentQueryResult<>(1, List.of(new MdsQueries.Equipment("EQP01", List.of())),
+                        "MDS", "equipment.master", "detail"));
+        when(queries.flowDetail("current-user", "P1.0")).thenReturn(
+                new AgentQueryResult<>(1, List.of(new MdsQueries.FlowDetail("P1.0", "P1", "0", "", "Main", 0, List.of())),
+                        MdsQueries.DETAIL_SOURCE, "flow.detail", "detail"));
+        var business = new MdsBusinessQuery(queries, (catalog, message) -> {
+            if (message.contains("历史版本")) {
+                return new MdsBusinessQuery.Proposal("flow.versions", Map.of("ident", "P1"));
+            }
+            if (message.contains("部署状态")) {
+                return new MdsBusinessQuery.Proposal("flow.deployment", Map.of("ident", "P1.0"));
+            }
+            if (message.contains("设备")) {
+                return new MdsBusinessQuery.Proposal("equipment.master", Map.of("ident", "EQP01"));
+            }
+            return new MdsBusinessQuery.Proposal("flow.detail", Map.of("ident", "P1.0"));
+        });
+
+        assertThat(business.run("查询流程历史版本：P1", this::credential).data().capability()).isEqualTo("flow.versions");
+        assertThat(business.run("查询流程部署状态：P1.0", this::credential).data().capability()).isEqualTo("flow.deployment");
+        assertThat(business.run("查询设备主数据：EQP01", this::credential).answer()).contains("EQP01");
+        assertThat(business.run("P1.0", this::credential).data().capability()).isEqualTo("flow.detail");
+        assertThat(issued).hasValue(4);
+    }
+
+    @Test
+    void plannerCanRouteEquipmentListAndStepMasterData() {
+        when(queries.equipmentList("current-user")).thenReturn(
+                new AgentQueryResult<>(691, List.of(
+                        new MdsQueries.EquipmentRow("EQP01", "FAB_A", "Normal", "Deployed")),
+                        "equipment-list", "equipment.list", "table"));
+        when(queries.stepMaster("current-user", "ACME_NOR_MEAS02.0")).thenReturn(
+                new AgentQueryResult<>(1, List.of(new MdsQueries.StepMaster("ACME_NOR_MEAS02.0",
+                        "", "NORMAL MEASUREMENT", "KK-MEASURE", "Measurement", "Deployed")),
+                        "step-list", "step.master", "detail"));
+        var business = new MdsBusinessQuery(queries, (catalog, message) -> message.contains("设备列表")
+                ? new MdsBusinessQuery.Proposal("equipment.list", Map.of())
+                : new MdsBusinessQuery.Proposal("step.master", Map.of("ident", "ACME_NOR_MEAS02.0")));
+
+        assertThat(business.run("查询设备列表", this::credential).data().capability()).isEqualTo("equipment.list");
+        assertThat(business.run("查询步骤 ACME_NOR_MEAS02.0", this::credential).answer())
+                .contains("ACME_NOR_MEAS02.0");
+    }
+
+    @Test
+    void plannerCannotPassAnEquipmentFilterThatTheListQueryIgnores() {
+        when(queries.equipmentList("current-user")).thenReturn(
+                new AgentQueryResult<>(1, List.of(), "equipment-list", "equipment.list", "table"));
+        var business = new MdsBusinessQuery(queries, (catalog, message) ->
+                new MdsBusinessQuery.Proposal("equipment.list", Map.of("ident", "EQP01")));
+
+        assertThatThrownBy(() -> business.run("查询设备列表 EQP01", this::credential))
+                .isInstanceOf(MdsBusinessQuery.Notice.class);
+        assertThat(issued).hasValue(0);
+        verifyNoInteractions(queries);
+    }
+
+    @Test
+    void plannerCanRouteACombinedFlowAndStepQuestion() {
+        when(queries.flowStepOverview("current-user", "B08DDFOXDWOXB.0")).thenReturn(
+                new AgentQueryResult<>(1, List.of(new MdsQueries.FlowStepOverview("B08DDFOXDWOXB.0", "1000.100",
+                        "ACME_NOR_MEAS02.0", "NORMAL MEASUREMENT", "KK-MEASURE", "Measurement", "Deployed")),
+                        "flow-detail + step-master", "flow.step.overview", "matrix"));
+        var business = new MdsBusinessQuery(queries,
+                (catalog, message) -> new MdsBusinessQuery.Proposal("flow.step.overview", Map.of("ident", "B08DDFOXDWOXB.0")));
+
+        var result = business.run("B08DDFOXDWOXB.0 有哪些步骤，每个步骤的能力和部署状态是什么？", this::credential);
+
+        assertThat(result.data().capability()).isEqualTo("flow.step.overview");
+        assertThat(result.answer()).contains("步骤").contains("B08DDFOXDWOXB.0");
+        assertThat(issued).hasValue(1);
+    }
+
+    @Test
+    void plannerArgumentsArePassedToTheCatalogAndShownAsTheQueryCriterion() {
+        when(queries.flowVersions("current-user", "P1")).thenReturn(
+                new AgentQueryResult<>(1, List.of(), MdsQueries.SOURCE, "flow.versions", "table"));
+        var business = new MdsBusinessQuery(queries, (catalog, message) ->
+                new MdsBusinessQuery.Proposal("flow.versions", Map.of("ident", "P1")));
+
+        var reply = business.run("查询流程历史版本 P1", this::credential);
+
+        assertThat(reply.criterion()).isEqualTo("P1");
+        assertThat(reply.data().capability()).isEqualTo("flow.versions");
+        assertThat(issued).hasValue(1);
+    }
+
+    private String credential() {
+        issued.incrementAndGet();
+        return "current-user";
+    }
+
+}
