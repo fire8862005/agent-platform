@@ -171,4 +171,57 @@ class MdsQueriesTest {
         server.verify();
     }
 
+    @Test
+    void cpoFlowDetailReadsCorrespondingOperationDataFromMds() {
+        server.expect(requestTo("http://mds.test/utility/cpo-flow/searchDetail"))
+            .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer user-mds-token"))
+            .andExpect(content().json("{\"ident\":\"P1.0\"}"))
+            .andRespond(withSuccess("""
+                    {"code":0,"body":{"ident":"P1.0","processId":"P1","version":"0",
+                    "description":"CPO flow","operationList":[{"opeNo":"10","routeIdent":"ROUTE.2",
+                    "stepIdent":"STEP.1","stepType":"Process","capabilityIdent":"CAP-1",
+                    "opeDescriptionInProcess":"Deposit","defaultLrcpIdentInProcess":"LRCP.0",
+                    "defaultEdcPlanIdentInProcess":"EDC-PLAN","defaultEdcSpecIdentInProcess":"EDC-SPEC",
+                    "opeCorrespondingListInProcess":["20,Group-A"]}]}}
+                    """, MediaType.APPLICATION_JSON));
+
+        var result = new MdsQueries(http.build()).cpoFlowDetail("user-mds-token", "P1.0");
+
+        assertThat(result.capability()).isEqualTo("cpo.flow.detail");
+        assertThat(result.rows()).containsExactly(new MdsQueries.CpoFlowDetail("P1.0", "P1", "0", "CPO flow", 1,
+                List.of(new MdsQueries.CpoOperation("10", "ROUTE.2", "STEP.1", "Process", "CAP-1", "Deposit", "LRCP.0",
+                        "EDC-PLAN", "EDC-SPEC", List.of("20,Group-A")))));
+        server.verify();
+    }
+
+    @Test
+    void cpoOperationOverviewJoinsOnlyTheStepsReferencedByCpoOperations() {
+        server.expect(requestTo("http://mds.test/utility/cpo-flow/searchDetail"))
+            .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer user-mds-token"))
+            .andRespond(withSuccess("""
+                    {"code":0,"body":{"ident":"P1.0","processId":"P1","version":"0",
+                    "operationList":[{"opeNo":"10","routeIdent":"ROUTE.2","stepIdent":"STEP.1",
+                    "stepType":"Process","capabilityIdent":"CAP-1","defaultEdcPlanIdentInProcess":"PLAN"},
+                    {"opeNo":"20","stepIdent":"MISSING.0","stepType":"Inspection"}]}}
+                    """, MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://mds.test/utility/flow/step/searchStepList"))
+            .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer user-mds-token"))
+            .andExpect(content().json("{\"idents\":[\"STEP.1\",\"MISSING.0\"],\"productionDataFlag\":false}"))
+            .andRespond(withSuccess("""
+                    {"code":0,"body":[{"ident":"STEP.1","stepName":"Deposit","capabilityIdent":"CAP-1",
+                    "stepType":"Process","curSetupState":"Deployed"},{"ident":"UNRELATED.0","stepName":"Other"}]}
+                    """, MediaType.APPLICATION_JSON));
+
+        var result = new MdsQueries(http.build()).cpoOperationOverview("user-mds-token", "P1.0");
+
+        assertThat(result.capability()).isEqualTo("cpo.operation.overview");
+        assertThat(result.total()).isEqualTo(2);
+        assertThat(result.rows()).containsExactly(
+                new MdsQueries.CpoOperationOverview("P1.0", "10", "ROUTE.2", "STEP.1", "Deposit", "CAP-1", "Process",
+                        "Deployed", "", "PLAN", ""),
+                new MdsQueries.CpoOperationOverview("P1.0", "20", "", "MISSING.0", "", "", "Inspection", "", "", "",
+                        ""));
+        server.verify();
+    }
+
 }

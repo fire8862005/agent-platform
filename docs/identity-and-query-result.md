@@ -5,7 +5,7 @@
 ## 可复用范围与兼容性
 
 - 当前坐标版本为 `org.dw:quick-start-boot-identity:0.2.0-SNAPSHOT` 和 `org.dw:quick-start-boot-core:0.2.0-SNAPSHOT`。它们属于本仓库 Maven reactor；安装后可供其他本机 Maven 项目依赖，不代表已经发布到 Maven Central 或企业制品库。
-- 模块遵循本仓库基线：JDK 21+、Spring Boot 4.1.2。身份模块面向 Spring Security OIDC principal 和 Servlet `HttpSession`；应用需自行配置 OAuth2/OIDC 登录、issuer/JWK、客户端、过滤器链及 CSRF/CORS。
+- 模块遵循本仓库基线：JDK 25+、Spring Boot 4.1.2。身份模块面向 Spring Security OIDC principal 和 Servlet `HttpSession`；应用需自行配置 OAuth2/OIDC 登录、issuer/JWK、客户端、过滤器链及 CSRF/CORS。
 - 该模块不能直接加入仍运行 JDK 8 的 MDS 后端。可由兼容当前基线的助手/适配服务使用，再通过现有受控业务接口访问 MDS；不得绕过 MDS 的账号映射和数据权限。
 
 在仓库根目录安装 reactor 与这两个 SNAPSHOT 依赖到当前 Maven 本地仓库：
@@ -80,13 +80,13 @@ MDS 助手用该类型承载真实流程查询结果。SSE `mds-result` 额外�
 
 ## 按业务能力接入只读查询
 
-`BusinessQueryCatalog<C>` 放在 `quick-start-boot-core`，可供 MDS、OMS 等应用复用。接入时为业务能力注册稳定 ID、业务描述、业务提供的路由提示、带类型约束的参数定义和调用领域查询服务的 handler。`plannerDescription()` 从这份定义生成包含路由提示和必填/可选参数的 planner 目录，应用无需在另一份系统提示中重复维护“什么问法走什么能力”。路由提示中的领域含义仍由业务应用决定。单参数能力可使用 `Capability.singleParameter(...)`，将已校验的参数直接绑定到业务查询方法，省去从字符串 Map 中重复取值。目录执行时校验能力 ID、参数名及其值，再由调用方按当前认证身份提供业务凭据。下游服务仍负责真实权限和数据范围。
+`BusinessQueryCatalog<C>` 放在 `quick-start-boot-core`，可供 MDS、OMS 等应用复用。接入时为业务能力注册稳定 ID、业务描述、业务提供的路由提示、带类型约束的参数定义和调用领域查询服务的 handler。`descriptions()` 从目录生成不含 handler 和参数校验器的不可变结构化说明，供 planner、能力清单或界面投影复用；`plannerDescription()` 也从这份说明生成包含路由提示和必填/可选参数的文本，避免应用各自重建元数据。路由提示中的领域含义、能力分类和面向用户的解释仍由业务应用决定。单参数能力可使用 `Capability.singleParameter(...)`，将已校验的参数直接绑定到业务查询方法，省去从字符串 Map 中重复取值。目录执行时校验能力 ID、参数名及其值，再由调用方按当前认证身份提供业务凭据。下游服务仍负责真实权限和数据范围。
 
 跨接口只读查询可用 `BusinessQueryPlanExecutor<C>` 声明有依赖顺序的查询步骤。应用在服务端固定步骤、步骤间的输入映射和最终结果组装器，执行器只把每一步声明的前置结果传给它，并在一次计划执行中复用同一业务凭据。计划定义时会拒绝重复步骤 ID 和未满足的依赖。Planner 仍只选择 `BusinessQueryCatalog` 中的组合能力，不能传入步骤图、接口地址或 SQL；每个查询节点和最终 `AgentQueryResult` 仍由业务应用定义，权限由下游系统执行。
 
 MDS 的 `flow.step.overview` 是当前组合示例：先读取流程详情，再按详情中返回的步骤标识读取步骤主数据，最后由 MDS 适配层按真实标识关联结果。流程字段、步骤字段和缺失值均来自真实接口响应。
 
-MDS 示例在 `MdsBusinessQuery` 中注册最新版流程、流程详情、版本、部署状态和设备主数据，planner 提案使用 `capability + arguments` 结构。流程列表、版本和部署状态共用 MDS 列表接口。设备主数据调用 MDS 页面使用的设备读取事务，并复用 `Equipment_Search` 和下游数据权限。常用明确问法可直接解析，其余问法通过框架的 `AgentClient.entity` 提议查询计划。服务端验证标识出现在用户问题中，业务查询服务返回真实结果，缺参和未接入通过 `mds-notice` 反馈。模型输入包含能力说明和问题，业务凭据和数据由执行阶段处理。
+MDS 示例在 `MdsBusinessQuery` 中注册最新版流程、流程详情、版本、部署状态、设备主数据及 CPO 查询能力，planner 提案使用 `capability + arguments` 结构。用户询问助手支持哪些查询或组合能力时，planner 选择 `assistant.capabilities`，应用从 `BusinessQueryCatalog.descriptions()` 投影能力清单并直接返回，不调用 MDS 数据接口；`flow.step.overview` 和 `cpo.operation.overview` 是跨接口组合能力，能力分类和中文显示由 MDS 决定。流程列表、版本和部署状态共用 MDS 列表接口。CPO 流程详情调用 MDS 页面使用的 `/utility/cpo-flow/searchDetail`，读取对应操作、route、step、recipe、EDC 和对应 operation 配置；组合能力再用详情返回的 `stepIdent` 调用步骤主数据接口并关联。设备主数据调用 MDS 页面使用的设备读取事务，并复用 `Equipment_Search` 和下游数据权限。planner 提议后，MDS 应用根据用户原文和业务规则拒绝将能力说明误执行为无条件最新版流程列表；这是 MDS 业务校验，不代表框架能通用判断自然语言意图正确。业务查询服务返回真实结果，缺参和未接入通过 `mds-notice` 反馈。模型输入包含能力说明和问题，业务凭据和数据由执行阶段处理。
 
 当前恢复库中的流程搜索遇到 Oracle Text `DRG-10599`。示例先使用 MDS 原有 `U_Flow_Query` 权限读取列表，再以流程 ID 或完整版本标识精确匹配。列表最多返回 20 行，适用于当前数据规模。扩大规模前应接入下游结构化精确过滤及分页。
 
@@ -99,7 +99,7 @@ MDS 示例在 `MdsBusinessQuery` 中注册最新版流程、流程详情、版�
 | OIDC 身份识别 | issuer/subject/账号 claim 校验；身份模型 | OIDC 登录配置、可信 issuer 配置、业务账号映射 |
 | 下游会话生命周期 | 按浏览器 session 隔离租约；身份切换/显式登出时调用撤销适配器 | 下游接口协议、重试/失败告警、资源与角色授权、IdP 全局退出策略 |
 | 查询结果协议 | `total / rows / source / capability / displayMode` 稳定 DTO | SQL/API 查询、租户/行级权限、脱敏、分页语义 |
-| 只读能力目录 | 路由提示与参数定义的统一呈现、白名单参数校验和调度 | 路由提示中的业务含义、参数语义、执行身份、领域服务和业务权限 |
+| 只读能力目录 | 能力定义的结构化说明投影、planner 文本生成、白名单参数校验和调度 | 路由提示与能力分类的业务含义、意图与参数语义、执行身份、领域服务和业务权限 |
 | 跨能力只读计划 | 按应用声明的依赖顺序传递步骤结果；一次执行复用业务凭据 | 业务步骤、数据映射、聚合结果、失败补偿策略和业务权限 |
 
 下游撤销接口不可用时，应用应清除本地浏览器会话并告警，避免用户被困在登录态；但远端令牌是否已失效不能据此保证，须由下游令牌 TTL、撤销审计或持久化重试机制兜底。MDS 适配当前会继续登出并记录撤销失败日志，受限角色的真实权限矩阵仍需用受限账号另行验收。

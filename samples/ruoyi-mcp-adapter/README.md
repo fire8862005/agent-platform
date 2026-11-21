@@ -27,7 +27,7 @@ flowchart LR
 
 已有普通 RuoYi 服务可直接跳到认证步骤，只需调整 URL 和账号。本例不使用 RuoYi 自带的 AI/MCP 功能，不要求 RuoYi 与平台使用相同 Spring AI/Boot 版本。
 
-在平台根目录运行，Java/Maven 使用 JDK 21+。本机可用 JDK 22：
+在平台根目录运行，Java/Maven 使用 JDK 25：
 
 ```powershell
 $env:JAVA_HOME = 'C:/Users/roggie/.jdks/corretto-22.0.2'

@@ -4,7 +4,7 @@
 
 ## 运行
 
-需要 JDK 21+ 和 Maven。先在本地 Ollama 准备模型，样例不会自动下载：
+需要 JDK 25 和 Maven。先在本地 Ollama 准备模型，样例不会自动下载：
 
 ```powershell
 ollama pull qwen3:1.7b

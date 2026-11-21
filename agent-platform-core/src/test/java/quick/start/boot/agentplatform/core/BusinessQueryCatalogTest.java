@@ -11,6 +11,29 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class BusinessQueryCatalogTest {
 
     @Test
+    void exposesImmutableCapabilityMetadataWithoutHandlersOrValidators() {
+        var catalog = new BusinessQueryCatalog<>(List
+            .of(new BusinessQueryCatalog.Capability<String>("orders.detail", "Order details",
+                    List.of(new BusinessQueryCatalog.Parameter("ident", "Order identifier", true,
+                            Pattern.compile("O[0-9]{1,8}")),
+                            new BusinessQueryCatalog.Parameter("state", "Optional order state", false,
+                                    Pattern.compile("Open|Closed"))),
+                    List.of("lookup an order by its identifier"),
+                    (credential, args) -> new AgentQueryResult<>(0, List.of(), "orders", "orders.detail", "detail"))));
+
+        var description = catalog.descriptions().getFirst();
+
+        assertThat(description.id()).isEqualTo("orders.detail");
+        assertThat(description.description()).isEqualTo("Order details");
+        assertThat(description.routingHints()).containsExactly("lookup an order by its identifier");
+        assertThat(description.parameters()).containsExactly(
+                new BusinessQueryCatalog.ParameterDescription("ident", "Order identifier", true),
+                new BusinessQueryCatalog.ParameterDescription("state", "Optional order state", false));
+        assertThatThrownBy(() -> description.routingHints().add("extra"))
+            .isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
     void describesEveryCapabilityParameterForPlannerRouting() {
         var catalog = new BusinessQueryCatalog<>(List.of(
                 new BusinessQueryCatalog.Capability<String>("orders.detail", "Order details",

@@ -28,8 +28,20 @@ public final class BusinessQueryCatalog<C> {
         return capabilities;
     }
 
+    public List<CapabilityDescription> descriptions() {
+        return capabilities.stream()
+            .map(capability -> new CapabilityDescription(capability.id(), capability.description(),
+                    capability.routingHints(),
+                    capability.parameters()
+                        .stream()
+                        .map(parameter -> new ParameterDescription(parameter.name(), parameter.description(),
+                                parameter.required()))
+                        .toList()))
+            .toList();
+    }
+
     public String plannerDescription() {
-        return capabilities.stream().map(BusinessQueryCatalog::plannerDescription).collect(Collectors.joining("\n"));
+        return descriptions().stream().map(BusinessQueryCatalog::plannerDescription).collect(Collectors.joining("\n"));
     }
 
     public AgentQueryResult<?> execute(Plan plan, Supplier<C> credential) {
@@ -87,7 +99,24 @@ public final class BusinessQueryCatalog<C> {
         }
     }
 
-    private static String plannerDescription(Capability<?> capability) {
+    public record CapabilityDescription(String id, String description, List<String> routingHints,
+            List<ParameterDescription> parameters) {
+        public CapabilityDescription {
+            Objects.requireNonNull(id);
+            Objects.requireNonNull(description);
+            routingHints = List.copyOf(routingHints);
+            parameters = List.copyOf(parameters);
+        }
+    }
+
+    public record ParameterDescription(String name, String description, boolean required) {
+        public ParameterDescription {
+            Objects.requireNonNull(name);
+            Objects.requireNonNull(description);
+        }
+    }
+
+    private static String plannerDescription(CapabilityDescription capability) {
         var parameters = capability.parameters()
             .stream()
             .map(parameter -> parameter.name() + " (" + (parameter.required() ? "required" : "optional") + "): "

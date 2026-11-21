@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $ruoyiJar = Join-Path (Resolve-Path -LiteralPath $RuoyiRoot).Path 'ruoyi-admin/target/ruoyi-admin.jar'
 if (-not (Test-Path -LiteralPath $ruoyiJar)) {
-    throw 'Build ruoyi-admin with JDK 21+ first: mvn -pl ruoyi-admin -am package -DskipTests'
+    throw 'Build ruoyi-admin with JDK 25+ first: mvn -pl ruoyi-admin -am package -DskipTests'
 }
 
 # 仅覆盖本次 sample 实例的运行配置，不修改 RuoYi 配置或业务代码。

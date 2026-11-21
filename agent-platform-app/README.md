@@ -6,7 +6,7 @@ demo 是业务应用，示例控制器、业务协议定制、工具分组、审
 
 ## 启动与请求
 
-在仓库根目录使用 JDK 21+：
+在仓库根目录使用 JDK 25：
 
 ```powershell
 python scripts/legacy-server.py

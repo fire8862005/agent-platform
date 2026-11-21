@@ -35,6 +35,46 @@ class MdsBusinessQueryTest {
     }
 
     @Test
+    void askingForCombinedCapabilitiesReturnsTheRegisteredCatalogWithoutQueryingMds() {
+        var business = new MdsBusinessQuery(queries, (catalog, message) -> {
+            assertThat(catalog).contains("assistant.capabilities");
+            assertThat(catalog).contains("routing hints: 询问当前助手支持哪些查询能力");
+            assertThat(message).isEqualTo("有什么组合能力可以查询的");
+            return new MdsBusinessQuery.Proposal("assistant.capabilities", Map.of());
+        });
+
+        var reply = business.run("有什么组合能力可以查询的", this::credential);
+
+        assertThat(reply.data().total()).isEqualTo(10);
+        var combined = reply.data()
+            .rows()
+            .stream()
+            .map(MdsBusinessQuery.SupportedCapability.class::cast)
+            .filter(capability -> "flow.step.overview".equals(capability.capability()))
+            .findFirst()
+            .orElseThrow();
+        assertThat(combined.kind()).isEqualTo("跨接口组合");
+        assertThat(combined.parameters()).contains("ident（必填）", "完整流程标识");
+        assertThat(combined.examples()).contains("查询流程有哪些步骤");
+        assertThat(reply.answer()).contains("跨接口组合查询").contains("flow.step.overview");
+        assertThat(reply.answer()).contains("cpo.operation.overview");
+        assertThat(issued).hasValue(0);
+        verifyNoInteractions(queries);
+    }
+
+    @Test
+    void unrelatedQuestionCannotFallThroughToAnUnfilteredLatestFlowQuery() {
+        var business = new MdsBusinessQuery(queries,
+                (catalog, message) -> new MdsBusinessQuery.Proposal("flow.latest", Map.of("ident", "")));
+
+        assertThatThrownBy(() -> business.run("有什么组合能力可以查询的", this::credential))
+            .isInstanceOf(MdsBusinessQuery.Notice.class);
+
+        assertThat(issued).hasValue(0);
+        verifyNoInteractions(queries);
+    }
+
+    @Test
     void guessedIdentifiersInvalidCapabilitiesAndMissingParametersNeverQueryMds() {
         for (var proposal : List.of(new MdsBusinessQuery.Proposal("flow.detail", Map.of("ident", "Y.0")),
                 new MdsBusinessQuery.Proposal("flow.versions", Map.of()),
@@ -158,6 +198,31 @@ class MdsBusinessQueryTest {
         assertThat(result.data().capability()).isEqualTo("flow.step.overview");
         assertThat(result.answer()).contains("步骤").contains("B08DDFOXDWOXB.0");
         assertThat(issued).hasValue(1);
+    }
+
+    @Test
+    void plannerCanRouteCpoDetailsAndCombinedCpoStepQuestions() {
+        when(queries.cpoFlowDetail("current-user", "P1.0")).thenReturn(new AgentQueryResult<>(1,
+                List.of(new MdsQueries.CpoFlowDetail("P1.0", "P1", "0", "CPO", 1,
+                        List.of(new MdsQueries.CpoOperation("10", "ROUTE.0", "STEP.0", "Process", "CAP-1",
+                                "Deposit", "LR.0", "PLAN", "SPEC", List.of())))),
+                "/utility/cpo-flow/searchDetail", MdsCapabilityCatalog.CPO_FLOW_DETAIL, "detail"));
+        when(queries.cpoOperationOverview("current-user", "P1.0")).thenReturn(new AgentQueryResult<>(1,
+                List.of(new MdsQueries.CpoOperationOverview("P1.0", "10", "ROUTE.0", "STEP.0", "Deposit",
+                        "CAP-1", "Process", "Deployed", "LR.0", "PLAN", "SPEC")),
+                "cpo-detail + step-master", MdsCapabilityCatalog.CPO_OPERATION_OVERVIEW, "matrix"));
+        var business = new MdsBusinessQuery(queries, (catalog, message) -> message.contains("route")
+                ? new MdsBusinessQuery.Proposal(MdsCapabilityCatalog.CPO_FLOW_DETAIL, Map.of("ident", "P1.0"))
+                : new MdsBusinessQuery.Proposal(MdsCapabilityCatalog.CPO_OPERATION_OVERVIEW, Map.of("ident", "P1.0")));
+
+        var detail = business.run("查询 CPO route 配置 P1.0", this::credential);
+        var overview = business.run("查看 CPO 每个操作对应的步骤能力和状态 P1.0", this::credential);
+
+        assertThat(detail.answer()).contains("CPO", "1");
+        assertThat(detail.data().capability()).isEqualTo(MdsCapabilityCatalog.CPO_FLOW_DETAIL);
+        assertThat(overview.answer()).contains("步骤主数据");
+        assertThat(overview.data().capability()).isEqualTo(MdsCapabilityCatalog.CPO_OPERATION_OVERVIEW);
+        assertThat(issued).hasValue(2);
     }
 
     @Test

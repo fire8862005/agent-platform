@@ -1,6 +1,6 @@
 # Agent 平台架构
 
-本文说明当前实现、模块职责与接入边界。首次接入请读[快速开始](api-quickstart.md)。基线：Java 21+、Spring Boot 4.1.2、Spring AI 2.0.2、Jackson 3；Maven 坐标前缀 `org.dw:quick-start-boot-`，包名前缀 `quick.start.boot.agentplatform`，当前工程版本 `0.2.0-SNAPSHOT`。
+本文说明当前实现、模块职责与接入边界。首次接入请读[快速开始](api-quickstart.md)。基线：Java 25+、Spring Boot 4.1.2、Spring AI 2.0.2、Jackson 3；Maven 坐标前缀 `org.dw:quick-start-boot-`，包名前缀 `quick.start.boot.agentplatform`，当前工程版本 `0.2.0-SNAPSHOT`。
 
 ## 1. 模块与依赖
 
@@ -138,15 +138,15 @@ sequenceDiagram
 
 ### MCP 接入
 
-已有 MCP 服务只需要客户端模块。由可信部署选择连接和工具上限，由应用凭据服务按当前认证主体换取目标 token，再用 `McpAgentTools.prepare` 接到请求准备阶段。连接、凭据解析和发现资源按执行管理；配置、令牌和工具权限不能由用户正文或模型选择。普通业务 HTTP 的独立适配可使用 MCP adapter；该服务仍须校验入站身份、委托范围、下游授权。默认远程 HTTP 传输要求 HTTPS，loopback 可用于本机联调。配置、部署和真实 RuoYi 验证见 [客户端](../agent-platform-mcp-client/README.md)、[适配模块](../agent-platform-mcp-adapter/README.md) 和 [RuoYi 样例](../samples/ruoyi-mcp-adapter/README.md)。
+已有 MCP 服务只需要客户端模块。由可信部署选择连接和工具上限，由应用凭据服务按当前认证主体换取目标 token，再用 `McpAgentTools.prepare` 接到请求准备阶段。连接、凭据解析和发现资源按执行管理；配置、令牌和工具权限不能由用户正文或模型选择。普通业务 HTTP 的独立适配可使用 MCP adapter；该服务仍须校验入站身份、委托范围、下游授权。默认远程 HTTP 传输要求 HTTPS，loopback 可用于本机联调。客户端、适配模块和 RuoYi 的接入入口统一见[快速开始](api-quickstart.md#5-按需运行示例)。
 
 ### 检索与观测
 
 可以直接使用 Spring AI RAG，并用 `RetrievalEvidenceQueryAugmenter` 记录实际交给查询增强器的来源。来源存在不证明每个回答断言被支撑，应用自己控制资料权限和输出投影。执行 ID 串起生命周期、工具、检索和日志；内部执行事件、客户端回答流和持久任务事件是不同协议。使用上下文诊断时不要默认暴露原始正文、密钥或敏感数据。
 
-[客服样例](../samples/customer-support-agent/README.md) 对照两种检索路径：退款政策由应用在模型生成前读取，排障手册由模型按需调用工具。两条路径共用服务端检索授权规则和公开来源投影；普通会话不需要任务状态，每次模型调用都受输入预算约束。
+客服样例对照两种检索路径：退款政策由应用在模型生成前读取，排障手册由模型按需调用工具。两条路径共用服务端检索授权规则和公开来源投影；普通会话不需要任务状态，每次模型调用都受输入预算约束。样例入口见[快速开始](api-quickstart.md#5-按需运行示例)。
 
-[PostgreSQL/pgvector 样例](../samples/context-rag/README.md#导入发布与问答) 展示另一侧的知识生命周期：按资料结构分块，事务内入库和检索验收，再显式切换生效版本。查询同时约束租户、生效版本和文档可见性。导入和发布代码留在样例，不引入 Agent 运行时依赖，也不替业务做鉴权或审批。
+PostgreSQL/pgvector 样例展示另一侧的知识生命周期：按资料结构分块，事务内入库和检索验收，再显式切换生效版本。查询同时约束租户、生效版本和文档可见性。导入和发布代码留在样例，不引入 Agent 运行时依赖，也不替业务做鉴权或审批。样例入口见[快速开始](api-quickstart.md#5-按需运行示例)。
 
 **范围。** 框架不新增登录系统、历史保留策略、分布式工作流或审计平台。两阶段审批通用化、结构化自动修复重试和更多媒体不是本期能力。需要可运行的接线、测试命令和样例入口，见[快速开始](api-quickstart.md)。
 

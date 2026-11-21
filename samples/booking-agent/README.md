@@ -37,7 +37,7 @@ demo-app 另提供一个自然语言 UI 作为接入样例：它将本地演示�
 
 ## 运行
 
-在仓库根目录使用 JDK 21+：
+在仓库根目录使用 JDK 25：
 
 ```powershell
 mvn -pl samples/booking-agent -am test

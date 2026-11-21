@@ -4,7 +4,15 @@
 
 ## 1. 验证接入
 
-使用 JDK 21+ 和 Maven。先运行 `mvn -version` 检查实际使用的 JDK。在仓库根目录运行：
+使用 JDK 25 和 Maven。在 PowerShell 中点源仓库脚本设置当前终端，再运行 `mvn -version` 确认 Maven 使用 JDK 25：
+
+~~~powershell
+. .\scripts\use-jdk25.ps1
+~~~
+
+IDEA 的 Maven Runner JRE 也需设为同一 JDK 25。此设置只作用于当前 PowerShell 进程，不更改 Windows 全局 Java 配置。
+
+在仓库根目录运行：
 
 ~~~powershell
 mvn -B -ntp -pl agent-platform-app -am '-Dtest=SupportConversationHttpExampleTest' '-Dsurefire.failIfNoSpecifiedTests=false' '-Djava.io.tmpdir=target/junit-tmp' test
@@ -16,7 +24,7 @@ mvn -B -ntp -pl agent-platform-app -am '-Dtest=SupportConversationHttpExampleTes
 
 ## 2. 接入 Spring Boot 应用
 
-在本仓库构建可用 `mvn -B -ntp -DskipTests install`。应用引入 `org.dw:quick-start-boot-spring-ai:0.2.0-SNAPSHOT` 和所选模型的 Spring AI starter，使用 Jackson 3 `ObjectMapper`。Web 和任务再分别按需引入同版本的 `quick-start-boot-web`、`quick-start-boot-agent-task-state`。 可信 OIDC 身份、下游会话租约与结构化查询结果可分别复用 `quick-start-boot-identity` 和 `quick-start-boot-core`；依赖坐标、代码示例及业务责任边界见[模块接入说明](identity-and-query-result.md)。
+在本仓库构建可用 `mvn -B -ntp -DskipTests install`。应用引入 `org.dw:quick-start-boot-spring-ai:0.2.0-SNAPSHOT` 和所选模型的 Spring AI starter，使用 Jackson 3 `ObjectMapper`。Web 和任务再分别按需引入同版本的 `quick-start-boot-web`、`quick-start-boot-agent-task-state`。可信 OIDC 身份、下游会话租约与结构化查询结果可分别复用 `quick-start-boot-identity` 和 `quick-start-boot-core`；依赖坐标、代码示例及业务责任边界见[模块接入说明](identity-and-query-result.md)。
 
 ~~~java
 @Bean
@@ -91,14 +99,29 @@ var toolsDrained = execution.toolsDrained(); // 独立观察，不启动执行
 
 ## 5. 按需运行示例
 
-| 路径 | 示例 |
+以下目录是仓库内可运行 demo、业务 Agent 和接入样例的统一入口。按目标场景选择，再从对应说明进入测试、配置或启动步骤。
+
+### 框架 Demo 与业务 Agent
+
+| 场景 | 示例入口 |
 | --- | --- |
-| 原生响应、SSE、用量、准备和委派 | [demo](../agent-platform-app/README.md) |
-| 状态补丁、确认、回执与重连 | [Booking](../samples/booking-agent/README.md) |
-| 普通客服会话、退款政策必查和排障工具按需查 | [Customer Support](../samples/customer-support-agent/README.md) |
-| 法规检索、类型化补丁、进入审阅 | [Legal](../samples/legal-agent/README.md) |
-| 记忆、文件导入与 pgvector 版本发布、结构化交接 | [context-rag](../samples/context-rag/README.md) |
-| 现有业务服务接 MCP | [MCP client](../agent-platform-mcp-client/README.md)、[RuoYi](../samples/ruoyi-mcp-adapter/README.md) |
+| Agent 文本、SSE、原生响应、工具治理、准备和委派 | [框架能力 demo](../agent-platform-app/README.md) |
+| 订票状态、人工确认、回执和重连恢复 | [Booking Agent](../samples/booking-agent/README.md) |
+| 退款政策检索和排障工具按需查询 | [Customer Support Agent](../samples/customer-support-agent/README.md) |
+| 案件状态、法规检索和审阅交互 | [Legal Agent](../samples/legal-agent/README.md) |
+| MaxKey SSO、真实 MDS 流程/设备查询和跨接口组合查询 | [MDS 助手接入说明](identity-and-query-result.md#按业务能力接入只读查询)、[能力扩展范式](mds-assistant-capability-guide.md)、[MDS 助手启动类](../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java) |
+
+### 能力与系统接入样例
+
+| 场景 | 示例入口 |
+| --- | --- |
+| 持久会话、RAG、pgvector 资料发布和结构化交接 | [Context RAG](../samples/context-rag/README.md) |
+| Spring AI 原生本地业务工具 | [Local sample](../samples/local-sample/README.md) |
+| 既有 HTTP 业务系统的工具适配 | [Remote sample](../samples/remote-sample/README.md) |
+| Agent 连接既有 MCP 服务 | [MCP client](../agent-platform-mcp-client/README.md) |
+| 普通 RuoYi 服务通过独立 MCP adapter 提供业务能力 | [RuoYi MCP sample](../samples/ruoyi-mcp-adapter/README.md)、[MCP adapter 模块](../agent-platform-mcp-adapter/README.md) |
+
+MDS 公共身份与查询模块的依赖、代码接线和业务/框架职责边界见[身份与查询结果模块说明](identity-and-query-result.md)。
 
 仓库全量验收（前端回放需要 Node.js）：
 

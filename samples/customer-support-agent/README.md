@@ -13,7 +13,7 @@
 
 ## 运行
 
-在仓库根目录使用 JDK 21+，无需 API Key、模型服务或数据库：
+在仓库根目录使用 JDK 25，无需 API Key、模型服务或数据库：
 
 ~~~powershell
 mvn -B -ntp -pl samples/customer-support-agent -am test

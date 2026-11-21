@@ -15,7 +15,7 @@ return flow.analyzeMaterials(owner, pendingInteractionId, materialsReference,
 
 该入口核对本次答复与当前等待交互是否匹配；应用决定案件阶段和审阅提示，`TaskRunStreamSupport` 负责 CAS 和事件交付。只有审批等待已持久化，调用方才收到 `Complete` 和随后的 `InteractionRequested`。订阅断开后可以用 `eventsAfter` 读取已提交的事件，不会自动重跑 Agent。
 
-在仓库根目录用 JDK 21+ 运行：
+在仓库根目录用 JDK 25 运行：
 
 ```powershell
 mvn -pl samples/legal-agent -am test

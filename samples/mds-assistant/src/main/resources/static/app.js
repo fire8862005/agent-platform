@@ -61,24 +61,34 @@ function showResult(exchange, result) {
     const isEquipment = result.capability === "equipment.master";
     const isEquipmentList = result.capability === "equipment.list";
     const isFlowStepOverview = result.capability === "flow.step.overview";
+    const isCpoDetail = result.capability === "cpo.flow.detail";
+    const isCpoOverview = result.capability === "cpo.operation.overview";
+    const isCapabilityList = result.capability === "assistant.capabilities";
     const panel = document.createElement("details");
-    panel.className = `result-card ${isDetail ? "detail-result-card" : ""} ${isFlowStepOverview ? "matrix-result-card" : ""}`;
+    panel.className = `result-card ${isDetail ? "detail-result-card" : ""} ${isFlowStepOverview || isCpoOverview ? "matrix-result-card" : ""}`;
     panel.open = true;
     const summary = document.createElement("summary");
     const titles = { "flow.versions": "历史版本", "flow.deployment": "部署状态", "flow.latest": "最新版流程",
         "flow.detail": "流程详情", "equipment.master": "设备主数据",
-        "equipment.list": "设备列表", "step.master": "步骤主数据", "flow.step.overview": "流程步骤总览" };
-    const title = titles[result.capability] || "查询结果";
+        "equipment.list": "设备列表", "step.master": "步骤主数据", "flow.step.overview": "流程步骤总览",
+        "cpo.flow.detail": "CPO 流程详情", "cpo.operation.overview": "CPO 操作与步骤总览" };
+    const title = isCapabilityList ? "支持的查询能力" : titles[result.capability] || "查询结果";
     summary.textContent = isDetail
         ? `${title} · ${rows[0]?.ident || "未找到"}`
-        : isFlowStepOverview
+        : isFlowStepOverview || isCpoOverview
             ? `${title} · 操作 ${total} 条 · 展示 ${rows.length} 条`
+            : isCapabilityList
+                ? `${title} · ${total} 项`
             : `${title} · 匹配 ${total} 条 · 显示 ${rows.length} 条`;
     panel.append(summary);
     if (isDetail) {
         appendDetailResult(panel, rows[0]);
+    } else if (isCpoOverview) {
+        appendCpoOperationOverview(panel, rows);
     } else if (isFlowStepOverview) {
         appendFlowStepOverview(panel, rows);
+    } else if (isCapabilityList) {
+        appendCapabilityList(panel, rows);
     } else if (rows.length) {
         const scroll = document.createElement("div");
         scroll.className = "result-scroll";
@@ -112,13 +122,13 @@ function showResult(exchange, result) {
     panel.append(source);
     exchange.querySelector(".bubble").append(panel);
 
-    const showsOperations = isDetail && Array.isArray(rows[0]?.operations);
+    const showsOperations = (isDetail || isCpoDetail) && Array.isArray(rows[0]?.operations);
     const displayed = showsOperations ? (rows[0]?.operations?.length ?? 0) : rows.length;
-    if (isFlowStepOverview) {
+    if (isFlowStepOverview || isCpoOverview) {
         const matched = rows.filter(row => row.stepName || row.capability || row.stepType || row.state).length;
         document.querySelector("#fact-list").innerHTML = [
             fact("查询条件", result.criterion || "未指定流程"),
-            fact("流程操作数量", `${total} 条`, "context-result-value"),
+            fact(isCpoOverview ? "CPO 对应操作数量" : "流程操作数量", `${total} 条`, "context-result-value"),
             fact("已关联步骤", `${matched} 条`),
             fact("未关联步骤", `${Math.max(rows.length - matched, 0)} 条`),
             fact("数据来源", "MDS"),
@@ -183,13 +193,19 @@ function appendDetailResult(panel, detail) {
         const scroll = document.createElement("div");
         scroll.className = "result-scroll";
         const table = document.createElement("table");
-        table.innerHTML = "<thead><tr><th>操作号</th><th>步骤 ID</th></tr></thead><tbody></tbody>";
+        const isCpo = detail.operations.some(operation => operation.routeIdent !== undefined);
+        const columns = isCpo
+            ? [["操作号", "operationNo"], ["Route", "routeIdent"], ["Step", "stepIdent"], ["类型", "stepType"],
+                ["能力", "capability"], ["操作说明", "description"], ["Logical Recipe", "logicalRecipe"],
+                ["EDC Plan", "edcPlan"], ["EDC Spec", "edcSpec"], ["Corresponding", "correspondingOperations"]]
+            : [["操作号", "operationNo"], ["步骤 ID", "stepId"]];
+        table.innerHTML = `<thead><tr>${columns.map(column => `<th>${column[0]}</th>`).join("")}</tr></thead><tbody></tbody>`;
         const body = table.querySelector("tbody");
         for (const operation of operations) {
             const line = document.createElement("tr");
-            for (const value of [operation.operationNo, operation.stepId]) {
+            for (const [, key] of columns) {
                 const cell = document.createElement("td");
-                cell.textContent = value || "—";
+                cell.textContent = Array.isArray(operation[key]) ? operation[key].join("; ") || "—" : operation[key] || "—";
                 line.append(cell);
             }
             body.append(line);
@@ -229,6 +245,57 @@ function appendFlowStepOverview(panel, rows) {
         }
         body.append(line);
     }
+    scroll.append(table);
+    panel.append(scroll);
+}
+
+function appendCpoOperationOverview(panel, rows) {
+    if (!rows.length) {
+        const empty = document.createElement("p");
+        empty.className = "result-empty";
+        empty.textContent = "MDS 未返回 CPO 对应操作。";
+        panel.append(empty);
+        return;
+    }
+    const scroll = document.createElement("div");
+    scroll.className = "result-scroll";
+    const table = document.createElement("table");
+    const columns = [["操作号", "operationNo"], ["Route", "routeIdent"], ["步骤标识", "stepIdent"],
+        ["步骤名称", "stepName"], ["能力", "capability"], ["类型", "stepType"], ["部署状态", "state"],
+        ["Logical Recipe", "logicalRecipe"], ["EDC Plan", "edcPlan"], ["EDC Spec", "edcSpec"]];
+    table.innerHTML = `<thead><tr>${columns.map(column => `<th>${column[0]}</th>`).join("")}</tr></thead><tbody></tbody>`;
+    const body = table.querySelector("tbody");
+    for (const row of rows) {
+        const line = document.createElement("tr");
+        for (const [, key] of columns) {
+            const cell = document.createElement("td");
+            cell.textContent = row[key] || "未返回";
+            line.append(cell);
+        }
+        body.append(line);
+    }
+    scroll.append(table);
+    panel.append(scroll);
+}
+
+function appendCapabilityList(panel, rows) {
+    const columns = [["能力", "capability"], ["类型", "kind"], ["可查询内容", "description"],
+        ["查询条件", "parameters"], ["常见问法", "examples"]];
+    const table = document.createElement("table");
+    table.className = "capability-table";
+    table.innerHTML = `<thead><tr>${columns.map(column => `<th>${column[0]}</th>`).join("")}</tr></thead><tbody></tbody>`;
+    const body = table.querySelector("tbody");
+    for (const row of rows) {
+        const line = document.createElement("tr");
+        for (const [, key] of columns) {
+            const cell = document.createElement("td");
+            cell.textContent = row[key] || "未提供";
+            line.append(cell);
+        }
+        body.append(line);
+    }
+    const scroll = document.createElement("div");
+    scroll.className = "result-scroll";
     scroll.append(table);
     panel.append(scroll);
 }
