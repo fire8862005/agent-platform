@@ -15,7 +15,7 @@ mds:
 spring:
   mvc:
     async:
-      request-timeout: 75s
+      request-timeout: 120s
   ai:
     ollama:
       base-url: ${MDS_OLLAMA_URL:http://127.0.0.1:11434}

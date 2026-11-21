@@ -38,9 +38,10 @@ class MdsBusinessQueryTest {
     void askingForCombinedCapabilitiesReturnsTheRegisteredCatalogWithoutQueryingMds() {
         var business = new MdsBusinessQuery(queries, (catalog, message) -> {
             assertThat(catalog).contains("assistant.capabilities");
-            assertThat(catalog).contains("routing hints: 询问当前助手支持哪些查询能力");
+            assertThat(catalog).contains("routing hints: 了解助手的能力范围、可查询业务范围和跨接口组合场景");
             assertThat(message).isEqualTo("有什么组合能力可以查询的");
-            return new MdsBusinessQuery.Proposal("assistant.capabilities", Map.of());
+            return new MdsBusinessQuery.Proposal(MdsBusinessQuery.Intent.CAPABILITY_DISCOVERY, "assistant.capabilities",
+                    Map.of());
         });
 
         var reply = business.run("有什么组合能力可以查询的", this::credential);
@@ -63,12 +64,66 @@ class MdsBusinessQueryTest {
     }
 
     @Test
-    void unrelatedQuestionCannotFallThroughToAnUnfilteredLatestFlowQuery() {
-        var business = new MdsBusinessQuery(queries,
-                (catalog, message) -> new MdsBusinessQuery.Proposal("flow.latest", Map.of("ident", "")));
+    void askingWhatCombinedCapabilitiesTheAssistantHasRoutesToTheCatalog() {
+        var business = new MdsBusinessQuery(queries, (catalog, message) -> {
+            assertThat(catalog).contains("助手的能力范围", "可查询业务范围", "跨接口组合场景");
+            assertThat(message).isEqualTo("你有什么组合能力");
+            return new MdsBusinessQuery.Proposal(MdsBusinessQuery.Intent.CAPABILITY_DISCOVERY, "assistant.capabilities",
+                    Map.of());
+        });
 
-        assertThatThrownBy(() -> business.run("有什么组合能力可以查询的", this::credential))
-            .isInstanceOf(MdsBusinessQuery.Notice.class);
+        var reply = business.run("你有什么组合能力", this::credential);
+
+        assertThat(reply.data().capability()).isEqualTo("assistant.capabilities");
+        assertThat(reply.answer()).contains("跨接口组合查询").contains("cpo.operation.overview");
+        assertThat(issued).hasValue(0);
+        verifyNoInteractions(queries);
+    }
+
+    @Test
+    void capabilityDiscoveryUsesPlannerRoutingAcrossDifferentNaturalPhrasings() {
+        var messages = List.of("你能查哪些生产信息？", "流程和步骤能不能一起查？", "目前助手能做哪些跨场景查询？");
+        var business = new MdsBusinessQuery(queries, (catalog, message) -> {
+            assertThat(catalog).contains("助手的能力范围", "可查询业务范围", "跨接口组合场景");
+            assertThat(messages).contains(message);
+            return new MdsBusinessQuery.Proposal(MdsBusinessQuery.Intent.CAPABILITY_DISCOVERY, "assistant.capabilities",
+                    Map.of());
+        });
+
+        for (var message : messages) {
+            var reply = business.run(message, this::credential);
+            assertThat(reply.data().capability()).isEqualTo("assistant.capabilities");
+        }
+
+        assertThat(issued).hasValue(0);
+        verifyNoInteractions(queries);
+    }
+
+    @Test
+    void plannerIntentMustMatchTheSelectedCapability() {
+        var mismatches = List.of(
+                new MdsBusinessQuery.Proposal(MdsBusinessQuery.Intent.CAPABILITY_DISCOVERY, "flow.latest",
+                        Map.of("ident", "")),
+                new MdsBusinessQuery.Proposal(MdsBusinessQuery.Intent.BUSINESS_QUERY, "assistant.capabilities",
+                        Map.of()));
+        for (var proposal : mismatches) {
+            var business = new MdsBusinessQuery(queries, (catalog, message) -> proposal);
+            assertThatThrownBy(() -> business.run("了解当前能力", this::credential))
+                .isInstanceOf(MdsBusinessQuery.Notice.class);
+        }
+        assertThat(issued).hasValue(0);
+        verifyNoInteractions(queries);
+    }
+
+    @Test
+    void capabilityDiscoveryIntentCannotFallThroughToAnUnfilteredLatestFlowQuery() {
+        for (var message : List.of("有什么组合能力可以查询的", "你有什么组合能力")) {
+            var discoveryProposal = new MdsBusinessQuery.Proposal(MdsBusinessQuery.Intent.CAPABILITY_DISCOVERY,
+                    "flow.latest", Map.of("ident", ""));
+            var wrongPlanner = new MdsBusinessQuery(queries, (catalog, question) -> discoveryProposal);
+            assertThatThrownBy(() -> wrongPlanner.run(message, this::credential))
+                .isInstanceOf(MdsBusinessQuery.Notice.class);
+        }
 
         assertThat(issued).hasValue(0);
         verifyNoInteractions(queries);

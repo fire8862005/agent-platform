@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import quick.start.boot.agentplatform.core.AgentQueryResult;
 import quick.start.boot.agentplatform.core.BusinessQueryCatalog;
 import quick.start.boot.agentplatform.core.BusinessQueryCatalog.Capability;
@@ -12,6 +14,8 @@ import quick.start.boot.agentplatform.core.BusinessQueryCatalog.CapabilityDescri
 import quick.start.boot.agentplatform.core.BusinessQueryCatalog.Plan;
 
 final class MdsBusinessQuery {
+
+    private static final Logger log = LoggerFactory.getLogger(MdsBusinessQuery.class);
 
     private static final Pattern IDENT = Pattern.compile("[A-Za-z0-9_.-]+");
 
@@ -38,7 +42,7 @@ final class MdsBusinessQuery {
             .toList();
         var capabilities = new java.util.ArrayList<>(queryCapabilities);
         capabilities.add(new Capability<>(CAPABILITIES_CAPABILITY, "说明当前助手支持的 MDS 查询能力", List.of(),
-                List.of("询问当前助手支持哪些查询能力", "询问有哪些组合能力可以查询"),
+                List.of("了解助手的能力范围、可查询业务范围和跨接口组合场景"),
                 (token, args) -> new AgentQueryResult<>(supportedCapabilities.size(), supportedCapabilities,
                         "assistant-capabilities", CAPABILITIES_CAPABILITY, "table")));
         this.catalog = new BusinessQueryCatalog<>(capabilities);
@@ -47,17 +51,19 @@ final class MdsBusinessQuery {
 
     Reply run(String message, Supplier<String> credential) {
         var proposal = resolve(message.strip());
-        if (proposal == null || proposal.capability() == null || "unsupported".equals(proposal.capability())) {
+        log.debug("MDS planner proposal intent={} capability={} argumentNames={}",
+                proposal == null ? "null" : proposal.intent(), proposal == null ? "null" : proposal.capability(),
+                proposal == null ? List.of() : proposal.arguments().keySet());
+        if (proposal == null || proposal.intent() == null || proposal.intent() == Intent.UNSUPPORTED
+                || proposal.capability() == null || "unsupported".equals(proposal.capability())) {
+            throw new Notice("QUERY_UNSUPPORTED", SCOPE);
+        }
+        boolean capabilityDiscovery = proposal.intent() == Intent.CAPABILITY_DISCOVERY;
+        if (capabilityDiscovery != CAPABILITIES_CAPABILITY.equals(proposal.capability())) {
             throw new Notice("QUERY_UNSUPPORTED", SCOPE);
         }
         var arguments = proposal.arguments();
         var ident = arguments.getOrDefault("ident", "").strip();
-        if (asksAboutCapabilities(message) && !CAPABILITIES_CAPABILITY.equals(proposal.capability())) {
-            throw new Notice("QUERY_UNSUPPORTED", SCOPE);
-        }
-        if (isUnfilteredLatestFlow(proposal.capability(), ident) && !hasLatestFlowIntent(message)) {
-            throw new Notice("QUERY_UNSUPPORTED", SCOPE);
-        }
         if (MdsCapabilityCatalog.VERSIONED_IDENT_PATTERN.matcher(message).results().count() > 1) {
             throw new Notice("QUERY_CLARIFY", "请只提供一个业务标识。");
         }
@@ -92,19 +98,6 @@ final class MdsBusinessQuery {
             .collect(Collectors.joining("；"));
         return new SupportedCapability(capability.id(), kind, capability.description(), parameters,
                 String.join("；", capability.routingHints()));
-    }
-
-    private static boolean isUnfilteredLatestFlow(String capability, String ident) {
-        return MdsCapabilityCatalog.LATEST_FLOW.equals(capability) && ident.isEmpty();
-    }
-
-    private static boolean hasLatestFlowIntent(String message) {
-        return message.contains("最新版") || message.contains("流程数量") || message.contains("统计流程");
-    }
-
-    private static boolean asksAboutCapabilities(String message) {
-        return message.contains("有什么组合能力") || message.contains("哪些组合能力") || message.contains("有哪些能力")
-                || message.contains("支持哪些能力") || message.contains("当前助手") && message.contains("能力");
     }
 
     private static String criterion(Map<String, String> arguments) {
@@ -166,10 +159,22 @@ final class MdsBusinessQuery {
     record SupportedCapability(String capability, String kind, String description, String parameters, String examples) {
     }
 
-    public record Proposal(String capability, Map<String, String> arguments) {
+    public enum Intent {
+
+        CAPABILITY_DISCOVERY, BUSINESS_QUERY, UNSUPPORTED
+
+    }
+
+    public record Proposal(Intent intent, String capability, Map<String, String> arguments) {
 
         public Proposal {
             arguments = arguments == null ? Map.of() : Map.copyOf(arguments);
+        }
+
+        Proposal(String capability, Map<String, String> arguments) {
+            this("assistant.capabilities".equals(capability) ? Intent.CAPABILITY_DISCOVERY
+                    : "unsupported".equals(capability) ? Intent.UNSUPPORTED : Intent.BUSINESS_QUERY, capability,
+                    arguments);
         }
 
     }

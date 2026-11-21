@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.TimeoutException;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Value;
@@ -145,8 +146,10 @@ final class MdsWeb {
             return failed(id, error);
         }
         catch (AgentExecutionException error) {
+            boolean timedOut = error.getCause() instanceof TimeoutException;
             return Flux.just(event(AgentSseEventNames.ERROR,
-                    payload(id, null, "QUERY_PLANNER_FAILED", "暂时无法识别这句话。可试试“查询流程详情：完整流程标识”或“查询最新版流程”。")));
+                    payload(id, null, timedOut ? "QUERY_PLANNER_TIMEOUT" : "QUERY_PLANNER_FAILED",
+                            timedOut ? "查询计划生成响应超时，请稍后重试。" : "暂时无法识别这句话。可试试“查询流程详情：完整流程标识”或“查询最新版流程”。")));
         }
         catch (RuntimeException error) {
             return failed(id, error);

@@ -2,12 +2,14 @@ package quick.start.boot.mdsassistant;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import quick.start.boot.agentplatform.core.AgentQueryResult;
+import quick.start.boot.agentplatform.springai.AgentExecutionException;
 import quick.start.boot.agentplatform.web.defaultprotocol.AgentSsePayload;
 import reactor.test.StepVerifier;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -16,6 +18,27 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class MdsWebAuthorizationTest {
+
+    @Test
+    void plannerTimeoutIsReportedAsATimeoutRatherThanAnUnrecognizedQuestion() {
+        var sessions = mock(MdsSessions.class);
+        var plannerFailure = new AgentExecutionException("planner-execution", List.of(), new TimeoutException());
+        var business = new MdsBusinessQuery(mock(MdsQueries.class), (catalog, message) -> {
+            throw plannerFailure;
+        });
+        var web = new MdsWeb(sessions, business, java.net.URI.create("http://localhost:3000"),
+                java.net.URI.create("http://localhost:8096/logout"));
+
+        StepVerifier.create(web.chat(mock(OidcUser.class), new MockHttpSession(), new MdsWeb.Chat("你有什么组合能力？")))
+            .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
+            .assertNext(event -> {
+                assertThat(event.event()).isEqualTo("error");
+                var payload = (AgentSsePayload) event.data();
+                assertThat(payload.code()).isEqualTo("QUERY_PLANNER_TIMEOUT");
+                assertThat(payload.notice()).contains("响应超时").doesNotContain("暂时无法识别");
+            })
+            .verifyComplete();
+    }
 
     @Test
     void requiresTheApplicationToHaveBeenLaunchedForThisBrowserSession() throws Exception {
