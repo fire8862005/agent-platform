@@ -94,6 +94,14 @@ button:focus-visible, textarea:focus-visible, a:focus-visible {
 
 .nav-item:hover { background: rgba(255, 255, 255, .04); color: var(--ink); }
 .nav-item.active { background: rgba(114, 224, 194, .1); border-color: rgba(114, 224, 194, .14); color: var(--mint); }
+.conversation-nav { display: grid; gap: 8px; margin-top: 24px; min-height: 0; }
+.conversation-nav-heading { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; }
+.conversation-nav-heading button { width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; }
+.conversation-list { display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+.conversation-item { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 8px 9px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); text-align: left; cursor: pointer; }
+.conversation-item:hover, .conversation-item.active { border-color: var(--line); background: rgba(255, 255, 255, .04); color: var(--ink); }
+.text-action { justify-self: start; padding: 4px 0; border: 0; background: transparent; color: var(--subtle); font-size: 11px; cursor: pointer; }
+.text-action:hover { color: var(--ink); }
 .nav-icon { width: 17px; color: currentColor; font-size: 18px; text-align: center; }
 .sidebar-spacer { flex: 1; min-height: 80px; }
 

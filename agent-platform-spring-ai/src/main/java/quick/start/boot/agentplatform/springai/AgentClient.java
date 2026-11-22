@@ -132,7 +132,9 @@ public final class AgentClient {
     <T> T entity(AgentRequest request, ParameterizedTypeReference<T> type,
             Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentChildInvoker invoker) {
         Objects.requireNonNull(type, "type");
-        return call(request, null, lifecycle, invoker, response -> response.entity(new BeanOutputConverter<T>(type) {
+        validate(request);
+        var prepared = request.materializeContext().bind(definition.id());
+        var converter = new BeanOutputConverter<T>(type) {
             @Override
             public T convert(String source) {
                 try {
@@ -142,7 +144,13 @@ public final class AgentClient {
                     throw new AgentOutputConversionException(error);
                 }
             }
-        }));
+        };
+        return executor.managedCall(prepared.metadata(), execution -> {
+            execution.childInvoker(invoker);
+            var response = prompt(prepared, execution).call().responseEntity(converter);
+            execution.recordResult(response.response());
+            return response.entity();
+        }, lifecycle, definition.toolResolver(), null, executionPolicy(prepared), prepared.executionScope());
     }
 
     private <T> T call(AgentRequest request, AgentRequestContext parent,

@@ -14,7 +14,10 @@ import quick.start.boot.agentplatform.web.defaultprotocol.AgentSsePayload;
 import reactor.test.StepVerifier;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class MdsWebAuthorizationTest {
@@ -22,12 +25,13 @@ class MdsWebAuthorizationTest {
     @Test
     void plannerTimeoutIsReportedAsATimeoutRatherThanAnUnrecognizedQuestion() {
         var sessions = mock(MdsSessions.class);
+        var audit = mock(MdsQueryAuditStore.class);
         var plannerFailure = new AgentExecutionException("planner-execution", List.of(), new TimeoutException());
         var business = new MdsBusinessQuery(mock(MdsQueries.class), (catalog, message) -> {
             throw plannerFailure;
         });
         var web = new MdsWeb(sessions, business, java.net.URI.create("http://localhost:3000"),
-                java.net.URI.create("http://localhost:8096/logout"));
+                java.net.URI.create("http://localhost:8096/logout"), audit);
 
         StepVerifier.create(web.chat(mock(OidcUser.class), new MockHttpSession(), new MdsWeb.Chat("你有什么组合能力？")))
             .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
@@ -38,6 +42,52 @@ class MdsWebAuthorizationTest {
                 assertThat(payload.notice()).contains("响应超时").doesNotContain("暂时无法识别");
             })
             .verifyComplete();
+        verify(audit)
+            .append(org.mockito.ArgumentMatchers.argThat(event -> event.outcome() == MdsQueryAudit.Outcome.TIMED_OUT
+                    && "QUERY_PLANNER_TIMEOUT".equals(event.errorCode())));
+    }
+
+    @Test
+    void successfulQueryWritesAnAuditRecordWithoutConversationContent() {
+        var user = mock(OidcUser.class);
+        var session = new MockHttpSession();
+        var sessions = mock(MdsSessions.class);
+        when(sessions.username(user)).thenReturn("CODEX_MDS_ADMIN");
+        when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("token", "refresh", 123));
+        var queries = mock(MdsQueries.class);
+        when(queries.flowDetail("token", "P1.0")).thenReturn(new AgentQueryResult<>(1,
+                List.of(new MdsQueries.FlowDetail("P1.0", "P1", "0", "Flow", "Main", 0, List.of())),
+                MdsQueries.DETAIL_SOURCE, MdsCapabilityCatalog.FLOW_DETAIL, "detail"));
+        var audit = mock(MdsQueryAuditStore.class);
+        var metrics = mock(MdsQueryMetrics.class);
+        doThrow(new IllegalStateException("metrics unavailable")).when(metrics)
+            .record(any(), any(), any(), any(), anyLong(), any());
+        var business = new MdsBusinessQuery(queries,
+                (catalog, message) -> new MdsBusinessQuery.Proposal(MdsBusinessQuery.Intent.BUSINESS_QUERY,
+                        MdsCapabilityCatalog.FLOW_DETAIL, Map.of("ident", "P1.0")));
+        var web = new MdsWeb(sessions, business, java.net.URI.create("http://localhost:3000"),
+                java.net.URI.create("http://localhost:8096/logout"), audit, metrics);
+
+        StepVerifier.create(web.chat(user, session, new MdsWeb.Chat("查询流程详情 P1.0")))
+            .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
+            .assertNext(event -> assertThat(event.event()).isEqualTo("mds-result"))
+            .assertNext(event -> assertThat(event.event()).isEqualTo("complete"))
+            .verifyComplete();
+
+        verify(audit).append(org.mockito.ArgumentMatchers.argThat(event -> {
+            assertThat(event.actor()).isEqualTo("CODEX_MDS_ADMIN");
+            assertThat(event.intent()).isEqualTo("BUSINESS_QUERY");
+            assertThat(event.capability()).isEqualTo(MdsCapabilityCatalog.FLOW_DETAIL);
+            assertThat(event.outcome()).isEqualTo(MdsQueryAudit.Outcome.SUCCEEDED);
+            assertThat(event.source()).isEqualTo(MdsQueries.DETAIL_SOURCE);
+            assertThat(event.resultCount()).isEqualTo(1);
+            return event.requestId() != null && event.durationMs() >= 0;
+        }));
+        verify(metrics).record(org.mockito.ArgumentMatchers.eq(MdsCapabilityCatalog.FLOW_DETAIL),
+                org.mockito.ArgumentMatchers.eq(MdsBusinessQuery.Intent.BUSINESS_QUERY),
+                org.mockito.ArgumentMatchers.eq(MdsQueries.DETAIL_SOURCE),
+                org.mockito.ArgumentMatchers.eq(MdsQueryAudit.Outcome.SUCCEEDED), anyLong(),
+                org.mockito.ArgumentMatchers.eq(1));
     }
 
     @Test

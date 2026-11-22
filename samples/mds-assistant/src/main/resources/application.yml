@@ -8,10 +8,27 @@ server:
         name: MDS_SSO_SESSION
         same-site: lax
         secure: ${MDS_SECURE_COOKIE:true}
+management:
+  server:
+    address: ${MDS_MANAGEMENT_BIND:127.0.0.1}
+    port: ${MDS_MANAGEMENT_PORT:9095}
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never
 mds:
   base-url: ${MDS_BASE_URL:http://127.0.0.1:8082}
   ui-origin: ${MDS_UI_ORIGIN:http://127.0.0.1:3000}
   bridge-key: ${MDS_SSO_BRIDGE_KEY}
+  audit:
+    jdbc-url: ${MDS_AUDIT_JDBC_URL:jdbc:h2:file:./target/mds-assistant-audit;DB_CLOSE_ON_EXIT=FALSE}
+  conversations:
+    jdbc-url: ${MDS_CONVERSATION_JDBC_URL:jdbc:h2:file:./target/mds-assistant-conversations;DB_CLOSE_ON_EXIT=FALSE}
+    retention: ${MDS_CONVERSATION_RETENTION:PT2160H}
+    cleanup-interval: ${MDS_CONVERSATION_CLEANUP_INTERVAL:PT1H}
 spring:
   mvc:
     async:

@@ -1,7 +1,9 @@
 package quick.start.boot.mdsassistant;
 
 import java.net.URI;
+import java.time.Instant;
 import java.util.HashSet;
+import java.util.ConcurrentModificationException;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -10,6 +12,7 @@ import java.util.concurrent.TimeoutException;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.web.servlet.ServletListenerRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -60,12 +63,36 @@ final class MdsWeb {
 
     private final URI maxKeyLogout;
 
+    private final MdsQueryAuditStore audit;
+
+    private final MdsQueryMetrics metrics;
+
+    private final JdbcMdsConversationStore conversations;
+
+    @Autowired
     MdsWeb(MdsSessions sessions, MdsBusinessQuery business, @Value("${mds.ui-origin}") URI mdsUi,
-            @Value("${MAXKEY_LOGOUT_URL:http://127.0.0.1:8096/sign/force/logout}") URI maxKeyLogout) {
+            @Value("${MAXKEY_LOGOUT_URL:http://127.0.0.1:8096/sign/force/logout}") URI maxKeyLogout,
+            MdsQueryAuditStore audit, MdsQueryMetrics metrics, JdbcMdsConversationStore conversations) {
         this.sessions = sessions;
         this.business = business;
         this.mdsUi = mdsUi;
         this.maxKeyLogout = maxKeyLogout;
+        this.audit = audit;
+        this.metrics = metrics;
+        this.conversations = conversations;
+    }
+
+    MdsWeb(MdsSessions sessions, MdsBusinessQuery business, URI mdsUi, URI maxKeyLogout) {
+        this(sessions, business, mdsUi, maxKeyLogout, MdsQueryAuditStore.NOOP, MdsQueryMetrics.NOOP, null);
+    }
+
+    MdsWeb(MdsSessions sessions, MdsBusinessQuery business, URI mdsUi, URI maxKeyLogout, MdsQueryAuditStore audit) {
+        this(sessions, business, mdsUi, maxKeyLogout, audit, MdsQueryMetrics.NOOP, null);
+    }
+
+    MdsWeb(MdsSessions sessions, MdsBusinessQuery business, URI mdsUi, URI maxKeyLogout, MdsQueryAuditStore audit,
+            MdsQueryMetrics metrics) {
+        this(sessions, business, mdsUi, maxKeyLogout, audit, metrics, null);
     }
 
     @GetMapping("/launch/mds")
@@ -111,6 +138,53 @@ final class MdsWeb {
                 "csrfParameter", csrf.getParameterName());
     }
 
+    @GetMapping("/api/conversations")
+    ResponseEntity<List<ConversationSummary>> conversations(@AuthenticationPrincipal OidcUser user) {
+        var summaries = conversations == null ? List.<JdbcMdsConversationStore.Conversation>of()
+                : conversations.list(owner(user));
+        return ResponseEntity.ok()
+            .cacheControl(CacheControl.noStore())
+            .body(summaries.stream()
+                .map(item -> new ConversationSummary(item.id(), item.title(), item.updatedAt()))
+                .toList());
+    }
+
+    @PostMapping("/api/conversations")
+    ResponseEntity<ConversationCreated> createConversation(@AuthenticationPrincipal OidcUser user) {
+        var id = conversations.create(owner(user));
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .cacheControl(CacheControl.noStore())
+            .body(new ConversationCreated(id));
+    }
+
+    @GetMapping("/api/conversations/{conversationId}")
+    ResponseEntity<ConversationHistory> conversation(@AuthenticationPrincipal OidcUser user,
+            @org.springframework.web.bind.annotation.PathVariable String conversationId) {
+        JdbcMdsConversationStore.validateId(conversationId);
+        var turns = conversations == null ? List.<JdbcMdsConversationStore.Turn>of()
+                : conversations.history(owner(user), conversationId);
+        return ResponseEntity.ok()
+            .cacheControl(CacheControl.noStore())
+            .body(new ConversationHistory(conversationId, turns));
+    }
+
+    @org.springframework.web.bind.annotation.DeleteMapping("/api/conversations/{conversationId}")
+    ResponseEntity<Void> deleteConversation(@AuthenticationPrincipal OidcUser user,
+            @org.springframework.web.bind.annotation.PathVariable String conversationId) {
+        if (conversations != null) {
+            conversations.delete(owner(user), conversationId);
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    @org.springframework.web.bind.annotation.DeleteMapping("/api/conversations")
+    ResponseEntity<Void> deleteConversations(@AuthenticationPrincipal OidcUser user) {
+        if (conversations != null) {
+            conversations.deleteAll(owner(user));
+        }
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping(value = "/api/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     Flux<ServerSentEvent<?>> chat(@AuthenticationPrincipal OidcUser user, HttpSession http, @RequestBody Chat body) {
         if (body.message() == null || body.message().isBlank() || body.message().length() > 500) {
@@ -119,13 +193,25 @@ final class MdsWeb {
         var executionId = UUID.randomUUID().toString();
         var start = event(AgentSseEventNames.START, payload(executionId, null, null, "正在识别查询条件。"));
         return Flux.<ServerSentEvent<?>>just(start)
-            .concatWith(Flux.defer(() -> runQuery(executionId, body.message(), user, http))
-                .subscribeOn(Schedulers.boundedElastic()));
+            .concatWith(
+                    Flux.defer(() -> runQuery(executionId, body, user, http)).subscribeOn(Schedulers.boundedElastic()));
     }
 
-    private Flux<ServerSentEvent<?>> runQuery(String id, String message, OidcUser user, HttpSession session) {
+    private Flux<ServerSentEvent<?>> runQuery(String id, Chat body, OidcUser user, HttpSession session) {
+        long started = System.nanoTime();
+        String actor = auditActor(user);
         try {
-            var reply = business.run(message, () -> sessions.issue(user, session).access_token());
+            var snapshot = conversations == null ? JdbcMdsConversationStore.Snapshot.empty()
+                    : conversations.open(owner(user), body.conversationId());
+            int firstRetainedTurn = Math.max(0, snapshot.turns().size() - 10);
+            var recentTurns = snapshot.turns().subList(firstRetainedTurn, snapshot.turns().size());
+            var reply = business.run(body.message(), () -> sessions.issue(user, session).access_token(), recentTurns);
+            if (conversations != null) {
+                conversations.append(owner(user), body.conversationId(), snapshot.generation(), snapshot.revision(),
+                        body.message(), reply.answer());
+            }
+            recordAudit(id, actor, started, reply.intent(), reply.data().capability(), MdsQueryAudit.Outcome.SUCCEEDED,
+                    reply.data().source(), reply.data().total(), null);
             return Flux.just(
                     ServerSentEvent.builder(QueryResult.from(reply.data(), reply.criterion()))
                         .event("mds-result")
@@ -134,25 +220,71 @@ final class MdsWeb {
                             payload(id, new AgentSsePayload.Result(reply.answer(), id), null, null)));
         }
         catch (MdsBusinessQuery.Notice notice) {
+            recordAudit(id, actor, started, notice.intent(), notice.capability(), MdsQueryAudit.Outcome.REJECTED, null,
+                    null, notice.code());
             return Flux.just(event("mds-notice", payload(id, null, notice.code(), notice.getMessage())));
         }
+        catch (ConcurrentModificationException conflict) {
+            recordAudit(id, actor, started, null, null, MdsQueryAudit.Outcome.FAILED, null, null,
+                    "CONVERSATION_CONFLICT");
+            return Flux.just(
+                    event(AgentSseEventNames.ERROR, payload(id, null, "CONVERSATION_CONFLICT", "会话已被另一条请求更新，请刷新后重试。")));
+        }
         catch (MdsQueries.QueryDenied denied) {
+            recordAudit(id, actor, started, null, null, MdsQueryAudit.Outcome.DENIED, null, null,
+                    "BUSINESS_PERMISSION_DENIED");
             return denied(id);
         }
         catch (ResponseStatusException error) {
             if (error.getStatusCode().value() == 403) {
+                recordAudit(id, actor, started, null, null, MdsQueryAudit.Outcome.DENIED, null, null,
+                        "BUSINESS_PERMISSION_DENIED");
                 return denied(id);
             }
+            recordAudit(id, actor, started, null, null, MdsQueryAudit.Outcome.FAILED, null, null, "MDS_QUERY_FAILED");
             return failed(id, error);
         }
         catch (AgentExecutionException error) {
             boolean timedOut = error.getCause() instanceof TimeoutException;
-            return Flux.just(event(AgentSseEventNames.ERROR,
-                    payload(id, null, timedOut ? "QUERY_PLANNER_TIMEOUT" : "QUERY_PLANNER_FAILED",
-                            timedOut ? "查询计划生成响应超时，请稍后重试。" : "暂时无法识别这句话。可试试“查询流程详情：完整流程标识”或“查询最新版流程”。")));
+            String errorCode = timedOut ? "QUERY_PLANNER_TIMEOUT" : "QUERY_PLANNER_FAILED";
+            recordAudit(id, actor, started, null, null,
+                    timedOut ? MdsQueryAudit.Outcome.TIMED_OUT : MdsQueryAudit.Outcome.FAILED, null, null, errorCode);
+            return Flux.just(event(AgentSseEventNames.ERROR, payload(id, null, errorCode,
+                    timedOut ? "查询计划生成响应超时，请稍后重试。" : "暂时无法识别这句话。可试试“查询流程详情：完整流程标识”或“查询最新版流程”。")));
         }
         catch (RuntimeException error) {
+            recordAudit(id, actor, started, null, null, MdsQueryAudit.Outcome.FAILED, null, null, "MDS_QUERY_FAILED");
             return failed(id, error);
+        }
+    }
+
+    private String auditActor(OidcUser user) {
+        try {
+            return sessions.username(user);
+        }
+        catch (RuntimeException error) {
+            return null;
+        }
+    }
+
+    private void recordAudit(String requestId, String actor, long started, MdsBusinessQuery.Intent intent,
+            String capability, MdsQueryAudit.Outcome outcome, String source, Integer resultCount, String errorCode) {
+        try {
+            long durationMs = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
+            audit.append(new MdsQueryAudit(requestId, actor, Instant.now(), intent == null ? null : intent.name(),
+                    capability, outcome, source, resultCount, durationMs, errorCode));
+        }
+        catch (RuntimeException error) {
+            log.warn("MDS query audit persistence failed: requestId={}, type={}", requestId,
+                    error.getClass().getSimpleName());
+        }
+        try {
+            long durationMs = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
+            metrics.record(capability, intent, source, outcome, durationMs, resultCount);
+        }
+        catch (RuntimeException error) {
+            log.warn("MDS query metric recording failed: requestId={}, type={}", requestId,
+                    error.getClass().getSimpleName());
         }
     }
 
@@ -175,6 +307,25 @@ final class MdsWeb {
         static QueryResult from(AgentQueryResult<?> result, String criterion) {
             return new QueryResult(result.total(), result.rows(), result.source(), result.capability(),
                     result.displayMode(), criterion);
+        }
+    }
+
+    private static JdbcMdsConversationStore.Owner owner(OidcUser user) {
+        if (user == null || user.getIssuer() == null || user.getSubject() == null) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Untrusted or incomplete identity");
+        }
+        return new JdbcMdsConversationStore.Owner(user.getIssuer().toString(), user.getSubject());
+    }
+
+    record ConversationSummary(String id, String title, Instant updatedAt) {
+    }
+
+    record ConversationCreated(String id) {
+    }
+
+    record ConversationHistory(String id, List<JdbcMdsConversationStore.Turn> turns) {
+        ConversationHistory {
+            turns = List.copyOf(turns);
         }
     }
 
@@ -201,7 +352,14 @@ final class MdsWeb {
         return ResponseEntity.status(HttpStatus.SEE_OTHER).location(destination).build();
     }
 
-    record Chat(String message) {
+    record Chat(String message, String conversationId) {
+        Chat {
+            JdbcMdsConversationStore.validateId(conversationId);
+        }
+
+        Chat(String message) {
+            this(message, UUID.randomUUID().toString());
+        }
     }
 
     static record LaunchAccess(String issuer, String subject, Set<String> applications) {
@@ -251,7 +409,9 @@ final class MdsWeb {
             source.registerCorsConfiguration("/mds/logout", cors);
             http.cors(config -> config.configurationSource(source));
             http.csrf(csrf -> csrf.ignoringRequestMatchers("/mds/session", "/mds/logout"));
-            http.authorizeHttpRequests(auth -> auth.requestMatchers("/launch/mds", "/launch/assistant", "/error")
+            http.authorizeHttpRequests(auth -> auth
+                .requestMatchers("/launch/mds", "/launch/assistant", "/error", "/actuator/health",
+                        "/actuator/prometheus")
                 .permitAll()
                 .requestMatchers("/mds/logout")
                 .authenticated()

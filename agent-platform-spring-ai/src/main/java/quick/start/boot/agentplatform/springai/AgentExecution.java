@@ -8,6 +8,7 @@ import quick.start.boot.agentplatform.core.ExecutionEventSink;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import java.util.UUID;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -31,6 +32,12 @@ final class AgentExecution {
 
     private final ExecutionEventPublisher events;
 
+    private final AgentExecutionMetrics metrics;
+
+    private final String mode;
+
+    private volatile AgentExecutionMetrics.Usage usage = new AgentExecutionMetrics.Usage("unknown", null, null, null);
+
     AgentExecution(String mode, ObservationRegistry registry, Observation parent) {
         this(mode, registry, parent, ExecutionMetadata.empty(), ExecutionEventSink.NOOP);
     }
@@ -42,9 +49,16 @@ final class AgentExecution {
 
     AgentExecution(String mode, ObservationRegistry registry, Observation parent, ExecutionMetadata metadata,
             ExecutionEventSink sink, ExecutionContext parentContext) {
+        this(mode, registry, parent, metadata, sink, parentContext, AgentExecutionMetrics.NOOP);
+    }
+
+    AgentExecution(String mode, ObservationRegistry registry, Observation parent, ExecutionMetadata metadata,
+            ExecutionEventSink sink, ExecutionContext parentContext, AgentExecutionMetrics metrics) {
         context = parentContext == null ? new ExecutionContext(id, metadata) : new ExecutionContext(id, metadata,
                 parentContext.rootExecutionId(), parentContext.executionId(), parentContext.depth() + 1);
+        this.mode = Objects.requireNonNull(mode, "mode");
         events = new ExecutionEventPublisher(context, sink);
+        this.metrics = Objects.requireNonNull(metrics, "metrics");
         observation = Observation.createNotStarted("agent.execution", registry)
             .parentObservation(parent)
             .lowCardinalityKeyValue("mode", mode)
@@ -74,19 +88,48 @@ final class AgentExecution {
     }
 
     void completed(boolean blocked, EvidenceTrace trace) {
-        end(blocked ? "blocked" : "succeeded", trace, null);
+        completed(blocked, trace, trace.toolEvidence().size());
+    }
+
+    void completed(boolean blocked, EvidenceTrace trace, int toolCallCount) {
+        end(blocked ? "blocked" : "succeeded", trace, null, toolCallCount);
     }
 
     void failed(Throwable error, EvidenceTrace trace) {
+        failed(error, trace, trace.toolEvidence().size());
+    }
+
+    void failed(Throwable error, EvidenceTrace trace, int toolCallCount) {
         end(error instanceof java.util.concurrent.CancellationException ? "cancelled"
-                : error instanceof TimeoutException ? "timed_out" : "failed", trace, error);
+                : error instanceof TimeoutException ? "timed_out" : "failed", trace, error, toolCallCount);
     }
 
     void cancelled(EvidenceTrace trace) {
-        end("cancelled", trace, null);
+        cancelled(trace, trace.toolEvidence().size());
     }
 
-    private void end(String outcome, EvidenceTrace trace, Throwable error) {
+    void cancelled(EvidenceTrace trace, int toolCallCount) {
+        end("cancelled", trace, null, toolCallCount);
+    }
+
+    void recordUsage(org.springframework.ai.chat.client.ChatClientResponse response) {
+        recordUsage(response == null ? null : response.chatResponse());
+    }
+
+    void recordUsage(org.springframework.ai.chat.model.ChatResponse response) {
+        if (response == null || response.getMetadata() == null) {
+            return;
+        }
+        var metadata = response.getMetadata();
+        var value = metadata.getUsage();
+        if (value == null || value instanceof org.springframework.ai.chat.metadata.EmptyUsage) {
+            return;
+        }
+        usage = new AgentExecutionMetrics.Usage(metadata.getModel(), value.getPromptTokens(),
+                value.getCompletionTokens(), value.getTotalTokens());
+    }
+
+    private void end(String outcome, EvidenceTrace trace, Throwable error, int toolCallCount) {
         if (!ended.compareAndSet(false, true)) {
             return;
         }
@@ -113,6 +156,18 @@ final class AgentExecution {
                     context.rootExecutionId(), context.parentExecutionId(), context.depth());
         }
         observation.stop();
+        try {
+            metrics.record(new AgentExecutionMetrics.Measurement(id, context.metadata(), mode, switch (outcome) {
+                case "blocked" -> AgentExecutionMetrics.Outcome.BLOCKED;
+                case "cancelled" -> AgentExecutionMetrics.Outcome.CANCELLED;
+                case "timed_out" -> AgentExecutionMetrics.Outcome.TIMED_OUT;
+                case "failed" -> AgentExecutionMetrics.Outcome.FAILED;
+                default -> AgentExecutionMetrics.Outcome.SUCCEEDED;
+            }, elapsedMs(), toolCallCount, usage));
+        }
+        catch (RuntimeException metricsError) {
+            log.warn("Agent 执行指标记录失败：{}。", metricsError.getClass().getSimpleName());
+        }
         events.publish((sequence, time) -> switch (outcome) {
             case "cancelled" -> new AgentExecutionEvent.Cancelled(context, sequence, time);
             case "failed", "timed_out" -> new AgentExecutionEvent.Failed(context, sequence, time,

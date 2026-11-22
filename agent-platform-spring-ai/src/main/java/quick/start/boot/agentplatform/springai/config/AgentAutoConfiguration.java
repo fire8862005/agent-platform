@@ -14,6 +14,7 @@ import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.InMemoryAgentRegistry;
 import quick.start.boot.agentplatform.springai.MutableAgentRegistry;
 import quick.start.boot.agentplatform.springai.ToolResultPolicy;
+import quick.start.boot.agentplatform.springai.AgentExecutionMetrics;
 import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 import org.springframework.ai.chat.client.ChatClient;
@@ -24,6 +25,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnSingleCandi
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import io.micrometer.observation.ObservationRegistry;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.ObjectProvider;
 
 /** 提供默认问答装配，应用声明同类型 Bean 时自动退让。 */
@@ -31,6 +33,13 @@ import org.springframework.beans.factory.ObjectProvider;
         "org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration" })
 @EnableConfigurationProperties(AgentProperties.class)
 public class AgentAutoConfiguration {
+
+    @Bean
+    @ConditionalOnBean(MeterRegistry.class)
+    @ConditionalOnMissingBean
+    AgentExecutionMetrics agentExecutionMetrics(MeterRegistry registry) {
+        return new quick.start.boot.agentplatform.springai.MicrometerAgentExecutionMetrics(registry);
+    }
 
     @Bean
     @ConditionalOnMissingBean
@@ -60,12 +69,13 @@ public class AgentAutoConfiguration {
     AgentRequestExecutor agentRequestExecutor(AgentToolResolver toolResolver, ObjectMapper json,
             AgentProperties properties, ObjectProvider<ObservationRegistry> registries,
             ObjectProvider<ExecutionEventSink> eventSinks, ObjectProvider<AgentExecutionLimits> limits,
-            ObjectProvider<ToolResultPolicy> resultPolicies) {
+            ObjectProvider<ToolResultPolicy> resultPolicies, ObjectProvider<AgentExecutionMetrics> metrics) {
         return new AgentRequestExecutor(toolResolver, json, properties,
                 registries.getIfAvailable(() -> ObservationRegistry.NOOP),
                 eventSinks.getIfAvailable(() -> ExecutionEventSink.NOOP),
                 limits.getIfAvailable(() -> AgentExecutionLimits.DEFAULT),
-                resultPolicies.getIfAvailable(() -> ToolResultPolicy.DEFAULT));
+                resultPolicies.getIfAvailable(() -> ToolResultPolicy.DEFAULT),
+                metrics.getIfAvailable(() -> AgentExecutionMetrics.NOOP));
     }
 
     @Bean

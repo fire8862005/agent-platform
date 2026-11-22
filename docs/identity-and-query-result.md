@@ -86,7 +86,13 @@ MDS 助手用该类型承载真实流程查询结果。SSE `mds-result` 额外�
 
 MDS 的 `flow.step.overview` 是当前组合示例：先读取流程详情，再按详情中返回的步骤标识读取步骤主数据，最后由 MDS 适配层按真实标识关联结果。流程字段、步骤字段和缺失值均来自真实接口响应。
 
-MDS 示例在 `MdsBusinessQuery` 中注册最新版流程、流程详情、版本、部署状态、设备主数据及 CPO 查询能力，planner 提案使用 `capability + arguments` 结构。用户询问助手支持哪些查询或组合能力时，planner 选择 `assistant.capabilities`，应用从 `BusinessQueryCatalog.descriptions()` 投影能力清单并直接返回，不调用 MDS 数据接口；`flow.step.overview` 和 `cpo.operation.overview` 是跨接口组合能力，能力分类和中文显示由 MDS 决定。流程列表、版本和部署状态共用 MDS 列表接口。CPO 流程详情调用 MDS 页面使用的 `/utility/cpo-flow/searchDetail`，读取对应操作、route、step、recipe、EDC 和对应 operation 配置；组合能力再用详情返回的 `stepIdent` 调用步骤主数据接口并关联。设备主数据调用 MDS 页面使用的设备读取事务，并复用 `Equipment_Search` 和下游数据权限。planner 提议后，MDS 应用根据用户原文和业务规则拒绝将能力说明误执行为无条件最新版流程列表；这是 MDS 业务校验，不代表框架能通用判断自然语言意图正确。业务查询服务返回真实结果，缺参和未接入通过 `mds-notice` 反馈。模型输入包含能力说明和问题，业务凭据和数据由执行阶段处理。
+MDS 示例在 `MdsBusinessQuery` 中注册最新版流程、流程详情、版本、部署状态、设备主数据及 CPO 查询能力，planner 提案使用结构化 `intent + capability + arguments`。能力咨询由模型按语义路由到 `assistant.capabilities`，业务查询能力 ID 和参数仍由目录白名单校验；框架不靠枚举用户问法，也不代替业务判断查询权限。`flow.step.overview` 和 `cpo.operation.overview` 是跨接口组合能力。流程列表、版本和部署状态共用 MDS 列表接口。CPO 流程详情调用 MDS 页面使用的 `/utility/cpo-flow/searchDetail`，读取对应操作、route、step、recipe、EDC 和对应 operation 配置；组合能力再用详情返回的 `stepIdent` 调用步骤主数据接口并关联。设备主数据调用 MDS 页面使用的设备读取事务，并复用 `Equipment_Search` 和下游数据权限。业务查询服务返回真实结果，缺参和未接入通过 `mds-notice` 反馈。模型输入包含能力说明和问题，业务凭据和数据由执行阶段处理。
+
+MDS 助手的查询审计是应用适配，不是框架权限或审计平台。每次已认证查询追加 request ID、MDS 账号、planner 意图、能力、结果状态、接口来源、返回数量、耗时和错误码，不保存问题正文、模型输出、token 或业务行。默认 JDBC URL 使用本地 H2 文件 `target/mds-assistant-audit`；部署可通过 `MDS_AUDIT_JDBC_URL`、`MDS_AUDIT_DB_USERNAME` 和 `MDS_AUDIT_DB_PASSWORD` 指向业务批准的审计库。生产保留期限、访问授权、备份、删除和告警由部署及业务方配置；审计存储失败会记录错误类型和 request ID，但不改变 MDS 查询结果。
+
+查询运行指标使用 Micrometer 记录能力、结果状态、耗时和结果数量，未知能力统一标记为 `unknown`，避免模型文本形成高基数标签。`/actuator/prometheus` 只在管理端口 `MDS_MANAGEMENT_PORT`（默认 `9095`）的 loopback 地址 `MDS_MANAGEMENT_BIND`（默认 `127.0.0.1`）开放；只暴露 `health` 和 `prometheus`，不返回 health 组件细节。指标异常同样不会改变查询响应。
+
+MDS 业务指标额外按 `intent` 和受控 `source_group` 聚合。`source_group` 只使用 `flow`、`equipment`、`step`、`cpo`、`composite` 和 `unknown`，不会把具体接口路径作为标签。
 
 当前恢复库中的流程搜索遇到 Oracle Text `DRG-10599`。示例先使用 MDS 原有 `U_Flow_Query` 权限读取列表，再以流程 ID 或完整版本标识精确匹配。列表最多返回 20 行，适用于当前数据规模。扩大规模前应接入下游结构化精确过滤及分页。
 

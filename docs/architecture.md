@@ -48,7 +48,9 @@ flowchart TB
 
 HTTP 应用先完成认证，再通过 `TaskOwnerResolver` 映射可信主体、通过 `TaskAccessAuthorizer` 检查所访问任务；也可在已认证服务层直接传入 `TaskKey`。读取任务快照、回放、工具和实际写入均须检查相应权限。`toolGroup` 是应用约定的服务端选择上下文，不是框架权限凭据；分组缩小模型所见工具，不替代工具和下游授权。固定演示身份仅供本地使用。
 
-普通会话用一个稳定 `AgentConversations` 命名空间，将 tenant、subject、conversation 同时用于执行关联和记忆隔离。任务 Agent 的记忆键还绑定任务；显式会话也保留 owner 隔离。应用选择 `ChatMemory` 实现并负责保留、删除、完整轮次一致性和用户并发策略。
+普通会话用一个稳定 `AgentConversations` 命名空间，将 tenant、subject、conversation 同时用于执行关联和记忆隔离。框架提供会话键派生和 `ChatMemory` 接入机制；业务应用选择持久化实现，并定义保留、删除、完整轮次提交、并发冲突处理和追问上下文等策略。会话键只负责隔离，不能代替认证或访问授权。
+
+MDS 助手按认证后的 OIDC issuer/subject 和服务端会话 ID 隔离聊天历史。其 90 天滚动保留、单会话/全部会话删除及最近 10 轮追问窗口都是 MDS 业务策略。问答正文写入独立配置的 JDBC 数据库，成功查询以完整问答轮次通过 revision CAS 提交；planner 可用历史补全追问，但每轮业务数据仍从 MDS 当前权限接口重新读取。MDS 调用审计继续仅记录元数据并使用独立数据库连接。
 
 ## 3. 一次模型执行
 
@@ -148,6 +150,12 @@ sequenceDiagram
 
 PostgreSQL/pgvector 样例展示另一侧的知识生命周期：按资料结构分块，事务内入库和检索验收，再显式切换生效版本。查询同时约束租户、生效版本和文档可见性。导入和发布代码留在样例，不引入 Agent 运行时依赖，也不替业务做鉴权或审批。样例入口见[快速开始](api-quickstart.md#5-按需运行示例)。
 
+MDS 助手展示业务应用侧查询审计与 Micrometer/Prometheus 指标接线。框架现有 `Observation` 和 `ExecutionEventSink` 观测 Agent 执行及工具调用，MDS 的审计身份、planner 结果、MDS 来源和业务权限状态仍由应用记录。Actuator 端点、管理端口、审计库连接和保留策略属于应用部署配置，不作为框架默认值。具体配置见[快速开始](api-quickstart.md#mds-助手观测)。
+
 **范围。** 框架不新增登录系统、历史保留策略、分布式工作流或审计平台。两阶段审批通用化、结构化自动修复重试和更多媒体不是本期能力。需要可运行的接线、测试命令和样例入口，见[快速开始](api-quickstart.md)。
+
+框架提供 `AgentExecutionMetrics` recorder 及 `MicrometerAgentExecutionMetrics` 适配，按执行关联记录耗时、结果状态、工具调用量和 provider 明确返回的 token。没有 usage 时只记录 unknown，不进行 token 或费用推算。实现通过自动配置注入 `MeterRegistry`，业务应用可以替换 recorder 并提供业务能力标签，框架不定义告警阈值、价格、预算或领域含义。
+
+框架和 MDS 助手的后续事项及完成状态统一跟踪在[TODO 文档](todo.md)，包括查询目录生命周期观察接口。只有第二个独立业务应用实际复用查询目录并确认相同指标需求后，才评估增加框架扩展；通用机制不携带业务参数、凭据、用户身份或领域错误解释。
 
 旧设计与阶段验收保留在 Git 历史，例如 `git show 81b4080:docs/business-agent-api-assessment.md`；不作为当前 API 指南。

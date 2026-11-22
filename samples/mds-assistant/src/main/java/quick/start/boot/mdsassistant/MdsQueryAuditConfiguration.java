@@ -1,0 +1,91 @@
+package quick.start.boot.mdsassistant;
+
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+import java.time.Clock;
+import java.time.Duration;
+import javax.sql.DataSource;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import io.micrometer.core.instrument.MeterRegistry;
+
+@Configuration(proxyBeanMethods = false)
+@EnableScheduling
+class MdsQueryAuditConfiguration {
+
+    @Bean(name = "mdsAuditDataSource", destroyMethod = "close")
+    HikariDataSource mdsAuditDataSource(
+            @Value("${mds.audit.jdbc-url:jdbc:h2:file:./target/mds-assistant-audit;DB_CLOSE_ON_EXIT=FALSE}") String url,
+            @Value("${MDS_AUDIT_DB_USERNAME:sa}") String username,
+            @Value("${MDS_AUDIT_DB_PASSWORD:}") String password) {
+        var config = new HikariConfig();
+        config.setJdbcUrl(url);
+        config.setUsername(username);
+        config.setPassword(password);
+        config.setPoolName("mds-assistant-audit");
+        config.setMaximumPoolSize(4);
+        return new HikariDataSource(config);
+    }
+
+    @Bean(name = "mdsConversationDataSource", destroyMethod = "close")
+    HikariDataSource mdsConversationDataSource(
+            @Value("${mds.conversations.jdbc-url:jdbc:h2:file:./target/mds-assistant-conversations;DB_CLOSE_ON_EXIT=FALSE}") String url,
+            @Value("${MDS_CONVERSATION_DB_USERNAME:sa}") String username,
+            @Value("${MDS_CONVERSATION_DB_PASSWORD:}") String password) {
+        var config = new HikariConfig();
+        config.setJdbcUrl(url);
+        config.setUsername(username);
+        config.setPassword(password);
+        config.setPoolName("mds-assistant-conversations");
+        config.setMaximumPoolSize(4);
+        return new HikariDataSource(config);
+    }
+
+    @Bean
+    MdsQueryAuditStore mdsQueryAuditStore(@Qualifier("mdsAuditDataSource") DataSource dataSource) {
+        new ResourceDatabasePopulator(new ClassPathResource("db/mds-query-audit.sql")).execute(dataSource);
+        var jdbc = new JdbcTemplate(dataSource);
+        JdbcSchemaSupport.ensureIndex(jdbc, "MDS_ASSISTANT_QUERY_AUDIT", "IDX_MDS_ASSISTANT_QUERY_AUDIT_ACTOR_TIME",
+                "actor, occurred_at");
+        return new JdbcMdsQueryAuditStore(jdbc);
+    }
+
+    @Bean
+    JdbcMdsConversationStore mdsConversationStore(@Qualifier("mdsConversationDataSource") DataSource dataSource,
+            @Value("${mds.conversations.retention:90d}") Duration retention) {
+        return new JdbcMdsConversationStore(dataSource, retention, Clock.systemUTC());
+    }
+
+    @Bean
+    ConversationRetentionJob conversationRetentionJob(JdbcMdsConversationStore conversations) {
+        return new ConversationRetentionJob(conversations);
+    }
+
+    @Bean
+    MdsQueryMetrics mdsQueryMetrics(MeterRegistry registry) {
+        return new MicrometerMdsQueryMetrics(registry);
+    }
+
+}
+
+final class ConversationRetentionJob {
+
+    private final JdbcMdsConversationStore conversations;
+
+    ConversationRetentionJob(JdbcMdsConversationStore conversations) {
+        this.conversations = conversations;
+    }
+
+    @Scheduled(fixedDelayString = "${mds.conversations.cleanup-interval:PT1H}")
+    void purgeExpired() {
+        conversations.purgeExpired();
+    }
+
+}

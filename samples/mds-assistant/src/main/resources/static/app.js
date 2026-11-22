@@ -9,6 +9,7 @@ const logoutForm = document.querySelector("#logout-form");
 const logoutButton = logoutForm.querySelector("button");
 const charCount = document.querySelector("#char-count");
 let busy = false;
+let conversationId = localStorage.getItem("mdsConversationId");
 
 function escapeHtml(value) {
     return String(value === null || value === undefined ? "" : value).replace(/[&<>"']/g, character => ({
@@ -35,6 +36,10 @@ function appendMessage(role, text) {
 function setBusy(value) {
     busy = value;
     send.disabled = value || !input.value.trim();
+    document.querySelector("#new-conversation").disabled = value;
+    document.querySelector("#delete-all-conversations").disabled = value;
+    document.querySelector("[data-action=clear]").disabled = value;
+    document.querySelectorAll(".conversation-item").forEach(button => { button.disabled = value; });
     typing.hidden = !value;
     status.textContent = value ? "正在查询 MDS…" : "已连接";
     connectionText.textContent = value ? "正在查询真实数据" : "接口与会话已连接";
@@ -329,6 +334,63 @@ async function getSession() {
     return response.json();
 }
 
+async function loadConversation(id) {
+    const response = await fetch(`/api/conversations/${encodeURIComponent(id)}`, { cache: "no-store", credentials: "same-origin" });
+    if (!response.ok) throw new Error("无法读取会话历史。");
+    const history = await response.json();
+    list.replaceChildren();
+    for (const turn of history.turns || []) {
+        appendMessage("user", turn.question);
+        appendMessage("assistant", turn.answer);
+    }
+}
+
+async function refreshConversationList() {
+    const response = await fetch("/api/conversations", { cache: "no-store", credentials: "same-origin" });
+    if (!response.ok) throw new Error("无法读取会话列表。");
+    const conversations = await response.json();
+    const nav = document.querySelector("#conversation-list");
+    nav.replaceChildren();
+    for (const item of conversations) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `conversation-item ${item.id === conversationId ? "active" : ""}`;
+        button.disabled = busy;
+        button.textContent = item.title || "新会话";
+        button.title = item.title || "新会话";
+        button.addEventListener("click", async () => {
+            conversationId = item.id;
+            localStorage.setItem("mdsConversationId", conversationId);
+            await loadConversation(conversationId);
+            await refreshConversationList();
+        });
+        nav.append(button);
+    }
+}
+
+async function deleteWithCsrf(path) {
+    const session = await getSession();
+    return fetch(path, {
+        method: "DELETE",
+        headers: { [session.csrfHeader]: session.csrf },
+        credentials: "same-origin"
+    });
+}
+
+async function createConversation() {
+    const session = await getSession();
+    const response = await fetch("/api/conversations", {
+        method: "POST",
+        headers: { [session.csrfHeader]: session.csrf },
+        credentials: "same-origin"
+    });
+    if (!response.ok) throw new Error("无法新建会话。");
+    const created = await response.json();
+    conversationId = created.id;
+    localStorage.setItem("mdsConversationId", conversationId);
+    return conversationId;
+}
+
 async function connect() {
     try {
         const session = await getSession();
@@ -337,6 +399,9 @@ async function connect() {
         status.textContent = "已连接";
         connectionText.textContent = "接口与会话已连接";
         send.disabled = !input.value.trim();
+        if (!conversationId) await createConversation();
+        await loadConversation(conversationId);
+        await refreshConversationList();
     } catch (error) {
         status.textContent = "等待登录";
         connectionText.textContent = error.message;
@@ -363,6 +428,7 @@ form.addEventListener("submit", async event => {
     event.preventDefault();
     const message = input.value.trim();
     if (!message || busy) return;
+    const requestConversationId = conversationId;
     setDraft("");
     appendMessage("user", message);
     const answer = appendMessage("assistant", "");
@@ -378,7 +444,7 @@ form.addEventListener("submit", async event => {
             method: "POST",
             headers: { "Content-Type": "application/json", "Accept": "text/event-stream", [session.csrfHeader]: session.csrf },
             credentials: "same-origin",
-            body: JSON.stringify({ message })
+            body: JSON.stringify({ message, conversationId: requestConversationId })
         });
         if (!response.ok) throw new Error(response.status === 403 ? "会话已失效或没有查询权限。" : "MDS 查询暂时不可用，请稍后重试。");
         await readEvents(response, (kind, data) => {
@@ -407,6 +473,7 @@ form.addEventListener("submit", async event => {
             }
         });
         if (!finished) throw new Error("连接中断，未收到完整结果。");
+        await refreshConversationList();
     } catch (error) {
         answer.textContent = error.message;
         updateQueryContext(message, "查询失败", error.message);
@@ -433,7 +500,41 @@ document.querySelectorAll("[data-draft]").forEach(button => button.addEventListe
     setDraft(button.dataset.draft);
     input.focus();
 }));
-document.querySelector("[data-action=clear]").addEventListener("click", () => window.location.reload());
+document.querySelector("[data-action=clear]").addEventListener("click", async () => {
+    if (!confirm("删除当前会话的全部历史？此操作无法撤销。")) return;
+    try {
+        const response = await deleteWithCsrf(`/api/conversations/${encodeURIComponent(conversationId)}`);
+        if (!response.ok) throw new Error("删除会话失败。");
+        await createConversation();
+        list.replaceChildren();
+        await refreshConversationList();
+    } catch (error) {
+        status.textContent = error.message;
+    }
+});
+
+document.querySelector("#new-conversation").addEventListener("click", async () => {
+    try {
+        await createConversation();
+        list.replaceChildren();
+        await refreshConversationList();
+    } catch (error) {
+        status.textContent = error.message;
+    }
+});
+
+document.querySelector("#delete-all-conversations").addEventListener("click", async () => {
+    if (!confirm("清空你名下的全部会话历史？此操作无法撤销。")) return;
+    try {
+        const response = await deleteWithCsrf("/api/conversations");
+        if (!response.ok) throw new Error("清空会话失败。");
+        await createConversation();
+        list.replaceChildren();
+        await refreshConversationList();
+    } catch (error) {
+        status.textContent = error.message;
+    }
+});
 
 const sidebar = document.querySelector("#sidebar-navigation");
 const shell = document.querySelector(".app-shell");

@@ -53,6 +53,8 @@ public final class AgentRequestContext {
 
     private final Observation observation;
 
+    private final AgentExecution execution;
+
     private volatile boolean blocked;
 
     private volatile boolean streamBlocked;
@@ -264,6 +266,12 @@ public final class AgentRequestContext {
 
     AgentRequestContext(ExecutionContext executionContext, AgentToolResolver resolver, ObjectMapper json,
             ExecutionEventPublisher events, ToolResultPolicy toolResultPolicy, Observation observation) {
+        this(executionContext, resolver, json, events, toolResultPolicy, observation, null);
+    }
+
+    AgentRequestContext(ExecutionContext executionContext, AgentToolResolver resolver, ObjectMapper json,
+            ExecutionEventPublisher events, ToolResultPolicy toolResultPolicy, Observation observation,
+            AgentExecution execution) {
         this.executionContext = executionContext;
         this.executionId = executionContext.executionId();
         this.events = events == null ? new ExecutionEventPublisher(executionContext, ExecutionEventSink.NOOP) : events;
@@ -271,6 +279,7 @@ public final class AgentRequestContext {
         this.json = json;
         this.toolResultPolicy = Objects.requireNonNull(toolResultPolicy, "toolResultPolicy");
         this.observation = Objects.requireNonNull(observation, "observation");
+        this.execution = execution;
     }
 
     Observation observation() {
@@ -288,6 +297,17 @@ public final class AgentRequestContext {
 
     public String executionId() {
         return executionId;
+    }
+
+    void recordResult(Object value) {
+        if (execution != null) {
+            if (value instanceof org.springframework.ai.chat.client.ChatClientResponse response) {
+                execution.recordUsage(response);
+            }
+            else if (value instanceof org.springframework.ai.chat.model.ChatResponse response) {
+                execution.recordUsage(response);
+            }
+        }
     }
 
     /** 从应用 Advisor 的请求中读取当前执行上下文。 */
@@ -406,6 +426,10 @@ public final class AgentRequestContext {
 
     boolean isBlocked() {
         return blocked;
+    }
+
+    int toolCallCount() {
+        return toolCalls.get();
     }
 
     EvidenceTrace trace() {

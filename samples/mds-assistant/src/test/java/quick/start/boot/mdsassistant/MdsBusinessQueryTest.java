@@ -156,6 +156,55 @@ class MdsBusinessQueryTest {
     }
 
     @Test
+    void followUpMayReuseOnlyTheSingleVersionedIdentifierFromThePreviousQuestion() {
+        when(queries.flowDeployment("current-user", "P1.0")).thenReturn(
+                new AgentQueryResult<>(1, List.of(new MdsQueries.Flow("P1.0", "Main", "Deployed")),
+                        MdsQueries.SOURCE, "flow.deployment", "table"));
+        var business = new MdsBusinessQuery(queries, (catalog, message, history) -> {
+            assertThat(message).isEqualTo("那它的部署状态呢？");
+            assertThat(history).hasSize(1);
+            return new MdsBusinessQuery.Proposal("flow.deployment", Map.of("ident", "P1.0"));
+        });
+
+        var reply = business.run("那它的部署状态呢？", this::credential,
+                List.of(new JdbcMdsConversationStore.Turn("查询流程详情 P1.0", "流程 P1.0 的详情。", java.time.Instant.now())));
+
+        assertThat(reply.data().capability()).isEqualTo("flow.deployment");
+        assertThat(reply.answer()).contains("P1.0", "已部署");
+        assertThat(issued).hasValue(1);
+    }
+
+    @Test
+    void followUpCannotReuseAnIdentifierFromOlderOrAmbiguousHistory() {
+        var proposals = List.of(
+                List.of(new JdbcMdsConversationStore.Turn("查询流程 P1.0", "详情", java.time.Instant.now()),
+                        new JdbcMdsConversationStore.Turn("再查一下设备", "设备详情", java.time.Instant.now())),
+                List.of(new JdbcMdsConversationStore.Turn("查询 P1.0 和 P2.0", "有多个结果", java.time.Instant.now())));
+        for (var history : proposals) {
+            var business = new MdsBusinessQuery(queries, (catalog, message,
+                    turns) -> new MdsBusinessQuery.Proposal("flow.deployment", Map.of("ident", "P1.0")));
+            assertThatThrownBy(() -> business.run("那它的部署状态呢？", this::credential, history))
+                .isInstanceOf(MdsBusinessQuery.Notice.class)
+                .hasMessageContaining("准确的业务标识");
+        }
+        assertThat(issued).hasValue(0);
+        org.mockito.Mockito.verifyNoInteractions(queries);
+    }
+
+    @Test
+    void previousIdentifierCannotOverrideAnIdentifierInTheCurrentMessage() {
+        var business = new MdsBusinessQuery(queries, (catalog, message,
+                history) -> new MdsBusinessQuery.Proposal("flow.deployment", Map.of("ident", "P1.0")));
+        var history = List.of(new JdbcMdsConversationStore.Turn("查询流程详情 P1.0", "详情", java.time.Instant.now()));
+
+        assertThatThrownBy(() -> business.run("查询 P2.0 的状态", this::credential, history))
+            .isInstanceOf(MdsBusinessQuery.Notice.class)
+            .hasMessageContaining("准确的业务标识");
+        assertThat(issued).hasValue(0);
+        org.mockito.Mockito.verifyNoInteractions(queries);
+    }
+
+    @Test
     void deploymentResponseUsesTheBusinessStatusReturnedByMds() {
         when(queries.flowDeployment("current-user", "P1.0")).thenReturn(
                 new AgentQueryResult<>(1, List.of(new MdsQueries.Flow("P1.0", "Main", "WaitForDeploy")),

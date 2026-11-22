@@ -111,6 +111,18 @@ var toolsDrained = execution.toolsDrained(); // 独立观察，不启动执行
 | 案件状态、法规检索和审阅交互 | [Legal Agent](../samples/legal-agent/README.md) |
 | MaxKey SSO、真实 MDS 流程/设备查询和跨接口组合查询 | [MDS 助手接入说明](identity-and-query-result.md#按业务能力接入只读查询)、[能力扩展范式](mds-assistant-capability-guide.md)、[MDS 助手启动类](../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java) |
 
+### MDS 助手观测
+
+MDS 助手将查询审计写入本地 H2 文件 `target/mds-assistant-audit`。部署时可设置 `MDS_AUDIT_JDBC_URL`、`MDS_AUDIT_DB_USERNAME` 和 `MDS_AUDIT_DB_PASSWORD` 指向批准使用的审计库。审计记录包含 request ID、MDS 账号、planner 意图、能力、结果状态、数据来源、数量、耗时和错误码，不包含问题正文、模型输出或业务数据行。保留期限和审计访问权限由部署及业务方确定。
+
+Prometheus 指标端点为 `http://127.0.0.1:9095/actuator/prometheus`，health 端点为 `http://127.0.0.1:9095/actuator/health`。管理服务默认绑定 `127.0.0.1`，可通过 `MDS_MANAGEMENT_BIND` 和 `MDS_MANAGEMENT_PORT` 配置。只暴露 health 与 Prometheus 指标，health 不返回组件明细；若监控系统位于其他主机，应由部署侧提供受控网络入口。
+
+框架执行指标通过 `AgentExecutionMetrics` 提供通用 recorder，默认不保存正文。检测到 `MeterRegistry` 时自动使用 Micrometer 适配，记录执行耗时、结果状态、工具调用量和已知 token。provider 未返回 usage 时计入 unknown，不能据此估算账单；业务应用决定能力标签、告警阈值、价格和预算口径。
+
+审计和指标落库/记录失败不会改变业务查询响应。实现、测试和字段边界见[身份与查询结果模块说明](identity-and-query-result.md)；通用查询观察接口的条件和状态见[TODO 跟踪文档](todo.md)。
+
+MDS 助手已经实现基于 MaxKey OIDC 身份隔离的持久会话，规则、接口和验收范围见[MDS 助手能力指南](mds-assistant-capability-guide.md)。RAG 接入继续暂缓。MDS 与框架事项的状态及部署联调缺口见[TODO 跟踪文档](todo.md)。
+
 ### 能力与系统接入样例
 
 | 场景 | 示例入口 |

@@ -20,6 +20,11 @@
             <a class="nav-item" href="#context"><span class="nav-icon">◈</span>查询上下文</a>
             <a class="nav-item" href="#guide"><span class="nav-icon">✓</span>数据说明</a>
         </nav>
+        <div class="conversation-nav">
+            <div class="conversation-nav-heading"><strong>最近会话</strong><button type="button" id="new-conversation" aria-label="新建会话" title="新建会话">＋</button></div>
+            <div id="conversation-list" class="conversation-list"></div>
+            <button type="button" id="delete-all-conversations" class="text-action">清空本人全部会话</button>
+        </div>
         <div class="sidebar-spacer"></div>
         <div class="connection-card">
             <span class="status-dot"></span>
@@ -43,7 +48,7 @@
                     <a href="/launch/mds">打开 MDS</a>
                     <form action="/logout" method="post" id="logout-form" class="logout-form"><input type="hidden" id="logout-csrf" value=""><button type="submit">退出</button></form>
                 </div>
-                <button class="icon-button" type="button" aria-label="清空本页对话消息" title="清空本页对话消息" data-action="clear">↺</button>
+                <button class="icon-button" type="button" aria-label="删除当前会话" title="删除当前会话" data-action="clear">×</button>
             </div>
         </header>
 

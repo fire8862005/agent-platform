@@ -32,6 +32,8 @@ public final class AgentRequestExecutor {
 
     private final ToolResultPolicy toolResultPolicy;
 
+    private final AgentExecutionMetrics metrics;
+
     public AgentRequestExecutor(AgentToolResolver resolver, ObjectMapper json, AgentProperties properties,
             ObservationRegistry observations) {
         this(resolver, json, properties, observations, ExecutionEventSink.NOOP);
@@ -50,6 +52,12 @@ public final class AgentRequestExecutor {
     public AgentRequestExecutor(AgentToolResolver resolver, ObjectMapper json, AgentProperties properties,
             ObservationRegistry observations, ExecutionEventSink events, AgentExecutionLimits limits,
             ToolResultPolicy toolResultPolicy) {
+        this(resolver, json, properties, observations, events, limits, toolResultPolicy, AgentExecutionMetrics.NOOP);
+    }
+
+    public AgentRequestExecutor(AgentToolResolver resolver, ObjectMapper json, AgentProperties properties,
+            ObservationRegistry observations, ExecutionEventSink events, AgentExecutionLimits limits,
+            ToolResultPolicy toolResultPolicy, AgentExecutionMetrics metrics) {
         this.resolver = Objects.requireNonNull(resolver, "resolver");
         this.json = Objects.requireNonNull(json, "json");
         this.properties = Objects.requireNonNull(properties, "properties");
@@ -57,6 +65,7 @@ public final class AgentRequestExecutor {
         this.events = Objects.requireNonNull(events, "events");
         this.limits = Objects.requireNonNull(limits, "limits");
         this.toolResultPolicy = Objects.requireNonNull(toolResultPolicy, "toolResultPolicy");
+        this.metrics = Objects.requireNonNull(metrics, "metrics");
     }
 
     public <T> T call(Function<AgentRequestContext, T> operation) {
@@ -171,9 +180,9 @@ public final class AgentRequestExecutor {
                             observations.getCurrentObservation() == null ? callerObservation
                                     : observations.getCurrentObservation())
                             : parent.observation(),
-                    metadata, events, parent == null ? null : parent.executionContext());
+                    metadata, events, parent == null ? null : parent.executionContext(), metrics);
             var context = new AgentRequestContext(execution.context(), toolResolver, json, execution.events(),
-                    toolResultPolicy, execution.observation());
+                    toolResultPolicy, execution.observation(), execution);
             context.govern(parent, policy.executionTimeout(), policy.limits(), scope, tools);
             var source = executionSource(operation, execution.observation(), context, parent, policy.executionTimeout(),
                     idleTimeout);
@@ -198,6 +207,7 @@ public final class AgentRequestExecutor {
                 throw error;
             }
         })
+            .doOnNext(context::recordResult)
             // 在 timeout 上游异步订阅；阻塞式构建/同步模型不得卡住计时器注册。
             .subscribeOn(Schedulers.boundedElastic())
             .timeout(idleTimeout)
@@ -261,21 +271,21 @@ public final class AgentRequestExecutor {
         // 必须位于 usingWhen 外：先标记终止/取消资源，再等待用户回调锁完成清理。
         return source.doOnCancel(() -> context.abort(null))
             .doOnError(context::abort)
-            .doOnComplete(() -> execution.completed(context.isBlocked(), context.trace()))
+            .doOnComplete(() -> execution.completed(context.isBlocked(), context.trace(), context.toolCallCount()))
             .onErrorMap(error -> {
                 if (cancelled(error)) {
-                    execution.cancelled(context.trace());
+                    execution.cancelled(context.trace(), context.toolCallCount());
                 }
                 else {
                     execution.failed(error instanceof AgentExecutionException failure ? failure.getCause() : error,
-                            context.trace());
+                            context.trace(), context.toolCallCount());
                 }
                 return failure(error, context);
             })
             .doFinally(signal -> {
                 context.end();
                 if (signal == reactor.core.publisher.SignalType.CANCEL) {
-                    execution.cancelled(context.trace());
+                    execution.cancelled(context.trace(), context.toolCallCount());
                 }
             })
             .contextWrite(ctx -> ctx.put(ObservationThreadLocalAccessor.KEY, execution.observation()));

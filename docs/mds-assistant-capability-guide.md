@@ -2,6 +2,16 @@
 
 新增查询能力时，按能力目录、MDS 适配、结果展示和行为测试逐层接入。Planner 只负责提出目录中已有的 `capability + arguments`，真实权限和数据仍由 MDS 当前用户会话决定。
 
+## 多轮会话
+
+聊天历史由 MDS 助手应用单独持久化，身份键来自已认证 MaxKey OIDC issuer/subject 和服务端生成的会话 ID。请求体中的会话 ID 仅用于选择会话，服务端不会接受客户端提供的身份或 owner 字段。API 提供 `POST /api/conversations` 创建会话、`GET /api/conversations` 列举本人会话、`GET /api/conversations/{id}` 读取历史、`DELETE /api/conversations/{id}` 删除单条和 `DELETE /api/conversations` 清空本人会话。
+
+当前业务规则为 90 天滚动保留，成功查询续期；定时清理到期会话及正文，到期历史不能再用于追问。用户可删除单个会话或清空本人全部会话，删除会移除该用户的会话记录和正文。成功的问答作为完整轮次写入；失败、拒绝和不完整请求不进入历史。并发请求使用 revision CAS，冲突方不会覆盖胜出轮次，也不会自动重试模型或 MDS 请求。
+
+Planner 最多接收最近 10 轮作为解析上下文。业务层仅在当前问题未提供新标识、且上一轮用户问题恰好含一个版本化标识时，允许沿用该标识；多个标识、较早轮次或 planner 提议与继承值不一致时要求澄清。历史回答不作为业务事实来源，当前请求仍重新通过能力目录、MaxKey 身份和 MDS 权限执行查询。问答记录和调用审计使用独立数据库连接配置，分别由 `MDS_CONVERSATION_JDBC_URL` 与 `MDS_AUDIT_JDBC_URL` 指定；审计只保留请求、能力、来源、数量、耗时、结果状态等元数据。会话读取与删除接口使用现有 `/api/**` 登录保护和 CSRF 校验。
+
+通用 Agent 框架提供身份隔离会话键和 Spring AI `ChatMemory` 接入机制；具体问答字段、保留期限、删除语义及追问范围由业务应用决定。MDS JDBC 表和 API 属于业务适配层，不把 MDS 规则放进框架模块。
+
 ## 代码位置
 
 - `MdsCapabilityCatalog` 集中定义能力 ID、说明、参数格式和路由提示，并按流程、主数据、CPO 归类。

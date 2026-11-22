@@ -2,6 +2,7 @@ package quick.start.boot.mdsassistant;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -28,12 +29,16 @@ final class MdsBusinessQuery {
 
     private final BusinessQueryCatalog<String> catalog;
 
-    private final Planner planner;
+    private final HistoryPlanner historyPlanner;
 
     private final String instructions;
 
     MdsBusinessQuery(MdsQueries queries, Planner planner) {
-        this.planner = planner;
+        this(queries, (catalog, message, history) -> planner.propose(catalog, message));
+    }
+
+    MdsBusinessQuery(MdsQueries queries, HistoryPlanner planner) {
+        this.historyPlanner = planner;
         var queryCatalog = MdsCapabilityCatalog.create(queries);
         var queryCapabilities = queryCatalog.capabilities();
         var supportedCapabilities = queryCatalog.descriptions()
@@ -50,42 +55,80 @@ final class MdsBusinessQuery {
     }
 
     Reply run(String message, Supplier<String> credential) {
-        var proposal = resolve(message.strip());
+        return run(message, credential, List.of());
+    }
+
+    Reply run(String message, Supplier<String> credential, List<JdbcMdsConversationStore.Turn> history) {
+        var proposal = resolve(message.strip(), history);
         log.debug("MDS planner proposal intent={} capability={} argumentNames={}",
                 proposal == null ? "null" : proposal.intent(), proposal == null ? "null" : proposal.capability(),
                 proposal == null ? List.of() : proposal.arguments().keySet());
         if (proposal == null || proposal.intent() == null || proposal.intent() == Intent.UNSUPPORTED
                 || proposal.capability() == null || "unsupported".equals(proposal.capability())) {
-            throw new Notice("QUERY_UNSUPPORTED", SCOPE);
+            throw new Notice("QUERY_UNSUPPORTED", SCOPE, null, null);
         }
         boolean capabilityDiscovery = proposal.intent() == Intent.CAPABILITY_DISCOVERY;
         if (capabilityDiscovery != CAPABILITIES_CAPABILITY.equals(proposal.capability())) {
-            throw new Notice("QUERY_UNSUPPORTED", SCOPE);
+            throw new Notice("QUERY_UNSUPPORTED", SCOPE, proposal.intent(), proposal.capability());
         }
-        var arguments = proposal.arguments();
+        var arguments = new java.util.LinkedHashMap<>(proposal.arguments());
         var ident = arguments.getOrDefault("ident", "").strip();
         if (MdsCapabilityCatalog.VERSIONED_IDENT_PATTERN.matcher(message).results().count() > 1) {
-            throw new Notice("QUERY_CLARIFY", "请只提供一个业务标识。");
+            throw new Notice("QUERY_CLARIFY", "请只提供一个业务标识。", proposal.intent(), proposal.capability());
         }
-        if (!ident.isEmpty() && IDENT.matcher(message).results().noneMatch(match -> match.group().equals(ident))) {
-            throw new Notice("QUERY_CLARIFY", "请提供准确的业务标识。");
+        boolean requiresIdent = requiresIdent(proposal.capability());
+        Optional<String> previousIdent = previousIdent(history);
+        boolean mayInheritPreviousIdent = !containsVersionedIdent(message) && previousIdent.isPresent();
+        if (ident.isEmpty() && requiresIdent && mayInheritPreviousIdent) {
+            ident = previousIdent.get();
+            arguments.put("ident", ident);
+        }
+        String resolvedIdent = ident;
+        boolean appearsInCurrentMessage = IDENT.matcher(message)
+            .results()
+            .anyMatch(match -> match.group().equals(resolvedIdent));
+        if (!resolvedIdent.isEmpty() && !appearsInCurrentMessage
+                && !(mayInheritPreviousIdent && previousIdent.filter(resolvedIdent::equals).isPresent())) {
+            throw new Notice("QUERY_CLARIFY", "请提供准确的业务标识。", proposal.intent(), proposal.capability());
         }
         try {
             Supplier<String> queryCredential = CAPABILITIES_CAPABILITY.equals(proposal.capability()) ? () -> ""
                     : credential;
             var data = catalog.execute(new Plan(proposal.capability(), arguments), queryCredential);
-            return new Reply(data, criterion(arguments), answer(data, ident));
+            return new Reply(data, criterion(arguments), answer(data, resolvedIdent), proposal.intent());
         }
         catch (BusinessQueryCatalog.InvalidPlan error) {
             if ("UNKNOWN_CAPABILITY".equals(error.code())) {
-                throw new Notice("QUERY_UNSUPPORTED", SCOPE);
+                throw new Notice("QUERY_UNSUPPORTED", SCOPE, proposal.intent(), proposal.capability());
             }
-            throw new Notice("QUERY_CLARIFY", "请提供" + error.getMessage() + "。");
+            throw new Notice("QUERY_CLARIFY", "请提供" + error.getMessage() + "。", proposal.intent(),
+                    proposal.capability());
         }
     }
 
-    private Proposal resolve(String message) {
-        return planner.propose(instructions, message);
+    private Proposal resolve(String message, List<JdbcMdsConversationStore.Turn> history) {
+        return historyPlanner.propose(instructions, message, List.copyOf(history));
+    }
+
+    private boolean requiresIdent(String capabilityId) {
+        return catalog.capabilities()
+            .stream()
+            .filter(capability -> capability.id().equals(capabilityId))
+            .flatMap(capability -> capability.parameters().stream())
+            .anyMatch(parameter -> "ident".equals(parameter.name()) && parameter.required());
+    }
+
+    private static boolean containsVersionedIdent(String message) {
+        return MdsCapabilityCatalog.VERSIONED_IDENT_PATTERN.matcher(message).find();
+    }
+
+    private static Optional<String> previousIdent(List<JdbcMdsConversationStore.Turn> history) {
+        if (history.isEmpty()) {
+            return Optional.empty();
+        }
+        var previousQuestion = history.getLast().question();
+        var identifiers = MdsCapabilityCatalog.VERSIONED_IDENT_PATTERN.matcher(previousQuestion).results().toList();
+        return identifiers.size() == 1 ? Optional.of(identifiers.getFirst().group()) : Optional.empty();
     }
 
     private static SupportedCapability supportedCapability(CapabilityDescription capability) {
@@ -153,7 +196,7 @@ final class MdsBusinessQuery {
         return "找到 " + data.total() + " 条最新版流程。";
     }
 
-    record Reply(AgentQueryResult<?> data, String criterion, String answer) {
+    record Reply(AgentQueryResult<?> data, String criterion, String answer, Intent intent) {
     }
 
     record SupportedCapability(String capability, String kind, String description, String parameters, String examples) {
@@ -186,17 +229,38 @@ final class MdsBusinessQuery {
 
     }
 
+    @FunctionalInterface
+    interface HistoryPlanner {
+
+        Proposal propose(String catalog, String message, List<JdbcMdsConversationStore.Turn> history);
+
+    }
+
     static final class Notice extends RuntimeException {
 
         private final String code;
 
-        Notice(String code, String message) {
+        private final Intent intent;
+
+        private final String capability;
+
+        Notice(String code, String message, Intent intent, String capability) {
             super(message);
             this.code = code;
+            this.intent = intent;
+            this.capability = capability;
         }
 
         String code() {
             return code;
+        }
+
+        Intent intent() {
+            return intent;
+        }
+
+        String capability() {
+            return capability;
         }
 
     }
