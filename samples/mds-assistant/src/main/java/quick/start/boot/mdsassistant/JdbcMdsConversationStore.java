@@ -14,6 +14,7 @@ import java.util.Objects;
 import javax.sql.DataSource;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
@@ -23,6 +24,16 @@ import org.springframework.transaction.support.TransactionTemplate;
  * MDS transcript storage. Identity and retention policy are supplied by the application.
  */
 final class JdbcMdsConversationStore {
+
+    private static final int PLANNER_HISTORY_TURNS = 10;
+
+    private static final String SELECT_TURNS = """
+            SELECT question, answer, occurred_at FROM MDS_ASSISTANT_CONVERSATION_TURN
+            WHERE owner_id = ? AND conversation_id = ?
+            """;
+
+    private static final RowMapper<Turn> TURN_MAPPER = (rs, row) -> new Turn(rs.getString(1), rs.getString(2),
+            rs.getTimestamp(3).toInstant());
 
     private final JdbcTemplate jdbc;
 
@@ -75,8 +86,10 @@ final class JdbcMdsConversationStore {
             if (rows.isEmpty() || !rows.getFirst().expiresAt().isAfter(now)) {
                 throw new IllegalStateException("conversation is unavailable");
             }
-            return new Snapshot(rows.getFirst().generation(), rows.getFirst().revision(),
-                    turns(ownerId, conversationId));
+            return new Snapshot(rows.getFirst().generation(), rows.getFirst().revision(), jdbc
+                .query(SELECT_TURNS + "ORDER BY turn_number DESC LIMIT ?", TURN_MAPPER, ownerId, conversationId,
+                        PLANNER_HISTORY_TURNS)
+                .reversed());
         });
     }
 
@@ -96,8 +109,9 @@ final class JdbcMdsConversationStore {
                     WHERE owner_id = ? AND conversation_id = ? AND expires_at > ? FOR UPDATE
                     """, (rs, row) -> new Snapshot(rs.getString(1), rs.getLong(2), List.of()), ownerId, conversationId,
                     clock.instant());
-            return rows.isEmpty() ? Snapshot.empty() : new Snapshot(rows.getFirst().generation(),
-                    rows.getFirst().revision(), turns(ownerId, conversationId));
+            return rows.isEmpty() ? Snapshot.empty()
+                    : new Snapshot(rows.getFirst().generation(), rows.getFirst().revision(),
+                            jdbc.query(SELECT_TURNS + "ORDER BY turn_number", TURN_MAPPER, ownerId, conversationId));
         });
     }
 
@@ -176,14 +190,6 @@ final class JdbcMdsConversationStore {
                     """, now);
             return jdbc.update("DELETE FROM MDS_ASSISTANT_CONVERSATION WHERE expires_at <= ?", now);
         });
-    }
-
-    private List<Turn> turns(String ownerId, String conversationId) {
-        return jdbc.query("""
-                SELECT question, answer, occurred_at FROM MDS_ASSISTANT_CONVERSATION_TURN
-                WHERE owner_id = ? AND conversation_id = ? ORDER BY turn_number
-                """, (rs, row) -> new Turn(rs.getString(1), rs.getString(2), rs.getTimestamp(3).toInstant()), ownerId,
-                conversationId);
     }
 
     private void deleteTurns(String ownerId, String conversationId) {

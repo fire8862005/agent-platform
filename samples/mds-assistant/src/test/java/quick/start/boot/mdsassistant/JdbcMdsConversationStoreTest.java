@@ -5,6 +5,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.stream.IntStream;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -40,6 +41,24 @@ class JdbcMdsConversationStoreTest {
         assertThat(restarted.history(new JdbcMdsConversationStore.Owner("other-issuer", "alice"), conversationId))
             .isEmpty();
         assertThat(restarted.history(alice, "00000000-0000-4000-8000-000000000002")).isEmpty();
+    }
+
+    @Test
+    void plannerSnapshotLoadsOnlyTheLatestTenTurnsInConversationOrder() {
+        var store = open("window");
+        var initial = store.open(alice, conversationId);
+        var questions = IntStream.rangeClosed(1, 12).mapToObj(number -> "question " + number).toList();
+        long revision = initial.revision();
+        for (String question : questions) {
+            revision = store.append(alice, conversationId, initial.generation(), revision, question, "answer");
+        }
+
+        var snapshot = store.open(alice, conversationId);
+        assertThat(snapshot.revision()).isEqualTo(12);
+        assertThat(snapshot.turns()).extracting(JdbcMdsConversationStore.Turn::question)
+            .containsExactlyElementsOf(questions.subList(2, 12));
+        assertThat(store.history(alice, conversationId)).extracting(JdbcMdsConversationStore.Turn::question)
+            .containsExactlyElementsOf(questions);
     }
 
     @Test

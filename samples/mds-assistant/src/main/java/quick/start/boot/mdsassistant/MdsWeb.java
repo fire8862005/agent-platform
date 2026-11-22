@@ -203,9 +203,8 @@ final class MdsWeb {
         try {
             var snapshot = conversations == null ? JdbcMdsConversationStore.Snapshot.empty()
                     : conversations.open(owner(user), body.conversationId());
-            int firstRetainedTurn = Math.max(0, snapshot.turns().size() - 10);
-            var recentTurns = snapshot.turns().subList(firstRetainedTurn, snapshot.turns().size());
-            var reply = business.run(body.message(), () -> sessions.issue(user, session).access_token(), recentTurns);
+            var reply = business.run(body.message(), () -> sessions.issue(user, session).access_token(),
+                    snapshot.turns());
             if (conversations != null) {
                 conversations.append(owner(user), body.conversationId(), snapshot.generation(), snapshot.revision(),
                         body.message(), reply.answer());

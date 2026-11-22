@@ -121,7 +121,7 @@ Prometheus 指标端点为 `http://127.0.0.1:9095/actuator/prometheus`，health 
 
 审计和指标落库/记录失败不会改变业务查询响应。实现、测试和字段边界见[身份与查询结果模块说明](identity-and-query-result.md)；通用查询观察接口的条件和状态见[TODO 跟踪文档](todo.md)。
 
-MDS 助手已经实现基于 MaxKey OIDC 身份隔离的持久会话，规则、接口和验收范围见[MDS 助手能力指南](mds-assistant-capability-guide.md)。RAG 接入继续暂缓。MDS 与框架事项的状态及部署联调缺口见[TODO 跟踪文档](todo.md)。
+MDS 助手已经实现基于 MaxKey OIDC 身份隔离的持久会话，规则、接口和验收范围见[MDS 助手能力指南](mds-assistant-capability-guide.md)。追问 planner 从数据库直接读取最近 10 个完整轮次，历史读取仍返回保留期内的完整历史。可通过 `MDS_PLANNER_CONTEXT_WINDOW` 设置 planner 上下文窗口，默认值为 8192，系统预留 96 个输出 Token 和 512 个安全余量，估算超预算时在调用模型前停止本次规划。RAG 接入继续暂缓。MDS 与框架事项的状态及部署联调缺口见[TODO 跟踪文档](todo.md)。
 
 ### 能力与系统接入样例
 

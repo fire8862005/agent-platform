@@ -4,7 +4,10 @@ import java.net.URI;
 import java.time.Duration;
 
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
+import org.springframework.ai.template.NoOpTemplateRenderer;
+import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -14,10 +17,18 @@ import org.springframework.web.client.RestClient;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentExecutionPolicy;
+import quick.start.boot.agentplatform.springai.AgentPreparationResult;
 import quick.start.boot.agentplatform.springai.AgentRequest;
+import quick.start.boot.agentplatform.springai.context.ContextBudget;
+import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
+import quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimator;
 
 @SpringBootApplication
 public class MdsAssistant {
+
+    private static final int PLANNER_OUTPUT_TOKENS = 96;
+
+    private static final int PLANNER_CONTEXT_MARGIN_TOKENS = 512;
 
     public static void main(String[] args) {
         SpringApplication.run(MdsAssistant.class, args);
@@ -37,7 +48,8 @@ public class MdsAssistant {
     }
 
     @Bean
-    AgentDefinition mdsPlanner(ChatClient.Builder builder) {
+    AgentDefinition mdsPlanner(ChatClient.Builder builder, @Value("${mds.planner.context-window}") int contextWindow) {
+        var budget = new ContextBudget(contextWindow, PLANNER_OUTPUT_TOKENS, PLANNER_CONTEXT_MARGIN_TOKENS);
         var client = builder
             .defaultSystem(
                     """
@@ -57,7 +69,13 @@ public class MdsAssistant {
                             用户问“助手能查询哪些能力”时，输出 {"intent":"CAPABILITY_DISCOVERY","capability":"assistant.capabilities","arguments":{}}。
                             只有用户明确询问助手能力范围时才能选择 assistant.capabilities；业务数据查询不能选择它。
                             """)
-            .defaultOptions(OllamaChatOptions.builder().disableThinking().format("json").numPredict(96))
+            .defaultOptions(OllamaChatOptions.builder()
+                .disableThinking()
+                .format("json")
+                .numCtx(contextWindow)
+                .numPredict(PLANNER_OUTPUT_TOKENS))
+            .defaultAdvisors(
+                    new ContextBudgetAdvisor(budget, new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())))
             .build();
         return AgentDefinition.builder("mds-query-planner", client)
             .executionPolicy(AgentExecutionPolicy.builder().executionTimeout(Duration.ofSeconds(90)).build())
@@ -70,9 +88,12 @@ public class MdsAssistant {
             String previousTurns = history.stream()
                 .map(turn -> "用户：" + turn.question() + "\n助手：" + turn.answer())
                 .collect(java.util.stream.Collectors.joining("\n"));
-            return planner.entity(
-                    AgentRequest.of("可用能力：\n" + catalog + "\n最近会话历史：\n" + previousTurns + "\n当前用户问题：\n" + message),
-                    MdsBusinessQuery.Proposal.class);
+            var input = new UserMessage("可用能力：\n" + catalog + "\n最近会话历史：\n" + previousTurns + "\n当前用户问题：\n" + message);
+            var request = AgentRequest.builder(message)
+                .configure(spec -> spec.templateRenderer(new NoOpTemplateRenderer()))
+                .prepare((ignored, context) -> AgentPreparationResult.builder().user(input).build())
+                .build();
+            return planner.entity(request, MdsBusinessQuery.Proposal.class);
         });
     }
 
