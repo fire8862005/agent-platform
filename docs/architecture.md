@@ -4,6 +4,8 @@
 
 ## 1. 模块与依赖
 
+接入一个业务场景时，从 `AgentDefinition` 和所选模型开始。交付协议、上下文来源、业务状态与外部连接按场景挂接。框架提供执行、隔离、预算、并发和观测机制，应用负责数据含义、权限及业务决策。按需求查找依赖和样例可查看[快速开始的场景选型](api-quickstart.md#5-按需运行示例)。
+
 ~~~mermaid
 flowchart TB
     U["调用方 / 浏览器"] --> A["业务应用：认证、ACL、领域流程"]
@@ -49,6 +51,8 @@ flowchart TB
 HTTP 应用先完成认证，再通过 `TaskOwnerResolver` 映射可信主体、通过 `TaskAccessAuthorizer` 检查所访问任务；也可在已认证服务层直接传入 `TaskKey`。读取任务快照、回放、工具和实际写入均须检查相应权限。`toolGroup` 是应用约定的服务端选择上下文，不是框架权限凭据；分组缩小模型所见工具，不替代工具和下游授权。固定演示身份仅供本地使用。
 
 普通会话用一个稳定 `AgentConversations` 命名空间，将 tenant、subject、conversation 同时用于执行关联和记忆隔离。框架提供会话键派生和 `ChatMemory` 接入机制；业务应用选择持久化实现，并定义保留、删除、完整轮次提交、并发冲突处理和追问上下文等策略。会话键只负责隔离，不能代替认证或访问授权。
+
+`AgentConversations` 安装 Spring AI 的消息记忆 Advisor。应用可以维护独立的聊天历史，以原子方式提交成功问答，并在 `AgentRequest.prepare(...)` 中构造交给模型的上下文。需要结构化领域状态时使用 `TaskStateStore`，需要持久等待、恢复或回放时接入 `TaskRunStore`。
 
 MDS 助手按认证后的 OIDC issuer/subject 和服务端会话 ID 隔离聊天历史。其 90 天滚动保留、单会话/全部会话删除及最近 10 轮追问窗口都是 MDS 业务策略。问答正文写入独立配置的 JDBC 数据库，成功查询以完整问答轮次通过 revision CAS 提交；planner 路径由数据库直接读取最近 10 个完整轮次，历史读取接口仍可返回保留期内的完整历史。planner 上下文窗口由 `MDS_PLANNER_CONTEXT_WINDOW` 配置，默认 8192，预留 96 个输出 Token 和 512 个安全余量，估算超预算时在模型调用前停止。每轮业务数据仍从 MDS 当前权限接口重新读取。MDS 调用审计继续仅记录元数据并使用独立数据库连接。
 

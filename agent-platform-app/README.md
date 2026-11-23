@@ -152,4 +152,4 @@ mvn verify
 
 AgentFlowTest 用本地 Ollama 协议替身验证原生响应、entity、stream、两种工具包装、工具循环、独立记忆 ID、默认和自定义 SSE，以及 Runtime 原生流、父子完整工具循环、同步/流式生命周期与失败清理；DemoProfilesTest 验证默认装配、分组、分类器、Client 和策略；DemoGovernanceTest 验证实际 HTTP 错误、超时和断连取消；DemoRecoveryAndLimitsTest 验证工具失败后原生恢复、文本长度限制以及原生入口不受文本长度影响。Web 模块以虚拟时间验证心跳清理、取消、背压、映射失败和单次订阅。其他核心测试覆盖证据、重复订阅、并发工具日志配对和原生观测传播，无需真实模型在线。
 
-AgentBindingTest 使用 factory 创建两个独立 Agent，验证 Client 的 system/options、工具、ToolContext、证据与策略隔离，并覆盖无工具 Agent。AgentLifecycleTest 验证无需数据库或记忆的结构化结果、原生空流、每次订阅独立实例、部分启动失败清理、结果提交失败、二次异常保留、取消与超时。应用生命周期是可选扩展，具体接口和失败边界见 [Spring AI 模块文档](../agent-platform-spring-ai/README.md#可选的请求级生命周期)。本次 API 收敛的验证结果见仓库 docs/session 下的最新记录。
+AgentBindingTest 使用 factory 创建两个独立 Agent，验证 Client 的 system/options、工具、ToolContext、证据与策略隔离，并覆盖无工具 Agent。AgentLifecycleTest 验证无需数据库或记忆的结构化结果、原生空流、每次订阅独立实例、部分启动失败清理、结果提交失败、二次异常保留、取消与超时。应用生命周期是可选扩展，具体接口和失败边界见 [Spring AI 模块文档](../agent-platform-spring-ai/README.md#可选的请求级生命周期)。

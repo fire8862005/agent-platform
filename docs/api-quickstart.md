@@ -1,6 +1,6 @@
 # Agent 快速开始
 
-先跑离线样例，再按需要增加会话、Web 或任务状态。模块、执行时序和安全边界见[架构文档](architecture.md)。
+先跑离线样例，再将最小 Agent 接入自己的 Spring Boot 应用。[场景选型](#5-按需运行示例)提供工具、记忆、检索、任务和 MCP 的样例入口。模块职责和安全边界见[架构文档](architecture.md)。
 
 ## 1. 验证接入
 
@@ -24,28 +24,38 @@ mvn -B -ntp -pl agent-platform-app -am '-Dtest=SupportConversationHttpExampleTes
 
 ## 2. 接入 Spring Boot 应用
 
-在本仓库构建可用 `mvn -B -ntp -DskipTests install`。应用引入 `org.dw:quick-start-boot-spring-ai:0.2.0-SNAPSHOT` 和所选模型的 Spring AI starter，使用 Jackson 3 `ObjectMapper`。Web 和任务再分别按需引入同版本的 `quick-start-boot-web`、`quick-start-boot-agent-task-state`。可信 OIDC 身份、下游会话租约与结构化查询结果可分别复用 `quick-start-boot-identity` 和 `quick-start-boot-core`；依赖坐标、代码示例及业务责任边界见[模块接入说明](identity-and-query-result.md)。
+在平台仓库根目录运行 `mvn -B -ntp -pl agent-platform-spring-ai -am -DskipTests install`，将核心制品安装到本地 Maven 仓库。接入应用使用 JDK 25、Spring Boot 4.1.2 和 Jackson 3 配置。以 Ollama 为例，在应用 POM 的 `dependencies` 中添加以下两项，模型 starter 版本由 Spring AI `2.0.2` BOM 或显式版本管理。
+
+~~~xml
+<dependency>
+  <groupId>org.dw</groupId>
+  <artifactId>quick-start-boot-spring-ai</artifactId>
+  <version>0.2.0-SNAPSHOT</version>
+</dependency>
+<dependency>
+  <groupId>org.springframework.ai</groupId>
+  <artifactId>spring-ai-starter-model-ollama</artifactId>
+  <version>2.0.2</version>
+</dependency>
+~~~
+
+本地 Ollama 启动后运行 `ollama pull qwen3:1.7b`，在应用配置中设置 `spring.ai.ollama.base-url=http://127.0.0.1:11434` 和 `spring.ai.ollama.chat.options.model=qwen3:1.7b`。在应用自己的 `@Configuration` 类中注册定义，平台通过 Spring Boot 自动配置装配执行器和客户端。
 
 ~~~java
 @Bean
-AgentDefinition orderAgent(ChatClient.Builder builder,
-        @Qualifier("orderTools") ToolCallbackProvider tools) {
-    return AgentDefinition.builder("order", builder.defaultSystem("你是订单助手").build())
-        .tools(tools)
-        .build();
+AgentDefinition helpAgent(ChatClient.Builder builder) {
+    return AgentDefinition.builder("help", builder.defaultSystem("你是帮助助手").build()).build();
 }
 ~~~
 
-没工具就省略 `.tools(...)`；按可信请求选工具时用 `.toolResolver(...)`。唯一或 `@Primary` 定义可直接注入 `AgentClient`；多个 Agent 按 ID 路由用 `AgentRuntime`。
+这段示例的平台类型位于 `quick.start.boot.agentplatform.springai`，`ChatClient` 来自 `org.springframework.ai.chat.client`。定义唯一或有 `@Primary` 时，可在应用服务中注入 `AgentClient` 并发起调用。
 
 ~~~java
-var request = AgentRequest.of("查询订单 123");
+var request = AgentRequest.of("请介绍你能提供什么帮助");
 var answer = agent.answer(request);
-var events = agent.answerStream(request);
-
-var routed = AgentRequest.builder("查询订单 123").agentId("order").build();
-var result = runtime.answer(routed);
 ~~~
+
+固定工具用 `ToolCallbacks.from(...)` 封装应用的 `@Tool` 对象，再通过 `ToolCallbackProvider` 和 `.tools(...)` 绑定到定义。按身份或资源选择工具时，改用 `.toolResolver(...)` 并提供服务端计算的可信上下文。下游操作权限和业务参数校验由应用和业务系统执行。多个定义同时使用时，固定调用可用 `AgentClientFactory.create(definition)`。按 ID 路由时注入 `AgentRuntime`，使用服务端选定或授权的 ID，例如 `runtime.answer(AgentRequest.builder(message).agentId("help").build())`。
 
 | 需求 | 入口 |
 | --- | --- |
@@ -55,6 +65,8 @@ var result = runtime.answer(routed);
 | 视觉输入 | `request.withImage(bytes)`；PNG/JPEG，启用上下文预算时另配多模态估算器 |
 
 ## 3. 安全交付与普通多轮会话
+
+HTTP/SSE 应用按需引入 `org.dw:quick-start-boot-web:0.2.0-SNAPSHOT`，并配置所用的 Spring Web starter。交付配置见 [Web 模块](../agent-platform-web/README.md#默认接入)。
 
 ~~~java
 // 同步 Controller：只交付公开字段，不直接返回内部 Answer。
@@ -78,6 +90,8 @@ return AgentPublicAnswer.from(agent.answer(request));
 
 ## 4. 有业务状态时再接任务模块
 
+任务状态、确认及恢复按需引入 `org.dw:quick-start-boot-agent-task-state:0.2.0-SNAPSHOT`。
+
 配置时共享 `TaskAgentSupport.of(store, projection)`，用 `support.configure(builder, budgetAdvisor)` 接入逐轮状态投影；每次请求只传由服务端认证并授权的 `TaskKey`：
 
 ~~~java
@@ -99,7 +113,17 @@ var toolsDrained = execution.toolsDrained(); // 独立观察，不启动执行
 
 ## 5. 按需运行示例
 
-以下目录是仓库内可运行 demo、业务 Agent 和接入样例的统一入口。按目标场景选择，再从对应说明进入测试、配置或启动步骤。
+按业务所需的数据与执行行为选择组件。后面的样例表提供配置、启动或测试入口。需要从源码安装可选模块时，把第 2 节安装命令的 `-pl` 参数替换为对应模块目录，也可省略 `-pl` 与 `-am` 安装整个仓库。
+
+| 需求 | 接入机制 | 应用负责 |
+| --- | --- | --- |
+| 单轮文本或结构化响应 | `AgentDefinition` + `AgentClient`，结构化用 `entity(...)` | Prompt、模型配置、DTO 和业务校验 |
+| 本地工具、已有 HTTP 服务或 MCP 服务 | Spring AI callback + 定义的 `tools` / `toolResolver`，连接 MCP 可用 `quick-start-boot-agent-mcp-client` | 工具范围、下游凭据和资源授权 |
+| 让模型记得最近对话 | `AgentConversations` + Spring AI `ChatMemory` | 可信会话键、授权、记忆仓库及保留策略 |
+| 展示、删除聊天历史，或原子提交完整问答轮次 | 应用存储 + `AgentRequest.prepare(...)` 装配追问内容，持久化样例见下表 | 全量历史、成功轮次定义、保留、删除和冲突语义 |
+| 从已授权资料回答或先查实时业务数据 | 资料检索引入 `spring-ai-rag`，可用 `RetrievalEvidenceQueryAugmenter` 记录来源。固定能力的业务查询可用 `BusinessQueryCatalog` | 资料过滤与发布、查询能力、权限、结果投影 |
+| 跨请求保存领域状态、等待审批、重连恢复 | `TaskStateStore` + `TaskAgentSupport`，持久等待或事件回放再接 `TaskRunStore` | 状态结构、转换规则、审批与副作用语义 |
+| 按 Agent 分配模型或受控委派 | 每个定义绑定自己的 `ChatClient`，用 `AgentRuntime` 路由或发起子调用 | 模型选择、请求路由和可委派的目标 |
 
 ### 框架 Demo 与业务 Agent
 
