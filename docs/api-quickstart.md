@@ -1,6 +1,6 @@
 # Agent 快速开始
 
-先跑离线样例，再将最小 Agent 接入自己的 Spring Boot 应用。[场景选型](#5-按需运行示例)提供工具、记忆、检索、任务和 MCP 的样例入口。模块职责和安全边界见[架构文档](architecture.md)。
+先跑离线样例，再将最小 Agent 接入自己的 Spring Boot 应用。按需查看[切换大模型](#切换大模型)和[场景接入步骤](#5-按需运行示例)。模块职责和安全边界见[架构文档](architecture.md)。
 
 ## 1. 验证接入
 
@@ -55,14 +55,59 @@ var request = AgentRequest.of("请介绍你能提供什么帮助");
 var answer = agent.answer(request);
 ~~~
 
-固定工具用 `ToolCallbacks.from(...)` 封装应用的 `@Tool` 对象，再通过 `ToolCallbackProvider` 和 `.tools(...)` 绑定到定义。按身份或资源选择工具时，改用 `.toolResolver(...)` 并提供服务端计算的可信上下文。下游操作权限和业务参数校验由应用和业务系统执行。多个定义同时使用时，固定调用可用 `AgentClientFactory.create(definition)`。按 ID 路由时注入 `AgentRuntime`，使用服务端选定或授权的 ID，例如 `runtime.answer(AgentRequest.builder(message).agentId("help").build())`。
-
 | 需求 | 入口 |
 | --- | --- |
 | 文本问答 | `answer` / `answerStream` |
 | 原生响应、元数据或用量 | `chatResponse` / `chatResponseStream` |
 | 结构化结果 | `entity(request, Summary.class)`；应用校验字段，不自动重跑 |
 | 视觉输入 | `request.withImage(bytes)`；PNG/JPEG，启用上下文预算时另配多模态估算器 |
+
+### 切换大模型
+
+**同一厂商换模型。** 以 Ollama 为例，先在模型服务主机执行 `ollama pull qwen3:4b`，在应用启动环境设置 `SPRING_AI_OLLAMA_CHAT_OPTIONS_MODEL=qwen3:4b` 或更新 `spring.ai.ollama.chat.options.model`，重启应用后发一次问答。若定义或请求显式指定了模型，也要更新对应的 options。
+
+**换厂商。** 例如从 Ollama 切到 OpenAI，将模型依赖替换为 `org.springframework.ai:spring-ai-starter-model-openai:2.0.2`，通过运行环境注入 `OPENAI_API_KEY`，在 `application.yml` 配置聊天模型并重启。使用第 2 节的通用 `ChatClient.Builder` 接线即可继续调用 `help`。业务定义若使用了 Ollama 专用 options，需改用目标厂商的 options。
+
+~~~yaml
+spring:
+  ai:
+    model:
+      chat: openai
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      chat:
+        options:
+          model: gpt-4o-mini
+~~~
+
+**运行时按请求选模型。** 在 Ollama 应用中替换原来的 `helpAgent` Bean，分别绑定两个已下载的模型。业务代码根据场景和数据权限选择已注册的 Agent ID，`AgentRuntime` 负责执行对应定义。
+
+~~~java
+import org.springframework.ai.ollama.api.OllamaChatOptions;
+~~~
+
+~~~java
+@Bean
+AgentDefinition helpFast(ChatClient.Builder builder) {
+    return AgentDefinition.builder("help-fast", builder.defaultSystem("你是帮助助手")
+        .defaultOptions(OllamaChatOptions.builder().model("qwen3:1.7b")).build()).build();
+}
+
+@Bean
+AgentDefinition helpDetailed(ChatClient.Builder builder) {
+    return AgentDefinition.builder("help-detailed", builder.defaultSystem("你是帮助助手")
+        .defaultOptions(OllamaChatOptions.builder().model("qwen3:4b")).build()).build();
+}
+~~~
+
+~~~java
+String agentId = useDetailedModel ? "help-detailed" : "help-fast";
+var answer = runtime.answer(AgentRequest.builder(message).agentId(agentId).build());
+~~~
+
+多个定义可以各自注入指定的厂商 `ChatModel`，用 `ChatClient.builder(chatModel)` 构造客户端。上面的 `spring.ai.model.chat` 选择一个自动配置的聊天模型，同时接入多个厂商时由应用显式装配其他模型实例并用限定符绑定。固定调用也可用 `AgentClientFactory.create(definition)`。超时或失败由调用方处理，如需降级，由应用决定允许重试或切换的场景。
+
+换模型后，用真实输入复验所用的流式响应、结构化输出、工具调用和视觉能力，并按目标模型校准上下文窗口与 Token 估算。MDS 样例通过 `MDS_OLLAMA_MODEL` 切换 Ollama 模型，同时核对 `MDS_PLANNER_CONTEXT_WINDOW`。RAG 的 embedding 模型独立配置，更换 embedding 时需按新模型重新生成索引向量。
 
 ## 3. 安全交付与普通多轮会话
 
@@ -78,7 +123,17 @@ return sse.adapt(agent.answerStream(request));
 
 标准错误映射由应用显式注册 `AgentHttpExceptionHandler` 子类或自行实现。自定义 SSE mapper 也应白名单投影；默认响应不要直接返回工具参数、工具结果或内部 evidence。
 
-普通登录会话不需要任务状态。共享一个 `new AgentConversations("support", memory)`，由服务端根据已认证身份和已授权会话构造 `Key`：
+普通登录会话可以先用 Spring AI 的 `MessageWindowChatMemory`。在配置类中注册一个共享实例，窗口大小按业务需要设置。需要跨进程续聊时，为它配置持久化的 `ChatMemoryRepository`。
+
+~~~java
+@Bean
+AgentConversations supportConversations() {
+    var memory = MessageWindowChatMemory.builder().maxMessages(20).build();
+    return new AgentConversations("support", memory);
+}
+~~~
+
+`MessageWindowChatMemory` 来自 `org.springframework.ai.chat.memory`。在服务端根据已认证身份和已授权会话构造 `Key`，同一会话的追问复用原来的 ID。
 
 ~~~java
 var key = new AgentConversations.Key(tenantId, subjectId, conversationId);
@@ -115,15 +170,18 @@ var toolsDrained = execution.toolsDrained(); // 独立观察，不启动执行
 
 按业务所需的数据与执行行为选择组件。后面的样例表提供配置、启动或测试入口。需要从源码安装可选模块时，把第 2 节安装命令的 `-pl` 参数替换为对应模块目录，也可省略 `-pl` 与 `-am` 安装整个仓库。
 
-| 需求 | 接入机制 | 应用负责 |
+| 场景 | 接入步骤 | 首次验证 |
 | --- | --- | --- |
-| 单轮文本或结构化响应 | `AgentDefinition` + `AgentClient`，结构化用 `entity(...)` | Prompt、模型配置、DTO 和业务校验 |
-| 本地工具、已有 HTTP 服务或 MCP 服务 | Spring AI callback + 定义的 `tools` / `toolResolver`，连接 MCP 可用 `quick-start-boot-agent-mcp-client` | 工具范围、下游凭据和资源授权 |
-| 让模型记得最近对话 | `AgentConversations` + Spring AI `ChatMemory` | 可信会话键、授权、记忆仓库及保留策略 |
-| 展示、删除聊天历史，或原子提交完整问答轮次 | 应用存储 + `AgentRequest.prepare(...)` 装配追问内容，持久化样例见下表 | 全量历史、成功轮次定义、保留、删除和冲突语义 |
-| 从已授权资料回答或先查实时业务数据 | 资料检索引入 `spring-ai-rag`，可用 `RetrievalEvidenceQueryAugmenter` 记录来源。固定能力的业务查询可用 `BusinessQueryCatalog` | 资料过滤与发布、查询能力、权限、结果投影 |
-| 跨请求保存领域状态、等待审批、重连恢复 | `TaskStateStore` + `TaskAgentSupport`，持久等待或事件回放再接 `TaskRunStore` | 状态结构、转换规则、审批与副作用语义 |
-| 按 Agent 分配模型或受控委派 | 每个定义绑定自己的 `ChatClient`，用 `AgentRuntime` 路由或发起子调用 | 模型选择、请求路由和可委派的目标 |
+| 单轮文本或结构化响应 | 按[第 2 节](#2-接入-spring-boot-应用)注册定义并注入 Client。结构化输出传入应用的 DTO 类型并校验返回字段。 | 问一个固定问题，检查正文或 DTO，另测格式不符时的错误处理。 |
+| HTTP 与 SSE | 按[第 3 节](#3-安全交付与普通多轮会话)引入 Web 模块。Controller 分别使用公开结果投影和 SSE 适配器，由应用接线认证与异常映射。 | 对同一个输入检查公开字段、SSE 完成事件和失败响应。 |
+| 本地工具或已有 HTTP 服务 | 用 `@Tool` 封装业务方法或 `RestClient` 调用，借助 `ToolCallbacks.from(...)` 构造 `ToolCallbackProvider` 后通过 `.tools(...)` 绑定到定义。按身份选工具用 `.toolResolver(...)` 和服务端可信上下文，业务服务执行实际权限与参数校验。 | 检查工具返回值及无权主体的处理。参考 [本地工具](../samples/local-sample/README.md)与 [HTTP 适配](../samples/remote-sample/README.md)。 |
+| 接入现有 MCP 服务 | 引入 `quick-start-boot-agent-mcp-client`，配置连接和工具清单，实现 `McpTokenResolver`，定义绑定 `mcp::resolve`，认证后在请求中设置可信主体并调用 `.prepare(mcp.prepare("business"))`。 | 以已认证主体调用允许的工具，检查缺少授权时的响应。见 [MCP 配置与装配](../agent-platform-mcp-client/README.md#配置与装配)。 |
+| 普通多轮记忆 | 按[第 3 节](#3-安全交付与普通多轮会话)配置 Spring AI `ChatMemory`，用 `AgentConversations` 和服务端授权后的会话键创建请求。 | 同一会话追问成功，另一主体的会话独立。 |
+| 完整聊天历史与删除 | 在应用存储中按 owner 和会话读取历史及 revision，按需通过 `AgentRequest.prepare(...)` 装配追问窗口。查询成功后按版本原子提交问答。应用提供历史、删除和过期清理入口。 | 检查重启恢复、主体隔离、删除和并发冲突。见 [Context RAG 会话边界](../samples/context-rag/README.md#会话边界)和 [MDS 多轮会话](mds-assistant-capability-guide.md#多轮会话)。 |
+| 从已授权资料回答 | 引入 `spring-ai-rag`，为定义的 ChatClient 安装 RAG Advisor。应用的检索器按可信身份过滤资料，使用 `RetrievalEvidenceQueryAugmenter` 记录实际交给查询增强器的来源，并将可公开的引用返回给用户。 | 用有权、无权和无命中文档的请求检查返回及来源。见 [客服样例](../samples/customer-support-agent/README.md)。 |
+| 查询实时业务数据 | 注册 `BusinessQueryCatalog` 的能力 ID、参数约束和 handler，用 `entity` 输出查询提案。服务端校验能力和参数后，以当前身份执行领域查询并投影结果。 | 检查已支持、缺参以及越权查询。见 [只读查询接入](identity-and-query-result.md#按业务能力接入只读查询)。 |
+| 领域状态、审批和恢复 | 按[第 4 节](#4-有业务状态时再接任务模块)配置 `TaskStateStore`、领域状态投影和工具。需要持久等待时配置 `TaskRunStore`，用当前 `interactionId` 提交审批或继续。 | 检查版本冲突、过期确认和断连后恢复。见 [Booking](../samples/booking-agent/README.md)与 [Legal](../samples/legal-agent/README.md)。 |
+| 多 Agent 委派 | 注册各子 Agent 的定义，由应用设定可委派目标和执行限额，通过 `AgentRuntime` 发起父执行，再在受管上下文调用子 Agent。 | 检查允许目标、禁止目标和子调用失败。见 [结构化交接样例](../samples/context-rag/README.md#编排边界)。 |
 
 ### 框架 Demo 与业务 Agent
 

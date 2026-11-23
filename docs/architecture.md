@@ -39,6 +39,8 @@ flowchart TB
 
 ## 2. 请求、身份和信任边界
 
+模型由各定义绑定的 Spring AI `ChatClient` 决定。部署可切换默认模型或厂商，应用也可按业务条件选择绑定不同模型的 Agent。模型资格、数据范围和降级条件由应用决定。配置与代码见[切换大模型](api-quickstart.md#切换大模型)。
+
 `AgentDefinition` 是可共享配置：稳定 ID、原生 `ChatClient`、工具 resolver、证据策略和局部执行策略。`AgentRequest` 是本次请求：消息、会话关联、可信工具上下文、可选准备和请求级限制。执行器每次调用或订阅建立独立 `AgentRequestContext`、证据轨迹和计数。`streamExecution` 例外是**一个句柄对应一次订阅**，不是可重复启动的流。
 
 | 信息 | 用途 | 不能替代 |
