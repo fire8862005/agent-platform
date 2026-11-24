@@ -111,7 +111,6 @@ var answer = runtime.answer(request);
 
 ## 4. 当前代码能力边界与不足
 
-- **示例模块无独立单测**：`samples/local-sample` 与 `samples/remote-sample` 目前仅含演示源码，未自带 `src/test`，其行为主要通过 `agent-platform-app` 间接覆盖。
 - **不内置 RBAC/ABAC 鉴权框架**：`AgentToolGroupRegistry` 只维护静态组名映射，按用户角色/数据范围判定组别与单记录 ACL 需业务侧自写。
 - **工具副作用不可自动回滚**：`GuardedToolCallback.checkOutput` 触发超长异常或工具执行中途超时，无法撤回已经发往外部系统的写操作；有副作用的写操作请改用 [场景 07](07-task-state-approval-recovery.md) 的 `TaskOperationExecutor`。
 
@@ -119,6 +118,7 @@ var answer = runtime.answer(request);
 
 ~~~powershell
 . .\scripts\use-jdk25.ps1
+mvn -B -ntp -pl samples/local-sample,samples/remote-sample -am test
 mvn -B -ntp -pl agent-platform-spring-ai -am -Dtest=AgentToolGroupResolverTest,GuardedToolCallbackTest test
 mvn -B -ntp -pl agent-platform-app -am -Dtest=SupportConversationHttpExampleTest,AgentExecutionPolicyTest test
 ~~~
