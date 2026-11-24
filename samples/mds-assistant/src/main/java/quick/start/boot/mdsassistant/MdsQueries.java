@@ -167,7 +167,7 @@ final class MdsQueries {
             .rows()
             .stream()
             .map(StepMaster.class::cast)
-            .collect(Collectors.toUnmodifiableMap(StepMaster::ident, step -> step));
+            .collect(Collectors.toUnmodifiableMap(StepMaster::ident, step -> step, (first, second) -> first));
         var rows = detail.operations()
             .stream()
             .map(operation -> cpoOverview(detail.ident(), operation, stepsByIdent.get(operation.stepIdent())))
@@ -177,12 +177,7 @@ final class MdsQueries {
     }
 
     private static List<String> cpoStepIdents(CpoFlowDetail detail) {
-        return detail.operations()
-            .stream()
-            .map(CpoOperation::stepIdent)
-            .filter(ident -> !ident.isBlank())
-            .distinct()
-            .toList();
+        return distinctNonBlank(detail.operations(), CpoOperation::stepIdent);
     }
 
     private static CpoOperationOverview cpoOverview(String flowIdent, CpoOperation operation, StepMaster step) {
@@ -229,7 +224,7 @@ final class MdsQueries {
         var stepsByIdent = stepResult.rows()
             .stream()
             .map(StepMaster.class::cast)
-            .collect(Collectors.toUnmodifiableMap(StepMaster::ident, step -> step));
+            .collect(Collectors.toUnmodifiableMap(StepMaster::ident, step -> step, (first, second) -> first));
         var rows = detail.operations()
             .stream()
             .map(operation -> overview(detail.ident(), operation, stepsByIdent.get(operation.stepId())))
@@ -238,12 +233,11 @@ final class MdsQueries {
     }
 
     private static List<String> stepIdents(FlowDetail detail) {
-        return detail.operations()
-            .stream()
-            .map(FlowOperation::stepId)
-            .filter(ident -> !ident.isBlank())
-            .distinct()
-            .toList();
+        return distinctNonBlank(detail.operations(), FlowOperation::stepId);
+    }
+
+    private static <T> List<String> distinctNonBlank(List<T> items, java.util.function.Function<T, String> extractor) {
+        return items.stream().map(extractor).filter(value -> !value.isBlank()).distinct().toList();
     }
 
     private static <T> T onlyRow(AgentQueryResult<?> result, Class<T> type) {

@@ -151,6 +151,10 @@ final class MdsWeb {
 
     @PostMapping("/api/conversations")
     ResponseEntity<ConversationCreated> createConversation(@AuthenticationPrincipal OidcUser user) {
+        if (conversations == null) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Conversation persistence is unavailable");
+        }
         var id = conversations.create(owner(user));
         return ResponseEntity.status(HttpStatus.CREATED)
             .cacheControl(CacheControl.noStore())
@@ -201,60 +205,63 @@ final class MdsWeb {
         long started = System.nanoTime();
         String actor = auditActor(user);
         try {
-            var snapshot = conversations == null ? JdbcMdsConversationStore.Snapshot.empty()
-                    : conversations.open(owner(user), body.conversationId());
-            var reply = business.run(body.message(), () -> sessions.issue(user, session).access_token(),
-                    snapshot.turns());
-            if (conversations != null) {
-                conversations.append(owner(user), body.conversationId(), snapshot.generation(), snapshot.revision(),
-                        body.message(), reply.answer());
-            }
-            recordAudit(id, actor, started, reply.intent(), reply.data().capability(), MdsQueryAudit.Outcome.SUCCEEDED,
-                    reply.data().source(), reply.data().total(), null);
-            return Flux.just(
-                    ServerSentEvent.builder(QueryResult.from(reply.data(), reply.criterion()))
-                        .event("mds-result")
-                        .build(),
-                    event(AgentSseEventNames.COMPLETE,
-                            payload(id, new AgentSsePayload.Result(reply.answer(), id), null, null)));
+            return executeQuery(id, body, user, session, actor, started);
         }
-        catch (MdsBusinessQuery.Notice notice) {
+        catch (RuntimeException error) {
+            return handleQueryFailure(id, actor, started, error);
+        }
+    }
+
+    private Flux<ServerSentEvent<?>> executeQuery(String id, Chat body, OidcUser user, HttpSession session,
+            String actor, long started) {
+        var snapshot = conversations == null ? JdbcMdsConversationStore.Snapshot.empty()
+                : conversations.open(owner(user), body.conversationId());
+        var reply = business.run(body.message(), () -> sessions.issue(user, session).access_token(), snapshot.turns());
+        if (conversations != null) {
+            conversations.append(owner(user), body.conversationId(), snapshot.generation(), snapshot.revision(),
+                    body.message(), reply.answer());
+        }
+        recordAudit(id, actor, started, reply.intent(), reply.data().capability(), MdsQueryAudit.Outcome.SUCCEEDED,
+                reply.data().source(), reply.data().total(), null);
+        return Flux.just(
+                ServerSentEvent.builder(QueryResult.from(reply.data(), reply.criterion())).event("mds-result").build(),
+                event(AgentSseEventNames.COMPLETE,
+                        payload(id, new AgentSsePayload.Result(reply.answer(), id), null, null)));
+    }
+
+    private Flux<ServerSentEvent<?>> handleQueryFailure(String id, String actor, long started, RuntimeException error) {
+        if (error instanceof MdsBusinessQuery.Notice notice) {
             recordAudit(id, actor, started, notice.intent(), notice.capability(), MdsQueryAudit.Outcome.REJECTED, null,
                     null, notice.code());
             return Flux.just(event("mds-notice", payload(id, null, notice.code(), notice.getMessage())));
         }
-        catch (ConcurrentModificationException conflict) {
+        if (error instanceof ConcurrentModificationException) {
             recordAudit(id, actor, started, null, null, MdsQueryAudit.Outcome.FAILED, null, null,
                     "CONVERSATION_CONFLICT");
             return Flux.just(
                     event(AgentSseEventNames.ERROR, payload(id, null, "CONVERSATION_CONFLICT", "会话已被另一条请求更新，请刷新后重试。")));
         }
-        catch (MdsQueries.QueryDenied denied) {
+        if (error instanceof MdsQueries.QueryDenied
+                || (error instanceof ResponseStatusException status && status.getStatusCode().value() == 403)) {
             recordAudit(id, actor, started, null, null, MdsQueryAudit.Outcome.DENIED, null, null,
                     "BUSINESS_PERMISSION_DENIED");
             return denied(id);
         }
-        catch (ResponseStatusException error) {
-            if (error.getStatusCode().value() == 403) {
-                recordAudit(id, actor, started, null, null, MdsQueryAudit.Outcome.DENIED, null, null,
-                        "BUSINESS_PERMISSION_DENIED");
-                return denied(id);
-            }
-            recordAudit(id, actor, started, null, null, MdsQueryAudit.Outcome.FAILED, null, null, "MDS_QUERY_FAILED");
-            return failed(id, error);
+        if (error instanceof AgentExecutionException executionError) {
+            return handlePlannerFailure(id, actor, started, executionError);
         }
-        catch (AgentExecutionException error) {
-            boolean timedOut = error.getCause() instanceof TimeoutException;
-            String errorCode = timedOut ? "QUERY_PLANNER_TIMEOUT" : "QUERY_PLANNER_FAILED";
-            recordAudit(id, actor, started, null, null,
-                    timedOut ? MdsQueryAudit.Outcome.TIMED_OUT : MdsQueryAudit.Outcome.FAILED, null, null, errorCode);
-            return Flux.just(event(AgentSseEventNames.ERROR, payload(id, null, errorCode,
-                    timedOut ? "查询计划生成响应超时，请稍后重试。" : "暂时无法识别这句话。可试试“查询流程详情：完整流程标识”或“查询最新版流程”。")));
-        }
-        catch (RuntimeException error) {
-            recordAudit(id, actor, started, null, null, MdsQueryAudit.Outcome.FAILED, null, null, "MDS_QUERY_FAILED");
-            return failed(id, error);
-        }
+        recordAudit(id, actor, started, null, null, MdsQueryAudit.Outcome.FAILED, null, null, "MDS_QUERY_FAILED");
+        return failed(id, error);
+    }
+
+    private Flux<ServerSentEvent<?>> handlePlannerFailure(String id, String actor, long started,
+            AgentExecutionException error) {
+        boolean timedOut = error.getCause() instanceof TimeoutException;
+        String errorCode = timedOut ? "QUERY_PLANNER_TIMEOUT" : "QUERY_PLANNER_FAILED";
+        recordAudit(id, actor, started, null, null,
+                timedOut ? MdsQueryAudit.Outcome.TIMED_OUT : MdsQueryAudit.Outcome.FAILED, null, null, errorCode);
+        return Flux.just(event(AgentSseEventNames.ERROR, payload(id, null, errorCode,
+                timedOut ? "查询计划生成响应超时，请稍后重试。" : "暂时无法识别这句话。可试试“查询流程详情：完整流程标识”或“查询最新版流程”。")));
     }
 
     private String auditActor(OidcUser user) {
@@ -436,10 +443,7 @@ final class MdsWeb {
                     response
                         .sendRedirect("mds".equals(client.getAuthorizedClientRegistrationId()) ? "/mds/complete" : "/");
                 }));
-            var metadata = registrations.findByRegistrationId("assistant")
-                .getProviderDetails()
-                .getConfigurationMetadata();
-            var endSession = URI.create((String) metadata.get("end_session_endpoint"));
+            var endSession = requireEndSessionEndpoint(registrations);
             http.logout(logout -> logout.addLogoutHandler((request, response, authentication) -> {
                 var session = request.getSession(false);
                 if (session != null) {
@@ -447,6 +451,18 @@ final class MdsWeb {
                 }
             }).logoutSuccessUrl(endSession.toString()));
             return http.build();
+        }
+
+        static URI requireEndSessionEndpoint(ClientRegistrationRepository registrations) {
+            var registration = registrations.findByRegistrationId("assistant");
+            if (registration == null) {
+                throw new IllegalStateException("OIDC client registration 'assistant' is missing");
+            }
+            var endpoint = registration.getProviderDetails().getConfigurationMetadata().get("end_session_endpoint");
+            if (!(endpoint instanceof String value) || value.isBlank()) {
+                throw new IllegalStateException("OIDC provider 'assistant' must declare end_session_endpoint");
+            }
+            return URI.create(value);
         }
 
     }

@@ -267,6 +267,47 @@ class MdsWebAuthorizationTest {
         assertThat(response.getBody()).containsEntry("logoutUrl", "http://localhost:8096/logout");
     }
 
+    @Test
+    void conversationConflictForbiddenStatusAndUnexpectedFailureMapToSpecificErrorCodes() {
+        var sessions = mock(MdsSessions.class);
+        when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("token", "refresh", 123));
+
+        var conflictWeb = new MdsWeb(sessions, new MdsBusinessQuery(mock(MdsQueries.class), (catalog, message) -> {
+            throw new java.util.ConcurrentModificationException("stale revision");
+        }), java.net.URI.create("http://localhost:3000"), java.net.URI.create("http://localhost:8096/logout"));
+        StepVerifier.create(conflictWeb.chat(mock(OidcUser.class), new MockHttpSession(), new MdsWeb.Chat("查询最新版流程")))
+            .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
+            .assertNext(event -> assertThat(((AgentSsePayload) event.data()).code()).isEqualTo("CONVERSATION_CONFLICT"))
+            .verifyComplete();
+
+        var forbiddenWeb = new MdsWeb(sessions, new MdsBusinessQuery(mock(MdsQueries.class), (catalog, message) -> {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN);
+        }), java.net.URI.create("http://localhost:3000"), java.net.URI.create("http://localhost:8096/logout"));
+        StepVerifier.create(forbiddenWeb.chat(mock(OidcUser.class), new MockHttpSession(), new MdsWeb.Chat("查询最新版流程")))
+            .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
+            .assertNext(event -> assertThat(((AgentSsePayload) event.data()).code())
+                .isEqualTo("BUSINESS_PERMISSION_DENIED"))
+            .verifyComplete();
+
+        var plannerFailedWeb = new MdsWeb(sessions, new MdsBusinessQuery(mock(MdsQueries.class), (catalog, message) -> {
+            throw new AgentExecutionException("planner-execution", List.of(), new IllegalStateException("bad json"));
+        }), java.net.URI.create("http://localhost:3000"), java.net.URI.create("http://localhost:8096/logout"));
+        StepVerifier
+            .create(plannerFailedWeb.chat(mock(OidcUser.class), new MockHttpSession(), new MdsWeb.Chat("查询最新版流程")))
+            .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
+            .assertNext(event -> assertThat(((AgentSsePayload) event.data()).code()).isEqualTo("QUERY_PLANNER_FAILED"))
+            .verifyComplete();
+
+        var unexpectedWeb = new MdsWeb(sessions, new MdsBusinessQuery(mock(MdsQueries.class), (catalog, message) -> {
+            throw new IllegalStateException("downstream offline");
+        }), java.net.URI.create("http://localhost:3000"), java.net.URI.create("http://localhost:8096/logout"));
+        StepVerifier.create(unexpectedWeb.chat(mock(OidcUser.class), new MockHttpSession(), new MdsWeb.Chat("查询最新版流程")))
+            .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
+            .assertNext(event -> assertThat(((AgentSsePayload) event.data()).code()).isEqualTo("MDS_QUERY_FAILED"))
+            .verifyComplete();
+    }
+
     private static MdsWeb web(MdsSessions sessions, MdsQueries queries) {
         var business = new MdsBusinessQuery(queries, (catalog, message) -> {
             if (message.contains("步骤") && message.contains("B08DDFOXDWOXB.0")) {

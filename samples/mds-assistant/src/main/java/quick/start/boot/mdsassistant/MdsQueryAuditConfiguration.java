@@ -25,13 +25,7 @@ class MdsQueryAuditConfiguration {
             @Value("${mds.audit.jdbc-url:jdbc:h2:file:./target/mds-assistant-audit;DB_CLOSE_ON_EXIT=FALSE}") String url,
             @Value("${MDS_AUDIT_DB_USERNAME:sa}") String username,
             @Value("${MDS_AUDIT_DB_PASSWORD:}") String password) {
-        var config = new HikariConfig();
-        config.setJdbcUrl(url);
-        config.setUsername(username);
-        config.setPassword(password);
-        config.setPoolName("mds-assistant-audit");
-        config.setMaximumPoolSize(4);
-        return new HikariDataSource(config);
+        return hikariDataSource(url, username, password, "mds-assistant-audit");
     }
 
     @Bean(name = "mdsConversationDataSource", destroyMethod = "close")
@@ -39,11 +33,15 @@ class MdsQueryAuditConfiguration {
             @Value("${mds.conversations.jdbc-url:jdbc:h2:file:./target/mds-assistant-conversations;DB_CLOSE_ON_EXIT=FALSE}") String url,
             @Value("${MDS_CONVERSATION_DB_USERNAME:sa}") String username,
             @Value("${MDS_CONVERSATION_DB_PASSWORD:}") String password) {
+        return hikariDataSource(url, username, password, "mds-assistant-conversations");
+    }
+
+    private static HikariDataSource hikariDataSource(String url, String username, String password, String poolName) {
         var config = new HikariConfig();
         config.setJdbcUrl(url);
         config.setUsername(username);
         config.setPassword(password);
-        config.setPoolName("mds-assistant-conversations");
+        config.setPoolName(poolName);
         config.setMaximumPoolSize(4);
         return new HikariDataSource(config);
     }

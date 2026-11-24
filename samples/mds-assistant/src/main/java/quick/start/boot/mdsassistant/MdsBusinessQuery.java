@@ -60,9 +60,23 @@ final class MdsBusinessQuery {
 
     Reply run(String message, Supplier<String> credential, List<JdbcMdsConversationStore.Turn> history) {
         var proposal = resolve(message.strip(), history);
-        log.debug("MDS planner proposal intent={} capability={} argumentNames={}",
-                proposal == null ? "null" : proposal.intent(), proposal == null ? "null" : proposal.capability(),
-                proposal == null ? List.of() : proposal.arguments().keySet());
+        logProposal(proposal);
+        validateProposal(proposal);
+        var arguments = new java.util.LinkedHashMap<>(proposal.arguments());
+        String resolvedIdent = resolveIdent(message, proposal, arguments, history);
+        return executePlan(proposal, arguments, resolvedIdent, credential);
+    }
+
+    private static void logProposal(Proposal proposal) {
+        if (proposal == null) {
+            log.debug("MDS planner proposal intent=null capability=null argumentNames=[]");
+            return;
+        }
+        log.debug("MDS planner proposal intent={} capability={} argumentNames={}", proposal.intent(),
+                proposal.capability(), proposal.arguments().keySet());
+    }
+
+    private static void validateProposal(Proposal proposal) {
         if (proposal == null || proposal.intent() == null || proposal.intent() == Intent.UNSUPPORTED
                 || proposal.capability() == null || "unsupported".equals(proposal.capability())) {
             throw new Notice("QUERY_UNSUPPORTED", SCOPE, null, null);
@@ -71,26 +85,34 @@ final class MdsBusinessQuery {
         if (capabilityDiscovery != CAPABILITIES_CAPABILITY.equals(proposal.capability())) {
             throw new Notice("QUERY_UNSUPPORTED", SCOPE, proposal.intent(), proposal.capability());
         }
-        var arguments = new java.util.LinkedHashMap<>(proposal.arguments());
-        var ident = arguments.getOrDefault("ident", "").strip();
+    }
+
+    private String resolveIdent(String message, Proposal proposal, Map<String, String> arguments,
+            List<JdbcMdsConversationStore.Turn> history) {
         if (MdsCapabilityCatalog.VERSIONED_IDENT_PATTERN.matcher(message).results().count() > 1) {
             throw new Notice("QUERY_CLARIFY", "请只提供一个业务标识。", proposal.intent(), proposal.capability());
         }
-        boolean requiresIdent = requiresIdent(proposal.capability());
+        var ident = arguments.getOrDefault("ident", "").strip();
         Optional<String> previousIdent = previousIdent(history);
-        boolean mayInheritPreviousIdent = !containsVersionedIdent(message) && previousIdent.isPresent();
-        if (ident.isEmpty() && requiresIdent && mayInheritPreviousIdent) {
+        boolean mayInherit = !containsVersionedIdent(message) && previousIdent.isPresent();
+        if (ident.isEmpty() && requiresIdent(proposal.capability()) && mayInherit) {
             ident = previousIdent.get();
             arguments.put("ident", ident);
         }
-        String resolvedIdent = ident;
-        boolean appearsInCurrentMessage = IDENT.matcher(message)
-            .results()
-            .anyMatch(match -> match.group().equals(resolvedIdent));
-        if (!resolvedIdent.isEmpty() && !appearsInCurrentMessage
-                && !(mayInheritPreviousIdent && previousIdent.filter(resolvedIdent::equals).isPresent())) {
+        if (!ident.isEmpty() && !identAuthorized(message, ident, mayInherit, previousIdent)) {
             throw new Notice("QUERY_CLARIFY", "请提供准确的业务标识。", proposal.intent(), proposal.capability());
         }
+        return ident;
+    }
+
+    private static boolean identAuthorized(String message, String ident, boolean mayInherit,
+            Optional<String> previousIdent) {
+        boolean inMessage = IDENT.matcher(message).results().anyMatch(match -> match.group().equals(ident));
+        return inMessage || (mayInherit && previousIdent.filter(ident::equals).isPresent());
+    }
+
+    private Reply executePlan(Proposal proposal, Map<String, String> arguments, String resolvedIdent,
+            Supplier<String> credential) {
         try {
             Supplier<String> queryCredential = CAPABILITIES_CAPABILITY.equals(proposal.capability()) ? () -> ""
                     : credential;
@@ -157,36 +179,43 @@ final class MdsBusinessQuery {
 
     private static String answer(AgentQueryResult<?> data, String ident) {
         if (CAPABILITIES_CAPABILITY.equals(data.capability())) {
-            var combined = data.rows()
-                .stream()
-                .map(SupportedCapability.class::cast)
-                .filter(capability -> "跨接口组合".equals(capability.kind()))
-                .map(capability -> capability.capability() + "（" + capability.description() + "）")
-                .collect(Collectors.joining("；"));
-            return "当前支持 " + data.total() + " 项查询能力。跨接口组合查询有 " + combined + "，完整清单见下方。";
+            return capabilitiesAnswer(data);
         }
         if (data.total() == 0) {
             return "MDS 未返回匹配记录，请核对查询条件。";
         }
         var first = data.rows().stream().findFirst().orElse(null);
-        if (first instanceof MdsQueries.Equipment equipment) {
-            return "找到设备 " + equipment.ident() + " 的主数据，资料见下方。";
+        String detail = answerDetailRow(first);
+        if (detail != null) {
+            return detail;
         }
-        if (first instanceof MdsQueries.StepMaster step) {
-            return "找到步骤 " + step.ident() + " 的主数据，资料见下方。";
-        }
-        if (first instanceof MdsQueries.FlowDetail detail) {
-            return "流程 " + detail.ident() + " 包含 " + detail.operationCount() + " 个操作。";
-        }
-        if (first instanceof MdsQueries.FlowStepOverview overview) {
-            return "流程 " + overview.flowIdent() + " 的步骤和步骤主数据见下方。";
-        }
-        if (first instanceof MdsQueries.CpoFlowDetail detail) {
-            return "CPO 流程 " + detail.ident() + " 包含 " + detail.operationCount() + " 个对应操作。";
-        }
-        if (first instanceof MdsQueries.CpoOperationOverview overview) {
-            return "CPO 流程 " + overview.flowIdent() + " 的操作配置与步骤主数据见下方。";
-        }
+        return answerFlowList(data, first, ident);
+    }
+
+    private static String capabilitiesAnswer(AgentQueryResult<?> data) {
+        var combined = data.rows()
+            .stream()
+            .map(SupportedCapability.class::cast)
+            .filter(capability -> "跨接口组合".equals(capability.kind()))
+            .map(capability -> capability.capability() + "（" + capability.description() + "）")
+            .collect(Collectors.joining("；"));
+        return "当前支持 " + data.total() + " 项查询能力。跨接口组合查询有 " + combined + "，完整清单见下方。";
+    }
+
+    private static String answerDetailRow(Object first) {
+        return switch (first) {
+            case MdsQueries.Equipment equipment -> "找到设备 " + equipment.ident() + " 的主数据，资料见下方。";
+            case MdsQueries.StepMaster step -> "找到步骤 " + step.ident() + " 的主数据，资料见下方。";
+            case MdsQueries.FlowDetail detail -> "流程 " + detail.ident() + " 包含 " + detail.operationCount() + " 个操作。";
+            case MdsQueries.FlowStepOverview overview -> "流程 " + overview.flowIdent() + " 的步骤和步骤主数据见下方。";
+            case MdsQueries.CpoFlowDetail detail ->
+                "CPO 流程 " + detail.ident() + " 包含 " + detail.operationCount() + " 个对应操作。";
+            case MdsQueries.CpoOperationOverview overview -> "CPO 流程 " + overview.flowIdent() + " 的操作配置与步骤主数据见下方。";
+            case null, default -> null;
+        };
+    }
+
+    private static String answerFlowList(AgentQueryResult<?> data, Object first, String ident) {
         if (MdsCapabilityCatalog.FLOW_DEPLOYMENT.equals(data.capability()) && first instanceof MdsQueries.Flow flow) {
             return "流程 " + flow.ident() + " 的部署状态为" + DEPLOYMENT_STATES.getOrDefault(flow.state(), flow.state()) + "。";
         }

@@ -1,14 +1,9 @@
 package quick.start.boot.mdsassistant;
 
-import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ConcurrentModificationException;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
 import javax.sql.DataSource;
@@ -19,6 +14,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.transaction.support.TransactionTemplate;
+import quick.start.boot.agentplatform.core.StructuredDigests;
 
 /**
  * MDS transcript storage. Identity and retention policy are supplied by the application.
@@ -101,7 +97,6 @@ final class JdbcMdsConversationStore {
 
     Snapshot find(Owner owner, String conversationId) {
         validateId(conversationId);
-        purgeExpired();
         String ownerId = owner.storageId();
         return transactions.execute(status -> {
             var rows = jdbc.query("""
@@ -120,7 +115,6 @@ final class JdbcMdsConversationStore {
     }
 
     List<Conversation> list(Owner owner) {
-        purgeExpired();
         return jdbc.query(
                 """
                         SELECT conversation_id, title, created_at, updated_at
@@ -216,18 +210,7 @@ final class JdbcMdsConversationStore {
         }
 
         private String storageId() {
-            try {
-                var digest = MessageDigest.getInstance("SHA-256");
-                for (String value : List.of(issuer, subject)) {
-                    byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
-                    digest.update(ByteBuffer.allocate(Integer.BYTES).putInt(bytes.length).array());
-                    digest.update(bytes);
-                }
-                return HexFormat.of().formatHex(digest.digest());
-            }
-            catch (NoSuchAlgorithmException error) {
-                throw new IllegalStateException("SHA-256 is unavailable", error);
-            }
+            return StructuredDigests.sha256Hex(issuer, subject);
         }
     }
 

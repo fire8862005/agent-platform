@@ -65,6 +65,21 @@ class MdsConversationWebTest {
         assertThat(web.conversation(bob, CONVERSATION_ID).getBody().turns()).isEmpty();
     }
 
+    @Test
+    void createConversationFailsWithServiceUnavailableWhenConversationStoreIsNotConfigured() throws Exception {
+        var sessions = mock(MdsSessions.class);
+        var business = mock(MdsBusinessQuery.class);
+        var web = new MdsWeb(sessions, business, URI.create("http://localhost:3000"),
+                URI.create("http://localhost:8096/logout"));
+        var alice = user("https://maxkey.example/issuer", "subject-alice");
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> web.createConversation(alice))
+            .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
+            .satisfies(error -> assertThat(
+                    ((org.springframework.web.server.ResponseStatusException) error).getStatusCode().value())
+                .isEqualTo(503));
+    }
+
     private void send(MdsWeb web, OidcUser user, String message) {
         StepVerifier.create(web.chat(user, new MockHttpSession(), new MdsWeb.Chat(message, CONVERSATION_ID)))
             .expectNextCount(3)
