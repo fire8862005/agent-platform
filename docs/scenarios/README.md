@@ -55,6 +55,7 @@ flowchart TD
 ## 4. 延伸阅读
 
 - [平台架构总览](../architecture.md)：模块依赖图、执行时序与安全信任边界
+- [执行生命周期与业务钩子指南](../execution-hooks.md)：6 类业务钩子、真实接入实例、流式落库策略与已知边界
 - [平台快速开始](../api-quickstart.md)：最小环境验证与基础接入路径
 - [公共身份与查询结果模块](../identity-and-query-result.md)：OIDC 身份、下游会话租约与只读查询契约
 - [后续事项跟踪](../todo.md)：仓库当前未完成事项与待决策能力

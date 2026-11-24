@@ -91,6 +91,8 @@ sequenceDiagram
 
 `AgentExecutionLifecycle` 工厂按执行创建；启动、结果、完成、失败/取消及清理各有回调，业务 I/O 自行限时。准备资源通过 `AgentPreparationContext.register` 移交关闭所有权，迟到登记会关闭，不把线程中断当作真实网络 I/O 已停止。执行期限覆盖准备、模型与工具；流还受空闲期限限制，注册表查询使用独立期限。定义与请求的执行策略只收紧上限。
 
+**业务钩子与流式落库策略。** 业务按阶段接入六类钩子：`AgentRequest.prepare` / `AgentPreparationContext`（执行前准备与资源托管）、`AgentExecutionLifecycle<T>`（`onStart` / `onPrepared` / `onResult` / `onComplete` / `onError` / `onCancel` / `close` 强一致回调）、Spring AI `Advisor`（工具循环内每轮模型调用前）、`GuardedToolCallback`（单工具前后）、`ExecutionEventSink`（旁路过程事件，失败不影响主结果）以及 `TaskRunStreamSupport` / `streamExecution().toolsDrained()`（流式任务落库与断连工具排空）。流式落库由业务按一致性级别选择：强一致业务状态在 `onResult`、`TaskRunStreamSupport` 或 `toolsDrained()` 后经短事务落库再交付终态（`Delta` 实时下发不阻塞，生命周期回调运行在 `Schedulers.boundedElastic()`，且严禁将大模型调用包进数据库事务）；审计、埋点与慢通知走 `ExecutionEventSink` 或异步队列并行处理。完整执行顺序、真实代码实例、注意事项及已知缺口见[执行生命周期与业务钩子指南](execution-hooks.md)。
+
 可信工具上下文按静态配置、请求工厂、准备结果依次覆盖，框架保留键不可由应用覆盖。记忆 ID 的优先级是准备结果、请求、原生配置；执行关联中的 `conversationId` 不会隐式成为记忆 ID。准备和生命周期回调拿到的对象应限制在当次执行使用，不存到共享 Agent 定义中。
 
 `AgentRuntime` 可通过已选委派工具声明允许的目标；子执行共享父期限、预算与执行关联，不继承父工具列表或记忆键。`callAgents` 支持有界并行、按输入顺序收集结果；`AgentExecutionScope` 为顺序根轮次叠加期限与轮次/工具预算。它们不是持久化调度。
