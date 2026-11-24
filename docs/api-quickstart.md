@@ -217,11 +217,12 @@ MDS 助手已经实现基于 MaxKey OIDC 身份隔离的持久会话，规则、
 
 MDS 公共身份与查询模块的依赖、代码接线和业务/框架职责边界见[身份与查询结果模块说明](identity-and-query-result.md)。
 
-仓库全量验收（前端回放需要 Node.js）：
+仓库全量验收（前端测试需要 Node.js）：
 
 ~~~powershell
 mvn -B -ntp '-Djava.io.tmpdir=target/junit-tmp' verify
 node --test agent-platform-app/src/test/js/booking-replay.test.cjs
+node --test samples/mds-assistant/src/test/js/app.test.js
 ~~~
 
 依赖已缓存时 Maven 可加 `-o`。不启用 RuoYi 实机环境时相关测试按条件跳过；测试报告在各模块 `target/surefire-reports/`。

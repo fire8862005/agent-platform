@@ -21,7 +21,7 @@
 - 跨接口查询在 `MdsQueries` 中定义固定执行计划，逐步调用已有适配方法，并在组装阶段关联真实返回值。
 - `MdsBusinessQuery` 负责调用 planner、校验提案、拒绝不支持或不完整的问题，以及生成面向用户的简短答复。
 - `app.js` 按稳定的 `capability` 和 `displayMode` 展示表格或详情。业务查询记录保持明确字段，不让页面依赖原始 MDS JSON。
-- `MdsQueriesTest` 验证接口路径、认证凭据、请求参数、投影字段和组合结果。`MdsBusinessQueryTest` 验证 planner 路由及提案边界。
+- `MdsQueriesTest` 验证接口路径、认证凭据、请求参数、投影字段和组合结果。`MdsBusinessQueryTest` 验证 planner 路由及提案边界。`MdsWebSecurityTest` 验证登录重定向、`LaunchAccess` 隔离和 CORS/CSRF 规则；`src/test/js/app.test.js` 通过 `node --test` 验证前端渲染与 SSE 解析。
 
 ## 单项查询
 

@@ -26,7 +26,7 @@ flowchart TB
 
 | 模块 | 职责 | 不负责 |
 | --- | --- | --- |
-| `agent-platform-core` | 执行关联、事件、证据模型、请求内轨迹和结构化查询结果；不依赖 Spring AI | Spring 容器、HTTP、领域权限 |
+| `agent-platform-core` | 执行关联、事件、证据模型、请求内轨迹、有界循环、结构化摘要和结构化查询结果；不依赖 Spring AI | Spring 容器、HTTP、领域权限 |
 | `agent-platform-identity` | 可信 OIDC 身份解析；按 Servlet 会话隔离和撤销下游业务会话租约 | 登录配置、角色/资源授权、领域账号映射 |
 | `agent-platform-spring-ai` | `AgentDefinition`、Client/Runtime、准备与治理、同步工具装饰、记忆与检索接入 | 登录、业务授权、交易状态 |
 | `agent-platform-web` | 公开答复投影、SSE、心跳、错误和事件游标适配 | 路由或认证、持久任务调度 |
