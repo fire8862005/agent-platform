@@ -82,11 +82,7 @@ public final class BusinessQueryPlanExecutor<C> {
         }
 
         public AgentQueryResult<?> dependency(String id) {
-            var result = dependencies.get(id);
-            if (result == null) {
-                throw new IllegalArgumentException("step dependency is unavailable: " + id);
-            }
-            return result;
+            return requireResult(dependencies, id, "step dependency");
         }
 
     }
@@ -103,13 +99,17 @@ public final class BusinessQueryPlanExecutor<C> {
         }
 
         public AgentQueryResult<?> dependency(String id) {
-            var result = results.get(id);
-            if (result == null) {
-                throw new IllegalArgumentException("plan result is unavailable: " + id);
-            }
-            return result;
+            return requireResult(results, id, "plan result");
         }
 
+    }
+
+    private static AgentQueryResult<?> requireResult(Map<String, AgentQueryResult<?>> map, String id, String label) {
+        var result = map.get(id);
+        if (result == null) {
+            throw new IllegalArgumentException(label + " is unavailable: " + id);
+        }
+        return result;
     }
 
 }

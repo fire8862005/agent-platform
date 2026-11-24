@@ -1,6 +1,5 @@
-package quick.start.boot.agentplatform.demo;
+package quick.start.boot.agentplatform.core;
 
-import quick.start.boot.agentplatform.core.BoundedExecutionLoop;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
