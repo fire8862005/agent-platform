@@ -21,7 +21,9 @@ def run(args, cwd, expected=0):
 
 with tempfile.TemporaryDirectory(prefix="agent-format-guards-") as directory:
     repo = Path(directory) / "repo"
-    shutil.copytree(ROOT, repo, ignore=shutil.ignore_patterns(".git", "target", "__pycache__"))
+    shutil.copytree(ROOT, repo,
+                    ignore=shutil.ignore_patterns(".git", "target", "__pycache__", ".codegraph", ".metrics",
+                                                  "agent-platform-boot3"))
     run(["git", "init"], repo)
     run(["git", "config", "core.hooksPath", ".githooks"], repo)
     probes = [
