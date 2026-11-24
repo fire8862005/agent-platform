@@ -27,6 +27,11 @@ public class BookingAssistantController {
 
     private static final BookingSseEventMapper BOOKING_SSE_MAPPER = new BookingSseEventMapper();
 
+    private static final java.util.Map<String, String> EVENT_SUMMARIES = java.util.Map.of("TASK_CREATED", "任务已创建。",
+            "RUN_STARTED", "助手已开始处理。", "INPUT_REQUESTED", "助手等待你的下一条自然语言消息。", "INPUT_RECEIVED", "已收到补充消息。",
+            "TASK_STATE_UPDATED", "任务状态已通过服务端校验并保存。", "APPROVAL_REQUESTED", "任务进入待审批状态。", "APPROVAL_GRANTED", "审批已通过。",
+            "APPROVAL_REJECTED", "审批未通过，任务已停止。", "BOOKING_COMPLETED", "任务已完成。");
+
     private final BookingAssistantService assistant;
 
     private final AgentSseSupport sse;
@@ -78,18 +83,7 @@ public class BookingAssistantController {
     }
 
     private static String summary(String eventType) {
-        return switch (eventType) {
-            case "TASK_CREATED" -> "任务已创建。";
-            case "RUN_STARTED" -> "助手已开始处理。";
-            case "INPUT_REQUESTED" -> "助手等待你的下一条自然语言消息。";
-            case "INPUT_RECEIVED" -> "已收到补充消息。";
-            case "TASK_STATE_UPDATED" -> "任务状态已通过服务端校验并保存。";
-            case "APPROVAL_REQUESTED" -> "任务进入待审批状态。";
-            case "APPROVAL_GRANTED" -> "审批已通过。";
-            case "APPROVAL_REJECTED" -> "审批未通过，任务已停止。";
-            case "BOOKING_COMPLETED" -> "任务已完成。";
-            default -> "任务进度已记录。";
-        };
+        return EVENT_SUMMARIES.getOrDefault(eventType, "任务进度已记录。");
     }
 
     public record ChatRequest(String interactionId, String message) {
