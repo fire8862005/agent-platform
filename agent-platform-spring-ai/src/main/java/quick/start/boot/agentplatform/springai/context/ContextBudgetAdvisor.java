@@ -89,7 +89,29 @@ public final class ContextBudgetAdvisor implements CallAdvisor, StreamAdvisor {
     private ChatClientRequest validate(ChatClientRequest request) {
         String executionId = ContextDiagnostics.executionId(request);
         Prompt prompt = request.prompt();
-        var options = prompt.getOptions();
+        validateMaxTokens(executionId, prompt.getOptions());
+        long initialTokens = estimate(prompt);
+        var removableSections = removableSections(prompt.getInstructions());
+        log.debug(
+                "agent.context.budget.start executionId={} estimatedInputTokens={} inputLimit={} reservedOutputTokens={} safetyMarginTokens={} removableSections={}",
+                executionId, initialTokens, budget.inputLimit(), budget.reservedOutputTokens(),
+                budget.safetyMarginTokens(), removableSections.size());
+        var omittedSectionIds = new ArrayList<String>();
+        Prompt finalPrompt = omitRemovableSections(executionId, prompt, removableSections, initialTokens,
+                omittedSectionIds);
+        long finalTokens = omittedSectionIds.isEmpty() ? initialTokens : estimate(finalPrompt);
+        boolean reducerInvoked = finalTokens > budget.inputLimit() && overflowReducer.isPresent();
+        if (reducerInvoked) {
+            finalPrompt = reduce(finalPrompt, finalTokens);
+            finalTokens = estimate(finalPrompt);
+            log.debug("agent.context.budget.reducer executionId={} estimatedInputTokens={} inputLimit={} accepted={}",
+                    executionId, finalTokens, budget.inputLimit(), finalTokens <= budget.inputLimit());
+        }
+        recordDecision(executionId, initialTokens, finalTokens, omittedSectionIds, reducerInvoked);
+        return omittedSectionIds.isEmpty() && !reducerInvoked ? request : request.mutate().prompt(finalPrompt).build();
+    }
+
+    private void validateMaxTokens(String executionId, org.springframework.ai.chat.prompt.ChatOptions options) {
         if (options == null || options.getMaxTokens() == null) {
             log.debug("agent.context.budget.invalid executionId={} reason=missing_max_tokens", executionId);
             throw new IllegalArgumentException("explicit maxTokens required for reserved output");
@@ -100,36 +122,30 @@ public final class ContextBudgetAdvisor implements CallAdvisor, StreamAdvisor {
                     executionId, options.getMaxTokens(), budget.reservedOutputTokens());
             throw new IllegalArgumentException("maxTokens exceeds reserved output or is not positive");
         }
-        long initialTokens = estimate(prompt);
-        var removableSections = removableSections(prompt.getInstructions());
-        log.debug(
-                "agent.context.budget.start executionId={} estimatedInputTokens={} inputLimit={} reservedOutputTokens={} safetyMarginTokens={} removableSections={}",
-                executionId, initialTokens, budget.inputLimit(), budget.reservedOutputTokens(),
-                budget.safetyMarginTokens(), removableSections.size());
-        var omittedSectionIds = new ArrayList<String>();
-        Prompt finalPrompt = prompt;
-        long finalTokens = initialTokens;
+    }
+
+    private Prompt omitRemovableSections(String executionId, Prompt prompt, List<SystemMessage> removableSections,
+            long initialTokens, List<String> omittedSectionIds) {
+        Prompt current = prompt;
+        long currentTokens = initialTokens;
         for (var section : removableSections) {
-            if (finalTokens <= budget.inputLimit())
+            if (currentTokens <= budget.inputLimit()) {
                 break;
-            var remaining = new ArrayList<>(finalPrompt.getInstructions());
+            }
+            var remaining = new ArrayList<>(current.getInstructions());
             remaining.remove(section);
-            finalPrompt = new Prompt(remaining, prompt.getOptions());
-            finalTokens = estimate(finalPrompt);
+            current = new Prompt(remaining, prompt.getOptions());
+            currentTokens = estimate(current);
             omittedSectionIds.add(sectionId(section));
             log.debug("agent.context.budget.omit executionId={} sectionId={} priority={} estimatedInputTokens={}",
                     executionId, ContextDiagnostics.sectionId(sectionId(section)), sectionPriority(section),
-                    finalTokens);
+                    currentTokens);
         }
+        return current;
+    }
 
-        boolean reducerInvoked = finalTokens > budget.inputLimit() && overflowReducer.isPresent();
-        if (reducerInvoked) {
-            finalPrompt = reduce(finalPrompt, finalTokens);
-            finalTokens = estimate(finalPrompt);
-            log.debug("agent.context.budget.reducer executionId={} estimatedInputTokens={} inputLimit={} accepted={}",
-                    executionId, finalTokens, budget.inputLimit(), finalTokens <= budget.inputLimit());
-        }
-
+    private void recordDecision(String executionId, long initialTokens, long finalTokens,
+            List<String> omittedSectionIds, boolean reducerInvoked) {
         var decision = new ContextBudgetDecision(initialTokens, finalTokens, budget.inputLimit(), omittedSectionIds,
                 finalTokens <= budget.inputLimit());
         log.debug(
@@ -141,7 +157,6 @@ public final class ContextBudgetAdvisor implements CallAdvisor, StreamAdvisor {
             throw new IllegalStateException(
                     "context budget exceeded: estimated=" + finalTokens + ", limit=" + budget.inputLimit());
         }
-        return omittedSectionIds.isEmpty() && !reducerInvoked ? request : request.mutate().prompt(finalPrompt).build();
     }
 
     private Prompt reduce(Prompt prompt, long estimatedInputTokens) {

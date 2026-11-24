@@ -1,4 +1,4 @@
-package quick.start.boot.agentplatform.state;
+package quick.start.boot.agentplatform.springai.tool;
 
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
-import quick.start.boot.agentplatform.springai.tool.GuardedToolCallback;
 import static org.assertj.core.api.Assertions.*;
 
 class GuardedToolCallbackTest {

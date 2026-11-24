@@ -1,15 +1,13 @@
 package quick.start.boot.agentplatform.springai;
 
-import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Map;
 import java.util.Objects;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
+import quick.start.boot.agentplatform.core.StructuredDigests;
 
 /**
  * 将应用提供的聊天记忆绑定到普通 Agent 请求。
@@ -48,19 +46,9 @@ public final class AgentConversations {
     }
 
     private String storageId(Key key) {
-        try {
-            var digest = MessageDigest.getInstance("SHA-256");
-            for (String value : new String[] { namespace, key.tenant(), key.subject(), key.conversationId() }) {
-                byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
-                digest.update(ByteBuffer.allocate(Integer.BYTES).putInt(bytes.length).array());
-                digest.update(bytes);
-            }
-            // 192 位摘要加版本前缀不会超过原生 JDBC 表中 36 字符的键长度限制。
-            return "ac1_" + Base64.getUrlEncoder().withoutPadding().encodeToString(Arrays.copyOf(digest.digest(), 24));
-        }
-        catch (NoSuchAlgorithmException error) {
-            throw new IllegalStateException("SHA-256 is unavailable", error);
-        }
+        byte[] digest = StructuredDigests.sha256Bytes(namespace, key.tenant(), key.subject(), key.conversationId());
+        // 192 位摘要加版本前缀不会超过原生 JDBC 表中 36 字符的键长度限制。
+        return "ac1_" + Base64.getUrlEncoder().withoutPadding().encodeToString(Arrays.copyOf(digest, 24));
     }
 
     private static String component(String value, String field) {

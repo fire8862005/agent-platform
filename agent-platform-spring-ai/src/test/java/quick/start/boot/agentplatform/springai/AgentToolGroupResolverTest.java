@@ -1,8 +1,5 @@
-package quick.start.boot.agentplatform.demo;
+package quick.start.boot.agentplatform.springai;
 
-import quick.start.boot.agentplatform.springai.AgentToolGroupRegistry;
-import quick.start.boot.agentplatform.springai.AgentToolGroupResolver;
-import quick.start.boot.agentplatform.springai.AgentToolRequest;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;

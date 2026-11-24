@@ -92,7 +92,8 @@ final class AgentExecution {
     }
 
     void completed(boolean blocked, EvidenceTrace trace, int toolCallCount) {
-        end(blocked ? "blocked" : "succeeded", trace, null, toolCallCount);
+        end(blocked ? AgentExecutionMetrics.Outcome.BLOCKED : AgentExecutionMetrics.Outcome.SUCCEEDED, trace, null,
+                toolCallCount);
     }
 
     void failed(Throwable error, EvidenceTrace trace) {
@@ -100,8 +101,10 @@ final class AgentExecution {
     }
 
     void failed(Throwable error, EvidenceTrace trace, int toolCallCount) {
-        end(error instanceof java.util.concurrent.CancellationException ? "cancelled"
-                : error instanceof TimeoutException ? "timed_out" : "failed", trace, error, toolCallCount);
+        var outcome = error instanceof java.util.concurrent.CancellationException
+                ? AgentExecutionMetrics.Outcome.CANCELLED : error instanceof TimeoutException
+                        ? AgentExecutionMetrics.Outcome.TIMED_OUT : AgentExecutionMetrics.Outcome.FAILED;
+        end(outcome, trace, error, toolCallCount);
     }
 
     void cancelled(EvidenceTrace trace) {
@@ -109,7 +112,7 @@ final class AgentExecution {
     }
 
     void cancelled(EvidenceTrace trace, int toolCallCount) {
-        end("cancelled", trace, null, toolCallCount);
+        end(AgentExecutionMetrics.Outcome.CANCELLED, trace, null, toolCallCount);
     }
 
     void recordUsage(org.springframework.ai.chat.client.ChatClientResponse response) {
@@ -129,12 +132,21 @@ final class AgentExecution {
                 value.getCompletionTokens(), value.getTotalTokens());
     }
 
-    private void end(String outcome, EvidenceTrace trace, Throwable error, int toolCallCount) {
+    private void end(AgentExecutionMetrics.Outcome outcome, EvidenceTrace trace, Throwable error, int toolCallCount) {
         if (!ended.compareAndSet(false, true)) {
             return;
         }
-        observation.lowCardinalityKeyValue("outcome", outcome);
+        String label = outcomeLabel(outcome);
+        observation.lowCardinalityKeyValue("outcome", label);
         observation.lowCardinalityKeyValue("error.type", error == null ? "none" : error.getClass().getName());
+        recordEndLog(outcome, label, trace, error);
+        observation.stop();
+        recordMetrics(outcome, toolCallCount);
+        events.publish((sequence, time) -> completionEvent(outcome, error, sequence, time), true);
+    }
+
+    private void recordEndLog(AgentExecutionMetrics.Outcome outcome, String label, EvidenceTrace trace,
+            Throwable error) {
         if (error != null) {
             Throwable cause = ExecutionDiagnostics.rootCause(error);
             // 观测后端也只接收异常类型，避免异常消息携带下游响应正文。
@@ -142,48 +154,59 @@ final class AgentExecution {
             log.warn("Agent 执行未完成：{}，耗时 {}ms。", failureSummary(outcome, error), elapsedMs());
             log.debug(
                     "agent.execution.end executionId={} outcome={} durationMs={} toolCount={} retrievalSourceCount={} errorType={} causeType={} errorAt={} rootExecutionId={} parentExecutionId={} depth={} diagnostics={}",
-                    id, outcome, elapsedMs(), trace.toolEvidence().size(), trace.retrievalSources().size(),
+                    id, label, elapsedMs(), trace.toolEvidence().size(), trace.retrievalSources().size(),
                     error.getClass().getName(), cause.getClass().getName(), ExecutionDiagnostics.location(cause),
                     context.rootExecutionId(), context.parentExecutionId(), context.depth(),
                     ExecutionDiagnostics.describe(error));
+            return;
         }
-        else {
-            log.info("Agent 已完成回答：耗时 {}ms，调用工具 {} 次，使用检索来源 {} 个。", elapsedMs(), trace.toolEvidence().size(),
-                    trace.retrievalSources().size());
-            log.debug(
-                    "agent.execution.end executionId={} outcome={} durationMs={} toolCount={} retrievalSourceCount={} rootExecutionId={} parentExecutionId={} depth={}",
-                    id, outcome, elapsedMs(), trace.toolEvidence().size(), trace.retrievalSources().size(),
-                    context.rootExecutionId(), context.parentExecutionId(), context.depth());
-        }
-        observation.stop();
+        log.info("Agent 已完成回答：耗时 {}ms，调用工具 {} 次，使用检索来源 {} 个。", elapsedMs(), trace.toolEvidence().size(),
+                trace.retrievalSources().size());
+        log.debug(
+                "agent.execution.end executionId={} outcome={} durationMs={} toolCount={} retrievalSourceCount={} rootExecutionId={} parentExecutionId={} depth={}",
+                id, label, elapsedMs(), trace.toolEvidence().size(), trace.retrievalSources().size(),
+                context.rootExecutionId(), context.parentExecutionId(), context.depth());
+    }
+
+    private void recordMetrics(AgentExecutionMetrics.Outcome outcome, int toolCallCount) {
         try {
-            metrics.record(new AgentExecutionMetrics.Measurement(id, context.metadata(), mode, switch (outcome) {
-                case "blocked" -> AgentExecutionMetrics.Outcome.BLOCKED;
-                case "cancelled" -> AgentExecutionMetrics.Outcome.CANCELLED;
-                case "timed_out" -> AgentExecutionMetrics.Outcome.TIMED_OUT;
-                case "failed" -> AgentExecutionMetrics.Outcome.FAILED;
-                default -> AgentExecutionMetrics.Outcome.SUCCEEDED;
-            }, elapsedMs(), toolCallCount, usage));
+            metrics.record(new AgentExecutionMetrics.Measurement(id, context.metadata(), mode, outcome, elapsedMs(),
+                    toolCallCount, usage));
         }
         catch (RuntimeException metricsError) {
             log.warn("Agent 执行指标记录失败：{}。", metricsError.getClass().getSimpleName());
         }
-        events.publish((sequence, time) -> switch (outcome) {
-            case "cancelled" -> new AgentExecutionEvent.Cancelled(context, sequence, time);
-            case "failed", "timed_out" -> new AgentExecutionEvent.Failed(context, sequence, time,
-                    error.getClass().getName(), outcome.equals("timed_out"));
-            default -> new AgentExecutionEvent.Completed(context, sequence, time, outcome.equals("blocked"));
-        }, true);
+    }
+
+    private AgentExecutionEvent completionEvent(AgentExecutionMetrics.Outcome outcome, Throwable error, long sequence,
+            java.time.Instant time) {
+        return switch (outcome) {
+            case CANCELLED -> new AgentExecutionEvent.Cancelled(context, sequence, time);
+            case FAILED, TIMED_OUT -> new AgentExecutionEvent.Failed(context, sequence, time,
+                    error.getClass().getName(), outcome == AgentExecutionMetrics.Outcome.TIMED_OUT);
+            case BLOCKED -> new AgentExecutionEvent.Completed(context, sequence, time, true);
+            case SUCCEEDED -> new AgentExecutionEvent.Completed(context, sequence, time, false);
+        };
+    }
+
+    private static String outcomeLabel(AgentExecutionMetrics.Outcome outcome) {
+        return switch (outcome) {
+            case SUCCEEDED -> "succeeded";
+            case BLOCKED -> "blocked";
+            case CANCELLED -> "cancelled";
+            case TIMED_OUT -> "timed_out";
+            case FAILED -> "failed";
+        };
     }
 
     private long elapsedMs() {
         return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
     }
 
-    private String failureSummary(String outcome, Throwable error) {
+    private String failureSummary(AgentExecutionMetrics.Outcome outcome, Throwable error) {
         return switch (outcome) {
-            case "cancelled" -> "执行已取消";
-            case "timed_out" -> "执行超时";
+            case CANCELLED -> "执行已取消";
+            case TIMED_OUT -> "执行超时";
             default -> "执行失败（" + ExecutionDiagnostics.typeName(error) + "）";
         };
     }

@@ -1,4 +1,4 @@
-package quick.start.boot.agentplatform.demo;
+package quick.start.boot.agentplatform.springai.context;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -14,7 +14,6 @@ import org.springframework.ai.tokenizer.TokenCountEstimator;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.util.MimeTypeUtils;
-import quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimator;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 

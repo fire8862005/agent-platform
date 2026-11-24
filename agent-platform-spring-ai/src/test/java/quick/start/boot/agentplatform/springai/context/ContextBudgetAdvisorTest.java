@@ -48,6 +48,37 @@ class ContextBudgetAdvisorTest {
             .hasMessageContaining("must exceed the input limit");
     }
 
+    @Test
+    void rejectsMissingOrOutOfRangeMaxTokens() {
+        var model = new RecordingModel();
+        var advisor = new ContextBudgetAdvisor(new ContextBudget(60, 10, 10), prompt -> 5);
+
+        ChatModel modelWithoutDefaultOptions = prompt -> new ChatResponse(
+                List.of(new Generation(new AssistantMessage("done"))));
+        var withoutMaxTokens = ChatClient.builder(modelWithoutDefaultOptions).defaultAdvisors(advisor).build();
+        assertThatThrownBy(() -> withoutMaxTokens.prompt().user("question").call().content())
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("maxTokens");
+
+        var nonPositive = ChatClient.builder(model)
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(0))
+            .defaultAdvisors(advisor)
+            .build();
+        assertThatThrownBy(() -> nonPositive.prompt().user("question").call().content())
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("reserved output");
+
+        var exceedsReserved = ChatClient.builder(model)
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(11))
+            .defaultAdvisors(advisor)
+            .build();
+        assertThatThrownBy(() -> exceedsReserved.prompt().user("question").call().content())
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("reserved output");
+
+        assertThat(model.prompts).isEmpty();
+    }
+
     @org.junit.jupiter.api.Test
     void rejectsNegativeInputEstimate() {
         var model = new RecordingModel();
