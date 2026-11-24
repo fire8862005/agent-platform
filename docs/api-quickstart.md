@@ -1,6 +1,6 @@
 # Agent 快速开始
 
-先跑离线样例，再将最小 Agent 接入自己的 Spring Boot 应用。按需查看[切换大模型](#切换大模型)和[场景接入步骤](#5-按需运行示例)。模块职责和安全边界见[架构文档](architecture.md)。
+先跑离线样例，再将最小 Agent 接入自己的 Spring Boot 应用。按需查看[切换大模型](#切换大模型)、[9 大场景详细上手指南](scenarios/README.md)和[场景速查表](#5-按需运行示例)。模块职责和安全边界见[架构文档](architecture.md)。
 
 ## 1. 验证接入
 
@@ -170,18 +170,17 @@ var toolsDrained = execution.toolsDrained(); // 独立观察，不启动执行
 
 按业务所需的数据与执行行为选择组件。后面的样例表提供配置、启动或测试入口。需要从源码安装可选模块时，把第 2 节安装命令的 `-pl` 参数替换为对应模块目录，也可省略 `-pl` 与 `-am` 安装整个仓库。
 
-| 场景 | 接入步骤 | 首次验证 |
+| 场景 | 详细上手指南 | 接入要点与首次验证 |
 | --- | --- | --- |
-| 单轮文本或结构化响应 | 按[第 2 节](#2-接入-spring-boot-应用)注册定义并注入 Client。结构化输出传入应用的 DTO 类型并校验返回字段。 | 问一个固定问题，检查正文或 DTO，另测格式不符时的错误处理。 |
-| HTTP 与 SSE | 按[第 3 节](#3-安全交付与普通多轮会话)引入 Web 模块。Controller 分别使用公开结果投影和 SSE 适配器，由应用接线认证与异常映射。 | 对同一个输入检查公开字段、SSE 完成事件和失败响应。 |
-| 本地工具或已有 HTTP 服务 | 用 `@Tool` 封装业务方法或 `RestClient` 调用，借助 `ToolCallbacks.from(...)` 构造 `ToolCallbackProvider` 后通过 `.tools(...)` 绑定到定义。按身份选工具用 `.toolResolver(...)` 和服务端可信上下文，业务服务执行实际权限与参数校验。 | 检查工具返回值及无权主体的处理。参考 [本地工具](../samples/local-sample/README.md)与 [HTTP 适配](../samples/remote-sample/README.md)。 |
-| 接入现有 MCP 服务 | 引入 `quick-start-boot-agent-mcp-client`，配置连接和工具清单，实现 `McpTokenResolver`，定义绑定 `mcp::resolve`，认证后在请求中设置可信主体并调用 `.prepare(mcp.prepare("business"))`。 | 以已认证主体调用允许的工具，检查缺少授权时的响应。见 [MCP 配置与装配](../agent-platform-mcp-client/README.md#配置与装配)。 |
-| 普通多轮记忆 | 按[第 3 节](#3-安全交付与普通多轮会话)配置 Spring AI `ChatMemory`，用 `AgentConversations` 和服务端授权后的会话键创建请求。 | 同一会话追问成功，另一主体的会话独立。 |
-| 完整聊天历史与删除 | 在应用存储中按 owner 和会话读取历史及 revision，按需通过 `AgentRequest.prepare(...)` 装配追问窗口。查询成功后按版本原子提交问答。应用提供历史、删除和过期清理入口。 | 检查重启恢复、主体隔离、删除和并发冲突。见 [Context RAG 会话边界](../samples/context-rag/README.md#会话边界)和 [MDS 多轮会话](mds-assistant-capability-guide.md#多轮会话)。 |
-| 从已授权资料回答 | 引入 `spring-ai-rag`，为定义的 ChatClient 安装 RAG Advisor。应用的检索器按可信身份过滤资料，使用 `RetrievalEvidenceQueryAugmenter` 记录实际交给查询增强器的来源，并将可公开的引用返回给用户。 | 用有权、无权和无命中文档的请求检查返回及来源。见 [客服样例](../samples/customer-support-agent/README.md)。 |
-| 查询实时业务数据 | 注册 `BusinessQueryCatalog` 的能力 ID、参数约束和 handler，用 `entity` 输出查询提案。服务端校验能力和参数后，以当前身份执行领域查询并投影结果。 | 检查已支持、缺参以及越权查询。见 [只读查询接入](identity-and-query-result.md#按业务能力接入只读查询)。 |
-| 领域状态、审批和恢复 | 按[第 4 节](#4-有业务状态时再接任务模块)配置 `TaskStateStore`、领域状态投影和工具。需要持久等待时配置 `TaskRunStore`，用当前 `interactionId` 提交审批或继续。 | 检查版本冲突、过期确认和断连后恢复。见 [Booking](../samples/booking-agent/README.md)与 [Legal](../samples/legal-agent/README.md)。 |
-| 多 Agent 委派 | 注册各子 Agent 的定义，由应用设定可委派目标和执行限额，通过 `AgentRuntime` 发起父执行，再在受管上下文调用子 Agent。 | 检查允许目标、禁止目标和子调用失败。见 [结构化交接样例](../samples/context-rag/README.md#编排边界)。 |
+| 单轮文本、结构化输出与多模态 | [场景 01](scenarios/01-basic-structured-multimodal.md) | 按[第 2 节](#2-接入-spring-boot-应用)注册定义并注入 Client；`entity` 提取 DTO 并校验字段，`withImage` 传 PNG/JPEG。 |
+| HTTP 与 SSE 安全交付 | [场景 02](scenarios/02-http-sse-delivery.md) | 引入 Web 模块，使用 `AgentPublicAnswer` 和 `AgentSseSupport`，配置 `AgentHttpExceptionHandler` 或自定义白名单 mapper。 |
+| 本地工具或已有 HTTP 服务 | [场景 03](scenarios/03-local-and-http-tools.md) | 用 `@Tool` + `ToolCallbacks.from` 封装本地/REST 工具，用 `AgentToolGroupRegistry` 和 `GuardedToolCallback` 限制工具与输出边界。 |
+| 普通多轮记忆与持久化聊天历史 | [场景 04](scenarios/04-conversations-and-history.md) | 轻量记忆用 `AgentConversations` + `ChatMemory`；完整历史库与 90 天保留/删除用独立 JDBC + revision CAS。 |
+| RAG 知识问答与可控知识发布 | [场景 05](scenarios/05-rag-knowledge-qa.md) | 应用预检索（`RetrievalEvidenceQueryAugmenter`）或按需检索工具，配合 `ContextBudgetAdvisor` 与 pgvector 版本发布。 |
+| 实时业务只读查询与组合查询 | [场景 06](scenarios/06-readonly-business-query.md) | `OidcBusinessSessions` + `BusinessQueryCatalog` + `BusinessQueryPlanExecutor` 白名单调度，返回 `AgentQueryResult`。 |
+| 领域状态、审批和断连恢复 | [场景 07](scenarios/07-task-state-approval-recovery.md) | `TaskAgentSupport` + `directTool`/`proposalTool` + `TaskRunStore` + `TaskOperationExecutor`，按需选 Legal 或 Booking 恢复模式。 |
+| 多 Agent 委派与有界并行编排 | [场景 08](scenarios/08-multi-agent-delegation.md) | 通过 `AgentDelegationTool` 声明白名单，用 `callAgent`/`callAgents` 与 `AgentExecutionScope`/`BoundedExecutionLoop` 控制预算。 |
+| 接入 MCP 服务或构建 MCP 适配 | [场景 09](scenarios/09-mcp-client-and-adapter.md) | 客户端用 `McpAgentTools.prepare` + `McpTokenResolver`；服务端用 `quick-start-boot-mcp-adapter` 暴露受控业务能力。 |
 
 ### 框架 Demo 与业务 Agent
 

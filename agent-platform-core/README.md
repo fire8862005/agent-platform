@@ -1,5 +1,10 @@
-# 执行证据核心
+# 平台核心抽象（`agent-platform-core`）
 
-只包含 `EvidenceRecord`、`ToolEvidence`、`RetrievalSource` 和 `EvidenceTrace`，不依赖 Spring AI，也不定义用户、权限、租户或工具注册协议。
+`org.dw:quick-start-boot-core` 零依赖 Spring AI 与 Spring 容器，提供跨模块复用的纯 Java 核心契约：
 
-轨迹按请求创建，线程安全地收集工具结果和检索来源。工具结果与检索来源是不同的记录类型；`SUCCEEDED` 仅代表对应操作正常结束，不能替代业务成功判断、来源真实性或模型事实核验。检索来源由业务 Advisor 或检索器适配器显式写入，默认只记录来源标识和脱敏 metadata，不要求保存正文。
+- **执行关联与事件**：`ExecutionContext`、`ExecutionMetadata`、`AgentExecutionEvent`、`ExecutionEventSink`
+- **请求内证据轨迹**：`EvidenceRecord`、`ToolEvidence`、`RetrievalSource`、`EvidenceTrace`（线程安全收集；`SUCCEEDED` 仅代表操作正常结束，不替代业务成功判断或事实核验）
+- **有界续传与摘要工具**：`BoundedExecutionLoop`（有界顺序续传循环）、`StructuredDigests`（防边界碰撞的长度前缀 SHA-256 摘要）
+- **结构化只读查询协议**：`AgentQueryResult<T>`、`BusinessQueryCatalog<C>`、`BusinessQueryPlanExecutor<C>`
+
+接入指南见 [场景 06：实时业务只读查询](../docs/scenarios/06-readonly-business-query.md) 与 [公共身份与查询结果模块](../docs/identity-and-query-result.md)。

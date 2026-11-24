@@ -1,0 +1,78 @@
+# 场景 04：普通多轮记忆与持久化聊天历史 Agent
+
+本指南依据 `AgentConversations`、`samples/context-rag` 的 `PersistentConversation` 以及 `samples/mds-assistant` 的 `JdbcMdsConversationStore`，说明平台当前支持的两条多轮会话接入路线及其能力边界。
+
+## 1. 两条路线对比
+
+| 维度 | 路线 A：框架 `AgentConversations` + `ChatMemory` | 路线 B：应用自建 JDBC 会话库 + Revision CAS |
+| --- | --- | --- |
+| 框架直接提供 | `AgentConversations`（键派生 `ac1_*` + 自动挂载 `MessageChatMemoryAdvisor`） | 仅提供公共摘要工具 `StructuredDigests` 与 `ContextBudgetAdvisor` |
+| 历史列表 / 删除 / 90 天保留 | 不提供，由业务自行管理底层 `ChatMemoryRepository` | 应用在业务库中实现（参考 `JdbcMdsConversationStore`） |
+| 并发写入保护 | 依赖外部 `ChatMemory` 实现 | 显式 `revision` / `generation` CAS，冲突抛 `ConcurrentModificationException` |
+| 仓库真实参考 | [AgentConversations.java](../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentConversations.java) | [PersistentConversation.java](../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PersistentConversation.java)、[JdbcMdsConversationStore.java](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcMdsConversationStore.java) |
+
+## 2. 路线 A：使用 `AgentConversations` 快速接入轻量记忆
+
+`AgentConversations` 内部通过 `StructuredDigests.sha256Bytes(namespace, tenant, subject, conversationId)` 派生 36 字符内的隔离键 `ac1_*`，并自动配置 `MessageChatMemoryAdvisor`：
+
+~~~java
+import java.util.Map;
+import org.springframework.ai.chat.memory.MessageWindowChatMemory;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import quick.start.boot.agentplatform.springai.AgentConversations;
+
+@Configuration
+public class SupportConversationConfiguration {
+
+    @Bean
+    AgentConversations supportConversations() {
+        var memory = MessageWindowChatMemory.builder().maxMessages(20).build();
+        return new AgentConversations("support", memory);
+    }
+
+}
+
+// 服务端认证并确认主体对 conversationId 的访问权限后构造 Key：
+var key = new AgentConversations.Key(tenantId, subjectId, conversationId);
+var request = supportConversations.request(key, message, Map.of("toolGroup", "readonly"));
+var answer = agentClient.answer(request);
+~~~
+
+> 注意：不要在 `ChatClient` 上重复安装 `MessageChatMemoryAdvisor`。
+
+## 3. 路线 B：完整持久化历史与并发 CAS（两种真实样例实现）
+
+仓库中已有两份经过验证的应用层持久化样例：
+
+1. **基于 Spring AI `ChatMemoryRepository` + 版本表** — [PersistentConversation.java](../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PersistentConversation.java)：
+   - `load(id)` 先读取 `SAMPLE_CONVERSATION` 的 `revision` 与历史消息；
+   - 模型调用**在数据库事务之外**执行，避免长耗时 I/O 占用数据库连接；
+   - 校验回复非空、无未完工具调用且 `finishReason != "length"` 后，在事务内执行 `UPDATE SAMPLE_CONVERSATION SET revision = revision + 1 WHERE id = ? AND revision = ?` 并调用 `memory.saveAll(id, retained)`。
+2. **基于独立问答轮次表（支持会话列表、删除、90 天滚动保留、最近 10 轮追问）** — [JdbcMdsConversationStore.java](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcMdsConversationStore.java)：
+   - `Owner.storageId()` 复用 `StructuredDigests.sha256Hex(issuer, subject)` 隔离不同 OIDC 主体；
+   - `open(owner, conversationId)` 返回 `(generation, revision, 最近 10 轮 turns)`；
+   - `find(owner, conversationId)` 与 `list(owner)` 仅执行带 `expires_at > ?` 的纯只读查询，过期清理由 `ConversationRetentionJob` 定时执行 `purgeExpired()`；
+   - `append(owner, conversationId, generation, expectedRevision, question, answer)` 仅在查询成功后通过 `generation + revision` CAS 提交完整问答轮次，冲突抛 `ConcurrentModificationException`。
+
+## 4. 安全与边界清单
+
+- `AgentConversations.Key` 只负责存储键隔离，**不能替代**认证和会话归属鉴权。
+- 聊天正文与调用审计应分开存储；审计库不保存问题正文、模型输出和业务数据行。
+- 历史轮次只用于追问语义解析，实时业务事实每轮仍须经业务接口按当前权限重新获取。
+
+## 5. 当前代码能力边界与不足
+
+- **通用持久化历史模块尚未下沉到框架**：会话列表、单会话删除、清空本人全部会话、滚动保留期限、并发 revision CAS 和最近 N 轮窗口目前仍分别实现在 `samples/context-rag` 与 `samples/mds-assistant` 中，尚未抽取为 `agent-platform-*` 通用 starter；新业务接入完整历史库时需参照样例自行建表和装配。
+- **跨进程实时会话同步需应用自建**：`MessageWindowChatMemory` 默认为内存存储，多实例部署必须为 `ChatMemory` 显式配置持久化的 `ChatMemoryRepository` 或采用路线 B。
+
+## 6. 本地验收与参考源码
+
+~~~powershell
+. .\scripts\use-jdk25.ps1
+mvn -B -ntp -pl agent-platform-app -am -Dtest=SupportConversationHttpExampleTest test
+mvn -B -ntp -pl samples/context-rag -am -Dtest=PersistentConversationTest test
+mvn -B -ntp -pl samples/mds-assistant -am -Dtest=JdbcMdsConversationStoreTest,MdsConversationWebTest test
+~~~
+
+- 参考实现：[AgentConversations.java](../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentConversations.java)、[PersistentConversation.java](../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PersistentConversation.java)、[JdbcMdsConversationStore.java](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcMdsConversationStore.java)
