@@ -45,7 +45,7 @@ public sealed interface TaskStatePatchResolution<S> permits TaskStatePatchResolu
 
     record ClarificationRequired<S>(List<String> questions) implements TaskStatePatchResolution<S> {
         public ClarificationRequired {
-            questions = requireItems(questions, "questions");
+            questions = TaskStatePatchProposalValidator.requireNonBlankItems(questions, "questions");
         }
 
         public <R> R accept(Visitor<S, R> visitor) {
@@ -55,7 +55,7 @@ public sealed interface TaskStatePatchResolution<S> permits TaskStatePatchResolu
 
     record Conflict<S>(List<String> fields, String reason) implements TaskStatePatchResolution<S> {
         public Conflict {
-            fields = requireItems(fields, "fields");
+            fields = TaskStatePatchProposalValidator.requireNonBlankItems(fields, "fields");
             reason = requireText(reason, "reason");
         }
 
@@ -72,13 +72,6 @@ public sealed interface TaskStatePatchResolution<S> permits TaskStatePatchResolu
         public <R> R accept(Visitor<S, R> visitor) {
             return visitor.reject(reason);
         }
-    }
-
-    private static List<String> requireItems(List<String> items, String name) {
-        var copy = List.copyOf(Objects.requireNonNull(items, name));
-        if (copy.isEmpty() || copy.stream().anyMatch(item -> item == null || item.isBlank()))
-            throw new IllegalArgumentException(name + " must contain non-blank values");
-        return copy;
     }
 
     private static String requireText(String value, String name) {

@@ -17,15 +17,23 @@ public record TaskRunSnapshot<S>(long version, long eventCursor, TaskRunStatus s
     }
 
     static void requirePendingInteraction(TaskRunStatus status, TaskRunInteraction interaction) {
-        if (status == TaskRunStatus.WAITING_FOR_INPUT
-                && (interaction == null || interaction.type() != TaskRunInteraction.Type.INPUT))
-            throw new IllegalArgumentException("input interaction is required while waiting for input");
-        if (status == TaskRunStatus.WAITING_FOR_APPROVAL
-                && (interaction == null || interaction.type() != TaskRunInteraction.Type.APPROVAL))
-            throw new IllegalArgumentException("approval interaction is required while waiting for approval");
-        if (status != TaskRunStatus.WAITING_FOR_INPUT && status != TaskRunStatus.WAITING_FOR_APPROVAL
-                && interaction != null)
-            throw new IllegalArgumentException("pending interaction is only valid for waiting tasks");
+        switch (status) {
+            case WAITING_FOR_INPUT -> {
+                if (interaction == null || interaction.type() != TaskRunInteraction.Type.INPUT) {
+                    throw new IllegalArgumentException("input interaction is required while waiting for input");
+                }
+            }
+            case WAITING_FOR_APPROVAL -> {
+                if (interaction == null || interaction.type() != TaskRunInteraction.Type.APPROVAL) {
+                    throw new IllegalArgumentException("approval interaction is required while waiting for approval");
+                }
+            }
+            default -> {
+                if (interaction != null) {
+                    throw new IllegalArgumentException("pending interaction is only valid for waiting tasks");
+                }
+            }
+        }
     }
 
 }

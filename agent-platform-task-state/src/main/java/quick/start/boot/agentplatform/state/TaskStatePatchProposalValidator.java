@@ -37,7 +37,7 @@ public final class TaskStatePatchProposalValidator<P> {
         });
         this.fields = Collections.unmodifiableMap(definitions);
         this.patchFactory = Objects.requireNonNull(patchFactory, "patchFactory");
-        this.noFieldsQuestions = requireQuestions(noFieldsQuestions, "noFieldsQuestions");
+        this.noFieldsQuestions = requireNonBlankItems(noFieldsQuestions, "noFieldsQuestions");
     }
 
     public Validation<P> validate(TaskStatePatchProposal proposal, String userMessage) {
@@ -46,56 +46,77 @@ public final class TaskStatePatchProposalValidator<P> {
         var questions = new ArrayList<String>();
         var values = new LinkedHashMap<String, String>();
         for (var entry : proposal.fields().entrySet()) {
-            var fieldName = entry.getKey();
-            var definition = fields.get(fieldName);
-            if (definition == null)
-                return Validation.rejected("unregistered proposal field: " + fieldName);
-            var field = entry.getValue();
-            if (field == null)
-                return Validation.rejected("proposal field must not be null: " + fieldName);
-            if (field.status() == TaskStatePatchProposal.Status.UNCHANGED) {
-                if (field.value() != null && !field.value().isBlank())
-                    return Validation.rejected("UNCHANGED field must not carry a value: " + fieldName);
-                continue;
-            }
-            if (!hasEvidence(field.evidence(), userMessage))
-                return Validation.rejected("proposal field evidence is not present in the user message: " + fieldName);
-            if (field.status() == TaskStatePatchProposal.Status.MISSING
-                    || field.status() == TaskStatePatchProposal.Status.AMBIGUOUS) {
-                if (field.value() != null)
-                    return Validation.rejected("pending proposal field must not carry a value: " + fieldName);
-                questions.add(definition.question().apply(field.status()));
-                continue;
-            }
-            if (field.value() == null || field.value().isBlank())
-                return Validation.rejected("provided proposal field must carry a value: " + fieldName);
-            Optional<String> normalizedValue;
-            try {
-                normalizedValue = Objects.requireNonNull(
-                        definition.normalizer().apply(new FieldInput(field.value(), field.evidence())),
-                        "proposal field normalizer returned null");
-            }
-            catch (RuntimeException invalidValue) {
-                return Validation.rejected("proposal value is invalid: " + Objects
-                    .requireNonNullElse(invalidValue.getMessage(), invalidValue.getClass().getSimpleName()));
-            }
-            if (normalizedValue.isEmpty()) {
-                questions.add(definition.question().apply(TaskStatePatchProposal.Status.AMBIGUOUS));
-                continue;
-            }
-            values.put(fieldName, normalizedValue.get());
+            var rejection = validateField(entry.getKey(), entry.getValue(), userMessage, values, questions);
+            if (rejection != null)
+                return Validation.rejected(rejection);
         }
         if (!questions.isEmpty())
             return Validation.clarify(questions);
         if (values.isEmpty())
             return Validation.clarify(noFieldsQuestions);
+        return buildPatch(values);
+    }
+
+    private String validateField(String fieldName, TaskStatePatchProposal.Field field, String userMessage,
+            Map<String, String> values, List<String> questions) {
+        var definition = fields.get(fieldName);
+        if (definition == null)
+            return "unregistered proposal field: " + fieldName;
+        if (field == null)
+            return "proposal field must not be null: " + fieldName;
+        if (field.status() == TaskStatePatchProposal.Status.UNCHANGED)
+            return validateUnchanged(fieldName, field);
+        if (!hasEvidence(field.evidence(), userMessage))
+            return "proposal field evidence is not present in the user message: " + fieldName;
+        if (field.status() == TaskStatePatchProposal.Status.MISSING
+                || field.status() == TaskStatePatchProposal.Status.AMBIGUOUS) {
+            if (field.value() != null)
+                return "pending proposal field must not carry a value: " + fieldName;
+            questions.add(definition.question().apply(field.status()));
+            return null;
+        }
+        return validateProvided(fieldName, definition, field, values, questions);
+    }
+
+    private static String validateUnchanged(String fieldName, TaskStatePatchProposal.Field field) {
+        if (field.value() != null && !field.value().isBlank())
+            return "UNCHANGED field must not carry a value: " + fieldName;
+        return null;
+    }
+
+    private static String validateProvided(String fieldName, FieldDefinition definition,
+            TaskStatePatchProposal.Field field, Map<String, String> values, List<String> questions) {
+        if (field.value() == null || field.value().isBlank())
+            return "provided proposal field must carry a value: " + fieldName;
+        Optional<String> normalizedValue;
+        try {
+            normalizedValue = Objects.requireNonNull(
+                    definition.normalizer().apply(new FieldInput(field.value(), field.evidence())),
+                    "proposal field normalizer returned null");
+        }
+        catch (RuntimeException invalidValue) {
+            return invalidMessage(invalidValue);
+        }
+        if (normalizedValue.isEmpty()) {
+            questions.add(definition.question().apply(TaskStatePatchProposal.Status.AMBIGUOUS));
+            return null;
+        }
+        values.put(fieldName, normalizedValue.get());
+        return null;
+    }
+
+    private Validation<P> buildPatch(Map<String, String> values) {
         try {
             return Validation.valid(patchFactory.apply(Collections.unmodifiableMap(values)));
         }
         catch (RuntimeException invalidValue) {
-            return Validation.rejected("proposal value is invalid: "
-                    + Objects.requireNonNullElse(invalidValue.getMessage(), invalidValue.getClass().getSimpleName()));
+            return Validation.rejected(invalidMessage(invalidValue));
         }
+    }
+
+    private static String invalidMessage(RuntimeException invalidValue) {
+        return "proposal value is invalid: "
+                + Objects.requireNonNullElse(invalidValue.getMessage(), invalidValue.getClass().getSimpleName());
     }
 
     public String jsonSchema(ObjectMapper mapper) {
@@ -132,9 +153,9 @@ public final class TaskStatePatchProposalValidator<P> {
         return evidence != null && !evidence.isBlank() && userMessage.contains(evidence);
     }
 
-    private static List<String> requireQuestions(List<String> questions, String name) {
-        var copy = List.copyOf(Objects.requireNonNull(questions, name));
-        if (copy.isEmpty() || copy.stream().anyMatch(question -> question == null || question.isBlank()))
+    static List<String> requireNonBlankItems(List<String> items, String name) {
+        var copy = List.copyOf(Objects.requireNonNull(items, name));
+        if (copy.isEmpty() || copy.stream().anyMatch(item -> item == null || item.isBlank()))
             throw new IllegalArgumentException(name + " must contain non-blank values");
         return copy;
     }

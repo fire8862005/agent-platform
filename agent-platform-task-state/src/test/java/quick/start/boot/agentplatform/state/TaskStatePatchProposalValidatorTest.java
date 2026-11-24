@@ -100,6 +100,79 @@ class TaskStatePatchProposalValidatorTest {
         assertThat(forged.rejectionReason()).contains("evidence");
     }
 
+    @Test
+    void rejectsInvalidFieldPayloadsAndNormalizerOrPatchFactoryFailures() {
+        var validator = new TaskStatePatchProposalValidator<>(
+                Map.of("preferredSeat", new TaskStatePatchProposalValidator.FieldDefinition("Seat location.",
+                        status -> "Please choose a seat location.", input -> {
+                            if ("bad".equals(input.value())) {
+                                throw new IllegalArgumentException("unsupported seat");
+                            }
+                            return Optional.of(input.value());
+                        })),
+                values -> {
+                    if ("forbidden".equals(values.get("preferredSeat"))) {
+                        throw new IllegalStateException("seat unavailable");
+                    }
+                    return Map.copyOf(values);
+                }, List.of("No fields were proposed."));
+
+        var nullField = new LinkedHashMap<String, TaskStatePatchProposal.Field>();
+        nullField.put("preferredSeat", null);
+        assertThat(validator.validate(new TaskStatePatchProposal(nullField), "seat").rejectionReason())
+            .contains("must not be null");
+
+        assertThat(validator.validate(
+                new TaskStatePatchProposal(Map.of("preferredSeat",
+                        new TaskStatePatchProposal.Field(TaskStatePatchProposal.Status.UNCHANGED, "window", ""))),
+                "keep")
+            .rejectionReason()).contains("UNCHANGED");
+
+        var unchangedBlank = validator
+            .validate(
+                    new TaskStatePatchProposal(Map.of("preferredSeat",
+                            new TaskStatePatchProposal.Field(TaskStatePatchProposal.Status.UNCHANGED, " ", ""))),
+                    "keep");
+        assertThat(unchangedBlank.clarificationQuestions()).containsExactly("No fields were proposed.");
+
+        assertThat(validator.validate(
+                new TaskStatePatchProposal(Map.of("preferredSeat",
+                        new TaskStatePatchProposal.Field(TaskStatePatchProposal.Status.MISSING, "window", "seat"))),
+                "change seat")
+            .rejectionReason()).contains("pending");
+
+        assertThat(validator.validate(
+                new TaskStatePatchProposal(Map.of("preferredSeat",
+                        new TaskStatePatchProposal.Field(TaskStatePatchProposal.Status.PROVIDED, " ", "seat"))),
+                "change seat")
+            .rejectionReason()).contains("provided");
+
+        assertThat(validator.validate(
+                new TaskStatePatchProposal(Map.of("preferredSeat",
+                        new TaskStatePatchProposal.Field(TaskStatePatchProposal.Status.PROVIDED, "bad", "bad"))),
+                "choose bad")
+            .rejectionReason()).contains("unsupported seat");
+
+        assertThat(validator.validate(new TaskStatePatchProposal(Map.of("preferredSeat",
+                new TaskStatePatchProposal.Field(TaskStatePatchProposal.Status.PROVIDED, "forbidden", "forbidden"))),
+                "choose forbidden")
+            .rejectionReason()).contains("seat unavailable");
+    }
+
+    @Test
+    void rejectsEmptyOrBlankDefaultClarificationQuestions() {
+        var fields = Map.of("preferredSeat",
+                new TaskStatePatchProposalValidator.FieldDefinition("Seat location.", status -> "Choose seat"));
+        org.assertj.core.api.Assertions
+            .assertThatThrownBy(() -> new TaskStatePatchProposalValidator<>(fields, Map::copyOf, List.of()))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("noFieldsQuestions");
+        org.assertj.core.api.Assertions
+            .assertThatThrownBy(() -> new TaskStatePatchProposalValidator<>(fields, Map::copyOf, List.of(" ")))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("noFieldsQuestions");
+    }
+
     private TaskStatePatchProposalValidator<Map<String, String>> validator(
             Map<String, TaskStatePatchProposalValidator.FieldDefinition> fields) {
         return new TaskStatePatchProposalValidator<>(fields, Map::copyOf, List.of("No fields were proposed."));

@@ -1,14 +1,10 @@
 package quick.start.boot.agentplatform.state;
 
-import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
+import quick.start.boot.agentplatform.core.StructuredDigests;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import org.springframework.dao.DuplicateKeyException;
@@ -211,18 +207,7 @@ public final class JdbcTaskRunStore<S> implements TaskRunStore<S> {
     }
 
     private static String digest(String... values) {
-        try {
-            var digest = MessageDigest.getInstance("SHA-256");
-            for (String value : values) {
-                byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
-                digest.update(ByteBuffer.allocate(Integer.BYTES).putInt(bytes.length).array());
-                digest.update(bytes);
-            }
-            return HexFormat.of().formatHex(digest.digest());
-        }
-        catch (NoSuchAlgorithmException impossible) {
-            throw new IllegalStateException("SHA-256 is unavailable", impossible);
-        }
+        return StructuredDigests.sha256Hex(values);
     }
 
     private static void requireEventId(String eventId) {
