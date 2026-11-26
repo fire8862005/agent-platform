@@ -40,8 +40,7 @@ class ExecutionContextEventsTest {
 
     private final List<AgentExecutionEvent> events = new CopyOnWriteArrayList<>();
 
-    private final ExecutionMetadata metadata = new ExecutionMetadata("assistant", "conversation", "subject", "tenant",
-            "D:/workspace");
+    private final ExecutionMetadata metadata = new ExecutionMetadata("assistant", "conversation", "subject", "tenant");
 
     private AgentRequestExecutor executor(AgentProperties settings, ExecutionEventSink sink) {
         return new AgentRequestExecutor(request -> List.of(), new ObjectMapper(), settings, ObservationRegistry.NOOP,
@@ -274,8 +273,7 @@ class ExecutionContextEventsTest {
     void concurrentExecutionsKeepTheirMetadataAndSequencesSeparate() {
         var executor = executor(properties, events::add);
         var results = Flux.range(0, 12).flatMap(index -> {
-            var request = new ExecutionMetadata("agent-" + index, "conversation-" + index, "subject-" + index, null,
-                    null);
+            var request = new ExecutionMetadata("agent-" + index, "conversation-" + index, "subject-" + index, null);
             return executor.stream(request,
                     context -> Flux.just(context.executionContext()).delayElements(Duration.ofMillis(5)), null,
                     ignored -> List.of());

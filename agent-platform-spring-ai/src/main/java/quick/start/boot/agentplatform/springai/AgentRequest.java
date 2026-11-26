@@ -38,8 +38,7 @@ public final class AgentRequest {
     private final List<RequestImage> images;
 
     private AgentRequest(Builder builder) {
-        metadata = new ExecutionMetadata(builder.agentId, builder.conversationId, builder.subjectId, builder.tenantId,
-                builder.workDir);
+        metadata = new ExecutionMetadata(builder.agentId, builder.conversationId, builder.subjectId, builder.tenantId);
         message = builder.message;
         toolContext = snapshot(builder.toolContext);
         toolContextFactory = builder.toolContextFactory;
@@ -130,10 +129,14 @@ public final class AgentRequest {
         return copy().agentId(agentId).build();
     }
 
+    AgentRequest routeTo(String agentId) {
+        return copy().agentId(Objects.requireNonNull(agentId, "agentId")).build();
+    }
+
     AgentRequest childMetadata(ExecutionMetadata owner) {
         return copy()
             .metadata(new ExecutionMetadata(metadata.agentId(), owner.conversationId(), owner.subjectId(),
-                    owner.tenantId(), owner.workDir()))
+                    owner.tenantId()))
             .build();
     }
 
@@ -184,8 +187,6 @@ public final class AgentRequest {
 
         private String tenantId;
 
-        private String workDir;
-
         private String memoryConversationId;
 
         private AgentRequestPreparer preparer;
@@ -235,7 +236,6 @@ public final class AgentRequest {
             conversationId = value.conversationId();
             subjectId = value.subjectId();
             tenantId = value.tenantId();
-            workDir = value.workDir();
             return this;
         }
 
@@ -246,11 +246,6 @@ public final class AgentRequest {
 
         public Builder tenantId(String value) {
             tenantId = value;
-            return this;
-        }
-
-        public Builder workDir(String value) {
-            workDir = value;
             return this;
         }
 

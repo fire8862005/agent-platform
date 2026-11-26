@@ -158,8 +158,7 @@ class ManagedAgentRuntimeTest {
 
     private final InMemoryAgentRegistry registry = new InMemoryAgentRegistry();
 
-    private final ExecutionMetadata metadata = new ExecutionMetadata("root", "conversation", "subject", "tenant",
-            "work");
+    private final ExecutionMetadata metadata = new ExecutionMetadata("root", "conversation", "subject", "tenant");
 
     private AgentRuntime runtime(AgentExecutionLimits limits, Duration duration) {
         var properties = new AgentProperties(20000, 32000, "", duration, Duration.ofSeconds(5), Duration.ofSeconds(5));

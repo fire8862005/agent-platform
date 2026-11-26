@@ -62,6 +62,24 @@ var answer = agent.answer(request);
 | 结构化结果 | `entity(request, Summary.class)`；应用校验字段，不自动重跑 |
 | 视觉输入 | `request.withImage(bytes)`；PNG/JPEG，启用上下文预算时另配多模态估算器 |
 
+### 业务 Agent 请求路由
+
+需要将同一入口的请求分派到不同 Agent 时，注入 `AgentRuntime` 并提供一个 `AgentRoutePolicy` Bean。默认策略保持请求中的 `agentId` 不变；自定义策略在注册表查找前执行，可使用服务端分类器和已校验的请求上下文：
+
+~~~java
+@Bean
+AgentRoutePolicy supportRoutingPolicy(SupportRequestClassifier classifier) {
+    return request -> {
+        if (!"support".equals(request.metadata().agentId())) {
+            return request.metadata().agentId();
+        }
+        return classifier.isOutOfScope(request.message()) ? "general-help" : "support";
+    };
+}
+~~~
+
+`SupportRequestClassifier` 是应用自己的分类服务；`support` 和 `general-help` 都必须注册为 `AgentDefinition`。该策略用于**调用前的请求分类/兜底分派**，不会在一次业务 Agent 返回 `BLOCKED` 或缺少证据后自动重试另一个 Agent。路由选择不等于权限判断：每个目标 Agent 的工具集合及其服务端鉴权仍必须独立配置。固定注入 `AgentClient` 的调用不会经过 `AgentRuntime` 路由。
+
 ### 切换大模型
 
 **同一厂商换模型。** 以 Ollama 为例，先在模型服务主机执行 `ollama pull qwen3:4b`，在应用启动环境设置 `SPRING_AI_OLLAMA_CHAT_OPTIONS_MODEL=qwen3:4b` 或更新 `spring.ai.ollama.chat.options.model`，重启应用后发一次问答。若定义或请求显式指定了模型，也要更新对应的 options。

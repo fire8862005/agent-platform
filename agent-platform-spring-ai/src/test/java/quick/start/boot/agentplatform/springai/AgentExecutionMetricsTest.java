@@ -29,9 +29,8 @@ class AgentExecutionMetricsTest {
         var registry = new SimpleMeterRegistry();
         var metrics = new MicrometerAgentExecutionMetrics(registry);
         metrics.record(new AgentExecutionMetrics.Measurement("execution",
-                new ExecutionMetadata("planner", null, null, null, null), "sync",
-                AgentExecutionMetrics.Outcome.SUCCEEDED, 42, 3,
-                new AgentExecutionMetrics.Usage("qwen3:1.7b", 11, 4, 15)));
+                new ExecutionMetadata("planner", null, null, null), "sync", AgentExecutionMetrics.Outcome.SUCCEEDED, 42,
+                3, new AgentExecutionMetrics.Usage("qwen3:1.7b", 11, 4, 15)));
 
         assertThat(registry.get("agent.execution.total").counter().count()).isEqualTo(1);
         assertThat(

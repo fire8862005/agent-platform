@@ -88,7 +88,7 @@ class AgentRuntimeTest {
         registry.register(new AgentDefinition("native", ChatClient.builder(model).build(), ignored -> List.of(),
                 new EvidencePolicy()));
         var runtime = runtime(registry, properties, new CopyOnWriteArrayList<>());
-        var metadata = new ExecutionMetadata("native", "conversation", "subject", "tenant", "D:/work");
+        var metadata = new ExecutionMetadata("native", "conversation", "subject", "tenant");
         var response = new ChatResponse(List.of(new Generation(new AssistantMessage("native response"))));
         when(model.call(any(Prompt.class))).thenReturn(response);
         var result = runtime.chatResponse(AgentRequest.builder("question").metadata(metadata).build(),

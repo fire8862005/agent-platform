@@ -35,11 +35,13 @@ flowchart TB
 | `agent-platform-mcp-adapter` | 独立业务 MCP 服务入口、认证与凭据委托边界 | Agent 执行或业务 API 自身授权 |
 | `agent-platform-app`、`samples/*` | 应用装配、HTTP 协议与领域策略示例 | 不被核心反向依赖 |
 
-身份接入和查询结果 envelope 的复用边界见[公共身份与查询结果模块](identity-and-query-result.md)。普通 Agent 只需要 Spring AI 扩展层和模型 starter。多个定义通过 `AgentRuntime` 按 ID 路由；固定定义用 `AgentClient`。默认注册表收集 `AgentDefinition` Bean；重复 ID 拒绝注册。有唯一或 `@Primary` 定义时自动提供绑定的 Client；没有定义且存在唯一或主 `ChatClient` 时可装配 `default` 定义。手工装配可用 `AgentClientFactory`，不必复制执行器。
+身份接入和查询结果 envelope 的复用边界见[公共身份与查询结果模块](identity-and-query-result.md)。普通 Agent 只需要 Spring AI 扩展层和模型 starter。多个定义通过 `AgentRuntime` 按 ID 路由；固定定义用 `AgentClient`。`AgentRoutePolicy` 可在顶层注册表查找前根据应用分类选择目标定义，默认策略保持请求 `agentId` 不变；子 Agent 调用遵循委派工具指定的目标，不重复套用顶层路由。有唯一或 `@Primary` 定义时自动提供绑定的 Client；没有定义且存在唯一或主 `ChatClient` 时可装配 `default` 定义。手工装配可用 `AgentClientFactory`，不必复制执行器。
 
 ## 2. 请求、身份和信任边界
 
 模型由各定义绑定的 Spring AI `ChatClient` 决定。部署可切换默认模型或厂商，应用也可按业务条件选择绑定不同模型的 Agent。模型资格、数据范围和降级条件由应用决定。配置与代码见[切换大模型](api-quickstart.md#切换大模型)。
+
+`AgentRoutePolicy` 是执行前的应用路由扩展点，可使用服务端分类器把超出某个业务 Agent 职责的问题分派到已注册的通用答疑 Agent。路由策略返回目标 ID 不构成授权，也不代表模型已获得目标工具权限；目标定义的 resolver、工具回调和下游业务接口仍各自执行授权。该路由不会在执行后因为证据不足而自动重试，`StrictEvidencePolicy` 仍按原策略阻断无证据的业务回答。
 
 `AgentDefinition` 是可共享配置：稳定 ID、原生 `ChatClient`、工具 resolver、证据策略和局部执行策略。`AgentRequest` 是本次请求：消息、会话关联、可信工具上下文、可选准备和请求级限制。执行器每次调用或订阅建立独立 `AgentRequestContext`、证据轨迹和计数。`streamExecution` 例外是**一个句柄对应一次订阅**，不是可重复启动的流。
 

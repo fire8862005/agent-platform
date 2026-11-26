@@ -23,8 +23,7 @@ class DiagnosticLoggingTest {
     @Test
     void executionLogsAllowReconstructingDelegationWithoutBusinessMetadata(CapturedOutput output) {
         var root = new AgentExecution("sync", ObservationRegistry.NOOP, null,
-                new ExecutionMetadata("agent", "private-conversation", "private-subject", "private-tenant", null),
-                event -> {
+                new ExecutionMetadata("agent", "private-conversation", "private-subject", "private-tenant"), event -> {
                 });
         var child = new AgentExecution("stream", ObservationRegistry.NOOP, root.observation(),
                 ExecutionMetadata.empty(), event -> {

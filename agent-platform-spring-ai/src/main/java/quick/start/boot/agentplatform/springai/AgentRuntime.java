@@ -15,9 +15,16 @@ public final class AgentRuntime {
 
     private final AgentClientFactory factory;
 
+    private final AgentRoutePolicy routePolicy;
+
     public AgentRuntime(AgentRegistry registry, AgentClientFactory factory) {
+        this(registry, factory, AgentRoutePolicy.identity());
+    }
+
+    public AgentRuntime(AgentRegistry registry, AgentClientFactory factory, AgentRoutePolicy routePolicy) {
         this.registry = Objects.requireNonNull(registry, "registry");
         this.factory = Objects.requireNonNull(factory, "factory");
+        this.routePolicy = Objects.requireNonNull(routePolicy, "routePolicy");
     }
 
     public AgentClient.Answer answer(AgentRequest request) {
@@ -27,7 +34,7 @@ public final class AgentRuntime {
     public AgentClient.Answer answer(AgentRequest request,
             Supplier<? extends AgentExecutionLifecycle<AgentClient.Answer>> lifecycle) {
         validate(request);
-        var resolved = Objects.requireNonNull(resolve(request).block());
+        var resolved = Objects.requireNonNull(resolveTopLevel(request).block());
         return resolved.client().answer(resolved.request(), lifecycle, this::callChild);
     }
 
@@ -50,7 +57,7 @@ public final class AgentRuntime {
     private Flux<AgentStreamEvent> answerStream(AgentRequest request,
             Supplier<? extends AgentExecutionLifecycle<AgentClient.Answer>> lifecycle, ManagedToolCalls tools) {
         validate(request);
-        return resolve(request).flatMapMany(
+        return resolveTopLevel(request).flatMapMany(
                 resolved -> resolved.client().answerStream(resolved.request(), lifecycle, this::callChild, tools));
     }
 
@@ -61,7 +68,7 @@ public final class AgentRuntime {
     public ChatClientResponse chatResponse(AgentRequest request,
             Supplier<? extends AgentExecutionLifecycle<ChatClientResponse>> lifecycle) {
         validate(request);
-        var resolved = Objects.requireNonNull(resolve(request).block());
+        var resolved = Objects.requireNonNull(resolveTopLevel(request).block());
         return resolved.client().chatResponse(resolved.request(), null, lifecycle, this::callChild);
     }
 
@@ -72,7 +79,7 @@ public final class AgentRuntime {
     public Flux<ChatClientResponse> chatResponseStream(AgentRequest request,
             Supplier<? extends AgentExecutionLifecycle<ChatClientResponse>> lifecycle) {
         validate(request);
-        return resolve(request).flatMapMany(
+        return resolveTopLevel(request).flatMapMany(
                 resolved -> resolved.client().chatResponseStream(resolved.request(), lifecycle, this::callChild));
     }
 
@@ -93,7 +100,7 @@ public final class AgentRuntime {
             Supplier<? extends AgentExecutionLifecycle<T>> lifecycle) {
         validate(request);
         Objects.requireNonNull(type, "type");
-        var resolved = Objects.requireNonNull(resolve(request).block());
+        var resolved = Objects.requireNonNull(resolveTopLevel(request).block());
         return resolved.client().entity(resolved.request(), type, lifecycle, this::callChild);
     }
 
@@ -115,6 +122,22 @@ public final class AgentRuntime {
             return new Resolved(factory.create(definition), prepared);
         }).subscribeOn(Schedulers.boundedElastic()).timeout(factory.properties().registryLookupTimeout());
         return request.executionScope() == null ? source : request.executionScope().guard(source.flux()).single();
+    }
+
+    private Mono<Resolved> resolveTopLevel(AgentRequest request) {
+        var source = Mono.fromCallable(() -> route(request.materializeContext()))
+            .subscribeOn(Schedulers.boundedElastic())
+            .timeout(factory.properties().registryLookupTimeout());
+        var routed = request.executionScope() == null ? source : request.executionScope().guard(source.flux()).single();
+        return routed.flatMap(this::resolve);
+    }
+
+    private AgentRequest route(AgentRequest request) {
+        String agentId = routePolicy.route(request);
+        if (agentId == null || agentId.isBlank()) {
+            throw new AgentRequestValidationException("Agent 路由必须返回非空 Agent ID");
+        }
+        return request.routeTo(agentId);
     }
 
     private ChatClientResponse callChild(AgentRequestContext parent, AgentRequest request,

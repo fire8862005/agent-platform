@@ -8,6 +8,7 @@ import quick.start.boot.agentplatform.springai.DefaultAgentToolResolver;
 import quick.start.boot.agentplatform.springai.EvidencePolicy;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.AgentRegistry;
+import quick.start.boot.agentplatform.springai.AgentRoutePolicy;
 import quick.start.boot.agentplatform.springai.AgentRuntime;
 import quick.start.boot.agentplatform.springai.AgentExecutionLimits;
 import quick.start.boot.agentplatform.springai.AgentDefinition;
@@ -86,6 +87,12 @@ public class AgentAutoConfiguration {
     }
 
     @Bean
+    @ConditionalOnMissingBean
+    AgentRoutePolicy agentRoutePolicy() {
+        return AgentRoutePolicy.identity();
+    }
+
+    @Bean
     @ConditionalOnMissingBean(AgentRegistry.class)
     MutableAgentRegistry agentRegistry(ObjectProvider<AgentDefinition> definitions) {
         var registry = new InMemoryAgentRegistry();
@@ -96,8 +103,8 @@ public class AgentAutoConfiguration {
     @Bean
     @ConditionalOnBean({ AgentRegistry.class, AgentClientFactory.class })
     @ConditionalOnMissingBean
-    AgentRuntime agentRuntime(AgentRegistry registry, AgentClientFactory factory) {
-        return new AgentRuntime(registry, factory);
+    AgentRuntime agentRuntime(AgentRegistry registry, AgentClientFactory factory, AgentRoutePolicy routePolicy) {
+        return new AgentRuntime(registry, factory, routePolicy);
     }
 
     @Bean

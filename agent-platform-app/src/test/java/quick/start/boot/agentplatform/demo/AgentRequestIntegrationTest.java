@@ -134,7 +134,7 @@ class AgentRequestIntegrationTest {
 
     private AgentRequest memoryRequest(String message, String memoryId, boolean metadataLast) {
         var correlation = new quick.start.boot.agentplatform.core.ExecutionMetadata("memory", "execution-" + memoryId,
-                null, null, null);
+                null, null);
         var request = AgentRequest.builder(message);
         if (metadataLast) {
             request.memoryConversationId(memoryId).metadata(correlation).conversationId(correlation.conversationId());
