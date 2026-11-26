@@ -7,7 +7,7 @@
 | 维度 | 路线 A：框架 `AgentConversations` + `ChatMemory` | 路线 B：应用自建 JDBC 会话库 + Revision CAS |
 | --- | --- | --- |
 | 框架直接提供 | `AgentConversations`（键派生 `ac1_*` + 自动挂载 `MessageChatMemoryAdvisor`） | 仅提供公共摘要工具 `StructuredDigests` 与 `ContextBudgetAdvisor` |
-| 历史列表 / 删除 / 90 天保留 | 不提供，由业务自行管理底层 `ChatMemoryRepository` | 应用在业务库中实现（参考 `JdbcMdsConversationStore`） |
+| 当前会话历史 / 清空会话 | `AgentConversations.history(key)` / `clear(key)`；不提供跨会话列表和保留策略 | 应用在业务库中实现（参考 `JdbcMdsConversationStore`） |
 | 并发写入保护 | 依赖外部 `ChatMemory` 实现 | 显式 `revision` / `generation` CAS，冲突抛 `ConcurrentModificationException` |
 | 仓库真实参考 | [AgentConversations.java](../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentConversations.java) | [PersistentConversation.java](../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PersistentConversation.java)、[JdbcMdsConversationStore.java](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcMdsConversationStore.java) |
 
@@ -37,6 +37,10 @@ public class SupportConversationConfiguration {
 var key = new AgentConversations.Key(tenantId, subjectId, conversationId);
 var request = supportConversations.request(key, message, Map.of("toolGroup", "readonly"));
 var answer = agentClient.answer(request);
+
+// 调试或“重新开始”前先确认会话归属，再读取或清空当前会话
+var recentMessages = supportConversations.history(key);
+supportConversations.clear(key);
 ~~~
 
 > 注意：不要在 `ChatClient` 上重复安装 `MessageChatMemoryAdvisor`。
@@ -61,9 +65,36 @@ var answer = agentClient.answer(request);
 - 聊天正文与调用审计应分开存储；审计库不保存问题正文、模型输出和业务数据行。
 - 历史轮次只用于追问语义解析，实时业务事实每轮仍须经业务接口按当前权限重新获取。
 
+### 超预算时确定性裁剪旧轮次
+
+对话记忆继续由 `ChatMemory` 保存；可另外为最终模型输入配置预算 Advisor，超限时丢弃较早的完整用户轮次。下面保留最近 6 轮（包含当前轮）：
+
+~~~java
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.model.tool.ToolCallingChatOptions;
+import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
+import quick.start.boot.agentplatform.springai.context.AgentContextSupport;
+import quick.start.boot.agentplatform.springai.context.ContextBudget;
+import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
+import quick.start.boot.agentplatform.springai.context.RecentTurnsContextOverflowReducer;
+import quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimator;
+
+var budget = ContextBudgetAdvisor.withOverflowReducer(
+        new ContextBudget(8192, 512, 512),
+        new TextPromptTokenEstimator(new JTokkitTokenCountEstimator()),
+        new RecentTurnsContextOverflowReducer(6));
+
+var client = AgentContextSupport.configure(
+        ChatClient.builder(model)
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(512)),
+        budget).build();
+~~~
+
+裁剪器保留系统消息，并按完整用户轮次保留其中的助手消息、工具调用和工具响应；它不做模型摘要，也不修改持久化历史。裁剪后仍超出预算时，Advisor 会拒绝调用模型，而不是继续删减必需上下文。文本 Token 估算不能代替多模态模型专用估算器。
+
 ## 5. 当前代码能力边界与不足
 
-- **通用持久化历史模块尚未下沉到框架**：会话列表、单会话删除、清空本人全部会话、滚动保留期限、并发 revision CAS 和最近 N 轮窗口目前仍分别实现在 `samples/context-rag` 与 `samples/mds-assistant` 中，尚未抽取为 `agent-platform-*` 通用 starter；新业务接入完整历史库时需参照样例自行建表和装配。
+- **通用持久化历史模块尚未下沉到框架**：跨会话列表、单会话删除、清空本人全部会话、滚动保留期限、并发 revision CAS 和最近 N 轮窗口目前仍分别实现在 `samples/context-rag` 与 `samples/mds-assistant` 中，尚未抽取为 `agent-platform-*` 通用 starter；新业务接入完整历史库时需参照样例自行建表和装配。`AgentConversations` 只提供当前会话的 `history(key)` / `clear(key)` 便利入口。
 - **跨进程实时会话同步需应用自建**：`MessageWindowChatMemory` 默认为内存存储，多实例部署必须为 `ChatMemory` 显式配置持久化的 `ChatMemoryRepository` 或采用路线 B。
 
 ## 6. 本地验收与参考源码

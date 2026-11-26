@@ -202,6 +202,29 @@ class ContextBudgetAdvisorTest {
         assertThat(model.prompts.get(1).getOptions().getMaxTokens()).isEqualTo(10);
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void appliesRecentTurnsReducerBeforeSyncAndStreamingModelCalls(boolean streaming) {
+        var model = new RecordingModel();
+        var client = ChatClient.builder(model)
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(10))
+            .defaultAdvisors(ContextBudgetAdvisor.withOverflowReducer(new ContextBudget(60, 10, 10),
+                    prompt -> prompt.getInstructions().stream().mapToLong(message -> message.getText().length()).sum(),
+                    new RecentTurnsContextOverflowReducer(1)))
+            .build();
+        var currentRequest = new UserMessage("current request");
+        var prompt = new Prompt(List.of(new UserMessage("old request ".repeat(10)),
+                new AssistantMessage("old answer ".repeat(10)), currentRequest),
+                ToolCallingChatOptions.builder().maxTokens(10).build());
+
+        var answer = streaming ? String.join("", client.prompt(prompt).stream().content().collectList().block())
+                : client.prompt(prompt).call().content();
+        assertThat(answer).isEqualTo("done");
+
+        assertThat(model.prompts).singleElement()
+            .satisfies(actual -> assertThat(actual.getInstructions()).containsExactly(currentRequest));
+    }
+
     @Test
     void rejectsOverflowReducerThatDropsTheCurrentUserMessage() {
         var model = new RecordingModel();

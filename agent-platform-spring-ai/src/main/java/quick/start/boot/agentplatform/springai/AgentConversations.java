@@ -2,11 +2,13 @@ package quick.start.boot.agentplatform.springai;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Base64;
 import java.util.Map;
 import java.util.Objects;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.messages.Message;
 import quick.start.boot.agentplatform.core.StructuredDigests;
 
 /**
@@ -16,11 +18,14 @@ public final class AgentConversations {
 
     private final String namespace;
 
+    private final ChatMemory memory;
+
     private final MessageChatMemoryAdvisor advisor;
 
     public AgentConversations(String namespace, ChatMemory memory) {
         this.namespace = component(namespace, "namespace");
-        this.advisor = MessageChatMemoryAdvisor.builder(Objects.requireNonNull(memory, "memory")).build();
+        this.memory = Objects.requireNonNull(memory, "memory");
+        this.advisor = MessageChatMemoryAdvisor.builder(this.memory).build();
     }
 
     /**
@@ -43,6 +48,20 @@ public final class AgentConversations {
             .toolContext(Objects.requireNonNull(trustedToolContext, "trustedToolContext"))
             .configure(spec -> spec.advisors(advisor))
             .build();
+    }
+
+    /**
+     * 读取当前记忆库为该会话保留的消息；调用方必须先确认当前主体有权访问该会话键。
+     */
+    public List<Message> history(Key key) {
+        return List.copyOf(memory.get(storageId(Objects.requireNonNull(key, "key"))));
+    }
+
+    /**
+     * 清除当前记忆库中该会话的消息；调用方必须先确认当前主体有权访问该会话键。
+     */
+    public void clear(Key key) {
+        memory.clear(storageId(Objects.requireNonNull(key, "key")));
     }
 
     private String storageId(Key key) {
