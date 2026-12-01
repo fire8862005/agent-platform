@@ -45,7 +45,9 @@ supportConversations.clear(key);
 
 > 注意：不要在 `ChatClient` 上重复安装 `MessageChatMemoryAdvisor`。
 
-## 3. 路线 B：完整持久化历史与并发 CAS（两种真实样例实现）
+## 3. 路线 B：持久化会话与并发 CAS
+
+新业务可以通过可选的 `agent-platform-conversation` 模块接入会话历史、近期窗口及版本提交。下面两个样例也展示了使用原生记忆存储或业务专用表时的接线方式。[持久会话开发指南](../conversation-history.md)
 
 仓库中已有两份经过验证的应用层持久化样例：
 
@@ -94,7 +96,7 @@ var client = AgentContextSupport.configure(
 
 ## 5. 当前代码能力边界与不足
 
-- **通用持久化历史模块尚未下沉到框架**：跨会话列表、单会话删除、清空本人全部会话、滚动保留期限、并发 revision CAS 和最近 N 轮窗口目前仍分别实现在 `samples/context-rag` 与 `samples/mds-assistant` 中，尚未抽取为 `agent-platform-*` 通用 starter；新业务接入完整历史库时需参照样例自行建表和装配。`AgentConversations` 只提供当前会话的 `history(key)` / `clear(key)` 便利入口。
+- **历史保留和会话目录由应用管理。** 可选持久会话模块提供单会话历史分页、近期窗口、版本提交及按代次删除。会话目录、批量删除和滚动保留规则可参考 MDS 样例。`AgentConversations` 的 `history(key)` / `clear(key)` 操作对应应用提供的 `ChatMemory`。
 - **跨进程实时会话同步需应用自建**：`MessageWindowChatMemory` 默认为内存存储，多实例部署必须为 `ChatMemory` 显式配置持久化的 `ChatMemoryRepository` 或采用路线 B。
 
 ## 6. 本地验收与参考源码

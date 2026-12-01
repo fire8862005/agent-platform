@@ -19,6 +19,7 @@
     <module>agent-platform-core</module>
     <module>agent-platform-identity</module>
     <module>agent-platform-spring-ai</module>
+    <module>agent-platform-conversation</module>
     <module>agent-platform-task-state</module>
     <module>agent-platform-web</module>
     <module>samples/local-sample</module>

@@ -58,11 +58,15 @@ public final class CustomerSupportDemo {
 
     static CustomerSupportAgent create(ChatModel model, ChatMemory memory, SupportKnowledge knowledge,
             ContextBudgetAdvisor budget) {
+        return new CustomerSupportAgent(factory(), model, memory, knowledge, budget);
+    }
+
+    static AgentClientFactory factory() {
         var settings = new AgentProperties(2000, 32000, "", Duration.ofSeconds(30), Duration.ofSeconds(10),
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(request -> List.of(), new ObjectMapper(), settings,
                 ObservationRegistry.NOOP);
-        return new CustomerSupportAgent(new AgentClientFactory(executor, settings), model, memory, knowledge, budget);
+        return new AgentClientFactory(executor, settings);
     }
 
     private static ChatResponse respond(Prompt prompt) {
