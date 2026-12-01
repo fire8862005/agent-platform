@@ -193,7 +193,7 @@ var toolsDrained = execution.toolsDrained(); // 独立观察，不启动执行
 | 单轮文本、结构化输出与多模态 | [场景 01](scenarios/01-basic-structured-multimodal.md) | 按[第 2 节](#2-接入-spring-boot-应用)注册定义并注入 Client；`entity` 提取 DTO 并校验字段，`withImage` 传 PNG/JPEG。 |
 | HTTP 与 SSE 安全交付 | [场景 02](scenarios/02-http-sse-delivery.md) | 引入 Web 模块，使用 `AgentPublicAnswer` 和 `AgentSseSupport`，配置 `AgentHttpExceptionHandler` 或自定义白名单 mapper。 |
 | 本地工具或已有 HTTP 服务 | [场景 03](scenarios/03-local-and-http-tools.md) | 用 `@Tool` + `ToolCallbacks.from` 封装本地/REST 工具，用 `AgentToolGroupRegistry` 和 `GuardedToolCallback` 限制工具与输出边界。 |
-| 普通多轮记忆与持久化聊天历史 | [场景 04](scenarios/04-conversations-and-history.md) | 轻量记忆用 `AgentConversations` + `ChatMemory`；完整历史库与 90 天保留/删除用独立 JDBC + revision CAS。 |
+| 普通多轮记忆与持久化聊天历史 | [场景 04](scenarios/04-conversations-and-history.md) | 轻量记忆用 `AgentConversations` 和 `ChatMemory`。持久化文本历史与轮次提交用 [ConversationSupport](conversation-history.md)。 |
 | RAG 知识问答与可控知识发布 | [场景 05](scenarios/05-rag-knowledge-qa.md) | 应用预检索（`RetrievalEvidenceQueryAugmenter`）或按需检索工具，配合 `ContextBudgetAdvisor` 与 pgvector 版本发布。 |
 | 实时业务只读查询与组合查询 | [场景 06](scenarios/06-readonly-business-query.md) | `OidcBusinessSessions` + `BusinessQueryCatalog` + `BusinessQueryPlanExecutor` 白名单调度，返回 `AgentQueryResult`。 |
 | 领域状态、审批和断连恢复 | [场景 07](scenarios/07-task-state-approval-recovery.md) | `TaskAgentSupport` + `directTool`/`proposalTool` + `TaskRunStore` + `TaskOperationExecutor`，按需选 Legal 或 Booking 恢复模式。 |
@@ -220,7 +220,7 @@ Prometheus 指标端点为 `http://127.0.0.1:9095/actuator/prometheus`，health 
 
 审计和指标落库/记录失败不会改变业务查询响应。实现、测试和字段边界见[身份与查询结果模块说明](identity-and-query-result.md)；通用查询观察接口的条件和状态见[TODO 跟踪文档](todo.md)。
 
-MDS 助手已经实现基于 MaxKey OIDC 身份隔离的持久会话，规则、接口和验收范围见[MDS 助手能力指南](mds-assistant-capability-guide.md)。追问 planner 从数据库直接读取最近 10 个完整轮次，历史读取仍返回保留期内的完整历史。可通过 `MDS_PLANNER_CONTEXT_WINDOW` 设置 planner 上下文窗口，默认值为 8192，系统预留 96 个输出 Token 和 512 个安全余量，估算超预算时在调用模型前停止本次规划。RAG 接入继续暂缓。MDS 与框架事项的状态及部署联调缺口见[TODO 跟踪文档](todo.md)。
+MDS 助手已经实现基于 MaxKey OIDC 身份隔离的持久会话，规则、接口和验收范围见[MDS 助手能力指南](mds-assistant-capability-guide.md)。追问 planner 从数据库直接读取最近 10 个完整轮次，历史读取仍返回保留期内的完整历史。可通过 `MDS_PLANNER_CONTEXT_WINDOW` 设置 planner 上下文窗口，默认值为 8192，系统预留 96 个输出 Token 和 512 个安全余量，估算超预算时在调用模型前停止本次规划。MDS 另提供由 `mds.knowledge.enabled=true` 开启的可选 PG 知识问答接线，依赖和约束见下方[知识发布接入](#可选postgresql-版本化知识发布)。MDS 与框架事项的状态及部署联调缺口见[TODO 跟踪文档](todo.md)。
 
 ### 能力与系统接入样例
 
@@ -233,6 +233,37 @@ MDS 助手已经实现基于 MaxKey OIDC 身份隔离的持久会话，规则、
 | 普通 RuoYi 服务通过独立 MCP adapter 提供业务能力 | [RuoYi MCP sample](../samples/ruoyi-mcp-adapter/README.md)、[MCP adapter 模块](../agent-platform-mcp-adapter/README.md) |
 
 MDS 公共身份与查询模块的依赖、代码接线和业务/框架职责边界见[身份与查询结果模块说明](identity-and-query-result.md)。
+
+### 可选：PostgreSQL 版本化知识发布
+
+需要持久化知识快照、验证后发布和租户/主体隔离检索时，引入 `org.dw:quick-start-boot-agent-knowledge-pgvector:0.2.0-SNAPSHOT`；普通 RAG 的内存或自有检索不需要此模块。从源码安装：
+
+~~~powershell
+mvn -B -ntp -pl agent-platform-knowledge-pgvector -am install -DskipTests
+~~~
+
+应用增加依赖，并保留所选模型 starter 和自身 DataSource 配置：
+
+~~~xml
+<dependency>
+  <groupId>org.dw</groupId>
+  <artifactId>quick-start-boot-agent-knowledge-pgvector</artifactId>
+  <version>0.2.0-SNAPSHOT</version>
+</dependency>
+<dependency>
+  <groupId>org.postgresql</groupId>
+  <artifactId>postgresql</artifactId>
+  <scope>runtime</scope>
+</dependency>
+~~~
+
+1. 从应用同一份模型配置取得 EmbeddingModel、维度和 embeddingProfile；使用 `PgVectorKnowledgeSchema.renderSql(...)` 生成 DDL，经迁移工具在目标 schema 执行，再构造仓库。仓库不会自动建表；新 schema 也由迁移准备。
+2. 将解析/分块结果封装为 `KnowledgeSource / KnowledgeChunk`，先 `stage`，验证通过后单独 `publish`。首次发布的 expectedVersion 为 null，后续传入预期旧版本进行 CAS；失败不自动重试。
+3. 由可信认证上下文构造非空 tenant/subject 的 `Reader`，调用 `retrieve`；不要接受请求或模型提供的身份/filter。source 的 subject=null 仍表示租户公开资料。
+
+`stage / publish / retrieve` 必须在外层事务和 Spring 同步作用域之外调用；远程 embedding 不占用数据库事务。仅支持 NONE/HNSW，`hnswEfSearch=0` 不设置，`1..1000` 合法，其他值在 Options 构造时抛出 IllegalArgumentException。已有发布版本仍可读，旧指纹版本重新 stage 请改用新版本号，不默认清库。
+
+最小 Java 调用与配置默认值见[模块 README](../agent-platform-knowledge-pgvector/README.md)，可运行 CLI 和测试库命令见 [Context RAG](../samples/context-rag/README.md#导入发布与问答)。MDS 沿用 `mds.knowledge.hnsw-ef-search` / `MDS_KNOWLEDGE_HNSW_EF_SEARCH`，默认 100；Context RAG 固定 NONE。以上均为可选接入，不改变现有 Agent/SSE 默认装配。
 
 仓库全量验收（前端测试需要 Node.js）：
 

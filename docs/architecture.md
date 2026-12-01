@@ -15,6 +15,8 @@ flowchart TB
     R --> C["core：关联、执行事件、证据"]
     A -.-> W["web：公开结果与 SSE"]
     A -.-> T["task-state：状态、CAS 与事件日志"]
+    A -.-> K["knowledge-pgvector：版本发布与授权检索"]
+    K --> PG["PostgreSQL / pgvector"]
     A -.-> I["identity：可信 OIDC 身份与下游会话租约"]
     T -.->|逐轮状态投影| R
     R -.->|按请求准备| P["mcp-client：连接与工具发现"]
@@ -29,6 +31,8 @@ flowchart TB
 | `agent-platform-core` | 执行关联、事件、证据模型、请求内轨迹、有界循环、结构化摘要和结构化查询结果；不依赖 Spring AI | Spring 容器、HTTP、领域权限 |
 | `agent-platform-identity` | 可信 OIDC 身份解析；按 Servlet 会话隔离和撤销下游业务会话租约 | 登录配置、角色/资源授权、领域账号映射 |
 | `agent-platform-spring-ai` | `AgentDefinition`、Client/Runtime、准备与治理、同步工具装饰、记忆与检索接入 | 登录、业务授权、交易状态 |
+| `agent-platform-conversation` | 可选的文本会话存储、近期轮次投影、版本提交和文本流终态交付 | 会话鉴权、保留策略、跨会话记忆、业务状态 |
+| `agent-platform-knowledge-pgvector` | 可选的 PG 知识快照暂存、探针验证、版本 CAS 发布与租户/主体过滤；提供唯一 DDL 渲染入口 | 文档解析、身份认证、审批、回答引用投影与其他向量后端 |
 | `agent-platform-web` | 公开答复投影、SSE、心跳、错误和事件游标适配 | 路由或认证、持久任务调度 |
 | `agent-platform-task-state` | 逐轮状态投影、版本 CAS、补丁、外部操作和持久交互 | 领域规则、通用工作流引擎、模型续跑 |
 | `agent-platform-mcp-client` | 可信连接、按执行取凭据、工具发现、选择和回收 | 服务端工具授权和数据权限 |
@@ -154,11 +158,15 @@ sequenceDiagram
 
 ### 检索与观测
 
-可以直接使用 Spring AI RAG，并用 `RetrievalEvidenceQueryAugmenter` 记录实际交给查询增强器的来源。来源存在不证明每个回答断言被支撑，应用自己控制资料权限和输出投影。执行 ID 串起生命周期、工具、检索和日志；内部执行事件、客户端回答流和持久任务事件是不同协议。使用上下文诊断时不要默认暴露原始正文、密钥或敏感数据。
+可以直接使用 Spring AI RAG，并用 `RetrievalEvidenceQueryAugmenter` 记录实际交给查询增强器的来源；针对企业知识库常见的多路召回、重排超时降级、查询改写保护、引用溯源与结构化分块，`agent-platform-spring-ai` 的 `rag` 包另提供一组实现 Spring AI 原生接口的可选治理积木（`HybridDocumentRetriever`、`RrfDocumentJoiner`、`ResilientDocumentPostProcessor`、`ResilientQueryTransformer`、`SynonymQueryTransformer`、`CitedQueryAugmenter`、`CitationVerifier`、`StructuredChunker`），详见[RAG 知识问答指南](scenarios/05-rag-knowledge-qa.md)。来源存在或编号合法均不替代语义事实核查，应用仍负责底层检索 ACL 权限过滤和输出投影。执行 ID 串起生命周期、工具、检索和日志；内部执行事件、客户端回答流和持久任务事件是不同协议。使用上下文诊断时不要默认暴露原始正文、密钥或敏感数据。
 
 客服样例对照两种检索路径：退款政策由应用在模型生成前读取，排障手册由模型按需调用工具。两条路径共用服务端检索授权规则和公开来源投影；普通会话不需要任务状态，每次模型调用都受输入预算约束。样例入口见[快速开始](api-quickstart.md#5-按需运行示例)。
 
-PostgreSQL/pgvector 样例展示另一侧的知识生命周期：按资料结构分块，事务内入库和检索验收，再显式切换生效版本。查询同时约束租户、生效版本和文档可见性。导入和发布代码留在样例，不引入 Agent 运行时依赖，也不替业务做鉴权或审批。样例入口见[快速开始](api-quickstart.md#5-按需运行示例)。
+可选模块 [agent-platform-knowledge-pgvector](../agent-platform-knowledge-pgvector/README.md) 负责知识生命周期，公开 `stage / publish / activeVersion / retrieve` 四个操作。MDS 和 Context RAG 是薄门面，保留各自的文件解析、分块、身份与引用接线；共享模块依赖 Spring AI pgvector 和 Spring JDBC，不依赖 Agent 运行时，也不向 core/spring-ai 反向引入 JDBC。
+
+`stage` 在数据库事务外分批计算文档与 probe 向量，再在一个自有 `READ_COMMITTED` 事务中登记版本、写向量并验证 probe；`publish` 是另一次独立的 CAS 切版事务。检索读取 active/profile 后释放连接，再计算 query 向量，最后按固定版本和 `tenant AND version AND (公开 OR 本人)` 条件查询。`stage / publish / retrieve` 拒绝外层事务、Spring 同步作用域和目标 DataSource 线程绑定资源，调用方须在这些作用域外调用。
+
+仓库构造不执行 SQL/DDL；迁移工具执行 `PgVectorKnowledgeSchema.renderSql(...)` 的唯一模板，样例薄门面显式用同一入口初始化。仅支持 NONE/HNSW；`hnswEfSearch` 在 Options 构造时限制为 `0..1000`，0 表示不设置，`1..1000` 对应事务内 `SET LOCAL`。已有发布版本可继续读取，旧指纹版本重新 stage 被拒绝，新增发版使用新版本号；不自动清库。接入与运行见[快速开始](api-quickstart.md#可选postgresql-版本化知识发布)及 [Context RAG](../samples/context-rag/README.md)。
 
 MDS 助手展示业务应用侧查询审计与 Micrometer/Prometheus 指标接线。框架现有 `Observation` 和 `ExecutionEventSink` 观测 Agent 执行及工具调用，MDS 的审计身份、planner 结果、MDS 来源和业务权限状态仍由应用记录。Actuator 端点、管理端口、审计库连接和保留策略属于应用部署配置，不作为框架默认值。具体配置见[快速开始](api-quickstart.md#mds-助手观测)。
 
@@ -169,3 +177,42 @@ MDS 助手展示业务应用侧查询审计与 Micrometer/Prometheus 指标接�
 框架和 MDS 助手的后续事项及完成状态统一跟踪在[TODO 文档](todo.md)，包括查询目录生命周期观察接口。只有第二个独立业务应用实际复用查询目录并确认相同指标需求后，才评估增加框架扩展；通用机制不携带业务参数、凭据、用户身份或领域错误解释。
 
 旧设计与阶段验收保留在 Git 历史，例如 `git show 81b4080:docs/business-agent-api-assessment.md`；不作为当前 API 指南。
+
+## 7. 业务 Agent 开发与上线检查
+
+先确认 Agent 要交付的业务结果、回答所需的权威来源、可以执行的动作，以及何时向用户澄清或交给人工。单轮只读场景可从一个 `AgentDefinition` 起步。遇到追问再接会话窗口，需要依据文档作答再接 RAG，涉及跨轮审批或外部写入再接任务状态。依赖与代码示例见[场景快速上手总目录](scenarios/README.md)。
+
+### 上下文、知识与记忆
+
+| 关注点 | 业务设计决策 | 当前平台与接入参考 |
+| --- | --- | --- |
+| 上下文组装 | 明确每次模型调用需要哪些指令、当前问题、历史片段、检索证据和任务状态。只投影完成本轮所需的字段，可信身份和凭据由服务端持有。 | `AgentRequest.prepare` 和 `AgentContextSupport` 提供准备与组装入口。[执行生命周期与业务钩子](execution-hooks.md) |
+| Token 预算与裁剪 | 按模型窗口给输出和安全余量留空间。先省略低优先级区段，再按完整轮次裁剪旧历史，保留当前问题、必要规则和工具调用与响应的配对。仍装不下时提示缩小范围或补充明确条件。 | 接入 `ContextBudgetAdvisor` 后，每次模型调用前检查预算，包括工具回填后的调用。可选 `RecentTurnsContextOverflowReducer` 裁剪模型输入中的旧轮次，持久化历史由应用管理。[裁剪示例](scenarios/04-conversations-and-history.md#超预算时确定性裁剪旧轮次) |
+| 短期记忆与聊天历史 | 短期记忆用于当前会话的指代和追问。完整历史面向用户查阅，单独决定完整轮次的提交、并发冲突、保留期与删除策略。 | `AgentConversations` 将应用提供的 `ChatMemory` 按命名空间、租户、主体和会话隔离。Context RAG 演示持久化有限窗口与版本提交，MDS 演示保留期内的完整历史与独立的追问窗口。[多轮记忆与历史](scenarios/04-conversations-and-history.md) |
+| 长期记忆与会话摘要 | 只有跨会话确实需要复用的偏好或经过校验的事实才值得持久化。定义写入条件、来源、有效期、冲突、更正与删除。长会话需要摘要时，保留来源和未决事项，并在读取时按需加载。 | 通用长期记忆及自动摘要由应用实现。可参考普通会话历史的存储和归属校验，单独设计跨会话数据的授权和生命周期。[会话存储参考](scenarios/04-conversations-and-history.md) |
+| 知识库与实时数据 | 知识库明确资料负责人、可见范围、生效版本、撤回与引用要求。政策与手册适合 RAG，订单状态和余额等实时事实通过受控 API 按当前权限重新查询。 | `agent-platform-spring-ai` 内置混合检索、RRF 融合、改写/重排超时降级、引用编号与核验及结构化分块积木；可选 `agent-platform-knowledge-pgvector` 覆盖 PG 版本暂存发布与权限过滤。应用负责底层 ACL 过滤与语义事实核查。[RAG 知识库](scenarios/05-rag-knowledge-qa.md) · [实时业务查询](scenarios/06-readonly-business-query.md) |
+
+### 执行、交付与运维
+
+| 关注点 | 业务设计决策 | 当前平台与接入参考 |
+| --- | --- | --- |
+| 能力边界与兜底 | 缺少必要参数时先澄清。可提前识别的超范围请求分派给已注册的目标。业务证据不足时说明查不到或转人工，涉及业务结论时要求可核实的资料或工具结果。 | `AgentRoutePolicy` 支持执行前分派，`StrictEvidencePolicy` 支持文本入口的证据阻断。应用对原生和结构化结果另做业务校验。[路由接入](api-quickstart.md#业务-agent-请求路由) |
+| 身份、工具与文件 | 按已认证主体校验会话、资料、任务与工具访问。将用户输入、检索材料和工具返回作为数据处理，工具和下游服务独立鉴权。需要处理上传文件或生成产物时，由应用管理归属、访问与清理。 | 平台提供可信工具上下文、工具筛选和受限调用。文件工作区由应用按场景管理。[本地与 HTTP 工具](scenarios/03-local-and-http-tools.md) · [MCP 接入](scenarios/09-mcp-client-and-adapter.md) |
+| 状态、审批与恢复 | 用结构化状态保存进度、待确认项和外部回执。分别定义断线后的事件补齐、等待输入后的下一轮、服务重启后的运行核对。外部写入超时或结果未知时按操作键查回执。 | `TaskStateStore` 管领域状态，`TaskRunStore` 管运行与事件。外部操作可接审批、CAS 和回执核对。跨进程恢复策略由业务编排。[有状态任务与恢复](scenarios/07-task-state-approval-recovery.md) |
+| 模型、编排与资源上限 | 验证模型对工具调用、结构化输出和所需模态的支持。设置执行期限、并发及工具调用上限。只有拆分职责或隔离工具确有收益时才引入多 Agent，明确各自可接收的信息和失败处理。 | `AgentExecutionPolicy`、`AgentExecutionScope` 和有界委派提供执行约束。模型资格、故障降级和流量限制由应用或部署决定。[模型切换](api-quickstart.md#切换大模型) · [多 Agent 委派](scenarios/08-multi-agent-delegation.md) |
+| 交付、观测与成本 | 定义成功、阻断、超时和取消时用户看到什么。流式结果明确终态何时生效。用执行 ID 串联排障，关注延迟、失败率、工具调用量和已知 Token 用量，按权限投影答复并为日志脱敏。 | SSE 和生命周期钩子支持公开投影与终态交付，Micrometer 支持执行观测。告警阈值和计费规则由部署方配置。[HTTP 与 SSE](scenarios/02-http-sse-delivery.md) · [执行钩子](execution-hooks.md) |
+
+上线前用代表性问题和异常场景做回归。覆盖正常回答与来源、歧义与无证据、租户隔离、长对话裁剪、工具超时和流式断连。涉及写操作时，加测重复确认、并发版本冲突、下游已受理但本地没有收到回执，以及重启后的状态核对。模型、提示词、工具 schema 或知识库版本变化时，用同一组案例比较回答质量、工具调用正确性、延迟和用量。
+
+### 会话能力的平台化建议
+
+当一致性规则可以独立于业务验证时，由平台统一实现。哪些数据可以保存、哪些内容适用于当前请求，由应用决定。会话原文、模型窗口、派生摘要与跨会话偏好可以分别使用各自的保留和授权规则。
+
+| 能力 | 平台职责与实现状态 | 应用保留的决策 |
+| --- | --- | --- |
+| 会话历史与轮次提交 | `ConversationHistoryStore` 已提供历史分页、近期完整轮次读取、按代次和版本原子提交、轮次查询与会话删除。可显式接入 `JdbcConversationHistoryStore`。 | 负责身份与会话鉴权、迁移、保留期。选择可存储的用户输入和答复投影。 |
+| 短期窗口与上下文裁剪 | `ConversationSupport` 已支持从同一份历史生成近期窗口、提交同步结果，并在文本流提交后交付 `Complete`。最终模型输入仍可接入现有预算和裁剪 Advisor。 | 决定从历史中读取多少轮、如何投影、哪些结果写入。单纯需要临时记忆时也可使用 `AgentConversations`。 |
+| 会话摘要 | 可复用的契约是记录摘要覆盖的会话代次和轮次范围、拼接有效摘要之后的近期原文，以及源轮次删除或更正后的失效处理。当前由应用按需实现。 | 决定何时生成、允许处理哪些内容、如何校验及何时回读原文。 |
+| 长期记忆 | 可复用的边界是按主体与用途限定读写范围，管理来源、有效期、更正和删除。当前应用按自身的数据模型管理持久偏好。 | 定义允许跨会话使用的事实、写入确认方式，以及当前请求可以使用哪些条目。 |
+
+历史保留与模型窗口分别配置。模型调用应在数据库事务外运行，提交使用短事务。断线后，可按客户端发起本轮时关联的稳定轮次标识核对提交结果。审批进度和外部回执使用任务状态与外部操作协议。接线见[持久会话开发指南](conversation-history.md)。

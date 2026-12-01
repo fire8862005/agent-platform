@@ -15,6 +15,7 @@
 | NL2SQL | 暂缓评估 | 当前优先使用 `BusinessQueryCatalog` 白名单能力和业务 API。尚无经业务确认的语义视图、字段权限和查询预算，不应让模型生成的任意 SQL 直连生产库。 |
 | 查询目录生命周期观察接口 | 待验证 | `BusinessQueryCatalog.execute` 没有框架级观察回调。待第二个独立业务应用实际复用该目录并确认指标需求后，再评估通用接口。 |
 | 流式执行生命周期钩子增强 | 按需待定 | `AgentExecutionLifecycle`、`AgentRequest.prepare`、`ExecutionEventSink`、`TaskRunStreamSupport` 和 `streamExecution().toolsDrained()` 已覆盖绝大部分业务钩子；尚缺 `streamExecution` 的 `lifecycle` 重载以及 `answerStream` 的逐片 `Delta` 同步拦截钩子，待真实业务出现明确共性需求后再补，详见[执行生命周期与业务钩子指南](execution-hooks.md)。 |
+| RAG 检索与引用治理积木 | 框架积木已落地，业务评测与解析按需接入 | `agent-platform-spring-ai` 的 `rag` 包已提供 `HybridDocumentRetriever`、`RrfDocumentJoiner`、`CitedQueryAugmenter`、`CitationVerifier`、`ResilientDocumentPostProcessor`、`ResilientQueryTransformer`、`SynonymQueryTransformer` 与 `StructuredChunker`；文件格式解析器（PDF/Word/Excel）、按租户/ACL 隔离的语义缓存、离线金标准评测集以及 `maintenance/boot-3.5` 分支同步按需推进。 |
 
 ## 后续工作
 
@@ -82,6 +83,12 @@
 - [ ] 当真实业务同时需要 `AgentClient.streamExecution(request)` 的 `toolsDrained()` 信号与 `AgentExecutionLifecycle<AgentClient.Answer>` 回调时，再补充接收 `Supplier<? extends AgentExecutionLifecycle<AgentClient.Answer>>` 的重载，避免提前引入零调用方 API。
 - [ ] 当多个独立业务出现对 `answerStream` 中单个 `Delta` 片段做同步内容审核、脱敏或改写的共性需求时，再评估是否增加流式分片拦截钩子；在此之前继续使用 `chatResponseStream(request, lifecycle)` 或在上游 `Flux` 上组合操作符。
 - [ ] 如未来有应用将 `TaskRunStreamSupport` 部署到纯非阻塞 WebFlux 运行时（非 Servlet 容器），需验证 `claim.get()` 的订阅线程调度，避免阻塞 Netty 事件循环线程。
+
+### RAG 检索治理后续演进（按需触发）
+
+- [x] 在 `agent-platform-spring-ai` 落地基于 Spring AI 原生接口的 RAG 治理积木（混合检索并发超时降级、RRF 融合、改写/重排超时保护、领域同义词扩展、`[1]..[N]` 溯源与核验、结构化与父子分块）。
+- [ ] 待实际知识库业务接入后，按业务形态选配 PDF/Word/Excel 文档解析器、租户/ACL 隔离的语义缓存与离线召回/忠实度回归评测集。
+- [ ] 后续需要时再将 `agent-platform-spring-ai` 的 `rag` 治理积木同步到 `maintenance/boot-3.5` 分支。
 
 ## 建议的下一阶段
 
