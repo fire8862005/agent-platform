@@ -8,6 +8,7 @@ import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.ai.template.NoOpTemplateRenderer;
 import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -54,9 +55,11 @@ public class MdsAssistant {
             .defaultSystem(
                     """
                             你只提取 MDS 只读查询计划。严格只输出形如 {"intent":"BUSINESS_QUERY","capability":"目录中的能力ID","arguments":{}} 的 JSON 对象。
-                            intent 只能是 CAPABILITY_DISCOVERY、BUSINESS_QUERY 或 UNSUPPORTED。按用户语义判断意图，不要求固定问法。
+                            intent 只能是 CAPABILITY_DISCOVERY、BUSINESS_QUERY、KNOWLEDGE_QA 或 UNSUPPORTED。按用户语义判断意图，不要求固定问法。
                             了解助手能力范围、可查询业务或组合场景属于 CAPABILITY_DISCOVERY，必须选择 assistant.capabilities。
-                            请求读取具体业务记录属于 BUSINESS_QUERY。超出目录、要求写入或无法表达属于 UNSUPPORTED，capability 设为 unsupported。
+                            请求读取具体实时业务记录属于 BUSINESS_QUERY。
+                            仅当目录包含 knowledge.qa 且用户询问 MDS/MES 设计文档、建模规范、字段定义、异常处理说明或术语缩写时，选择 KNOWLEDGE_QA 且 capability 设为 knowledge.qa、arguments 为空对象。
+                            超出目录、要求写入或无法表达属于 UNSUPPORTED，capability 设为 unsupported。
                             arguments 的键只能是所选能力声明的参数名，参数值必须从用户问题逐字复制，缺少时填空字符串。
                             无参数能力的 arguments 必须是空对象。禁止将能力目录、其他能力 ID、字段标签或解释文本放进 arguments。
                             用户请求查询当前最新版流程列表或数量时才选择 flow.latest。
@@ -83,7 +86,17 @@ public class MdsAssistant {
     }
 
     @Bean
+    MdsBusinessQuery businessQuery(MdsQueries queries, AgentClient planner,
+            ObjectProvider<MdsKnowledgeQa> knowledgeQaProvider) {
+        return createBusinessQuery(queries, planner, knowledgeQaProvider.getIfAvailable());
+    }
+
     MdsBusinessQuery businessQuery(MdsQueries queries, AgentClient planner) {
+        return createBusinessQuery(queries, planner, null);
+    }
+
+    private static MdsBusinessQuery createBusinessQuery(MdsQueries queries, AgentClient planner,
+            MdsKnowledgeQa knowledgeQa) {
         return new MdsBusinessQuery(queries, (catalog, message, history) -> {
             String previousTurns = history.stream()
                 .map(turn -> "用户：" + turn.question() + "\n助手：" + turn.answer())
@@ -94,7 +107,7 @@ public class MdsAssistant {
                 .prepare((ignored, context) -> AgentPreparationResult.builder().user(input).build())
                 .build();
             return planner.entity(request, MdsBusinessQuery.Proposal.class);
-        });
+        }, knowledgeQa);
     }
 
 }

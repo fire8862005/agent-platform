@@ -27,18 +27,32 @@ final class MdsBusinessQuery {
 
     private static final String CAPABILITIES_CAPABILITY = "assistant.capabilities";
 
+    static final String KNOWLEDGE_QA_CAPABILITY = "knowledge.qa";
+
+    private static final String KNOWLEDGE_CAPABILITY_PROMPT = """
+
+            - knowledge.qa: 依据已授权的 MDS 设计文档与建模规范回答概念、字段定义、校验规则、异常处理与术语缩写问题（参数：无）
+              routing hints: 询问 MDS/MES 建模规范、对象属性定义、异常处理规则、术语缩写释义或设计文档说明""";
+
     private final BusinessQueryCatalog<String> catalog;
 
     private final HistoryPlanner historyPlanner;
 
+    private final MdsKnowledgeQa knowledgeQa;
+
     private final String instructions;
 
     MdsBusinessQuery(MdsQueries queries, Planner planner) {
-        this(queries, (catalog, message, history) -> planner.propose(catalog, message));
+        this(queries, (catalog, message, history) -> planner.propose(catalog, message), null);
     }
 
     MdsBusinessQuery(MdsQueries queries, HistoryPlanner planner) {
+        this(queries, planner, null);
+    }
+
+    MdsBusinessQuery(MdsQueries queries, HistoryPlanner planner, MdsKnowledgeQa knowledgeQa) {
         this.historyPlanner = planner;
+        this.knowledgeQa = knowledgeQa;
         var queryCatalog = MdsCapabilityCatalog.create(queries);
         var queryCapabilities = queryCatalog.capabilities();
         var supportedCapabilities = queryCatalog.descriptions()
@@ -51,17 +65,30 @@ final class MdsBusinessQuery {
                 (token, args) -> new AgentQueryResult<>(supportedCapabilities.size(), supportedCapabilities,
                         "assistant-capabilities", CAPABILITIES_CAPABILITY, "table")));
         this.catalog = new BusinessQueryCatalog<>(capabilities);
-        this.instructions = catalog.plannerDescription();
+        this.instructions = knowledgeQa == null ? catalog.plannerDescription()
+                : catalog.plannerDescription() + KNOWLEDGE_CAPABILITY_PROMPT;
+    }
+
+    boolean knowledgeEnabled() {
+        return knowledgeQa != null;
     }
 
     Reply run(String message, Supplier<String> credential) {
-        return run(message, credential, List.of());
+        return run(message, credential, List.of(), null);
     }
 
     Reply run(String message, Supplier<String> credential, List<JdbcMdsConversationStore.Turn> history) {
+        return run(message, credential, history, null);
+    }
+
+    Reply run(String message, Supplier<String> credential, List<JdbcMdsConversationStore.Turn> history,
+            MdsKnowledgeRetriever.Reader reader) {
         var proposal = resolve(message.strip(), history);
         logProposal(proposal);
         validateProposal(proposal);
+        if (proposal.intent() == Intent.KNOWLEDGE_QA) {
+            return executeKnowledgeQa(message.strip(), history, reader);
+        }
         var arguments = new java.util.LinkedHashMap<>(proposal.arguments());
         String resolvedIdent = resolveIdent(message, proposal, arguments, history);
         return executePlan(proposal, arguments, resolvedIdent, credential);
@@ -76,7 +103,7 @@ final class MdsBusinessQuery {
                 proposal.capability(), proposal.arguments().keySet());
     }
 
-    private static void validateProposal(Proposal proposal) {
+    private void validateProposal(Proposal proposal) {
         if (proposal == null || proposal.intent() == null || proposal.intent() == Intent.UNSUPPORTED
                 || proposal.capability() == null || "unsupported".equals(proposal.capability())) {
             throw new Notice("QUERY_UNSUPPORTED", SCOPE, null, null);
@@ -85,6 +112,30 @@ final class MdsBusinessQuery {
         if (capabilityDiscovery != CAPABILITIES_CAPABILITY.equals(proposal.capability())) {
             throw new Notice("QUERY_UNSUPPORTED", SCOPE, proposal.intent(), proposal.capability());
         }
+        boolean knowledgeQuery = proposal.intent() == Intent.KNOWLEDGE_QA;
+        if (knowledgeQuery != KNOWLEDGE_QA_CAPABILITY.equals(proposal.capability())) {
+            throw new Notice("QUERY_UNSUPPORTED", SCOPE, proposal.intent(), proposal.capability());
+        }
+        if (knowledgeQuery && knowledgeQa == null) {
+            throw new Notice("QUERY_UNSUPPORTED", SCOPE, proposal.intent(), proposal.capability());
+        }
+    }
+
+    private Reply executeKnowledgeQa(String message, List<JdbcMdsConversationStore.Turn> history,
+            MdsKnowledgeRetriever.Reader reader) {
+        if (reader == null) {
+            throw new IllegalStateException("authenticated reader is required for knowledge QA");
+        }
+        MdsKnowledgeQa.Outcome outcome = knowledgeQa.ask(reader, message, history);
+        return switch (outcome) {
+            case MdsKnowledgeQa.Outcome.Grounded grounded -> {
+                var data = new AgentQueryResult<>(grounded.references().size(), grounded.references(),
+                        MdsKnowledgeQa.SOURCE_NAME, KNOWLEDGE_QA_CAPABILITY, "table");
+                yield new Reply(data, "", grounded.answer(), Intent.KNOWLEDGE_QA);
+            }
+            case MdsKnowledgeQa.Outcome.Refused refused ->
+                throw new Notice(refused.code(), refused.message(), Intent.KNOWLEDGE_QA, KNOWLEDGE_QA_CAPABILITY);
+        };
     }
 
     private String resolveIdent(String message, Proposal proposal, Map<String, String> arguments,
@@ -233,7 +284,7 @@ final class MdsBusinessQuery {
 
     public enum Intent {
 
-        CAPABILITY_DISCOVERY, BUSINESS_QUERY, UNSUPPORTED
+        CAPABILITY_DISCOVERY, BUSINESS_QUERY, KNOWLEDGE_QA, UNSUPPORTED
 
     }
 
@@ -245,8 +296,9 @@ final class MdsBusinessQuery {
 
         Proposal(String capability, Map<String, String> arguments) {
             this("assistant.capabilities".equals(capability) ? Intent.CAPABILITY_DISCOVERY
-                    : "unsupported".equals(capability) ? Intent.UNSUPPORTED : Intent.BUSINESS_QUERY, capability,
-                    arguments);
+                    : KNOWLEDGE_QA_CAPABILITY.equals(capability) ? Intent.KNOWLEDGE_QA
+                            : "unsupported".equals(capability) ? Intent.UNSUPPORTED : Intent.BUSINESS_QUERY,
+                    capability, arguments);
         }
 
     }

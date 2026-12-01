@@ -42,6 +42,8 @@ test("resultSummary and resultCardClass reflect detail, matrix, capabilities, an
         "流程步骤总览 · 操作 5 条 · 展示 2 条");
     assert.equal(app.resultSummary({ capability: "assistant.capabilities" }, [{}], 10),
         "支持的查询能力 · 10 项");
+    assert.equal(app.resultSummary({ capability: "knowledge.qa" }, [{ citationIndex: 1 }], 2),
+        "知识库引用来源 · 引用 2 处");
     assert.equal(app.resultSummary({ capability: "flow.latest" }, [{}], 3),
         "最新版流程 · 匹配 3 条 · 显示 1 条");
     assert.equal(app.resultCardClass({ capability: "flow.step.overview", displayMode: "matrix" }),

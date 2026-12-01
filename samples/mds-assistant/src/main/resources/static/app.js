@@ -9,7 +9,8 @@ const CAPABILITY_TITLES = {
     "flow.step.overview": "流程步骤总览",
     "cpo.flow.detail": "CPO 流程详情",
     "cpo.operation.overview": "CPO 操作与步骤总览",
-    "assistant.capabilities": "支持的查询能力"
+    "assistant.capabilities": "支持的查询能力",
+    "knowledge.qa": "知识库引用来源"
 };
 
 const MATRIX_CAPABILITIES = new Set(["flow.step.overview", "cpo.operation.overview"]);
@@ -40,6 +41,11 @@ const TABLE_SPECS = {
         emptyText: "MDS 未返回匹配记录。",
         fallback: "—",
         columns: [["设备标识", "ident"], ["设备类别", "category"], ["工作状态", "workState"], ["部署状态", "state"]]
+    },
+    "knowledge.qa": {
+        emptyText: "未引用知识库来源。",
+        fallback: "—",
+        columns: [["编号", "citationIndex"], ["文档", "sourceId"], ["章节路径", "headingPath"], ["摘录", "snippet"]]
     },
     default: {
         emptyText: "MDS 未返回匹配记录。",
@@ -97,6 +103,9 @@ function resultSummary(result, rows, total) {
     }
     if (result.capability === "assistant.capabilities") {
         return `${title} · ${total} 项`;
+    }
+    if (result.capability === "knowledge.qa") {
+        return `${title} · 引用 ${total} 处`;
     }
     return `${title} · 匹配 ${total} 条 · 显示 ${rows.length} 条`;
 }
@@ -450,7 +459,9 @@ const CHAT_EVENT_HANDLERS = {
     },
     "mds-notice"(data, context) {
         context.answer.textContent = data.notice;
-        updateQueryContext(context.message, data.code === "QUERY_CLARIFY" ? "待补充" : "未接入", context.answer.textContent);
+        const label = data.code === "QUERY_CLARIFY" ? "待补充"
+            : data.code === "KNOWLEDGE_NO_EVIDENCE" ? "无依据" : "未接入";
+        updateQueryContext(context.message, label, context.answer.textContent);
         return true;
     },
     error(data, context) {

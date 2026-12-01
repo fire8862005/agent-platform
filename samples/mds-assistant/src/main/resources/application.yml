@@ -31,6 +31,23 @@ mds:
     jdbc-url: ${MDS_CONVERSATION_JDBC_URL:jdbc:h2:file:./target/mds-assistant-conversations;DB_CLOSE_ON_EXIT=FALSE}
     retention: ${MDS_CONVERSATION_RETENTION:PT2160H}
     cleanup-interval: ${MDS_CONVERSATION_CLEANUP_INTERVAL:PT1H}
+  knowledge:
+    enabled: ${MDS_KNOWLEDGE_ENABLED:false}
+    jdbc-url: ${MDS_KNOWLEDGE_JDBC_URL:}
+    username: ${MDS_KNOWLEDGE_DB_USER:}
+    password: ${MDS_KNOWLEDGE_DB_PASSWORD:}
+    embedding-dimensions: ${MDS_KNOWLEDGE_EMBEDDING_DIMENSIONS:1024}
+    top-k: ${MDS_KNOWLEDGE_TOP_K:5}
+    similarity-threshold: ${MDS_KNOWLEDGE_SIMILARITY_THRESHOLD:0.35}
+    min-score: ${MDS_KNOWLEDGE_MIN_SCORE:0.35}
+    max-documents: ${MDS_KNOWLEDGE_MAX_DOCUMENTS:5}
+    hnsw-ef-search: ${MDS_KNOWLEDGE_HNSW_EF_SEARCH:100}
+    iterative-scan: ${MDS_KNOWLEDGE_ITERATIVE_SCAN:false}
+    tenant: ${MDS_KNOWLEDGE_TENANT:${MAXKEY_ISSUER:}}
+    version: ${MDS_KNOWLEDGE_VERSION:v1}
+    doc-path: ${MDS_KNOWLEDGE_DOC_PATH:}
+    doc-source-id: ${MDS_KNOWLEDGE_DOC_SOURCE_ID:mds-sdd}
+    doc-probe: ${MDS_KNOWLEDGE_DOC_PROBE:Equipment}
 spring:
   mvc:
     async:
@@ -42,6 +59,8 @@ spring:
         options:
           model: ${MDS_OLLAMA_MODEL:qwen3:1.7b}
           temperature: 0
+      embedding:
+        model: ${MDS_KNOWLEDGE_EMBEDDING_MODEL:bge-m3}
   security:
     oauth2:
       client:

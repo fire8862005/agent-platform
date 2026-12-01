@@ -216,7 +216,10 @@ final class MdsWeb {
             String actor, long started) {
         var snapshot = conversations == null ? JdbcMdsConversationStore.Snapshot.empty()
                 : conversations.open(owner(user), body.conversationId());
-        var reply = business.run(body.message(), () -> sessions.issue(user, session).access_token(), snapshot.turns());
+        var reply = business.knowledgeEnabled()
+                ? business.run(body.message(), () -> sessions.issue(user, session).access_token(), snapshot.turns(),
+                        knowledgeReader(user))
+                : business.run(body.message(), () -> sessions.issue(user, session).access_token(), snapshot.turns());
         if (conversations != null) {
             conversations.append(owner(user), body.conversationId(), snapshot.generation(), snapshot.revision(),
                     body.message(), reply.answer());
@@ -234,6 +237,13 @@ final class MdsWeb {
             recordAudit(id, actor, started, notice.intent(), notice.capability(), MdsQueryAudit.Outcome.REJECTED, null,
                     null, notice.code());
             return Flux.just(event("mds-notice", payload(id, null, notice.code(), notice.getMessage())));
+        }
+        if (error instanceof MdsKnowledgeQa.InvalidCitationException) {
+            recordAudit(id, actor, started, MdsBusinessQuery.Intent.KNOWLEDGE_QA,
+                    MdsBusinessQuery.KNOWLEDGE_QA_CAPABILITY, MdsQueryAudit.Outcome.FAILED, MdsKnowledgeQa.SOURCE_NAME,
+                    null, "KNOWLEDGE_CITATION_INVALID");
+            return Flux.just(event(AgentSseEventNames.ERROR,
+                    payload(id, null, "KNOWLEDGE_CITATION_INVALID", "回答未通过引用来源核验，已拦截输出，请重试或缩小问题范围。")));
         }
         if (error instanceof ConcurrentModificationException) {
             recordAudit(id, actor, started, null, null, MdsQueryAudit.Outcome.FAILED, null, null,
@@ -314,6 +324,11 @@ final class MdsWeb {
             return new QueryResult(result.total(), result.rows(), result.source(), result.capability(),
                     result.displayMode(), criterion);
         }
+    }
+
+    private static MdsKnowledgeRetriever.Reader knowledgeReader(OidcUser user) {
+        var resolved = owner(user);
+        return new MdsKnowledgeRetriever.Reader(resolved.issuer(), resolved.subject());
     }
 
     private static JdbcMdsConversationStore.Owner owner(OidcUser user) {
