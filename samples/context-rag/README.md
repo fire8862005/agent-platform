@@ -63,7 +63,7 @@ java -jar $jar --sample.mode=publish --sample.knowledge.version=v2 --sample.know
 java -jar $jar --sample.mode=search
 ```
 
-`stage` 读取清单和同目录资料；每条资料都需要一个探针问题，并须命中自己的来源。所有文件解析成功之后才开启事务；向量写入和探针验证在同一个 PostgreSQL 事务内，任何探针失败都回滚该版，旧版仍可查询。同一版本可重复导入内容相同的清单，但不允许修改已经暂存的内容。清单是完整知识快照，不是增量补丁。
+`stage` 读取清单和同目录资料；每条资料都需要一个探针问题，并须命中自己的来源。底层已委托给可选模块 `agent-platform-knowledge-pgvector`：所有文件解析与分批向量计算在数据库事务外完成，向量写入、版本登记和探针验证在同一个 `READ_COMMITTED` 短事务内原子提交，任何探针失败都回滚该版，旧版仍可查询。同一版本可重复导入内容相同的清单，但不允许修改已经暂存的内容；清单是完整知识快照，不是增量补丁。新指纹（`knowledge-release-fp-v2`）与旧版 JSON 序列化指纹不兼容：已有发布版本仍可正常检索，但对旧版本号重新 `stage` 会按不可变约束拒绝，新增发版请使用新版本号（不默认清库或重建表）。
 
 `publish` 单独切换生效版本。首次发布不带 `expected-version`；从 `v1` 切到 `v2` 加 `--sample.knowledge.expected-version=v1`，防止覆盖并发发布。这个命令相当于管理员批准后的动作，不实现身份认证或审批流。`search` 与 `rag` 都不接受查询版本，从 PostgreSQL 选择生效版；同一批命中同时用于模型上下文与来源。未命中不调用聊天模型。
 

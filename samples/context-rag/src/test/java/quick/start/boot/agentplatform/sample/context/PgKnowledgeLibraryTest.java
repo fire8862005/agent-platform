@@ -60,6 +60,24 @@ class PgKnowledgeLibraryTest {
             .containsExactly("memory other tenant");
         assertThat(reopened.retrieve(reader, "rag")).extracting(d -> d.getText()).containsExactly("rag alice only");
         assertThat(reopened.retrieve(new PgKnowledgeLibrary.Reader(tenant, "alice' || true"), "rag")).isEmpty();
+
+        // 验证引用投影契约（chunkId, sourceId, version）完整保持兼容
+        var citations = RagAnswerService.citations(reopened.retrieve(reader, "rag"));
+        assertThat(citations).hasSize(1);
+        assertThat(citations.getFirst().sourceId()).isEqualTo("private");
+        assertThat(citations.getFirst().version()).isEqualTo("v2");
+        assertThat(citations.getFirst().chunkId()).isNotBlank();
+
+        // 验证旧版指纹行：已发布旧版本仍可读，但按新指纹重入旧版本号会被不可变约束明确拒绝
+        var jdbc = new org.springframework.jdbc.core.JdbcTemplate(new DriverManagerDataSource(
+                "jdbc:postgresql://127.0.0.1:55432/context_rag_test", "context_rag", "context_rag_local"));
+        jdbc.update("UPDATE sample_knowledge_release SET fingerprint = ? WHERE tenant = ? AND version = ?",
+                "legacy-v1-json-sha256-digest", tenant, "v2");
+        assertThat(reopened.retrieve(reader, "memory")).extracting(d -> d.getText())
+            .containsExactly("memory new public");
+        assertThatThrownBy(() -> reopened.stage(second, List.of(newer, privateFaq)))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("immutable");
     }
 
     private PgKnowledgeLibrary.Source source(String id, String subject, String text, String probe) throws Exception {

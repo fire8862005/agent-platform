@@ -18,8 +18,9 @@
       <artifactId>spring-ai-rag</artifactId>
     </dependency>
     <dependency>
-      <groupId>org.springframework.ai</groupId>
-      <artifactId>spring-ai-pgvector-store</artifactId>
+      <groupId>org.dw</groupId>
+      <artifactId>quick-start-boot-agent-knowledge-pgvector</artifactId>
+      <version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>org.postgresql</groupId>
