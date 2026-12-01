@@ -18,6 +18,7 @@
 | AgentRequestContext | 本次执行、工具治理、来源与证据快照 |
 | AgentExecutionLifecycle | 必须影响成功与否的业务提交与清理 |
 | ExecutionEventSink | 尽力交付的观察通知 |
+| `rag.*`（可选 `spring-ai-rag`） | 多路混合检索与 RRF 融合、查询改写/重排硬超时降级、同义词扩展、引用溯源与核验、结构化/父子分块 |
 
 自动配置通过 AutoConfiguration.imports 发现，无须扫描平台包。提供同类型 Bean 时相应默认配置退让。ObjectMapper 存在时可装配默认执行器，无须 ChatClient/ChatModel；已有执行器时可装配 factory。无观测注册表时用 NOOP。模型 starter 和 Web starter 由应用选择。默认执行器接收 `tools.jackson.databind.ObjectMapper`，直接复用 Boot 4 的 Jackson 3 Bean；JDBC 任务状态与 MCP 适配也采用相同版本。
 
@@ -103,7 +104,7 @@ OrderSummary result = agent.entity(request, OrderSummary.class,
 
 默认 EvidencePolicy 放行正文，按成功来源分类为 NO_SOURCE、TOOL_RESULT_AVAILABLE、RETRIEVAL_SOURCE_AVAILABLE 或 MULTIPLE_SOURCE_TYPES。严格策略需要在定义中显式绑定 StrictEvidencePolicy，无成功来源时返回 BLOCKED，并过滤无证据流式正文。evaluate 与 allowStream 可分别扩展；最终策略无法撤回已交付片段。
 
-RAG 来源可由业务 Advisor 显式调用 `record(RetrievalSource)`，也可用可选的 `RetrievalEvidenceQueryAugmenter` 适配 Spring AI `QueryAugmenter`。平台不执行检索或替所有 Agent 安装业务 Advisor；来源存在不等于事实正确。使用适配器的应用需自行引入 `spring-ai-rag` 并提供允许公开的来源映射。
+RAG 来源可由业务 Advisor 显式调用 `record(RetrievalSource)`，也可用可选的 `RetrievalEvidenceQueryAugmenter` 或 `rag` 包内置的 `CitedQueryAugmenter`（自动注入 `[1]..[N]` 编号、空上下文拒答并写入带 `citationIndex` 的来源证据）适配 Spring AI `QueryAugmenter`。当应用引入 `spring-ai-rag` 后，还直接复用 `rag` 包提供的 `HybridDocumentRetriever`、`RrfDocumentJoiner`、`ResilientDocumentPostProcessor`、`ResilientQueryTransformer`、`SynonymQueryTransformer`、`CitationVerifier` 与 `StructuredChunker`，装配方式见 [RAG 知识问答指南](../docs/scenarios/05-rag-knowledge-qa.md#先选最小路径)。`CitationVerifier.project(answer, mapper)` 按实际引用顺序核验已编号的成功来源，并由应用 mapper 选择公开字段；避免应用重复筛选、排序和计数。最小接线与持久多轮 + SSE 组合见上述指南。平台不替应用绑定底层检索引擎或执行资料 ACL 过滤，来源存在也不等于事实正确。
 
 执行失败抛 AgentExecutionException，带 executionId、原始 cause 和已有证据快照；不伪装成正常 Answer。工具失败只记录通用失败证据，内部 cause 不应直接公开。输入与注册表错误发生在执行前，不伪造执行 ID。Spring AI 的工具异常恢复由原生处理器及 spring.ai.tools.throw-exception-on-error 控制；被恢复的工具失败不强制整个调用失败。
 

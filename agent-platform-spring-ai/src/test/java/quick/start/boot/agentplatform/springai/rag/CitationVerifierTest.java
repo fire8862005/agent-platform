@@ -1,0 +1,135 @@
+package quick.start.boot.agentplatform.springai.rag;
+
+import java.math.BigInteger;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import quick.start.boot.agentplatform.core.EvidenceRecord;
+import quick.start.boot.agentplatform.core.RetrievalSource;
+import quick.start.boot.agentplatform.springai.AgentClient.Answer;
+import quick.start.boot.agentplatform.springai.AnswerEvidenceStatus;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+
+class CitationVerifierTest {
+
+    @Test
+    void validatesInRangeCitationsAndExtractsReferencedSourcesInOrder() {
+        var result = CitationVerifier.verify("调休需提前 2 个工作日申请[2]，年假需提前 3 个工作日[1][2]。", 2);
+
+        assertThat(result.isValid()).isTrue();
+        assertThat(result.isGrounded()).isTrue();
+        assertThat(result.hasInvalidCitations()).isFalse();
+        assertThat(result.validIndices()).containsExactly(2, 1);
+        assertThat(result.invalidIndices()).isEmpty();
+        assertThat(result.referencedSources(List.of("年假制度", "考勤制度"))).containsExactly("考勤制度", "年假制度");
+    }
+
+    @Test
+    void detectsOutOfRangeAndZeroCitations() {
+        var result = CitationVerifier.verify("结论来自[1]、[0]和伪造的[9]。", 2);
+
+        assertThat(result.isValid()).isFalse();
+        assertThat(result.isGrounded()).isFalse();
+        assertThat(result.hasInvalidCitations()).isTrue();
+        assertThat(result.validIndices()).containsExactly(1);
+        assertThat(result.invalidIndices()).containsExactly(BigInteger.ZERO, BigInteger.valueOf(9));
+    }
+
+    @Test
+    void detectsFiveDigitAndOverflowingNumericCitations() {
+        var result = CitationVerifier.verify("结论来自[1]，伪造[10000]、超大[99999999999999999999]与零值[00000]。", 1);
+
+        assertThat(result.isValid()).isFalse();
+        assertThat(result.isGrounded()).isFalse();
+        assertThat(result.hasInvalidCitations()).isTrue();
+        assertThat(result.validIndices()).containsExactly(1);
+        assertThat(result.invalidIndices()).containsExactly(BigInteger.valueOf(10000),
+                new BigInteger("99999999999999999999"), BigInteger.ZERO);
+    }
+
+    @Test
+    void handlesBlankAnswerAndZeroSources() {
+        var emptyAnswer = CitationVerifier.verify("   ", 2);
+        assertThat(emptyAnswer.isValid()).isTrue();
+        assertThat(emptyAnswer.isGrounded()).isFalse();
+        assertThat(emptyAnswer.hasAnyCitation()).isFalse();
+
+        var fabricatedWithNoSources = CitationVerifier.verify("答案[1]", 0);
+        assertThat(fabricatedWithNoSources.isValid()).isFalse();
+        assertThat(fabricatedWithNoSources.invalidIndices()).containsExactly(BigInteger.ONE);
+
+        assertThatIllegalArgumentException().isThrownBy(() -> CitationVerifier.verify("ok", -1));
+    }
+
+    @Test
+    void projectsOnlyReferencedSuccessfulSourcesUsingExplicitIndices() {
+        var third = cited("third", 3, EvidenceRecord.Status.SUCCEEDED);
+        var first = cited("first", 1, EvidenceRecord.Status.SUCCEEDED);
+        var uncited = new RetrievalSource("search", "uncited", null, null, null, null, Map.of("title", "uncited"),
+                EvidenceRecord.Status.SUCCEEDED, Instant.EPOCH, 0);
+        var answer = new Answer("Third [3], first [1], third again [3].",
+                AnswerEvidenceStatus.RETRIEVAL_SOURCE_AVAILABLE, null, List.of(third, uncited, first), "run");
+
+        var projection = CitationVerifier.project(answer, source -> source.metadata().get("title"));
+
+        assertThat(projection.verification().isGrounded()).isTrue();
+        assertThat(projection.verification().validIndices()).containsExactly(3, 1);
+        assertThat(projection.sources()).containsExactly("third", "first");
+    }
+
+    @Test
+    void treatsMissingOrFailedCitationIndicesAsInvalidWithoutRenumbering() {
+        var answer = new Answer("Missing [2], existing [3], failed [4], invalid [10000].",
+                AnswerEvidenceStatus.RETRIEVAL_SOURCE_AVAILABLE, null,
+                List.of(cited("first", 1, EvidenceRecord.Status.SUCCEEDED),
+                        cited("third", 3, EvidenceRecord.Status.SUCCEEDED),
+                        cited("failed", 4, EvidenceRecord.Status.FAILED)),
+                "run");
+
+        var projection = CitationVerifier.project(answer, RetrievalSource::sourceId);
+
+        assertThat(projection.verification().isGrounded()).isFalse();
+        assertThat(projection.verification().invalidIndices()).containsExactly(BigInteger.valueOf(2),
+                BigInteger.valueOf(4), BigInteger.valueOf(10000));
+        assertThat(projection.sources()).containsExactly("third");
+    }
+
+    @Test
+    void rejectsAmbiguousDuplicateCitationIndices() {
+        var answer = new Answer("Answer [1].", AnswerEvidenceStatus.RETRIEVAL_SOURCE_AVAILABLE, null, List
+            .of(cited("first", 1, EvidenceRecord.Status.SUCCEEDED), cited("other", 1, EvidenceRecord.Status.SUCCEEDED)),
+                "run");
+
+        assertThatIllegalArgumentException()
+            .isThrownBy(() -> CitationVerifier.project(answer, RetrievalSource::sourceId))
+            .withMessageContaining("duplicate citationIndex");
+    }
+
+    @Test
+    void ignoresUnnumberedMalformedAndNonRetrievalEvidence() {
+        var tool = new quick.start.boot.agentplatform.core.ToolEvidence("lookup", "tool", Map.of(), "private",
+                EvidenceRecord.Status.SUCCEEDED, Instant.EPOCH, 0);
+        var malformed = new RetrievalSource("search", "malformed", null, null, null, null,
+                Map.of(CitedQueryAugmenter.CITATION_INDEX_METADATA_KEY, "1"), EvidenceRecord.Status.SUCCEEDED,
+                Instant.EPOCH, 0);
+        var answer = new Answer("Zero [0], malformed [1], existing [2].",
+                AnswerEvidenceStatus.RETRIEVAL_SOURCE_AVAILABLE, null,
+                List.of(tool, malformed, cited("zero", 0, EvidenceRecord.Status.SUCCEEDED),
+                        cited("second", 2, EvidenceRecord.Status.SUCCEEDED)),
+                "run");
+
+        var projection = CitationVerifier.project(answer, RetrievalSource::sourceId);
+
+        assertThat(projection.verification().invalidIndices()).containsExactly(BigInteger.ZERO, BigInteger.ONE);
+        assertThat(projection.sources()).containsExactly("second");
+    }
+
+    private static RetrievalSource cited(String id, int index, EvidenceRecord.Status status) {
+        return new RetrievalSource("search", id, null, null, null, null,
+                Map.of(CitedQueryAugmenter.CITATION_INDEX_METADATA_KEY, index, "title", id, "private", "internal"),
+                status, Instant.EPOCH, 0);
+    }
+
+}
