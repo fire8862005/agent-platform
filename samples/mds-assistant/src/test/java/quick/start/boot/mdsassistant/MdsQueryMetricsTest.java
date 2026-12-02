@@ -66,4 +66,54 @@ class MdsQueryMetricsTest {
         assertThat(registry.getMeters()).hasSize(5);
     }
 
+    @Test
+    void recognizesAllExpandedCapabilitiesAndSourceGroups() {
+        var registry = new SimpleMeterRegistry();
+        var metrics = new MicrometerMdsQueryMetrics(registry);
+
+        metrics.record(MdsCapabilityCatalog.CN_OVERVIEW, MdsBusinessQuery.Intent.BUSINESS_QUERY,
+                "/utility/change-notice/searchList", MdsQueryAudit.Outcome.SUCCEEDED, 20, 1);
+        metrics.record(MdsCapabilityCatalog.OBJECT_RELATED, MdsBusinessQuery.Intent.BUSINESS_QUERY,
+                "/api/EQ11/SvcRelatedObject", MdsQueryAudit.Outcome.SUCCEEDED, 25, 1);
+        metrics.record(MdsCapabilityCatalog.PRODUCT_MASTER, MdsBusinessQuery.Intent.BUSINESS_QUERY,
+                "/api/PR03/SvcGetObjectInfo", MdsQueryAudit.Outcome.SUCCEEDED, 30, 1);
+        metrics.record(MdsCapabilityCatalog.LRCP_DETAIL, MdsBusinessQuery.Intent.BUSINESS_QUERY,
+                "/api/EQ10/SvcGetObjectInfo", MdsQueryAudit.Outcome.SUCCEEDED, 35, 1);
+        metrics.record(MdsCapabilityCatalog.EDC_PLAN_DETAIL, MdsBusinessQuery.Intent.BUSINESS_QUERY,
+                "/api/EQ12/SvcGetObjectInfo", MdsQueryAudit.Outcome.SUCCEEDED, 40, 1);
+        metrics.record(MdsCapabilityCatalog.EDC_PLAN_FORMULA_OVERVIEW, MdsBusinessQuery.Intent.BUSINESS_QUERY,
+                "/api/EQ12/SvcGetObjectInfo + /api/EQ14/SvcSearchObjectInfo", MdsQueryAudit.Outcome.SUCCEEDED, 45, 1);
+
+        assertThat(registry.get("mds.assistant.queries")
+            .tag("capability", "cn.overview")
+            .tag("source_group", "cn")
+            .counter()
+            .count()).isEqualTo(1);
+        assertThat(registry.get("mds.assistant.queries")
+            .tag("capability", "object.related")
+            .tag("source_group", "related")
+            .counter()
+            .count()).isEqualTo(1);
+        assertThat(registry.get("mds.assistant.queries")
+            .tag("capability", "product.master")
+            .tag("source_group", "product")
+            .counter()
+            .count()).isEqualTo(1);
+        assertThat(registry.get("mds.assistant.queries")
+            .tag("capability", "lrcp.detail")
+            .tag("source_group", "lrcp")
+            .counter()
+            .count()).isEqualTo(1);
+        assertThat(registry.get("mds.assistant.queries")
+            .tag("capability", "edc.plan.detail")
+            .tag("source_group", "edc")
+            .counter()
+            .count()).isEqualTo(1);
+        assertThat(registry.get("mds.assistant.queries")
+            .tag("capability", "edc.plan.formula.overview")
+            .tag("source_group", "composite")
+            .counter()
+            .count()).isEqualTo(1);
+    }
+
 }

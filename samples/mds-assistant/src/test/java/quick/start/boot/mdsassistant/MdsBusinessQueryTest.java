@@ -46,7 +46,7 @@ class MdsBusinessQueryTest {
 
         var reply = business.run("有什么组合能力可以查询的", this::credential);
 
-        assertThat(reply.data().total()).isEqualTo(10);
+        assertThat(reply.data().total()).isEqualTo(21);
         var combined = reply.data()
             .rows()
             .stream()
@@ -231,11 +231,11 @@ class MdsBusinessQueryTest {
         when(queries.flowDeployment("current-user", "P1.0")).thenReturn(
                 new AgentQueryResult<>(0, List.of(), MdsQueries.SOURCE, "flow.deployment", "table"));
         when(queries.equipment("current-user", "EQP01")).thenReturn(
-                new AgentQueryResult<>(1, List.of(new MdsQueries.Equipment("EQP01", List.of())),
-                        "MDS", "equipment.master", "detail"));
+                MdsQueries.singleDetail(new MdsDetailProjections.DetailOverview("EQP01", List.of(), List.of(), List.of()),
+                        "MDS", "equipment.master"));
         when(queries.flowDetail("current-user", "P1.0")).thenReturn(
-                new AgentQueryResult<>(1, List.of(new MdsQueries.FlowDetail("P1.0", "P1", "0", "", "Main", 0, List.of())),
-                        MdsQueries.DETAIL_SOURCE, "flow.detail", "detail"));
+                MdsQueries.singleDetail(new MdsDetailProjections.DetailOverview("P1.0", List.of(), List.of(), List.of()),
+                        MdsQueries.DETAIL_SOURCE, "flow.detail"));
         var business = new MdsBusinessQuery(queries, (catalog, message) -> {
             if (message.contains("历史版本")) {
                 return new MdsBusinessQuery.Proposal("flow.versions", Map.of("ident", "P1"));
@@ -263,9 +263,9 @@ class MdsBusinessQueryTest {
                         new MdsQueries.EquipmentRow("EQP01", "FAB_A", "Normal", "Deployed")),
                         "equipment-list", "equipment.list", "table"));
         when(queries.stepMaster("current-user", "ACME_NOR_MEAS02.0")).thenReturn(
-                new AgentQueryResult<>(1, List.of(new MdsQueries.StepMaster("ACME_NOR_MEAS02.0",
-                        "", "NORMAL MEASUREMENT", "KK-MEASURE", "Measurement", "Deployed")),
-                        "step-list", "step.master", "detail"));
+                MdsQueries.singleDetail(
+                        new MdsDetailProjections.DetailOverview("ACME_NOR_MEAS02.0", List.of(), List.of(), List.of()),
+                        "step-list", "step.master"));
         var business = new MdsBusinessQuery(queries, (catalog, message) -> message.contains("设备列表")
                 ? new MdsBusinessQuery.Proposal("equipment.list", Map.of())
                 : new MdsBusinessQuery.Proposal("step.master", Map.of("ident", "ACME_NOR_MEAS02.0")));
@@ -291,9 +291,9 @@ class MdsBusinessQueryTest {
     @Test
     void plannerCanRouteACombinedFlowAndStepQuestion() {
         when(queries.flowStepOverview("current-user", "B08DDFOXDWOXB.0")).thenReturn(
-                new AgentQueryResult<>(1, List.of(new MdsQueries.FlowStepOverview("B08DDFOXDWOXB.0", "1000.100",
-                        "ACME_NOR_MEAS02.0", "NORMAL MEASUREMENT", "KK-MEASURE", "Measurement", "Deployed")),
-                        "flow-detail + step-master", "flow.step.overview", "matrix"));
+                MdsQueries.singleDetail(
+                        new MdsDetailProjections.DetailOverview("B08DDFOXDWOXB.0", List.of(), List.of(), List.of()),
+                        "flow-detail + step-master", "flow.step.overview"));
         var business = new MdsBusinessQuery(queries,
                 (catalog, message) -> new MdsBusinessQuery.Proposal("flow.step.overview", Map.of("ident", "B08DDFOXDWOXB.0")));
 
@@ -306,15 +306,14 @@ class MdsBusinessQueryTest {
 
     @Test
     void plannerCanRouteCpoDetailsAndCombinedCpoStepQuestions() {
-        when(queries.cpoFlowDetail("current-user", "P1.0")).thenReturn(new AgentQueryResult<>(1,
-                List.of(new MdsQueries.CpoFlowDetail("P1.0", "P1", "0", "CPO", 1,
-                        List.of(new MdsQueries.CpoOperation("10", "ROUTE.0", "STEP.0", "Process", "CAP-1",
-                                "Deposit", "LR.0", "PLAN", "SPEC", List.of())))),
-                "/utility/cpo-flow/searchDetail", MdsCapabilityCatalog.CPO_FLOW_DETAIL, "detail"));
-        when(queries.cpoOperationOverview("current-user", "P1.0")).thenReturn(new AgentQueryResult<>(1,
-                List.of(new MdsQueries.CpoOperationOverview("P1.0", "10", "ROUTE.0", "STEP.0", "Deposit",
-                        "CAP-1", "Process", "Deployed", "LR.0", "PLAN", "SPEC")),
-                "cpo-detail + step-master", MdsCapabilityCatalog.CPO_OPERATION_OVERVIEW, "matrix"));
+        when(queries.cpoFlowDetail("current-user", "P1.0")).thenReturn(MdsQueries.singleDetail(
+                new MdsDetailProjections.DetailOverview("P1.0", List.of(),
+                        List.of(new MdsDetailProjections.DetailSection("CPO 对应操作列表", 1, List.of(), List.of(), "", "")),
+                        List.of()),
+                "/utility/cpo-flow/searchDetail", MdsCapabilityCatalog.CPO_FLOW_DETAIL));
+        when(queries.cpoOperationOverview("current-user", "P1.0")).thenReturn(MdsQueries.singleDetail(
+                new MdsDetailProjections.DetailOverview("P1.0", List.of(), List.of(), List.of()),
+                "cpo-detail + step-master", MdsCapabilityCatalog.CPO_OPERATION_OVERVIEW));
         var business = new MdsBusinessQuery(queries, (catalog, message) -> message.contains("route")
                 ? new MdsBusinessQuery.Proposal(MdsCapabilityCatalog.CPO_FLOW_DETAIL, Map.of("ident", "P1.0"))
                 : new MdsBusinessQuery.Proposal(MdsCapabilityCatalog.CPO_OPERATION_OVERVIEW, Map.of("ident", "P1.0")));
@@ -341,6 +340,136 @@ class MdsBusinessQueryTest {
         assertThat(reply.criterion()).isEqualTo("P1");
         assertThat(reply.data().capability()).isEqualTo("flow.versions");
         assertThat(issued).hasValue(1);
+    }
+
+    @Test
+    void objectRelatedEnforcesObjectTypeAllowlistAndPreservesNamespacedFollowUpToken() {
+        when(queries.objectRelated("current-user", "recipe", "Default.RCP_A.0")).thenReturn(MdsQueries.singleDetail(
+                new MdsDetailProjections.DetailOverview("Default.RCP_A.0", List.of(),
+                        List.of(new MdsDetailProjections.DetailSection("被谁引用", 2, List.of(), List.of(), "", ""),
+                                new MdsDetailProjections.DetailSection("依赖对象", 1, List.of(), List.of(), "", "")),
+                        List.of()),
+                "/api/EQ11/SvcRelatedObject", MdsCapabilityCatalog.OBJECT_RELATED));
+
+        var business = new MdsBusinessQuery(queries, (catalog, message, history) -> new MdsBusinessQuery.Proposal(
+                MdsCapabilityCatalog.OBJECT_RELATED, Map.of("objectType", "recipe", "ident", "")));
+
+        // Follow-up inherits full 3-segment token Default.RCP_A.0 rather than substring RCP_A.0
+        var reply = business.run("查它被谁引用了", this::credential, List.of(new JdbcMdsConversationStore.Turn(
+                "查看配方 Default.RCP_A.0 的信息", "配方信息", java.time.Instant.now())));
+        assertThat(reply.data().capability()).isEqualTo(MdsCapabilityCatalog.OBJECT_RELATED);
+        assertThat(reply.answer()).contains("Default.RCP_A.0", "被引用 2 条", "上游依赖 1 条");
+
+        // Substring RCP_A.0 must be rejected when original question had Default.RCP_A.0
+        var substringProposal = new MdsBusinessQuery(queries, (catalog, message, history) -> new MdsBusinessQuery.Proposal(
+                MdsCapabilityCatalog.OBJECT_RELATED, Map.of("objectType", "recipe", "ident", "RCP_A.0")));
+        assertThatThrownBy(() -> substringProposal.run("查 Default.RCP_A.0 被谁引用", this::credential))
+            .isInstanceOf(MdsBusinessQuery.Notice.class)
+            .hasMessageContaining("准确的业务标识");
+
+        // Disallowed objectType rejected before MDS
+        var badType = new MdsBusinessQuery(queries, (catalog, message, history) -> new MdsBusinessQuery.Proposal(
+                MdsCapabilityCatalog.OBJECT_RELATED, Map.of("objectType", "user", "ident", "U01")));
+        assertThatThrownBy(() -> badType.run("查用户 U01 被谁引用", this::credential))
+            .isInstanceOf(MdsBusinessQuery.Notice.class);
+
+        // InvalidIdentException from domain type rule mapped to QUERY_CLARIFY
+        when(queries.objectRelated("current-user", "recipe", "RCP_A.0"))
+            .thenThrow(new MdsObjectType.InvalidIdentException("Machine Recipe 带版本号时必须包含命名空间"));
+        var badRecipe = new MdsBusinessQuery(queries, (catalog, message, history) -> new MdsBusinessQuery.Proposal(
+                MdsCapabilityCatalog.OBJECT_RELATED, Map.of("objectType", "recipe", "ident", "RCP_A.0")));
+        assertThatThrownBy(() -> badRecipe.run("查 RCP_A.0 被谁引用", this::credential))
+            .isInstanceOf(MdsBusinessQuery.Notice.class)
+            .satisfies(ex -> assertThat(((MdsBusinessQuery.Notice) ex).code()).isEqualTo("QUERY_CLARIFY"));
+
+        // Empty 4-tree related report summary must not claim object exists
+        when(queries.objectRelated("current-user", "step", "DOES_NOT_EXIST.0")).thenReturn(MdsQueries.singleDetail(
+                new MdsDetailProjections.DetailOverview("DOES_NOT_EXIST.0", "存在性未核验", List.of(),
+                        List.of(new MdsDetailProjections.DetailSection("被谁引用", 0, List.of(), List.of(), "", ""),
+                                new MdsDetailProjections.DetailSection("依赖对象", 0, List.of(), List.of(), "", "")),
+                        List.of("MDS 未返回该对象的关联引用记录（注：RelatedReportService 默认不校验对象是否存在，也可能表示标识不存在或无引用关系）。")),
+                "/api/PC01/SvcRelatedObject", MdsCapabilityCatalog.OBJECT_RELATED));
+        var emptyRelated = new MdsBusinessQuery(queries, (catalog, message, history) -> new MdsBusinessQuery.Proposal(
+                MdsCapabilityCatalog.OBJECT_RELATED, Map.of("objectType", "step", "ident", "DOES_NOT_EXIST.0")));
+        var emptyReply = emptyRelated.run("查步骤 DOES_NOT_EXIST.0 被谁引用", this::credential);
+        assertThat(emptyReply.answer()).doesNotContain("已找到").contains("不校验对象是否存在");
+    }
+
+    @Test
+    void phase1To3ExpandedCapabilitiesRouteAndSummarizeCleanly() {
+        when(queries.changeNoticeOverview("current-user", "CN-2026-001")).thenReturn(MdsQueries.singleDetail(
+                new MdsDetailProjections.DetailOverview("CN-2026-001", List.of(),
+                        List.of(new MdsDetailProjections.DetailSection("变更内容明细", 2, List.of(), List.of(), "", ""),
+                                new MdsDetailProjections.DetailSection("签核历史", 1, List.of(), List.of(), "", "")),
+                        List.of()),
+                "/utility/change-notice/searchList", MdsCapabilityCatalog.CN_OVERVIEW));
+        when(queries.productMaster("current-user", "PROD_A.0")).thenReturn(MdsQueries.singleDetail(
+                new MdsDetailProjections.DetailOverview("PROD_A.0", List.of(), List.of(), List.of()),
+                "/api/PR03/SvcGetObjectInfo", MdsCapabilityCatalog.PRODUCT_MASTER));
+        when(queries.productProcessOverview("current-user", "PROD_A.0")).thenReturn(MdsQueries.singleDetail(
+                new MdsDetailProjections.DetailOverview("PROD_A.0", List.of(),
+                        List.of(new MdsDetailProjections.DetailSection("默认流程操作与步骤主数据", 3, List.of(), List.of(), "", "")),
+                        List.of()),
+                "product + flow + step", MdsCapabilityCatalog.PRODUCT_PROCESS_OVERVIEW));
+        when(queries.lrcpDetail("current-user", "LRCP_A")).thenReturn(MdsQueries.singleDetail(
+                new MdsDetailProjections.DetailOverview("LRCP_A", List.of(),
+                        List.of(new MdsDetailProjections.DetailSection("默认配方集合", 1, List.of(), List.of(), "", ""),
+                                new MdsDetailProjections.DetailSection("特殊设备配方集合", 1, List.of(), List.of(), "", "")),
+                        List.of()),
+                "/api/EQ10/SvcGetObjectInfo", MdsCapabilityCatalog.LRCP_DETAIL));
+        when(queries.lrcpEquipmentOverview("current-user", "LRCP_A")).thenReturn(MdsQueries.singleDetail(
+                new MdsDetailProjections.DetailOverview("LRCP_A", List.of(),
+                        List.of(new MdsDetailProjections.DetailSection("设备配方映射清单", 2, List.of(), List.of(), "", "")),
+                        List.of()),
+                "lrcp + resolution", MdsCapabilityCatalog.LRCP_EQUIPMENT_OVERVIEW));
+        when(queries.equipmentRecipeOverview("current-user", "EQP01")).thenReturn(MdsQueries.singleDetail(
+                new MdsDetailProjections.DetailOverview("EQP01", List.of(),
+                        List.of(new MdsDetailProjections.DetailSection("设备配方映射清单", 4, List.of(), List.of(), "", "")),
+                        List.of()),
+                "equipment + resolution", MdsCapabilityCatalog.EQUIPMENT_RECIPE_OVERVIEW));
+        when(queries.edcPlanDetail("current-user", "PLAN_1")).thenReturn(MdsQueries.singleDetail(
+                new MdsDetailProjections.DetailOverview("PLAN_1", List.of(),
+                        List.of(new MdsDetailProjections.DetailSection("量测项明细", 5, List.of(), List.of(), "", "")),
+                        List.of()),
+                "/api/EQ12/SvcGetObjectInfo", MdsCapabilityCatalog.EDC_PLAN_DETAIL));
+        when(queries.edcSpecDetail("current-user", "SPEC_1")).thenReturn(MdsQueries.singleDetail(
+                new MdsDetailProjections.DetailOverview("SPEC_1", List.of(),
+                        List.of(new MdsDetailProjections.DetailSection("规格限制明细", 2, List.of(), List.of(), "", "")),
+                        List.of()),
+                "/api/EQ13/SvcGetObjectInfo", MdsCapabilityCatalog.EDC_SPEC_DETAIL));
+        when(queries.edcFormulaDetail("current-user", "F_1")).thenReturn(MdsQueries.singleDetail(
+                new MdsDetailProjections.DetailOverview("F_1", List.of(), List.of(), List.of()),
+                "/api/EQ14/SvcGetObjectInfo", MdsCapabilityCatalog.EDC_FORMULA_DETAIL));
+        when(queries.edcPlanFormulaOverview("current-user", "PLAN_1")).thenReturn(MdsQueries.singleDetail(
+                new MdsDetailProjections.DetailOverview("PLAN_1", List.of(),
+                        List.of(new MdsDetailProjections.DetailSection("量测项与计算公式对照", 5, List.of(), List.of(), "", "")),
+                        List.of()),
+                "edc-plan + formula", MdsCapabilityCatalog.EDC_PLAN_FORMULA_OVERVIEW));
+
+        var cases = List.of(
+                new Object[] { "查看变更单 CN-2026-001", MdsCapabilityCatalog.CN_OVERVIEW, "CN-2026-001", "2 个绑定对象" },
+                new Object[] { "查询产品 PROD_A.0 主数据", MdsCapabilityCatalog.PRODUCT_MASTER, "PROD_A.0", "PROD_A.0" },
+                new Object[] { "查产品 PROD_A.0 的默认流程和步骤", MdsCapabilityCatalog.PRODUCT_PROCESS_OVERVIEW, "PROD_A.0", "默认流程与步骤总览" },
+                new Object[] { "查看逻辑配方 LRCP_A", MdsCapabilityCatalog.LRCP_DETAIL, "LRCP_A", "逻辑配方 LRCP_A" },
+                new Object[] { "LRCP_A 下发到了哪些设备", MdsCapabilityCatalog.LRCP_EQUIPMENT_OVERVIEW, "LRCP_A", "2 条机台配方映射" },
+                new Object[] { "设备 EQP01 下发了哪些配方", MdsCapabilityCatalog.EQUIPMENT_RECIPE_OVERVIEW, "EQP01", "4 条配方映射" },
+                new Object[] { "查量测计划 PLAN_1", MdsCapabilityCatalog.EDC_PLAN_DETAIL, "PLAN_1", "5 个量测项" },
+                new Object[] { "查量测规格 SPEC_1", MdsCapabilityCatalog.EDC_SPEC_DETAIL, "SPEC_1", "2 个规格项" },
+                new Object[] { "查计算公式 F_1", MdsCapabilityCatalog.EDC_FORMULA_DETAIL, "F_1", "计算公式 F_1" },
+                new Object[] { "查量测计划 PLAN_1 关联了哪些计算公式", MdsCapabilityCatalog.EDC_PLAN_FORMULA_OVERVIEW, "PLAN_1", "量测项与计算公式关联" });
+
+        for (var c : cases) {
+            String message = (String) c[0];
+            String capability = (String) c[1];
+            String ident = (String) c[2];
+            String expectedSnippet = (String) c[3];
+            var business = new MdsBusinessQuery(queries,
+                    (catalog, q) -> new MdsBusinessQuery.Proposal(capability, Map.of("ident", ident)));
+            var reply = business.run(message, this::credential);
+            assertThat(reply.data().capability()).isEqualTo(capability);
+            assertThat(reply.answer()).contains(expectedSnippet);
+        }
+        assertThat(issued).hasValue(10);
     }
 
     private String credential() {

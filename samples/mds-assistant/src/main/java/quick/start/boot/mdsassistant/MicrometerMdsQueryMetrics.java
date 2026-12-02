@@ -1,5 +1,6 @@
 package quick.start.boot.mdsassistant;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -7,16 +8,19 @@ import io.micrometer.core.instrument.Timer;
 
 final class MicrometerMdsQueryMetrics implements MdsQueryMetrics {
 
-    private static final Set<String> KNOWN_CAPABILITIES = Set.of(MdsCapabilityCatalog.LATEST_FLOW,
-            MdsCapabilityCatalog.FLOW_DETAIL, MdsCapabilityCatalog.FLOW_VERSIONS, MdsCapabilityCatalog.FLOW_DEPLOYMENT,
-            MdsCapabilityCatalog.FLOW_STEP_OVERVIEW, MdsCapabilityCatalog.EQUIPMENT_MASTER,
-            MdsCapabilityCatalog.EQUIPMENT_LIST, MdsCapabilityCatalog.STEP_MASTER, MdsCapabilityCatalog.CPO_FLOW_DETAIL,
-            MdsCapabilityCatalog.CPO_OPERATION_OVERVIEW, "assistant.capabilities");
+    private static final Set<String> KNOWN_CAPABILITIES = buildKnownCapabilities();
 
     private final MeterRegistry registry;
 
     MicrometerMdsQueryMetrics(MeterRegistry registry) {
         this.registry = registry;
+    }
+
+    private static Set<String> buildKnownCapabilities() {
+        var ids = new HashSet<>(MdsCapabilityCatalog.KNOWN_BUSINESS_CAPABILITY_IDS);
+        ids.add("assistant.capabilities");
+        ids.add(MdsBusinessQuery.KNOWLEDGE_QA_CAPABILITY);
+        return Set.copyOf(ids);
     }
 
     @Override
@@ -44,6 +48,25 @@ final class MicrometerMdsQueryMetrics implements MdsQueryMetrics {
         }
         if (source.contains(" + ")) {
             return "composite";
+        }
+        if (MdsKnowledgeQa.SOURCE_NAME.equals(source)) {
+            return "knowledge";
+        }
+        if (source.contains("SvcRelatedObject")) {
+            return "related";
+        }
+        if (source.contains("/api/CN/") || source.contains("change-notice")) {
+            return "cn";
+        }
+        if (source.contains("/api/PR03/")) {
+            return "product";
+        }
+        if (source.contains("/api/EQ10/") || source.contains("recipe")) {
+            return "lrcp";
+        }
+        if (source.contains("/api/EQ12/") || source.contains("/api/EQ13/") || source.contains("/api/EQ14/")
+                || source.contains("edc")) {
+            return "edc";
         }
         if (source.contains("cpo")) {
             return "cpo";

@@ -23,6 +23,7 @@ mds:
   base-url: ${MDS_BASE_URL:http://127.0.0.1:8082}
   ui-origin: ${MDS_UI_ORIGIN:http://127.0.0.1:3000}
   bridge-key: ${MDS_SSO_BRIDGE_KEY}
+  recipe-version-control: ${MDS_RECIPE_VERSION_CONTROL:false}
   planner:
     context-window: ${MDS_PLANNER_CONTEXT_WINDOW:8192}
   audit:

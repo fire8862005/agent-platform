@@ -55,9 +55,9 @@ class MdsWebAuthorizationTest {
         when(sessions.username(user)).thenReturn("CODEX_MDS_ADMIN");
         when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("token", "refresh", 123));
         var queries = mock(MdsQueries.class);
-        when(queries.flowDetail("token", "P1.0")).thenReturn(new AgentQueryResult<>(1,
-                List.of(new MdsQueries.FlowDetail("P1.0", "P1", "0", "Flow", "Main", 0, List.of())),
-                MdsQueries.DETAIL_SOURCE, MdsCapabilityCatalog.FLOW_DETAIL, "detail"));
+        when(queries.flowDetail("token", "P1.0")).thenReturn(MdsQueries.singleDetail(
+                new MdsDetailProjections.DetailOverview("P1.0", List.of(), List.of(), List.of()),
+                MdsQueries.DETAIL_SOURCE, MdsCapabilityCatalog.FLOW_DETAIL));
         var audit = mock(MdsQueryAuditStore.class);
         var metrics = mock(MdsQueryMetrics.class);
         doThrow(new IllegalStateException("metrics unavailable")).when(metrics)
@@ -173,11 +173,14 @@ class MdsWebAuthorizationTest {
         var sessions = mock(MdsSessions.class);
         when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("token", "refresh", 123));
         var queries = mock(MdsQueries.class);
-        when(queries.flowDetail("token", "B08DDFOXDWOXB.0")).thenReturn(
-                new AgentQueryResult<>(
-                        1, List.of(new MdsQueries.FlowDetail("B08DDFOXDWOXB.0", "B08DDFOXDWOXB", "0", "test flow",
-                                "Main", 1, List.of(new MdsQueries.FlowOperation("10", "STEP-1")))),
-                        MdsQueries.DETAIL_SOURCE));
+        when(queries.flowDetail("token", "B08DDFOXDWOXB.0"))
+            .thenReturn(
+                    MdsQueries.singleDetail(
+                            new MdsDetailProjections.DetailOverview("B08DDFOXDWOXB.0", List.of(),
+                                    List.of(new MdsDetailProjections.DetailSection("操作列表", 1, List.of(), List.of(), "",
+                                            "")),
+                                    List.of()),
+                            MdsQueries.DETAIL_SOURCE, MdsCapabilityCatalog.FLOW_DETAIL));
         var web = web(sessions, queries);
 
         StepVerifier
@@ -214,16 +217,15 @@ class MdsWebAuthorizationTest {
     }
 
     @Test
-    void combinedFlowStepQueryReturnsTheMatrixResultAndAnswer() throws Exception {
+    void combinedFlowStepQueryReturnsTheUnifiedDetailResultAndAnswer() throws Exception {
         var user = mock(OidcUser.class);
         var session = new MockHttpSession();
         var sessions = mock(MdsSessions.class);
         when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("token", "refresh", 123));
         var queries = mock(MdsQueries.class);
-        when(queries.flowStepOverview("token", "B08DDFOXDWOXB.0")).thenReturn(new AgentQueryResult<>(1,
-                List.of(new MdsQueries.FlowStepOverview("B08DDFOXDWOXB.0", "1000.100", "ACME_NOR_MEAS02.0",
-                        "NORMAL MEASUREMENT", "KK-MEASURE", "Measurement", "Deployed")),
-                "flow-detail + step-master", "flow.step.overview", "matrix"));
+        when(queries.flowStepOverview("token", "B08DDFOXDWOXB.0")).thenReturn(MdsQueries.singleDetail(
+                new MdsDetailProjections.DetailOverview("B08DDFOXDWOXB.0", List.of(), List.of(), List.of()),
+                "flow-detail + step-master", MdsCapabilityCatalog.FLOW_STEP_OVERVIEW));
         var web = web(sessions, queries);
 
         StepVerifier.create(web.chat(user, session, new MdsWeb.Chat("B08DDFOXDWOXB.0 有哪些步骤，每个步骤的能力和部署状态是什么？")))
@@ -232,7 +234,7 @@ class MdsWebAuthorizationTest {
                 assertThat(event.event()).isEqualTo("mds-result");
                 var result = (MdsWeb.QueryResult) event.data();
                 assertThat(result.capability()).isEqualTo("flow.step.overview");
-                assertThat(result.displayMode()).isEqualTo("matrix");
+                assertThat(result.displayMode()).isEqualTo("detail");
             })
             .assertNext(event -> assertThat(event.event()).isEqualTo("complete"))
             .verifyComplete();
