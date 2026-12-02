@@ -9,26 +9,22 @@ const CAPABILITY_TITLES = {
     "flow.step.overview": "流程步骤总览",
     "cpo.flow.detail": "CPO 流程详情",
     "cpo.operation.overview": "CPO 操作与步骤总览",
+    "cn.overview": "变更单总览",
+    "object.related": "对象关联影响面",
+    "product.master": "产品主数据",
+    "product.process.overview": "产品与默认流程总览",
+    "lrcp.detail": "逻辑配方详情",
+    "lrcp.equipment.overview": "逻辑配方机台映射与部署状态",
+    "equipment.recipe.overview": "设备配方映射与部署状态",
+    "edc.plan.detail": "EDC 计划详情",
+    "edc.spec.detail": "EDC 规格详情",
+    "edc.formula.detail": "计算公式详情",
+    "edc.plan.formula.overview": "EDC 计划与计算公式关联",
     "assistant.capabilities": "支持的查询能力",
     "knowledge.qa": "知识库引用来源"
 };
 
-const MATRIX_CAPABILITIES = new Set(["flow.step.overview", "cpo.operation.overview"]);
-
 const TABLE_SPECS = {
-    "flow.step.overview": {
-        emptyText: "MDS 未返回流程操作。",
-        fallback: "未返回",
-        columns: [["操作号", "operationNo"], ["步骤标识", "stepIdent"], ["步骤名称", "stepName"],
-            ["能力", "capability"], ["步骤类型", "stepType"], ["部署状态", "state"]]
-    },
-    "cpo.operation.overview": {
-        emptyText: "MDS 未返回 CPO 对应操作。",
-        fallback: "未返回",
-        columns: [["操作号", "operationNo"], ["Route", "routeIdent"], ["步骤标识", "stepIdent"],
-            ["步骤名称", "stepName"], ["能力", "capability"], ["类型", "stepType"], ["部署状态", "state"],
-            ["Logical Recipe", "logicalRecipe"], ["EDC Plan", "edcPlan"], ["EDC Spec", "edcSpec"]]
-    },
     "assistant.capabilities": {
         emptyText: "MDS 未返回匹配记录。",
         fallback: "未提供",
@@ -54,14 +50,6 @@ const TABLE_SPECS = {
     }
 };
 
-const CPO_OPERATION_COLUMNS = [
-    ["操作号", "operationNo"], ["Route", "routeIdent"], ["Step", "stepIdent"], ["类型", "stepType"],
-    ["能力", "capability"], ["操作说明", "description"], ["Logical Recipe", "logicalRecipe"],
-    ["EDC Plan", "edcPlan"], ["EDC Spec", "edcSpec"], ["Corresponding", "correspondingOperations"]
-];
-
-const FLOW_OPERATION_COLUMNS = [["操作号", "operationNo"], ["步骤 ID", "stepId"]];
-
 const state = {
     busy: false,
     conversationId: null,
@@ -82,14 +70,9 @@ function resultTitle(capability) {
     return CAPABILITY_TITLES[capability] || "查询结果";
 }
 
-function isMatrixCapability(capability) {
-    return MATRIX_CAPABILITIES.has(capability);
-}
-
 function resultCardClass(result) {
     const classes = ["result-card"];
     if (result.displayMode === "detail") classes.push("detail-result-card");
-    if (isMatrixCapability(result.capability)) classes.push("matrix-result-card");
     return classes.join(" ");
 }
 
@@ -97,9 +80,6 @@ function resultSummary(result, rows, total) {
     const title = resultTitle(result.capability);
     if (result.displayMode === "detail") {
         return `${title} · ${rows[0]?.ident || "未找到"}`;
-    }
-    if (isMatrixCapability(result.capability)) {
-        return `${title} · 操作 ${total} 条 · 展示 ${rows.length} 条`;
     }
     if (result.capability === "assistant.capabilities") {
         return `${title} · ${total} 项`;
@@ -114,49 +94,43 @@ function fact(label, value, valueClass = "") {
     return `<div class="fact-row"><span>${escapeHtml(label)}</span><strong class="${valueClass}">${escapeHtml(value)}</strong></div>`;
 }
 
-function hasStepMetadata(row) {
-    return Boolean(row.stepName || row.capability || row.stepType || row.state);
-}
-
-function matrixFactItems(result, rows, total, timestamp) {
-    const matched = rows.filter(hasStepMetadata).length;
-    const label = result.capability === "cpo.operation.overview" ? "CPO 对应操作数量" : "流程操作数量";
-    return [
-        ["查询条件", result.criterion || "未指定流程", ""],
-        [label, `${total} 条`, "context-result-value"],
-        ["已关联步骤", `${matched} 条`, ""],
-        ["未关联步骤", `${Math.max(rows.length - matched, 0)} 条`, ""],
-        ["数据来源", "MDS", ""],
-        ["返回时间", timestamp, ""]
-    ];
-}
-
-function defaultFactItems(result, rows, total, timestamp) {
-    const operations = rows[0]?.operations;
-    const showsOperations = (result.displayMode === "detail" || result.capability === "cpo.flow.detail")
-        && Array.isArray(operations);
-    const displayed = showsOperations ? operations.length : rows.length;
-    return [
-        ["查询条件", result.criterion || "全部流程", ""],
-        ["匹配数量", `${total} 条`, "context-result-value"],
-        [showsOperations ? "已展示操作" : "已展示记录", `${displayed} 条`, ""],
-        ["数据来源", "MDS", ""],
-        ["返回时间", timestamp, ""]
-    ];
-}
-
 function factItems(result, rows, total, timestamp = timeLabel()) {
-    if (isMatrixCapability(result.capability)) {
-        return matrixFactItems(result, rows, total, timestamp);
+    if (result.displayMode === "detail") {
+        const detail = rows[0];
+        const sections = Array.isArray(detail?.sections) ? detail.sections : [];
+        const sectionTotal = sections.reduce((sum, section) => sum + (section.totalCount ?? section.rows?.length ?? 0), 0);
+        const sectionDisplayed = sections.reduce((sum, section) => sum + (section.rows?.length ?? 0), 0);
+        const statusText = detail
+            ? `${detail.statusLabel || "已返回"} · ${detail.ident}`
+            : "未找到";
+        const items = [
+            ["查询条件", result.criterion || detail?.ident || "—", ""],
+            ["对象状态", statusText, "context-result-value"]
+        ];
+        if (sections.length > 0) {
+            items.push(["子项总数", `${sectionTotal} 条（展示 ${sectionDisplayed} 条）`, ""]);
+        }
+        items.push(["数据来源", result.source || "MDS", ""], ["返回时间", timestamp, ""]);
+        return items;
     }
-    return defaultFactItems(result, rows, total, timestamp);
+    return [
+        ["查询条件", result.criterion || "全部记录", ""],
+        ["匹配数量", `${total} 条`, "context-result-value"],
+        ["已展示记录", `${rows.length} 条`, ""],
+        ["数据来源", result.source || "MDS", ""],
+        ["返回时间", timestamp, ""]
+    ];
 }
 
 function formatCellValue(value, fallback) {
-    if (Array.isArray(value)) {
-        return value.join("; ") || fallback;
+    if (value === null || value === undefined || value === "") {
+        return fallback;
     }
-    return value || fallback;
+    if (Array.isArray(value)) {
+        const joined = value.filter(item => item !== null && item !== undefined && item !== "").join("; ");
+        return joined === "" ? fallback : joined;
+    }
+    return String(value);
 }
 
 function appendEmptyNotice(panel, text, doc = document) {
@@ -200,42 +174,44 @@ function appendTable(panel, rows, spec, doc = document) {
 }
 
 function detailOverviewFields(detail) {
-    if (Array.isArray(detail.fields)) {
-        return detail.fields.map(field => [field.label, field.value]);
+    if (!detail || !Array.isArray(detail.fields)) {
+        return [];
     }
-    if (detail.stepName !== undefined) {
-        return [
-            ["步骤标识", detail.ident], ["步骤名称", detail.stepName], ["描述", detail.description],
-            ["能力", detail.capability], ["步骤类型", detail.type], ["部署状态", detail.state]
-        ];
-    }
-    return [
-        ["流程标识", detail.ident], ["流程 ID", detail.processId], ["版本", detail.version],
-        ["流程类型", detail.procType], ["描述", detail.description]
-    ];
+    return detail.fields.map(field => [field.label, field.value]);
 }
 
-function operationColumns(operations) {
-    const isCpo = operations.some(operation => operation.routeIdent !== undefined);
-    return isCpo ? CPO_OPERATION_COLUMNS : FLOW_OPERATION_COLUMNS;
-}
-
-function appendDetailOperations(panel, detail, doc = document) {
-    if (!Array.isArray(detail.operations)) return;
-    const operations = detail.operations;
-    const operationCount = detail.operationCount ?? operations.length;
-    const heading = doc.createElement("div");
-    heading.className = "detail-section-title";
-    heading.textContent = `操作列表 · ${operationCount} 个`;
-    panel.append(heading);
-    if (operations.length) {
-        appendTable(panel, operations, { columns: operationColumns(operations), fallback: "—", allowEmptyTable: true }, doc);
-    }
-    if (operationCount > operations.length) {
+function appendDetailNotices(panel, notices, doc = document) {
+    if (!Array.isArray(notices)) return;
+    for (const text of notices) {
+        if (!text) continue;
         const note = doc.createElement("p");
         note.className = "result-note";
-        note.textContent = `页面展示前 ${operations.length} 个操作，完整数量为 ${detail.operationCount} 个。`;
+        note.textContent = text;
         panel.append(note);
+    }
+}
+
+function appendDetailSections(panel, sections, doc = document) {
+    if (!Array.isArray(sections)) return;
+    for (const section of sections) {
+        const rows = Array.isArray(section.rows) ? section.rows : [];
+        const totalCount = section.totalCount ?? rows.length;
+        const heading = doc.createElement("div");
+        heading.className = "detail-section-title";
+        heading.textContent = `${section.title} · ${totalCount} 条`;
+        panel.append(heading);
+        const columns = Array.isArray(section.columns) ? section.columns.map(col => [col.label, col.key]) : [];
+        if (rows.length > 0 && columns.length > 0) {
+            appendTable(panel, rows, { columns, fallback: "—", allowEmptyTable: false, emptyText: section.emptyText || "无匹配记录。" }, doc);
+        } else {
+            appendEmptyNotice(panel, section.emptyText || "无匹配记录。", doc);
+        }
+        if (section.truncationNote) {
+            const note = doc.createElement("p");
+            note.className = "result-note";
+            note.textContent = section.truncationNote;
+            panel.append(note);
+        }
     }
 }
 
@@ -249,11 +225,13 @@ function appendDetailResult(panel, detail, doc = document) {
     for (const [label, value] of detailOverviewFields(detail)) {
         const item = doc.createElement("div");
         item.className = "detail-field";
-        item.innerHTML = `<span>${escapeHtml(label)}</span><strong>${escapeHtml(value || "—")}</strong>`;
+        const display = formatCellValue(value, "—");
+        item.innerHTML = `<span>${escapeHtml(label)}</span><strong>${escapeHtml(display)}</strong>`;
         overview.append(item);
     }
     panel.append(overview);
-    appendDetailOperations(panel, detail, doc);
+    appendDetailNotices(panel, detail.notices, doc);
+    appendDetailSections(panel, detail.sections, doc);
 }
 
 function appendResultBody(panel, result, rows, doc = document) {
@@ -622,7 +600,6 @@ if (typeof module !== "undefined" && module.exports) {
         resultCardClass,
         factItems,
         detailOverviewFields,
-        operationColumns,
         formatCellValue,
         parseSseBlock,
         drainSseBuffer,
