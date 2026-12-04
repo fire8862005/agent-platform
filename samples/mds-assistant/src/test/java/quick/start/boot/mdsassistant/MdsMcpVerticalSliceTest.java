@@ -62,6 +62,8 @@ class MdsMcpVerticalSliceTest {
 
     private static final AtomicInteger MDS_HTTP_CALLS = new AtomicInteger();
 
+    private static final java.util.concurrent.atomic.AtomicReference<BusinessCredentials> EXPIRING_CREDENTIAL = new java.util.concurrent.atomic.AtomicReference<>();
+
     private static final Set<String> LAST_PERMS = ConcurrentHashMap.newKeySet();
 
     @LocalServerPort
@@ -69,6 +71,12 @@ class MdsMcpVerticalSliceTest {
 
     @Autowired
     ApplicationContext context;
+
+    @Autowired
+    io.micrometer.core.instrument.simple.SimpleMeterRegistry meterRegistry;
+
+    @Autowired
+    tools.jackson.databind.json.JsonMapper json;
 
     @BeforeAll
     static void startMockMds() throws Exception {
@@ -139,6 +147,8 @@ class MdsMcpVerticalSliceTest {
         CREDENTIAL_RESOLUTIONS.set(0);
         MDS_HTTP_CALLS.set(0);
         LAST_PERMS.clear();
+        EXPIRING_CREDENTIAL.set(null);
+        meterRegistry.clear();
     }
 
     @Test
@@ -202,13 +212,17 @@ class MdsMcpVerticalSliceTest {
             assertThat(MDS_HTTP_CALLS).hasValue(3);
 
             // 3. Composite flow.step.overview for bob -> step 2 returns 403 -> whole plan
-            // fails closed
+            // fails closed with stable JSON error code ACCESS_DENIED
             var deniedComposite = bob
                 .callTool(McpSchema.CallToolRequest.builder(MdsCapabilityCatalog.FLOW_STEP_OVERVIEW)
                     .arguments(Map.of("ident", "FLOW_S0.1"))
                     .build());
             assertThat(deniedComposite.isError()).isTrue();
-            assertThat(deniedComposite.content().toString()).doesNotContain("mds-token-bob", "Stage0 Flow");
+            var deniedText = ((McpSchema.TextContent) deniedComposite.content().getFirst()).text();
+            var deniedJson = json.readTree(deniedText);
+            assertThat(deniedJson.path("code").asString()).isEqualTo("ACCESS_DENIED");
+            assertThat(deniedJson.path("message").asString()).isEqualTo("MDS denied access for the authenticated user");
+            assertThat(deniedText).doesNotContain("mds-token-bob", "Stage0 Flow");
             assertThat(CREDENTIAL_RESOLUTIONS).hasValue(3);
             assertThat(MDS_HTTP_CALLS).hasValue(5);
 
@@ -221,13 +235,64 @@ class MdsMcpVerticalSliceTest {
             assertThat(MDS_HTTP_CALLS).hasValue(5);
 
             // 5. Downstream HTTP 500 with sensitive markers -> public MCP error content
-            // must stay sanitized
+            // must carry sanitized JSON error code INTERNAL_ERROR
             var boomResult = alice.callTool(McpSchema.CallToolRequest.builder(MdsCapabilityCatalog.EQUIPMENT_MASTER)
                 .arguments(Map.of("ident", "EQP_BOOM"))
                 .build());
             assertThat(boomResult.isError()).isTrue();
-            assertThat(boomResult.content().toString()).contains("MDS tool execution failed")
-                .doesNotContain("LEAK_TOKEN_500", "LEAK_PERM_500", "RAW_INTERNAL_SECRET", "mds-token-alice");
+            var boomText = ((McpSchema.TextContent) boomResult.content().getFirst()).text();
+            var boomJson = json.readTree(boomText);
+            assertThat(boomJson.path("code").asString()).isEqualTo("INTERNAL_ERROR");
+            assertThat(boomJson.path("message").asString()).isEqualTo("MDS tool execution failed");
+            assertThat(boomText).doesNotContain("LEAK_TOKEN_500", "LEAK_PERM_500", "RAW_INTERNAL_SECRET",
+                    "mds-token-alice");
+
+            // 6. Business query metrics are recorded on MCP path with bounded capability
+            // tags
+            assertThat(meterRegistry.get("mds.assistant.queries")
+                .tag("capability", MdsCapabilityCatalog.EQUIPMENT_MASTER)
+                .tag("outcome", "succeeded")
+                .counter()
+                .count()).isEqualTo(1);
+            assertThat(meterRegistry.get("mds.assistant.queries")
+                .tag("capability", MdsCapabilityCatalog.FLOW_STEP_OVERVIEW)
+                .tag("outcome", "succeeded")
+                .counter()
+                .count()).isEqualTo(1);
+            assertThat(meterRegistry.get("mds.assistant.queries")
+                .tag("capability", MdsCapabilityCatalog.FLOW_STEP_OVERVIEW)
+                .tag("outcome", "denied")
+                .counter()
+                .count()).isEqualTo(1);
+            assertThat(meterRegistry.get("mds.assistant.queries")
+                .tag("capability", MdsCapabilityCatalog.EQUIPMENT_MASTER)
+                .tag("outcome", "failed")
+                .counter()
+                .count()).isEqualTo(1);
+        }
+    }
+
+    @Test
+    void credentialExpiringAfterConstructionReturnsJsonErrorBeforeDownstreamRequest() throws Exception {
+        Instant expiresAt = Instant.now().plusSeconds(1);
+        EXPIRING_CREDENTIAL.set(new BusinessCredentials(Map.of("Authorization", "Bearer mds-token-alice"), expiresAt,
+                Set.of("Authorization")));
+        try (var expired = connect("expired")) {
+            while (!Instant.now().isAfter(expiresAt)) {
+                Thread.sleep(5);
+            }
+            var result = expired.callTool(
+                    new McpSchema.CallToolRequest(MdsCapabilityCatalog.EQUIPMENT_MASTER, Map.of("ident", "EQP01")));
+            assertThat(result.isError()).isTrue();
+            String text = ((McpSchema.TextContent) result.content().getFirst()).text();
+            assertThat(json.readTree(text).path("code").asString()).isEqualTo("EXPIRED_MDS_CREDENTIAL");
+            assertThat(text).doesNotContain("mds-token-alice", "Bearer", "Authorization");
+            assertThat(CREDENTIAL_RESOLUTIONS).hasValue(1);
+            assertThat(MDS_HTTP_CALLS).hasValue(0);
+            assertThat(meterRegistry.get("mds.assistant.queries")
+                .tags("capability", MdsCapabilityCatalog.EQUIPMENT_MASTER, "outcome", "denied")
+                .counter()
+                .count()).isEqualTo(1);
         }
     }
 
@@ -302,6 +367,17 @@ class MdsMcpVerticalSliceTest {
         }
 
         @Bean
+        io.micrometer.core.instrument.simple.SimpleMeterRegistry meterRegistry() {
+            return new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        }
+
+        @Bean
+        MdsQueryMetrics mdsQueryMetrics(io.micrometer.core.instrument.simple.SimpleMeterRegistry registry,
+                MdsCapabilityCatalog.Assembly assembly) {
+            return new MicrometerMdsQueryMetrics(registry, assembly.metadata().capabilityIds());
+        }
+
+        @Bean
         McpRequestAuthenticator authenticator() {
             return request -> {
                 Principal principal = request.getUserPrincipal();
@@ -311,6 +387,9 @@ class MdsMcpVerticalSliceTest {
                 String subject = principal.getName();
                 return () -> {
                     CREDENTIAL_RESOLUTIONS.incrementAndGet();
+                    if ("expired".equals(subject)) {
+                        return EXPIRING_CREDENTIAL.get();
+                    }
                     return new BusinessCredentials(Map.of("Authorization", "Bearer mds-token-" + subject),
                             Instant.now().plusSeconds(60), Set.of("Authorization"));
                 };
@@ -326,7 +405,7 @@ class MdsMcpVerticalSliceTest {
                     ((HttpServletResponse) response).setStatus(403);
                     return;
                 }
-                if (!Set.of("alice", "bob").contains(user == null ? "" : user)) {
+                if (!Set.of("alice", "bob", "expired").contains(user == null ? "" : user)) {
                     ((HttpServletResponse) response).setStatus(401);
                     return;
                 }

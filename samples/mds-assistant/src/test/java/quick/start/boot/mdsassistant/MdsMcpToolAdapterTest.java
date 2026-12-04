@@ -436,7 +436,10 @@ class MdsMcpToolAdapterTest {
                         BusinessQueryCatalog.ParameterSchema.string("^[A-Z0-9]+$", 1, 32)),
                 List.of(), (cred, ident) -> new quick.start.boot.agentplatform.core.AgentQueryResult<>(1, List.of("ok"),
                         "src", "test.ser", "detail"))));
-        var serAdapter = new MdsMcpToolAdapter(okCatalog.exposedExecutor(Set.of("test.ser")), failingMapper);
+        var serializationRegistry = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        var serializationMetrics = new MicrometerMdsQueryMetrics(serializationRegistry, Set.of("test.ser"));
+        var serAdapter = new MdsMcpToolAdapter(okCatalog.exposedExecutor(Set.of("test.ser")), failingMapper,
+                serializationMetrics);
         var credentials = mdsCredentials("mds-secret-token");
         // Verify serialization failure inside callToolJson sanitizes sensitive markers.
         assertThatThrownBy(() -> serAdapter.callToolJson("test.ser", "{\"ident\":\"A1\"}", () -> credentials))
@@ -447,6 +450,17 @@ class MdsMcpToolAdapterTest {
                 assertThat(ex.getMessage()).isEqualTo("MDS tool execution failed")
                     .doesNotContain("SERIALIZE_SECRET_888", "TOKEN_888", "mds-secret-token");
             });
+        assertThat(serializationRegistry.find("mds.assistant.queries")
+            .tags("capability", "test.ser", "outcome", "failed")
+            .counter()).isNotNull();
+        assertThat(serializationRegistry.get("mds.assistant.queries")
+            .tags("capability", "test.ser", "outcome", "failed")
+            .counter()
+            .count()).isEqualTo(1);
+        assertThat(serializationRegistry.find("mds.assistant.queries")
+            .tags("capability", "test.ser", "outcome", "succeeded")
+            .counter()).isNull();
+        assertThat(serializationRegistry.find("mds.assistant.query.results").summary()).isNull();
     }
 
     @Test
@@ -481,6 +495,72 @@ class MdsMcpToolAdapterTest {
             });
         assertThat(supplierCalls).hasValue(1);
         assertThat(httpCalls).hasValue(0);
+    }
+
+    @Test
+    void recordsLowCardinalityMetricsAndEmitsStructuredJsonErrorCodesThroughToolCallback() {
+        var assembly = MdsCapabilityCatalog.assemble(new MdsQueries(http.build()));
+        var registry = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        var metrics = new MicrometerMdsQueryMetrics(registry, assembly.metadata().capabilityIds());
+        var adapter = new MdsMcpToolAdapter(assembly.exposedExecutor(MdsCapabilityCatalog.STAGE_0_MCP_CAPABILITY_IDS),
+                json, metrics);
+
+        server.expect(requestTo("http://mds.test/api/EQ01/SvcGetObjectInfo"))
+            .andRespond(withSuccess(
+                    "{\"code\":0,\"body\":{\"ident\":\"EQP01\",\"fabIdent\":\"FAB_A\",\"eqpKind\":\"Normal\",\"curSetupState\":\"Deployed\"}}",
+                    MediaType.APPLICATION_JSON));
+        var ok = adapter.callToolJson(MdsCapabilityCatalog.EQUIPMENT_MASTER, "{\"ident\":\"EQP01\"}",
+                () -> mdsCredentials("tok-ok"));
+        assertThat(json.readTree(ok).path("total").asInt()).isEqualTo(1);
+        server.verify();
+        server.reset();
+
+        server.expect(requestTo("http://mds.test/api/EQ01/SvcGetObjectInfo"))
+            .andRespond(withStatus(HttpStatus.FORBIDDEN));
+        assertThatThrownBy(() -> adapter.callTool(MdsCapabilityCatalog.EQUIPMENT_MASTER, "{\"ident\":\"EQP01\"}",
+                () -> mdsCredentials("tok-denied")))
+            .isInstanceOf(MdsMcpToolAdapter.ToolExecutionException.class)
+            .extracting(error -> ((MdsMcpToolAdapter.ToolExecutionException) error).code())
+            .isEqualTo("ACCESS_DENIED");
+
+        assertThatThrownBy(() -> adapter.callTool("unregistered.tool", "{}", () -> mdsCredentials("tok-ok")))
+            .isInstanceOf(MdsMcpToolAdapter.ToolExecutionException.class)
+            .extracting(error -> ((MdsMcpToolAdapter.ToolExecutionException) error).code())
+            .isEqualTo("UNSUPPORTED_TOOL");
+
+        // ToolCallback wire error must carry machine-parseable JSON {"code","message"}.
+        var eqpCallback = java.util.Arrays.stream(adapter.toolCallbacks())
+            .filter(cb -> MdsCapabilityCatalog.EQUIPMENT_MASTER.equals(cb.getToolDefinition().name()))
+            .findFirst()
+            .orElseThrow();
+        assertThatThrownBy(() -> eqpCallback.call("{\"ident\":\"EQP01\"}", null))
+            .isInstanceOf(IllegalStateException.class)
+            .satisfies(error -> {
+                var parsed = json.readTree(error.getMessage());
+                assertThat(parsed.path("code").asString()).isEqualTo("INTERNAL_ERROR");
+                assertThat(parsed.path("message").asString()).isEqualTo("MDS tool execution failed");
+            });
+
+        assertThat(registry.get("mds.assistant.queries")
+            .tag("capability", MdsCapabilityCatalog.EQUIPMENT_MASTER)
+            .tag("intent", "business_query")
+            .tag("source_group", "equipment")
+            .tag("outcome", "succeeded")
+            .counter()
+            .count()).isEqualTo(1);
+        assertThat(registry.get("mds.assistant.queries")
+            .tag("capability", MdsCapabilityCatalog.EQUIPMENT_MASTER)
+            .tag("intent", "business_query")
+            .tag("outcome", "denied")
+            .counter()
+            .count()).isEqualTo(1);
+        assertThat(registry.get("mds.assistant.queries")
+            .tag("capability", "unknown")
+            .tag("intent", "unknown")
+            .tag("outcome", "rejected")
+            .counter()
+            .count()).isEqualTo(1);
+        server.verify();
     }
 
     private static BusinessCredentials mdsCredentials(String token) {

@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
@@ -45,6 +47,8 @@ final class MdsMcpToolAdapter {
 
     private final JsonMapper json;
 
+    private final MdsQueryMetrics metrics;
+
     private final Map<String, CapabilityDescription> descriptionsById;
 
     private final Map<String, String> inputSchemasById;
@@ -52,8 +56,13 @@ final class MdsMcpToolAdapter {
     private final Map<String, Map<String, Pattern>> compiledPatternsById;
 
     MdsMcpToolAdapter(ScopedBusinessQueryExecutor<String> executor, JsonMapper json) {
+        this(executor, json, MdsQueryMetrics.NOOP);
+    }
+
+    MdsMcpToolAdapter(ScopedBusinessQueryExecutor<String> executor, JsonMapper json, MdsQueryMetrics metrics) {
         this.executor = Objects.requireNonNull(executor, "executor");
         this.json = Objects.requireNonNull(json, "json");
+        this.metrics = Objects.requireNonNull(metrics, "metrics");
         var descriptions = new LinkedHashMap<String, CapabilityDescription>();
         var schemas = new LinkedHashMap<String, String>();
         var patterns = new LinkedHashMap<String, Map<String, Pattern>>();
@@ -87,7 +96,28 @@ final class MdsMcpToolAdapter {
     }
 
     ToolResult callTool(String toolId, String rawJsonArguments, Supplier<BusinessCredentials> credentialSupplier) {
+        return executeWithProjection(toolId, rawJsonArguments, credentialSupplier, Function.identity());
+    }
+
+    private <T> T executeWithProjection(String toolId, String rawJsonArguments,
+            Supplier<BusinessCredentials> credentialSupplier, Function<ToolResult, T> projection) {
         Objects.requireNonNull(credentialSupplier, "credentialSupplier");
+        long started = System.nanoTime();
+        try {
+            var result = executeTool(toolId, rawJsonArguments, credentialSupplier);
+            var projected = projection.apply(result);
+            recordMetric(toolId, MdsBusinessQuery.Intent.BUSINESS_QUERY, result.source(),
+                    MdsQueryAudit.Outcome.SUCCEEDED, started, result.total());
+            return projected;
+        }
+        catch (ToolExecutionException error) {
+            recordMetric(toolId, intentForError(error.code()), null, outcomeForError(error.code()), started, null);
+            throw error;
+        }
+    }
+
+    private ToolResult executeTool(String toolId, String rawJsonArguments,
+            Supplier<BusinessCredentials> credentialSupplier) {
         // 1. tool ID 暴露 scope 检查优先于任何能力专属参数解析或 JSON Schema 校验（zero-oracle）。
         if (toolId == null || !descriptionsById.containsKey(toolId)) {
             throw new ToolExecutionException("UNSUPPORTED_TOOL", "Unsupported tool");
@@ -127,7 +157,11 @@ final class MdsMcpToolAdapter {
     }
 
     String callToolJson(String toolId, String rawJsonArguments, Supplier<BusinessCredentials> credentialSupplier) {
-        var result = callTool(toolId, rawJsonArguments, credentialSupplier);
+        return executeWithProjection(toolId, rawJsonArguments, credentialSupplier,
+                result -> serializeToolResult(toolId, result));
+    }
+
+    private String serializeToolResult(String toolId, ToolResult result) {
         try {
             return json.writeValueAsString(result);
         }
@@ -157,8 +191,46 @@ final class MdsMcpToolAdapter {
 
             @Override
             public String call(String toolInput, ToolContext toolContext) {
-                return callToolJson(capability.id(), toolInput, () -> BusinessCredentials.from(toolContext));
+                try {
+                    return callToolJson(capability.id(), toolInput, () -> BusinessCredentials.from(toolContext));
+                }
+                catch (ToolExecutionException error) {
+                    throw new IllegalStateException(formatErrorJson(error));
+                }
             }
+        };
+    }
+
+    private String formatErrorJson(ToolExecutionException error) {
+        try {
+            return json.writeValueAsString(new ToolError(error.code(), error.getMessage()));
+        }
+        catch (RuntimeException serializationError) {
+            return "{\"code\":\"INTERNAL_ERROR\",\"message\":\"MDS tool execution failed\"}";
+        }
+    }
+
+    private void recordMetric(String toolId, MdsBusinessQuery.Intent intent, String source,
+            MdsQueryAudit.Outcome outcome, long startedNanos, Integer resultCount) {
+        try {
+            long durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos);
+            metrics.record(toolId, intent, source, outcome, durationMs, resultCount);
+        }
+        catch (RuntimeException error) {
+            log.warn("MDS MCP metric recording failed tool={} errorType={}", toolId, error.getClass().getSimpleName());
+        }
+    }
+
+    private static MdsBusinessQuery.Intent intentForError(String code) {
+        return "UNSUPPORTED_TOOL".equals(code) ? null : MdsBusinessQuery.Intent.BUSINESS_QUERY;
+    }
+
+    private static MdsQueryAudit.Outcome outcomeForError(String code) {
+        return switch (code) {
+            case "UNSUPPORTED_TOOL", "INVALID_ARGUMENTS" -> MdsQueryAudit.Outcome.REJECTED;
+            case "ACCESS_DENIED", "MISSING_MDS_CREDENTIAL", "EXPIRED_MDS_CREDENTIAL" -> MdsQueryAudit.Outcome.DENIED;
+            case "DEADLINE_EXCEEDED" -> MdsQueryAudit.Outcome.TIMED_OUT;
+            default -> MdsQueryAudit.Outcome.FAILED;
         };
     }
 
@@ -323,6 +395,10 @@ final class MdsMcpToolAdapter {
             return new ToolResult(result.capability(), result.source(), result.displayMode(), result.total(),
                     result.rows());
         }
+
+    }
+
+    record ToolError(String code, String message) {
 
     }
 

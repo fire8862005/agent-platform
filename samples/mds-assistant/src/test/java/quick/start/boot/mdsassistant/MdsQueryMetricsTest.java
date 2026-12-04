@@ -176,4 +176,29 @@ class MdsQueryMetricsTest {
         assertThat(httpCalls).hasValue(0);
     }
 
+    @Test
+    void nullCapabilityAndNullOutcomeCollapseToUnknownWithoutNullPointerException() {
+        var registry = new SimpleMeterRegistry();
+        var metrics = new MicrometerMdsQueryMetrics(registry, ASSEMBLED_CAPABILITY_IDS);
+
+        // Mirrors MdsWeb.handlePlannerFailure when Ollama / planner is unreachable.
+        metrics.record(null, null, null, MdsQueryAudit.Outcome.FAILED, 18, null);
+        metrics.record(null, null, null, null, 7, null);
+
+        assertThat(registry.get("mds.assistant.queries")
+            .tag("capability", "unknown")
+            .tag("intent", "unknown")
+            .tag("source_group", "unknown")
+            .tag("outcome", "failed")
+            .counter()
+            .count()).isEqualTo(1);
+        assertThat(registry.get("mds.assistant.queries")
+            .tag("capability", "unknown")
+            .tag("intent", "unknown")
+            .tag("source_group", "unknown")
+            .tag("outcome", "unknown")
+            .counter()
+            .count()).isEqualTo(1);
+    }
+
 }

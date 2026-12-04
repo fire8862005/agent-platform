@@ -3,6 +3,7 @@ package quick.start.boot.mdsassistant;
 import java.util.Set;
 
 import org.springframework.ai.tool.ToolCallbackProvider;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -34,8 +35,10 @@ class MdsMcpConfiguration {
     }
 
     @Bean
-    MdsMcpToolAdapter mdsMcpToolAdapter(ScopedBusinessQueryExecutor<String> mdsMcpExposedExecutor, JsonMapper json) {
-        return new MdsMcpToolAdapter(mdsMcpExposedExecutor, json);
+    MdsMcpToolAdapter mdsMcpToolAdapter(ScopedBusinessQueryExecutor<String> mdsMcpExposedExecutor, JsonMapper json,
+            ObjectProvider<MdsQueryMetrics> metricsProvider) {
+        return new MdsMcpToolAdapter(mdsMcpExposedExecutor, json,
+                metricsProvider.getIfAvailable(() -> MdsQueryMetrics.NOOP));
     }
 
     @Bean

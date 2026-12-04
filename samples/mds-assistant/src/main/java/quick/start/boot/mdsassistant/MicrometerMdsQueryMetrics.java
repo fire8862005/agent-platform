@@ -29,10 +29,10 @@ final class MicrometerMdsQueryMetrics implements MdsQueryMetrics {
     @Override
     public void record(String capability, MdsBusinessQuery.Intent intent, String source, MdsQueryAudit.Outcome outcome,
             long durationMs, Integer resultCount) {
-        String safeCapability = knownCapabilities.contains(capability) ? capability : "unknown";
+        String safeCapability = capability != null && knownCapabilities.contains(capability) ? capability : "unknown";
         String safeIntent = intent == null ? "unknown" : intent.name().toLowerCase(java.util.Locale.ROOT);
         String safeSourceGroup = sourceGroup(source);
-        String safeOutcome = outcome.name().toLowerCase(java.util.Locale.ROOT);
+        String safeOutcome = outcome == null ? "unknown" : outcome.name().toLowerCase(java.util.Locale.ROOT);
         var tags = io.micrometer.core.instrument.Tags.of("capability", safeCapability, "intent", safeIntent,
                 "source_group", safeSourceGroup, "outcome", safeOutcome);
         registry.counter("mds.assistant.queries", tags).increment();
