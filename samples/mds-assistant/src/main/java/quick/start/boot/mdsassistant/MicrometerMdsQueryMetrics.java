@@ -1,6 +1,7 @@
 package quick.start.boot.mdsassistant;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -8,16 +9,18 @@ import io.micrometer.core.instrument.Timer;
 
 final class MicrometerMdsQueryMetrics implements MdsQueryMetrics {
 
-    private static final Set<String> KNOWN_CAPABILITIES = buildKnownCapabilities();
-
     private final MeterRegistry registry;
 
-    MicrometerMdsQueryMetrics(MeterRegistry registry) {
-        this.registry = registry;
+    private final Set<String> knownCapabilities;
+
+    MicrometerMdsQueryMetrics(MeterRegistry registry, Set<String> businessCapabilityIds) {
+        this.registry = Objects.requireNonNull(registry, "registry");
+        this.knownCapabilities = buildKnownCapabilities(
+                Objects.requireNonNull(businessCapabilityIds, "businessCapabilityIds"));
     }
 
-    private static Set<String> buildKnownCapabilities() {
-        var ids = new HashSet<>(MdsCapabilityCatalog.KNOWN_BUSINESS_CAPABILITY_IDS);
+    private static Set<String> buildKnownCapabilities(Set<String> businessCapabilityIds) {
+        var ids = new HashSet<>(businessCapabilityIds);
         ids.add("assistant.capabilities");
         ids.add(MdsBusinessQuery.KNOWLEDGE_QA_CAPABILITY);
         return Set.copyOf(ids);
@@ -26,7 +29,7 @@ final class MicrometerMdsQueryMetrics implements MdsQueryMetrics {
     @Override
     public void record(String capability, MdsBusinessQuery.Intent intent, String source, MdsQueryAudit.Outcome outcome,
             long durationMs, Integer resultCount) {
-        String safeCapability = KNOWN_CAPABILITIES.contains(capability) ? capability : "unknown";
+        String safeCapability = knownCapabilities.contains(capability) ? capability : "unknown";
         String safeIntent = intent == null ? "unknown" : intent.name().toLowerCase(java.util.Locale.ROOT);
         String safeSourceGroup = sourceGroup(source);
         String safeOutcome = outcome.name().toLowerCase(java.util.Locale.ROOT);

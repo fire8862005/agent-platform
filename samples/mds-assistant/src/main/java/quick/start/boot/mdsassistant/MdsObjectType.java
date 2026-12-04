@@ -1,6 +1,7 @@
 package quick.start.boot.mdsassistant;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -43,7 +44,12 @@ enum MdsObjectType {
 
     static final String DEFAULT_RECIPE_NAMESPACE = "Default";
 
-    static final String RELATED_TYPE_REGEX = "^(product|process|route|step|equipment|lrcp|recipe|edc_plan|edc_spec|cn)$";
+    static final List<String> RELATED_OBJECT_TYPES = Arrays.stream(values())
+        .filter(type -> type.relatedAllowlisted)
+        .map(MdsObjectType::key)
+        .toList();
+
+    static final String RELATED_TYPE_REGEX = "^(" + String.join("|", RELATED_OBJECT_TYPES) + ")$";
 
     private static final Map<String, MdsObjectType> RELATED_BY_KEY = Arrays.stream(values())
         .filter(type -> type.relatedAllowlisted)
@@ -97,8 +103,7 @@ enum MdsObjectType {
     static MdsObjectType requireRelatedType(String key) {
         MdsObjectType type = key == null ? null : RELATED_BY_KEY.get(key.strip());
         if (type == null) {
-            throw new InvalidIdentException(
-                    "不支持的对象类型，仅支持 product/process/route/step/equipment/lrcp/recipe/edc_plan/edc_spec/cn");
+            throw new InvalidIdentException("不支持的对象类型，仅支持 " + String.join("/", RELATED_OBJECT_TYPES));
         }
         return type;
     }

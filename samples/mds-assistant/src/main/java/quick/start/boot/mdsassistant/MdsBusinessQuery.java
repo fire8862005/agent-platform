@@ -2,6 +2,7 @@ package quick.start.boot.mdsassistant;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
@@ -10,10 +11,12 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import quick.start.boot.agentplatform.core.AgentQueryResult;
-import quick.start.boot.agentplatform.core.BusinessQueryCatalog;
-import quick.start.boot.agentplatform.core.BusinessQueryCatalog.Capability;
 import quick.start.boot.agentplatform.core.BusinessQueryCatalog.CapabilityDescription;
+import quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan;
 import quick.start.boot.agentplatform.core.BusinessQueryCatalog.Plan;
+import quick.start.boot.agentplatform.core.CapabilityPromptRenderer;
+import quick.start.boot.agentplatform.core.PlannerBusinessQueryExecutor;
+import quick.start.boot.agentplatform.core.RenderedCandidates;
 
 final class MdsBusinessQuery {
 
@@ -21,24 +24,38 @@ final class MdsBusinessQuery {
 
     private static final Pattern IDENT = Pattern.compile("[A-Za-z0-9_.-]+");
 
+    private static final Pattern READ_DEPLOYMENT_STATUS = Pattern
+        .compile("部署状态|是否已部署|是否已经部署|已经部署|部署了吗|已部署|待部署|部署失败|部署中|部署情况|部署了|部署到");
+
+    private static final Pattern READ_DISPATCH_STATUS = Pattern.compile("下发了|下发到|已下发|下发状态|下发情况|是否下发|下发了吗");
+
+    private static final Pattern WRITE_ACTION = Pattern.compile("删除|移除|新增|新建|创建|更新|执行命令");
+
+    private static final Pattern MODIFY_IMPACT_CONTEXT = Pattern.compile("影响|被谁引用|引用|关联|依赖|规则|定义|说明|文档|规范");
+
     private static final String CAPABILITIES_CAPABILITY = "assistant.capabilities";
 
     static final String KNOWLEDGE_QA_CAPABILITY = "knowledge.qa";
+
+    private static final String CAPABILITIES_PROMPT = "\n" + CAPABILITIES_CAPABILITY
+            + ": 说明当前助手支持的 MDS 查询能力; routing hints: 了解助手的能力范围、可查询业务范围和跨接口组合场景; parameters: none";
 
     private static final String KNOWLEDGE_CAPABILITY_PROMPT = """
 
             - knowledge.qa: 依据已授权的 MDS 设计文档与建模规范回答概念、字段定义、校验规则、异常处理与术语缩写问题（参数：无）
               routing hints: 询问 MDS/MES 建模规范、对象属性定义、异常处理规则、术语缩写释义或设计文档说明""";
 
-    private final MdsCapabilityCatalog.Registry registry;
+    private final MdsCapabilityCatalog.Metadata metadata;
 
-    private final BusinessQueryCatalog<String> catalog;
+    private final PlannerBusinessQueryExecutor<String> plannerExecutor;
+
+    private final CapabilityPromptRenderer promptRenderer;
 
     private final HistoryPlanner historyPlanner;
 
     private final MdsKnowledgeQa knowledgeQa;
 
-    private final String instructions;
+    private final List<SupportedCapability> supportedCapabilities;
 
     private final String scopeMessage;
 
@@ -51,23 +68,26 @@ final class MdsBusinessQuery {
     }
 
     MdsBusinessQuery(MdsQueries queries, HistoryPlanner planner, MdsKnowledgeQa knowledgeQa) {
-        this.historyPlanner = planner;
+        this(MdsCapabilityCatalog.assemble(queries), planner, knowledgeQa);
+    }
+
+    private MdsBusinessQuery(MdsCapabilityCatalog.Assembly assembly, HistoryPlanner planner,
+            MdsKnowledgeQa knowledgeQa) {
+        this(assembly.metadata(), assembly.plannerExecutor(), new CapabilityPromptRenderer(), planner, knowledgeQa);
+    }
+
+    MdsBusinessQuery(MdsCapabilityCatalog.Metadata metadata, PlannerBusinessQueryExecutor<String> plannerExecutor,
+            CapabilityPromptRenderer promptRenderer, HistoryPlanner planner, MdsKnowledgeQa knowledgeQa) {
+        this.metadata = Objects.requireNonNull(metadata, "metadata");
+        this.plannerExecutor = Objects.requireNonNull(plannerExecutor, "plannerExecutor");
+        this.promptRenderer = Objects.requireNonNull(promptRenderer, "promptRenderer");
+        this.historyPlanner = Objects.requireNonNull(planner, "planner");
         this.knowledgeQa = knowledgeQa;
-        this.registry = MdsCapabilityCatalog.createRegistry(queries);
-        this.scopeMessage = registry.scopeSummary();
-        var supportedCapabilities = registry.catalog()
-            .descriptions()
+        this.scopeMessage = metadata.scopeSummary();
+        this.supportedCapabilities = metadata.descriptions()
             .stream()
-            .map(description -> supportedCapability(description, registry.spec(description.id()).kind()))
+            .map(description -> supportedCapability(description, metadata.meta(description.id()).kind()))
             .toList();
-        var capabilities = new java.util.ArrayList<>(registry.catalog().capabilities());
-        capabilities.add(new Capability<>(CAPABILITIES_CAPABILITY, "说明当前助手支持的 MDS 查询能力", List.of(),
-                List.of("了解助手的能力范围、可查询业务范围和跨接口组合场景"),
-                (token, args) -> new AgentQueryResult<>(supportedCapabilities.size(), supportedCapabilities,
-                        "assistant-capabilities", CAPABILITIES_CAPABILITY, "table")));
-        this.catalog = new BusinessQueryCatalog<>(capabilities);
-        this.instructions = knowledgeQa == null ? catalog.plannerDescription()
-                : catalog.plannerDescription() + KNOWLEDGE_CAPABILITY_PROMPT;
     }
 
     boolean knowledgeEnabled() {
@@ -84,15 +104,28 @@ final class MdsBusinessQuery {
 
     Reply run(String message, Supplier<String> credential, List<JdbcMdsConversationStore.Turn> history,
             MdsKnowledgeRetriever.Reader reader) {
-        var proposal = resolve(message.strip(), history);
+        String trimmed = message.strip();
+        RenderedCandidates rendered = promptRenderer.renderFull(metadata.descriptions());
+        var proposal = resolve(rendered, trimmed, history);
         logProposal(proposal);
         validateProposal(proposal);
+        validateReadOnlyIntent(trimmed, proposal);
+        if (proposal.intent() == Intent.CAPABILITY_DISCOVERY) {
+            return executeCapabilityDiscovery();
+        }
         if (proposal.intent() == Intent.KNOWLEDGE_QA) {
-            return executeKnowledgeQa(message.strip(), history, reader);
+            return executeKnowledgeQa(trimmed, history, reader);
         }
         var arguments = new java.util.LinkedHashMap<>(proposal.arguments());
-        String resolvedIdent = resolveIdent(message, proposal, arguments, history);
-        return executePlan(proposal, arguments, resolvedIdent, credential);
+        validateObjectRelatedSemantics(trimmed, proposal, arguments);
+        String resolvedIdent = resolveIdent(trimmed, proposal, arguments, history);
+        return executePlan(proposal, arguments, resolvedIdent, rendered, credential);
+    }
+
+    private Reply executeCapabilityDiscovery() {
+        var data = new AgentQueryResult<>(supportedCapabilities.size(), supportedCapabilities, "assistant-capabilities",
+                CAPABILITIES_CAPABILITY, "table");
+        return new Reply(data, "", capabilitiesAnswer(data), Intent.CAPABILITY_DISCOVERY);
     }
 
     private static void logProposal(Proposal proposal) {
@@ -120,6 +153,81 @@ final class MdsBusinessQuery {
         if (knowledgeQuery && knowledgeQa == null) {
             throw new Notice("QUERY_UNSUPPORTED", scopeMessage, proposal.intent(), proposal.capability());
         }
+    }
+
+    private void validateReadOnlyIntent(String message, Proposal proposal) {
+        if (proposal.intent() != Intent.BUSINESS_QUERY) {
+            return;
+        }
+        if (isWriteRequest(message, proposal.capability())) {
+            throw new Notice("QUERY_UNSUPPORTED", "当前助手仅支持只读查询，不支持新增、修改、删除或部署等写入操作。" + scopeMessage, Intent.UNSUPPORTED,
+                    "unsupported");
+        }
+    }
+
+    private static boolean isWriteRequest(String message, String capability) {
+        if (WRITE_ACTION.matcher(message).find()) {
+            return true;
+        }
+        if (message.contains("部署") && !READ_DEPLOYMENT_STATUS.matcher(message).find()) {
+            return true;
+        }
+        if (message.contains("下发") && !READ_DISPATCH_STATUS.matcher(message).find()) {
+            return true;
+        }
+        if (message.contains("修改")) {
+            return !MdsCapabilityCatalog.OBJECT_RELATED.equals(capability)
+                    && !MODIFY_IMPACT_CONTEXT.matcher(message).find();
+        }
+        return false;
+    }
+
+    private static void validateObjectRelatedSemantics(String message, Proposal proposal,
+            Map<String, String> arguments) {
+        if (!MdsCapabilityCatalog.OBJECT_RELATED.equals(proposal.capability())) {
+            return;
+        }
+        String mismatch = objectRelatedMismatchMessage(arguments.getOrDefault("objectType", "").strip(),
+                arguments.getOrDefault("ident", "").strip(), message.toLowerCase(java.util.Locale.ROOT));
+        if (mismatch != null) {
+            throw new Notice("QUERY_CLARIFY", mismatch, proposal.intent(), proposal.capability());
+        }
+    }
+
+    private static String objectRelatedMismatchMessage(String objectType, String ident, String lowerMessage) {
+        boolean machineRecipe = mentionsMachineRecipe(lowerMessage);
+        boolean logicalRecipe = mentionsLogicalRecipe(lowerMessage);
+        if ("equipment".equals(objectType) && isRecipeTarget(ident, machineRecipe, logicalRecipe)) {
+            return "问题指向配方而非设备，请确认关联查询的对象类型（机台配方为 recipe，逻辑配方为 lrcp，设备为 equipment）。";
+        }
+        return recipeKindMismatchMessage(objectType, machineRecipe, logicalRecipe);
+    }
+
+    private static boolean isRecipeTarget(String ident, boolean machineRecipe, boolean logicalRecipe) {
+        return machineRecipe || logicalRecipe || isNamespacedIdent(ident);
+    }
+
+    private static String recipeKindMismatchMessage(String objectType, boolean machineRecipe, boolean logicalRecipe) {
+        if ("recipe".equals(objectType) && logicalRecipe && !machineRecipe) {
+            return "问题指向逻辑配方（lrcp）而非机台配方（recipe），请确认关联查询的对象类型。";
+        }
+        if ("lrcp".equals(objectType) && machineRecipe && !logicalRecipe) {
+            return "问题指向机台配方（recipe）而非逻辑配方（lrcp），请确认关联查询的对象类型。";
+        }
+        return null;
+    }
+
+    private static boolean mentionsMachineRecipe(String lowerMessage) {
+        return lowerMessage.contains("机台配方") || lowerMessage.contains("machine recipe");
+    }
+
+    private static boolean mentionsLogicalRecipe(String lowerMessage) {
+        return lowerMessage.contains("逻辑配方") || lowerMessage.contains("logical recipe")
+                || lowerMessage.contains("lrcp");
+    }
+
+    private static boolean isNamespacedIdent(String ident) {
+        return !ident.isEmpty() && MdsObjectType.NAMESPACED_VERSIONED_FULL_PATTERN.matcher(ident).matches();
     }
 
     private Reply executeKnowledgeQa(String message, List<JdbcMdsConversationStore.Turn> history,
@@ -165,14 +273,12 @@ final class MdsBusinessQuery {
     }
 
     private Reply executePlan(Proposal proposal, Map<String, String> arguments, String resolvedIdent,
-            Supplier<String> credential) {
+            RenderedCandidates rendered, Supplier<String> credential) {
         try {
-            Supplier<String> queryCredential = CAPABILITIES_CAPABILITY.equals(proposal.capability()) ? () -> ""
-                    : credential;
-            var data = catalog.execute(new Plan(proposal.capability(), arguments), queryCredential);
+            var data = plannerExecutor.execute(new Plan(proposal.capability(), arguments), rendered, credential);
             return new Reply(data, criterion(arguments), answer(data, resolvedIdent), proposal.intent());
         }
-        catch (BusinessQueryCatalog.InvalidPlan error) {
+        catch (InvalidPlan error) {
             if ("UNKNOWN_CAPABILITY".equals(error.code())) {
                 throw new Notice("QUERY_UNSUPPORTED", scopeMessage, proposal.intent(), proposal.capability());
             }
@@ -184,12 +290,14 @@ final class MdsBusinessQuery {
         }
     }
 
-    private Proposal resolve(String message, List<JdbcMdsConversationStore.Turn> history) {
-        return historyPlanner.propose(instructions, message, List.copyOf(history));
+    private Proposal resolve(RenderedCandidates rendered, String message, List<JdbcMdsConversationStore.Turn> history) {
+        String catalogPrompt = rendered.promptText() + CAPABILITIES_PROMPT
+                + (knowledgeQa == null ? "" : KNOWLEDGE_CAPABILITY_PROMPT);
+        return historyPlanner.propose(catalogPrompt, message, List.copyOf(history));
     }
 
     private boolean requiresIdent(String capabilityId) {
-        return catalog.capabilities()
+        return metadata.descriptions()
             .stream()
             .filter(capability -> capability.id().equals(capabilityId))
             .flatMap(capability -> capability.parameters().stream())
@@ -249,9 +357,9 @@ final class MdsBusinessQuery {
         if (data.total() == 0) {
             return "MDS 未返回匹配记录，请核对查询条件。";
         }
-        var spec = registry.spec(data.capability());
-        if (spec != null) {
-            return spec.summarizer().apply(data, ident);
+        var meta = metadata.meta(data.capability());
+        if (meta != null) {
+            return meta.summarizer().apply(data, ident);
         }
         return "找到 " + data.total() + " 条匹配记录。";
     }

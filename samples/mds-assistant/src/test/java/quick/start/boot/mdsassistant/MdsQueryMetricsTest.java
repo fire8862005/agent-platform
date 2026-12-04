@@ -1,19 +1,31 @@
 package quick.start.boot.mdsassistant;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 import io.micrometer.prometheusmetrics.PrometheusConfig;
 import io.micrometer.prometheusmetrics.PrometheusMeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.client.RestClient;
+import quick.start.boot.agentplatform.core.BusinessQueryCatalog;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class MdsQueryMetricsTest {
+
+    private static final Set<String> ASSEMBLED_CAPABILITY_IDS = MdsCapabilityCatalog
+        .assemble(new MdsQueries(RestClient.builder().baseUrl("http://mds.test").build()))
+        .metadata()
+        .capabilityIds();
 
     @Test
     void exportsPrometheusCounterWithBoundedLabels() {
         var registry = new PrometheusMeterRegistry(PrometheusConfig.DEFAULT);
-        var metrics = new MicrometerMdsQueryMetrics(registry);
+        var metrics = new MicrometerMdsQueryMetrics(registry, ASSEMBLED_CAPABILITY_IDS);
 
         metrics.record(MdsCapabilityCatalog.FLOW_DETAIL, MdsBusinessQuery.Intent.BUSINESS_QUERY,
                 "/utility/flow/searchFlowDetail", MdsQueryAudit.Outcome.SUCCEEDED, 85, 1);
@@ -27,7 +39,7 @@ class MdsQueryMetricsTest {
     @Test
     void recordsQueryCountDurationAndResultCountUsingBoundedTags() {
         var registry = new SimpleMeterRegistry();
-        var metrics = new MicrometerMdsQueryMetrics(registry);
+        var metrics = new MicrometerMdsQueryMetrics(registry, ASSEMBLED_CAPABILITY_IDS);
 
         metrics.record(MdsCapabilityCatalog.CPO_OPERATION_OVERVIEW, MdsBusinessQuery.Intent.BUSINESS_QUERY,
                 "/utility/cpo-flow/searchDetail + /utility/flow/step/searchStepList", MdsQueryAudit.Outcome.SUCCEEDED,
@@ -69,7 +81,7 @@ class MdsQueryMetricsTest {
     @Test
     void recognizesAllExpandedCapabilitiesAndSourceGroups() {
         var registry = new SimpleMeterRegistry();
-        var metrics = new MicrometerMdsQueryMetrics(registry);
+        var metrics = new MicrometerMdsQueryMetrics(registry, ASSEMBLED_CAPABILITY_IDS);
 
         metrics.record(MdsCapabilityCatalog.CN_OVERVIEW, MdsBusinessQuery.Intent.BUSINESS_QUERY,
                 "/utility/change-notice/searchList", MdsQueryAudit.Outcome.SUCCEEDED, 20, 1);
@@ -114,6 +126,54 @@ class MdsQueryMetricsTest {
             .tag("source_group", "composite")
             .counter()
             .count()).isEqualTo(1);
+    }
+
+    @Test
+    void derivedCapabilityAllowlistIsImmutableFrozenAgainstCallerMutationAndTriggersZeroDownstreamHttpCalls() {
+        var httpCalls = new AtomicInteger();
+        var countingClient = RestClient.builder().requestFactory((uri, method) -> {
+            httpCalls.incrementAndGet();
+            throw new AssertionError("Metadata assembly and metrics recording must not call MDS HTTP: " + uri);
+        }).baseUrl("http://mds.test").build();
+        var metadata = MdsCapabilityCatalog.assemble(new MdsQueries(countingClient)).metadata();
+
+        var capabilityIds = metadata.capabilityIds();
+        var descriptionIds = metadata.descriptions()
+            .stream()
+            .map(BusinessQueryCatalog.CapabilityDescription::id)
+            .collect(Collectors.toUnmodifiableSet());
+        assertThat(capabilityIds).hasSize(21).isEqualTo(descriptionIds);
+        assertThatThrownBy(() -> capabilityIds.add("forged.capability"))
+            .isInstanceOf(UnsupportedOperationException.class);
+
+        var mutableCallerSet = new HashSet<>(capabilityIds);
+        var registry = new SimpleMeterRegistry();
+        var metrics = new MicrometerMdsQueryMetrics(registry, mutableCallerSet);
+        mutableCallerSet.clear();
+        mutableCallerSet.add("forged.capability");
+
+        for (String capabilityId : capabilityIds) {
+            metrics.record(capabilityId, MdsBusinessQuery.Intent.BUSINESS_QUERY, "/api/EQ01/SvcGetObjectInfo",
+                    MdsQueryAudit.Outcome.SUCCEEDED, 10, 1);
+            assertThat(registry.get("mds.assistant.queries").tag("capability", capabilityId).counter().count())
+                .isEqualTo(1);
+        }
+        metrics.record("assistant.capabilities", MdsBusinessQuery.Intent.CAPABILITY_DISCOVERY, "",
+                MdsQueryAudit.Outcome.SUCCEEDED, 5, 21);
+        metrics.record(MdsBusinessQuery.KNOWLEDGE_QA_CAPABILITY, MdsBusinessQuery.Intent.KNOWLEDGE_QA,
+                MdsKnowledgeQa.SOURCE_NAME, MdsQueryAudit.Outcome.SUCCEEDED, 15, 2);
+        metrics.record("forged.capability", MdsBusinessQuery.Intent.UNSUPPORTED, "/untrusted",
+                MdsQueryAudit.Outcome.FAILED, 12, null);
+
+        assertThat(registry.get("mds.assistant.queries").tag("capability", "assistant.capabilities").counter().count())
+            .isEqualTo(1);
+        assertThat(registry.get("mds.assistant.queries")
+            .tag("capability", MdsBusinessQuery.KNOWLEDGE_QA_CAPABILITY)
+            .counter()
+            .count()).isEqualTo(1);
+        assertThat(registry.get("mds.assistant.queries").tag("capability", "unknown").counter().count()).isEqualTo(1);
+        assertThat(registry.find("mds.assistant.queries").tag("capability", "forged.capability").counter()).isNull();
+        assertThat(httpCalls).hasValue(0);
     }
 
 }

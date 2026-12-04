@@ -24,6 +24,10 @@ mds:
   ui-origin: ${MDS_UI_ORIGIN:http://127.0.0.1:3000}
   bridge-key: ${MDS_SSO_BRIDGE_KEY}
   recipe-version-control: ${MDS_RECIPE_VERSION_CONTROL:false}
+  composite-timeout: ${MDS_COMPOSITE_TIMEOUT:20s}
+  mcp:
+    enabled: ${MDS_MCP_ENABLED:false}
+    require-non-empty-exposure: ${MDS_MCP_REQUIRE_NON_EMPTY_EXPOSURE:true}
   planner:
     context-window: ${MDS_PLANNER_CONTEXT_WINDOW:8192}
   audit:
@@ -54,6 +58,9 @@ spring:
     async:
       request-timeout: 120s
   ai:
+    mcp:
+      server:
+        enabled: ${MDS_MCP_ENABLED:false}
     ollama:
       base-url: ${MDS_OLLAMA_URL:http://127.0.0.1:11434}
       chat:

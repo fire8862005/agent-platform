@@ -508,6 +508,36 @@ class MdsQueriesTest {
     }
 
     @Test
+    void relatedObjectTypeAllowlistRegexAndValidationStayInSyncAndImmutable() {
+        var allowlisted = MdsObjectType.RELATED_OBJECT_TYPES;
+        assertThat(allowlisted).hasSize(10);
+        assertThatThrownBy(() -> allowlisted.add("formula")).isInstanceOf(UnsupportedOperationException.class);
+
+        var regex = java.util.regex.Pattern.compile(MdsObjectType.RELATED_TYPE_REGEX);
+        for (MdsObjectType type : MdsObjectType.values()) {
+            if (allowlisted.contains(type.key())) {
+                assertThat(regex.matcher(type.key()).matches()).isTrue();
+                assertThat(MdsObjectType.requireRelatedType(type.key())).isEqualTo(type);
+            }
+            else {
+                assertThat(regex.matcher(type.key()).matches()).isFalse();
+                assertThatThrownBy(() -> MdsObjectType.requireRelatedType(type.key()))
+                    .isInstanceOf(MdsObjectType.InvalidIdentException.class);
+            }
+        }
+
+        for (String invalid : List.of("formula", "admin", "", "   ")) {
+            assertThat(regex.matcher(invalid).matches()).isFalse();
+            assertThatThrownBy(() -> MdsObjectType.requireRelatedType(invalid))
+                .isInstanceOf(MdsObjectType.InvalidIdentException.class)
+                .hasMessageContaining(String.join("/", allowlisted));
+        }
+        assertThatThrownBy(() -> MdsObjectType.requireRelatedType(null))
+            .isInstanceOf(MdsObjectType.InvalidIdentException.class)
+            .hasMessageContaining(String.join("/", allowlisted));
+    }
+
+    @Test
     void productProcessOverviewReadsAll51OperationsHandlesMissingDefaultFlowAndFailClosesOn403() {
         // 1. 51 operations with distinct 51st step
         var opsJson = IntStream.rangeClosed(1, 51)
@@ -802,6 +832,231 @@ class MdsQueriesTest {
         assertThat(view10.sections().getFirst().rows()).hasSize(10);
         assertThat(view50.sections().getFirst().totalCount()).isEqualTo(55);
         assertThat(view50.sections().getFirst().rows()).hasSize(50);
+    }
+
+    @Test
+    void compositeFlowStepOverviewPropagatesRemainingDeadlineToRealDownstreamHttpCalls() throws Exception {
+        var stepCalls = new java.util.concurrent.atomic.AtomicInteger();
+        var httpServer = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        try {
+            httpServer.createContext(MdsQueries.DETAIL_SOURCE, exchange -> {
+                try {
+                    Thread.sleep(150);
+                }
+                catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                }
+                byte[] body = """
+                        {"code":0,"body":{"ident":"FLOW_SLOW.1","processId":"FLOW_SLOW","version":"1","description":"Slow Flow","procType":"Main","operationList":[{"opeNo":"10","stepIdent":"STEP_1.1"}]}}
+                        """
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type", "application/json");
+                exchange.sendResponseHeaders(200, body.length);
+                exchange.getResponseBody().write(body);
+                exchange.close();
+            });
+            httpServer.createContext(MdsQueries.STEP_SOURCE, exchange -> {
+                stepCalls.incrementAndGet();
+                try {
+                    Thread.sleep(600);
+                }
+                catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                }
+                byte[] body = """
+                        {"code":0,"body":[{"ident":"STEP_1.1","stepName":"Etch","capabilityIdent":"CAP1","stepType":"Main","curSetupState":"Deployed"}]}
+                        """
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type", "application/json");
+                exchange.sendResponseHeaders(200, body.length);
+                exchange.getResponseBody().write(body);
+                exchange.close();
+            });
+            httpServer.start();
+
+            String baseUrl = "http://127.0.0.1:" + httpServer.getAddress().getPort();
+            var httpClient = java.net.http.HttpClient.newBuilder()
+                .connectTimeout(java.time.Duration.ofSeconds(2))
+                .build();
+            // Default per-request readTimeout is 5s, far larger than 350ms composite
+            // deadline.
+            // Step 1 uses ~150ms, leaving ~200ms for Step 2, which sleeps 600ms and MUST
+            // time out at HTTP layer.
+            var factory = new MdsDeadlineHttpRequestFactory(httpClient, java.time.Duration.ofSeconds(5));
+            var realClient = RestClient.builder().requestFactory(factory).baseUrl(baseUrl).build();
+            var mdsQueries = new MdsQueries(realClient, false, java.time.Duration.ofMillis(350));
+
+            long startNanos = System.nanoTime();
+            assertThatThrownBy(() -> mdsQueries.flowStepOverview("user-mds-token", "FLOW_SLOW.1")).isInstanceOf(
+                    quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.PlanDeadlineExceededException.class);
+            long elapsedMs = java.time.Duration.ofNanos(System.nanoTime() - startNanos).toMillis();
+
+            assertThat(stepCalls).hasValue(1);
+            assertThat(elapsedMs).isLessThan(2000L);
+        }
+        finally {
+            httpServer.stop(0);
+        }
+    }
+
+    @Test
+    void compositeFlowStepOverviewDoesNotMisclassifyPerRequestTimeoutAsCompositeDeadline() throws Exception {
+        var httpServer = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        try {
+            httpServer.createContext(MdsQueries.DETAIL_SOURCE, exchange -> {
+                byte[] body = """
+                        {"code":0,"body":{"ident":"FLOW_REQ_TO.1","processId":"FLOW_REQ_TO","version":"1","description":"Req Timeout","procType":"Main","operationList":[{"opeNo":"10","stepIdent":"STEP_1.1"}]}}
+                        """
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type", "application/json");
+                exchange.sendResponseHeaders(200, body.length);
+                exchange.getResponseBody().write(body);
+                exchange.close();
+            });
+            httpServer.createContext(MdsQueries.STEP_SOURCE, exchange -> {
+                try {
+                    Thread.sleep(600);
+                }
+                catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                }
+                byte[] body = "{\"code\":0,\"body\":[]}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type", "application/json");
+                exchange.sendResponseHeaders(200, body.length);
+                exchange.getResponseBody().write(body);
+                exchange.close();
+            });
+            httpServer.start();
+
+            String baseUrl = "http://127.0.0.1:" + httpServer.getAddress().getPort();
+            var httpClient = java.net.http.HttpClient.newBuilder()
+                .connectTimeout(java.time.Duration.ofSeconds(2))
+                .build();
+            // Composite deadline (5s) is much longer than per-request read timeout
+            // (200ms).
+            // Step 2 hits independent read timeout and must fail closed as
+            // ResourceAccessException,
+            // NOT PlanDeadlineExceededException.
+            var factory = new MdsDeadlineHttpRequestFactory(httpClient, java.time.Duration.ofMillis(200));
+            var realClient = RestClient.builder().requestFactory(factory).baseUrl(baseUrl).build();
+            var mdsQueries = new MdsQueries(realClient, false, java.time.Duration.ofSeconds(5));
+
+            long startNanos = System.nanoTime();
+            assertThatThrownBy(() -> mdsQueries.flowStepOverview("user-mds-token", "FLOW_REQ_TO.1"))
+                .isInstanceOf(org.springframework.web.client.ResourceAccessException.class)
+                .isNotInstanceOf(
+                        quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.PlanDeadlineExceededException.class);
+            long elapsedMs = java.time.Duration.ofNanos(System.nanoTime() - startNanos).toMillis();
+            assertThat(elapsedMs).isLessThan(2000L);
+        }
+        finally {
+            httpServer.stop(0);
+        }
+    }
+
+    @Test
+    void compositeFlowStepOverviewDoesNotMisclassifyConnectTimeoutBeforeDeadlineAsCompositeDeadline() throws Exception {
+        var httpServer = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        try {
+            httpServer.createContext(MdsQueries.DETAIL_SOURCE, exchange -> {
+                byte[] body = """
+                        {"code":0,"body":{"ident":"FLOW_CT.1","processId":"FLOW_CT","version":"1","description":"Connect Timeout","procType":"Main","operationList":[{"opeNo":"10","stepIdent":"STEP_1.1"}]}}
+                        """
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type", "application/json");
+                exchange.sendResponseHeaders(200, body.length);
+                exchange.getResponseBody().write(body);
+                exchange.close();
+            });
+            httpServer.start();
+
+            var now = new java.util.concurrent.atomic.AtomicReference<>(
+                    java.time.Instant.parse("2026-12-04T00:00:00Z"));
+            var mutableClock = new java.time.Clock() {
+                @Override
+                public java.time.ZoneId getZone() {
+                    return java.time.ZoneOffset.UTC;
+                }
+
+                @Override
+                public java.time.Clock withZone(java.time.ZoneId zone) {
+                    return this;
+                }
+
+                @Override
+                public java.time.Instant instant() {
+                    return now.get();
+                }
+            };
+
+            String baseUrl = "http://127.0.0.1:" + httpServer.getAddress().getPort();
+            var httpClient = java.net.http.HttpClient.newBuilder()
+                .connectTimeout(java.time.Duration.ofSeconds(4))
+                .build();
+            // Default production config: defaultReadTimeout = 20s, compositeTimeout =
+            // 20s,
+            // connectTimeout = 4s.
+            var deadlineFactory = new MdsDeadlineHttpRequestFactory(httpClient, java.time.Duration.ofSeconds(20),
+                    mutableClock);
+            var clampedOnStep2 = new java.util.concurrent.atomic.AtomicBoolean();
+            var connectElapsed = new java.util.concurrent.atomic.AtomicReference<>(java.time.Duration.ofSeconds(4));
+
+            org.springframework.http.client.ClientHttpRequestFactory factory = (uri, method) -> {
+                var delegate = deadlineFactory.createRequest(uri, method);
+                if (MdsQueries.STEP_SOURCE.equals(uri.getPath())) {
+                    clampedOnStep2
+                        .set(MdsDeadlineHttpRequestFactory.ACTIVE_BUDGET.get().wasLastRequestClampedByDeadline());
+                    return new org.springframework.http.client.AbstractClientHttpRequest() {
+                        @Override
+                        public org.springframework.http.HttpMethod getMethod() {
+                            return delegate.getMethod();
+                        }
+
+                        @Override
+                        public java.net.URI getURI() {
+                            return delegate.getURI();
+                        }
+
+                        @Override
+                        protected java.io.OutputStream getBodyInternal(HttpHeaders headers) {
+                            return new java.io.ByteArrayOutputStream();
+                        }
+
+                        @Override
+                        protected org.springframework.http.client.ClientHttpResponse executeInternal(
+                                HttpHeaders headers) throws java.io.IOException {
+                            now.updateAndGet(t -> t.plus(connectElapsed.get()));
+                            throw new java.net.http.HttpConnectTimeoutException("HTTP connect timed out");
+                        }
+                    };
+                }
+                return delegate;
+            };
+
+            var client = RestClient.builder().requestFactory(factory).baseUrl(baseUrl).build();
+            var mdsQueries = new MdsQueries(client, false, java.time.Duration.ofSeconds(20), mutableClock);
+
+            // 1. Connect timeout fires at 4s while 16s remain on composite deadline ->
+            // must
+            // fail closed as ResourceAccessException, NOT PlanDeadlineExceededException,
+            // even though lastRequestClampedByDeadline is true.
+            assertThatThrownBy(() -> mdsQueries.flowStepOverview("user-mds-token", "FLOW_CT.1"))
+                .isInstanceOf(org.springframework.web.client.ResourceAccessException.class)
+                .isNotInstanceOf(
+                        quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.PlanDeadlineExceededException.class)
+                .hasRootCauseInstanceOf(java.net.http.HttpConnectTimeoutException.class);
+            assertThat(clampedOnStep2).isTrue();
+
+            // 2. When composite deadline has actually expired by the time connect timeout
+            // fires -> must classify as PlanDeadlineExceededException.
+            now.set(java.time.Instant.parse("2026-12-04T00:00:00Z"));
+            connectElapsed.set(java.time.Duration.ofSeconds(20));
+            assertThatThrownBy(() -> mdsQueries.flowStepOverview("user-mds-token", "FLOW_CT.1")).isInstanceOf(
+                    quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.PlanDeadlineExceededException.class);
+        }
+        finally {
+            httpServer.stop(0);
+        }
     }
 
 }

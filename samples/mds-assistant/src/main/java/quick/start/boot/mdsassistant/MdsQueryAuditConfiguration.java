@@ -67,8 +67,8 @@ class MdsQueryAuditConfiguration {
     }
 
     @Bean
-    MdsQueryMetrics mdsQueryMetrics(MeterRegistry registry) {
-        return new MicrometerMdsQueryMetrics(registry);
+    MdsQueryMetrics mdsQueryMetrics(MeterRegistry registry, MdsCapabilityCatalog.Assembly assembly) {
+        return new MicrometerMdsQueryMetrics(registry, assembly.metadata().capabilityIds());
     }
 
 }

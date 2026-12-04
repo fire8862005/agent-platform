@@ -1,8 +1,14 @@
 package quick.start.boot.mdsassistant;
 
+import java.net.http.HttpConnectTimeoutException;
+import java.net.http.HttpTimeoutException;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -11,6 +17,7 @@ import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 import org.springframework.http.MediaType;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 import quick.start.boot.agentplatform.core.AgentQueryResult;
@@ -65,23 +72,43 @@ class MdsQueries {
 
     private static final String EDC_PLAN_FORMULA_SOURCE = EDC_PLAN_SOURCE + " + " + FORMULA_SEARCH_SOURCE;
 
+    static final Duration DEFAULT_COMPOSITE_TIMEOUT = Duration.ofSeconds(20);
+
     private final RestClient client;
 
     private final boolean recipeVersionControl;
 
-    private final BusinessQueryPlanExecutor<String> planExecutor = new BusinessQueryPlanExecutor<>();
+    private final Duration compositeTimeout;
+
+    private final Clock clock;
+
+    private final BusinessQueryPlanExecutor<String> planExecutor;
 
     private final BusinessQueryPlanExecutor.Plan<String, MdsDetailProjections.DetailOverview> flowStepOverviewPlan;
 
     private final BusinessQueryPlanExecutor.Plan<String, MdsDetailProjections.DetailOverview> cpoOperationOverviewPlan;
 
     MdsQueries(RestClient client) {
-        this(client, false);
+        this(client, false, DEFAULT_COMPOSITE_TIMEOUT, Clock.systemUTC());
     }
 
     MdsQueries(RestClient client, boolean recipeVersionControl) {
-        this.client = client;
+        this(client, recipeVersionControl, DEFAULT_COMPOSITE_TIMEOUT, Clock.systemUTC());
+    }
+
+    MdsQueries(RestClient client, boolean recipeVersionControl, Duration compositeTimeout) {
+        this(client, recipeVersionControl, compositeTimeout, Clock.systemUTC());
+    }
+
+    MdsQueries(RestClient client, boolean recipeVersionControl, Duration compositeTimeout, Clock clock) {
+        this.client = Objects.requireNonNull(client, "client");
         this.recipeVersionControl = recipeVersionControl;
+        this.compositeTimeout = Objects.requireNonNull(compositeTimeout, "compositeTimeout");
+        if (compositeTimeout.isZero() || compositeTimeout.isNegative()) {
+            throw new IllegalArgumentException("compositeTimeout must be positive");
+        }
+        this.clock = Objects.requireNonNull(clock, "clock");
+        this.planExecutor = new BusinessQueryPlanExecutor<>(this.clock);
         this.flowStepOverviewPlan = flowStepOverviewPlan();
         this.cpoOperationOverviewPlan = cpoOperationOverviewPlan();
     }
@@ -144,7 +171,7 @@ class MdsQueries {
     }
 
     AgentQueryResult<MdsDetailProjections.DetailOverview> flowStepOverview(String token, String flowIdent) {
-        return planExecutor.execute(flowStepOverviewPlan, Map.of("ident", flowIdent), () -> token);
+        return executeComposite(flowStepOverviewPlan, Map.of("ident", flowIdent), token);
     }
 
     AgentQueryResult<MdsDetailProjections.DetailOverview> cpoFlowDetail(String token, String flowIdent) {
@@ -157,12 +184,12 @@ class MdsQueries {
     }
 
     AgentQueryResult<MdsDetailProjections.DetailOverview> cpoOperationOverview(String token, String flowIdent) {
-        return planExecutor.execute(cpoOperationOverviewPlan, Map.of("ident", flowIdent), () -> token);
+        return executeComposite(cpoOperationOverviewPlan, Map.of("ident", flowIdent), token);
     }
 
     AgentQueryResult<MdsDetailProjections.DetailOverview> changeNoticeOverview(String token, String cnIdent) {
         var ref = MdsObjectType.CN.resolve(cnIdent, recipeVersionControl);
-        return planExecutor.execute(cnOverviewPlan(ref), Map.of("ident", ref.rawIdent()), () -> token);
+        return executeComposite(cnOverviewPlan(ref), Map.of("ident", ref.rawIdent()), token);
     }
 
     AgentQueryResult<MdsDetailProjections.DetailOverview> objectRelated(String token, String objectTypeKey,
@@ -187,7 +214,7 @@ class MdsQueries {
 
     AgentQueryResult<MdsDetailProjections.DetailOverview> productProcessOverview(String token, String ident) {
         var ref = MdsObjectType.PRODUCT.resolve(ident, recipeVersionControl);
-        return planExecutor.execute(productProcessOverviewPlan(ref), Map.of("ident", ref.rawIdent()), () -> token);
+        return executeComposite(productProcessOverviewPlan(ref), Map.of("ident", ref.rawIdent()), token);
     }
 
     AgentQueryResult<MdsDetailProjections.DetailOverview> lrcpDetail(String token, String ident) {
@@ -202,12 +229,12 @@ class MdsQueries {
 
     AgentQueryResult<MdsDetailProjections.DetailOverview> lrcpEquipmentOverview(String token, String ident) {
         var ref = MdsObjectType.LRCP.resolve(ident, recipeVersionControl);
-        return planExecutor.execute(lrcpEquipmentOverviewPlan(ref), Map.of("ident", ref.rawIdent()), () -> token);
+        return executeComposite(lrcpEquipmentOverviewPlan(ref), Map.of("ident", ref.rawIdent()), token);
     }
 
     AgentQueryResult<MdsDetailProjections.DetailOverview> equipmentRecipeOverview(String token, String ident) {
         var ref = MdsObjectType.EQUIPMENT.resolve(ident, recipeVersionControl);
-        return planExecutor.execute(equipmentRecipeOverviewPlan(ref), Map.of("ident", ref.rawIdent()), () -> token);
+        return executeComposite(equipmentRecipeOverviewPlan(ref), Map.of("ident", ref.rawIdent()), token);
     }
 
     AgentQueryResult<MdsDetailProjections.DetailOverview> edcPlanDetail(String token, String ident) {
@@ -240,7 +267,16 @@ class MdsQueries {
 
     AgentQueryResult<MdsDetailProjections.DetailOverview> edcPlanFormulaOverview(String token, String ident) {
         var ref = MdsObjectType.EDC_PLAN.resolve(ident, recipeVersionControl);
-        return planExecutor.execute(edcPlanFormulaOverviewPlan(ref), Map.of("ident", ref.rawIdent()), () -> token);
+        return executeComposite(edcPlanFormulaOverviewPlan(ref), Map.of("ident", ref.rawIdent()), token);
+    }
+
+    private AgentQueryResult<MdsDetailProjections.DetailOverview> executeComposite(
+            BusinessQueryPlanExecutor.Plan<String, MdsDetailProjections.DetailOverview> plan,
+            Map<String, String> arguments, String token) {
+        Instant deadline = clock.instant().plus(compositeTimeout);
+        var budget = new MdsDeadlineHttpRequestFactory.DeadlineBudget(deadline);
+        return ScopedValue.where(MdsDeadlineHttpRequestFactory.ACTIVE_BUDGET, budget)
+            .call(() -> planExecutor.execute(plan, arguments, () -> token, deadline));
     }
 
     // --- Typed Domain Read Methods (complete, untruncated, zero UI labels) ---
@@ -285,7 +321,7 @@ class MdsQueries {
         }
         var operationsNode = body.path("operationList");
         var operations = operationsNode.isArray() ? StreamSupport.stream(operationsNode.spliterator(), false)
-            .map(row -> new CpoOperation(field(row, "opeNo"), field(row, "routeIdent"), cpoStepIdent(row),
+            .map(row -> new CpoOperation(field(row, "opeNo"), field(row, "routeIdent"), stepIdent(row),
                     field(row, "stepType"), field(row, "capabilityIdent"), field(row, "opeDescriptionInProcess"),
                     field(row, "defaultLrcpIdentInProcess"), field(row, "defaultEdcPlanIdentInProcess"),
                     field(row, "defaultEdcSpecIdentInProcess"), stringList(row.path("opeCorrespondingListInProcess"))))
@@ -821,24 +857,30 @@ class MdsQueries {
         }
         var entries = new ArrayList<RelatedEntry>();
         for (var group : groups) {
-            String groupClassId = field(group, "classId");
-            var leaves = group.path("relatedReportChildrenList");
-            if (leaves.isArray() && !leaves.isEmpty()) {
-                for (var leaf : leaves) {
-                    String leafClass = field(leaf, "classId");
-                    String targetClass = leafClass.isBlank() ? groupClassId : leafClass;
-                    entries.add(new RelatedEntry(scope, targetClass, field(leaf, "label"), field(leaf, "curSetupState"),
-                            nullableBoolean(leaf, "active"), nullableBoolean(leaf, "reserve"),
-                            nullableBoolean(leaf, "obsolete")));
-                }
-            }
-            else if (!field(group, "label").isBlank()) {
-                entries.add(new RelatedEntry(scope, groupClassId, field(group, "label"), field(group, "curSetupState"),
-                        nullableBoolean(group, "active"), nullableBoolean(group, "reserve"),
-                        nullableBoolean(group, "obsolete")));
-            }
+            appendRelatedGroup(entries, group, scope);
         }
         return List.copyOf(entries);
+    }
+
+    private static void appendRelatedGroup(List<RelatedEntry> entries, JsonNode group, String scope) {
+        String groupClassId = field(group, "classId");
+        var leaves = group.path("relatedReportChildrenList");
+        if (leaves.isArray() && !leaves.isEmpty()) {
+            for (var leaf : leaves) {
+                String leafClass = field(leaf, "classId");
+                String targetClass = leafClass.isBlank() ? groupClassId : leafClass;
+                entries.add(toRelatedEntry(leaf, scope, targetClass));
+            }
+            return;
+        }
+        if (!field(group, "label").isBlank()) {
+            entries.add(toRelatedEntry(group, scope, groupClassId));
+        }
+    }
+
+    private static RelatedEntry toRelatedEntry(JsonNode node, String scope, String classId) {
+        return new RelatedEntry(scope, classId, field(node, "label"), field(node, "curSetupState"),
+                nullableBoolean(node, "active"), nullableBoolean(node, "reserve"), nullableBoolean(node, "obsolete"));
     }
 
     // --- Shared HTTP & Helper Utilities ---
@@ -875,6 +917,7 @@ class MdsQueries {
 
     private JsonNode executeRaw(String path, String token, Map<String, ?> criteria,
             Map<String, String> businessHeaders) {
+        checkDeadlineBeforeRequest(path);
         try {
             var response = client.post().uri(path).contentType(MediaType.APPLICATION_JSON).headers(headers -> {
                 headers.setBearerAuth(token);
@@ -886,11 +929,59 @@ class MdsQueries {
             return response;
         }
         catch (RestClientResponseException error) {
-            if (error.getStatusCode().value() == 401 || error.getStatusCode().value() == 403) {
+            if (isAccessDeniedStatus(error)) {
                 throw new QueryDenied();
             }
             throw error;
         }
+        catch (ResourceAccessException error) {
+            rethrowIfDeadlineTimeout(path, error);
+            throw error;
+        }
+    }
+
+    private void checkDeadlineBeforeRequest(String path) {
+        if (MdsDeadlineHttpRequestFactory.ACTIVE_BUDGET.isBound()) {
+            Instant deadline = MdsDeadlineHttpRequestFactory.ACTIVE_BUDGET.get().deadline();
+            if (!clock.instant().isBefore(deadline)) {
+                throw new BusinessQueryPlanExecutor.PlanDeadlineExceededException("mds-http", path, deadline);
+            }
+        }
+    }
+
+    private void rethrowIfDeadlineTimeout(String path, ResourceAccessException error) {
+        if (!MdsDeadlineHttpRequestFactory.ACTIVE_BUDGET.isBound() || !isTimeout(error)) {
+            return;
+        }
+        var budget = MdsDeadlineHttpRequestFactory.ACTIVE_BUDGET.get();
+        boolean deadlineExpired = !clock.instant().isBefore(budget.deadline());
+        boolean deadlineClampedRequestTimeout = budget.wasLastRequestClampedByDeadline() && !isConnectTimeout(error);
+        if (deadlineExpired || deadlineClampedRequestTimeout) {
+            throw new BusinessQueryPlanExecutor.PlanDeadlineExceededException("mds-http", path, budget.deadline());
+        }
+    }
+
+    private static boolean isAccessDeniedStatus(RestClientResponseException error) {
+        int status = error.getStatusCode().value();
+        return status == 401 || status == 403;
+    }
+
+    private static boolean isTimeout(Throwable error) {
+        for (Throwable current = error; current != null; current = current.getCause()) {
+            if (current instanceof HttpTimeoutException || current instanceof java.net.SocketTimeoutException) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isConnectTimeout(Throwable error) {
+        for (Throwable current = error; current != null; current = current.getCause()) {
+            if (current instanceof HttpConnectTimeoutException) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static String requirePermOpId(String permOpId) {
@@ -959,16 +1050,6 @@ class MdsQueries {
             return stepId + "." + stepVersion;
         }
         return stepId;
-    }
-
-    private static String cpoStepIdent(JsonNode row) {
-        var ident = field(row, "stepIdent");
-        if (!ident.isBlank()) {
-            return ident;
-        }
-        var id = field(row, "stepId");
-        var version = field(row, "stepVersion");
-        return !id.isBlank() && !id.contains(".") && !version.isBlank() ? id + "." + version : id;
     }
 
     private static List<String> stringList(JsonNode node) {
