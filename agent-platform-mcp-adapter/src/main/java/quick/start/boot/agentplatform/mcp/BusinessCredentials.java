@@ -43,12 +43,17 @@ public final class BusinessCredentials {
     }
 
     public Map<String, String> headers() {
+        requireActive();
         return headers;
     }
 
     public void applyTo(HttpHeaders target) {
-        Assert.state(expiresAt.isAfter(Instant.now()), "Business credentials expired");
+        requireActive();
         headers.forEach(target::set);
+    }
+
+    private void requireActive() {
+        Assert.state(expiresAt.isAfter(Instant.now()), "Business credentials expired");
     }
 
     public static BusinessCredentials from(ToolContext context) {
