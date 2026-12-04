@@ -31,7 +31,23 @@ final class MdsBusinessQuery {
 
     private static final Pattern WRITE_ACTION = Pattern.compile("删除|移除|新增|新建|创建|更新|执行命令");
 
-    private static final Pattern MODIFY_IMPACT_CONTEXT = Pattern.compile("影响|被谁引用|引用|关联|依赖|规则|定义|说明|文档|规范");
+    private static final Pattern HYPOTHETICAL_MODIFICATION = Pattern
+        .compile("(?:如果|假如|假设)\\s*(?:要)?修改|修改[^修改。！？]*?(?:会|可能|将会)影响");
+
+    private static final Pattern EQUIPMENT_TARGET = Pattern.compile("(?:设备|机台)[\\s:：]*([A-Za-z0-9_.-]+)");
+
+    private static final Pattern FORMULA_REQUEST = Pattern.compile("计算公式|公式|表达式|formula", Pattern.CASE_INSENSITIVE);
+
+    // 只校验明确的业务约束；冲突时澄清，不以规则重写模型的计划或补造参数。
+    private static final List<QueryRequirement> QUERY_REQUIREMENTS = List.of(
+            new QueryRequirement("^(?!.*cpo).*流程\\s*[A-Za-z0-9_.-]+[^。！？]*(?:操作和步骤|步骤(?:名称|能力|类型|主数据|总览))",
+                    MdsCapabilityCatalog.FLOW_STEP_OVERVIEW, "问题要求流程步骤信息，请确认是否查询流程的操作和步骤总览。"),
+            new QueryRequirement("(?:设备|机台)\\s*[A-Za-z0-9_.-]+[^。！？]*(?:绑定|挂载)[^。！？]*(?:逻辑配方|机台配方|machine recipe)",
+                    MdsCapabilityCatalog.EQUIPMENT_RECIPE_OVERVIEW, "问题要求设备的配方映射，请确认设备标识与查询范围。"),
+            new QueryRequirement("^(?!.*(?:助手|支持|能力范围)).*(?:列出[^。！？]*设备|设备(?:主数据)?(?:列表|清单))",
+                    MdsCapabilityCatalog.EQUIPMENT_LIST, "问题要求设备业务列表，请确认是否查询当前账号可见的设备。"),
+            new QueryRequirement("(?:设计文档|建模规范|术语|缩写)[^。！？]*(?:什么|含义|释义|定义)", MdsBusinessQuery.KNOWLEDGE_QA_CAPABILITY,
+                    "这是文档释义问题，查询能力清单无法回答。请确认是否需要查询设计文档。"));
 
     private static final String CAPABILITIES_CAPABILITY = "assistant.capabilities";
 
@@ -110,6 +126,7 @@ final class MdsBusinessQuery {
         logProposal(proposal);
         validateProposal(proposal);
         validateReadOnlyIntent(trimmed, proposal);
+        validateQueryRequirements(trimmed, proposal);
         if (proposal.intent() == Intent.CAPABILITY_DISCOVERY) {
             return executeCapabilityDiscovery();
         }
@@ -138,8 +155,7 @@ final class MdsBusinessQuery {
     }
 
     private void validateProposal(Proposal proposal) {
-        if (proposal == null || proposal.intent() == null || proposal.intent() == Intent.UNSUPPORTED
-                || proposal.capability() == null || "unsupported".equals(proposal.capability())) {
+        if (unsupportedProposal(proposal)) {
             throw new Notice("QUERY_UNSUPPORTED", scopeMessage, null, null);
         }
         boolean capabilityDiscovery = proposal.intent() == Intent.CAPABILITY_DISCOVERY;
@@ -155,31 +171,54 @@ final class MdsBusinessQuery {
         }
     }
 
+    private static boolean unsupportedProposal(Proposal proposal) {
+        return proposal == null || proposal.intent() == null || proposal.intent() == Intent.UNSUPPORTED
+                || proposal.capability() == null || "unsupported".equals(proposal.capability());
+    }
+
     private void validateReadOnlyIntent(String message, Proposal proposal) {
-        if (proposal.intent() != Intent.BUSINESS_QUERY) {
+        if (proposal.intent() == Intent.KNOWLEDGE_QA) {
             return;
         }
-        if (isWriteRequest(message, proposal.capability())) {
+        if (isWriteRequest(message)) {
             throw new Notice("QUERY_UNSUPPORTED", "当前助手仅支持只读查询，不支持新增、修改、删除或部署等写入操作。" + scopeMessage, Intent.UNSUPPORTED,
                     "unsupported");
         }
     }
 
-    private static boolean isWriteRequest(String message, String capability) {
+    private static boolean isWriteRequest(String message) {
         if (WRITE_ACTION.matcher(message).find()) {
             return true;
         }
-        if (message.contains("部署") && !READ_DEPLOYMENT_STATUS.matcher(message).find()) {
+        if (READ_DEPLOYMENT_STATUS.matcher(message).replaceAll("").contains("部署")) {
             return true;
         }
-        if (message.contains("下发") && !READ_DISPATCH_STATUS.matcher(message).find()) {
+        if (READ_DISPATCH_STATUS.matcher(message).replaceAll("").contains("下发")) {
             return true;
         }
-        if (message.contains("修改")) {
-            return !MdsCapabilityCatalog.OBJECT_RELATED.equals(capability)
-                    && !MODIFY_IMPACT_CONTEXT.matcher(message).find();
+        return HYPOTHETICAL_MODIFICATION.matcher(message).replaceAll("").contains("修改");
+    }
+
+    private static void validateQueryRequirements(String message, Proposal proposal) {
+        for (var requirement : QUERY_REQUIREMENTS) {
+            if (requirement.question().matcher(message).find()
+                    && !requirement.capability().equals(proposal.capability())) {
+                throw new Notice("QUERY_CLARIFY", requirement.clarification(), proposal.intent(),
+                        proposal.capability());
+            }
         }
-        return false;
+        if (MdsCapabilityCatalog.EDC_PLAN_FORMULA_OVERVIEW.equals(proposal.capability())
+                && !FORMULA_REQUEST.matcher(message).find()) {
+            throw new Notice("QUERY_CLARIFY", "请确认是否需要包含计算公式和表达式，或仅查询量测项配置。", proposal.intent(), proposal.capability());
+        }
+    }
+
+    private record QueryRequirement(Pattern question, String capability, String clarification) {
+
+        private QueryRequirement(String question, String capability, String clarification) {
+            this(Pattern.compile(question, Pattern.CASE_INSENSITIVE), capability, clarification);
+        }
+
     }
 
     private static void validateObjectRelatedSemantics(String message, Proposal proposal,
@@ -195,6 +234,11 @@ final class MdsBusinessQuery {
     }
 
     private static String objectRelatedMismatchMessage(String objectType, String ident, String lowerMessage) {
+        if (EQUIPMENT_TARGET.matcher(lowerMessage)
+            .results()
+            .anyMatch(match -> match.group(1).equals(ident.toLowerCase(java.util.Locale.ROOT)))) {
+            return "equipment".equals(objectType) ? null : "问题明确指定设备，请确认关联查询的对象类型。";
+        }
         boolean machineRecipe = mentionsMachineRecipe(lowerMessage);
         boolean logicalRecipe = mentionsLogicalRecipe(lowerMessage);
         if ("equipment".equals(objectType) && isRecipeTarget(ident, machineRecipe, logicalRecipe)) {
@@ -208,10 +252,10 @@ final class MdsBusinessQuery {
     }
 
     private static String recipeKindMismatchMessage(String objectType, boolean machineRecipe, boolean logicalRecipe) {
-        if ("recipe".equals(objectType) && logicalRecipe && !machineRecipe) {
+        if (!"lrcp".equals(objectType) && logicalRecipe && !machineRecipe) {
             return "问题指向逻辑配方（lrcp）而非机台配方（recipe），请确认关联查询的对象类型。";
         }
-        if ("lrcp".equals(objectType) && machineRecipe && !logicalRecipe) {
+        if (!"recipe".equals(objectType) && machineRecipe && !logicalRecipe) {
             return "问题指向机台配方（recipe）而非逻辑配方（lrcp），请确认关联查询的对象类型。";
         }
         return null;

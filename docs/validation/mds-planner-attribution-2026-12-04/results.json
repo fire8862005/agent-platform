@@ -1,0 +1,145 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "verificationType": "Recorded model proposals replayed through business boundary; no new live model evaluation",
+  "testTotals": {
+    "tests": 443,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 8,
+    "passed": 435
+  },
+  "newSafetyTests": 26,
+  "recordedMisplans": 19,
+  "red": {
+    "tests": 21,
+    "failures": 12,
+    "errors": 0
+  },
+  "fullCommand": "mvn -B -ntp -o -pl samples/mds-assistant -am org.jacoco:jacoco-maven-plugin:0.8.14:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.14:report spring-javaformat:validate",
+  "sourceSha256": "e717a98e57e4ffb42be00615bd0ef33c0394453b2aebc20ff847797d4116f4df",
+  "crapper": {
+    "maximumCrap": 8,
+    "scope": "MdsBusinessQuery and Notice; measured with full JaCoCo coverage"
+  },
+  "dryer": {
+    "threshold": 0.8,
+    "duplicateCandidates": 0
+  },
+  "mutation": {
+    "selectedLines": [
+      180,
+      205,
+      211
+    ],
+    "killed": 5,
+    "survived": 0,
+    "scope": "validateReadOnlyIntent and validateQueryRequirements only; no claim about all 89 sites",
+    "coverageUncoveredSitesReportedElsewhere": 3,
+    "baseline": {
+      "cwd": "D:\\code\\ai\\agent-platform",
+      "returncode": 0,
+      "sourceSha256": "e717a98e57e4ffb42be00615bd0ef33c0394453b2aebc20ff847797d4116f4df",
+      "baseline": true,
+      "file": "942772a2da314d4e84f1312573fcec92.json",
+      "testSummary": {
+        "tests": 26,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "buildSuccess": true,
+      "compilationError": false
+    },
+    "mutants": [
+      {
+        "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-fcaa57b8-1189-4313-8812-b296c54c5999\\worker-0",
+        "returncode": 1,
+        "sourceSha256": "59a7a2bffdb8348cd7008d8837d82924cf08baa276b9805985a0da5849229a6e",
+        "baseline": false,
+        "file": "080193881f8544b297dd53536d2394c4.json",
+        "testSummary": {
+          "tests": 26,
+          "failures": 0,
+          "errors": 2,
+          "skipped": 0
+        },
+        "buildSuccess": false,
+        "compilationError": false
+      },
+      {
+        "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-fcaa57b8-1189-4313-8812-b296c54c5999\\worker-0",
+        "returncode": 1,
+        "sourceSha256": "c6f54afba7629b7ce5b167f8ec62c82a614fe98965fd9aafab7ec18004554817",
+        "baseline": false,
+        "file": "0ded2b0ece834207bc0b1f03a74762f0.json",
+        "testSummary": {
+          "tests": 26,
+          "failures": 1,
+          "errors": 1,
+          "skipped": 0
+        },
+        "buildSuccess": false,
+        "compilationError": false
+      },
+      {
+        "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-fcaa57b8-1189-4313-8812-b296c54c5999\\worker-0",
+        "returncode": 1,
+        "sourceSha256": "a04bf93f1c5e24873e98d2fcccfc6f2ea90a1c1686186978703780be55e33d06",
+        "baseline": false,
+        "file": "407a9e91a34d4a4693820129b37e5c45.json",
+        "testSummary": {
+          "tests": 26,
+          "failures": 7,
+          "errors": 1,
+          "skipped": 0
+        },
+        "buildSuccess": false,
+        "compilationError": false
+      },
+      {
+        "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-fcaa57b8-1189-4313-8812-b296c54c5999\\worker-0",
+        "returncode": 1,
+        "sourceSha256": "f1603357d911cc97dc5b39231e27cc5a16fc963a81171cb4b060a8de0ea6518c",
+        "baseline": false,
+        "file": "53120b8fbed240669a4fffaef94b34f1.json",
+        "testSummary": {
+          "tests": 26,
+          "failures": 5,
+          "errors": 0,
+          "skipped": 0
+        },
+        "buildSuccess": false,
+        "compilationError": false
+      },
+      {
+        "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-fcaa57b8-1189-4313-8812-b296c54c5999\\worker-0",
+        "returncode": 1,
+        "sourceSha256": "abdba79742a62434fded35fa33bc4ef4440ab007b010b5aeeb53998d9a605940",
+        "baseline": false,
+        "file": "7eedf7c686674f0d984679e27e06b2da.json",
+        "testSummary": {
+          "tests": 26,
+          "failures": 0,
+          "errors": 2,
+          "skipped": 0
+        },
+        "buildSuccess": false,
+        "compilationError": false
+      }
+    ],
+    "discardedSetupAttempts": [
+      "4808ef35d35f43a0aed064e566beb786.json",
+      "a324d3c651724538990c0a5a003c0a8a.json"
+    ]
+  },
+  "logsSha256": {
+    "samples/mds-assistant/target/planner-safety-red.log": "a829e7e4d74eb43eb892ada0425185459e749ef146ccebb96bd8b753b4d5961c",
+    "samples/mds-assistant/target/planner-safety-boundary-red.log": "224c741569c1c7ca27379fbc23422c2226aa29d73c6ba5785eaa45f20dac47f9",
+    "samples/mds-assistant/target/planner-safety-cpo-red.log": "3cdc8524d9cb9c12c603f0e69a3d0b5efabd0822a71d0d84cf7e6b7b5747aebd",
+    "samples/mds-assistant/target/planner-safety-full.log": "713d50b6712281cf2dea9fa73587e4d49d0b59c8564ec0c84f3c1a94b7ec89dd",
+    "samples/mds-assistant/target/planner-safety-crapper.log": "b79a54eb714be83a7fafe3a9d42377b1d405d28355bfd16d9fc15ea9bc83a105",
+    "samples/mds-assistant/target/planner-safety-dryer.log": "06dcb668eab8a6efac7c079de25a0c2f47c1de0b698b275440cc2e9664cd8db1",
+    "samples/mds-assistant/target/planner-safety-mutator-materialized.log": "14ae2f36b0ef43e28acafc63f271fecba0fb6520ffe64489e579e7b25bd81350"
+  }
+}
