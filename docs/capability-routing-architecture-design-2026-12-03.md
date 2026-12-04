@@ -1,6 +1,6 @@
 # 业务能力分级路由架构设计方案（2026-12-03）
 
-> **状态**：设计契约 v9 已完成文档层复核；截至 2026-12-04，原功能 P1/P2 以及本轮核验的 CQ-1/2/3 局部维护性整改均已通过 Codex 复核。相关 9 模块回归、格式校验及派生规则独立行为核验通过，框架/业务职责保持清晰，未发现新增阻塞项。复杂度检查未采集覆盖率，未执行变异体测试，不宣称全量 CRAP 达标。能力扩量、内部 Planner 候选路由、HYBRID 与目标 MDS/MaxKey 实机联调尚未完成，不能视为生产验收。最新证据见[维护性重构验收](capability-routing-architecture-review-2026-12-03.md#codex-cq-refactor-accepted-20261204)。
+> **状态**：设计契约 v9 和原功能 P1/P2、CQ-1/2/3 结论保留。2026-12-04 已独立复测当前打包应用，MCP JSON 错误码、MCP 查询指标及 Web null capability 指标修复通过本机实机验证，A/B/C 权限及 32 路并发隔离复测通过；9 模块回归 416 项、8 跳过、0 失败/错误。生产 MCP 身份链、执行期凭据过期竞态、真实模型下 Web/MCP 一致性与三方签收仍未完成，MCP 默认关闭，不进入 Stage A；内部 Planner 候选路由与 HYBRID 仍未实施。最新结论见[独立实机复测](capability-routing-architecture-review-2026-12-03.md#codex-stage0-protocol-metrics-retest-20261204)。
 >
 > **设计原则**：
 > 1. 框架提供跨业务可复用的目录、候选选择、预算和执行白名单机制；业务层负责能力含义、意图、可信身份、授权、对象语义与敏感数据策略。
@@ -331,4 +331,10 @@ v9 设计契约已完成文档层收敛（不升版）。以下状态基于当�
 
 ### 仍待真实环境验收的生产门槛（未完成）
 
-- **生产身份、权限与部署签收**：本地模拟与 MCP 垂直切片测试不能替代目标环境中 MaxKey/OIDC 到 MDS 的每用户会话映射、`MPERM_OP_ID`/视图绑定、Utility 权限及错误包格式的实机验证。MCP 仍默认关闭，扩量前须完成该实机门控（执行项与签收标准见[Stage 0 实机联调与生产验收清单](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md)）；其余 19 项工具扩展、内部 Planner 候选路由与 `HYBRID` 均按阶段门控保持未实施。
+- **生产身份、权限与部署签收**：真实 MDS 权限、固定两步组合拒绝、对象缺失短路、32 路并发隔离，以及 MCP JSON 错误码、MCP 业务指标和 Web null capability 指标修复，均已获本机实机复测证据。9 模块回归共 416 项、408 通过、8 跳过、0 失败/错误；mds-assistant 119 项中 113 通过、6 跳过。生产 MCP 的 HTTPS/audience/scope/每用户 broker、执行前过期竞态、Web/MCP 成功查询一致性（需真实模型服务）及三方签收仍未完成；旧 Web 400 不能作为模型/指标验收证据。范围、证据与 Gemini 接续步骤见[独立复测记录](capability-routing-architecture-review-2026-12-03.md#codex-stage0-protocol-metrics-retest-20261204)及[清单第 5.2 节](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#52-2026-12-04-codex-独立复测与交接当前结论)。默认关闭，不进入 Stage A，其余 19 项工具、内部 Planner 候选路由与 HYBRID 保持未实施。
+
+### 8.1 2026-12-04 实机执行补充
+
+已恢复本机 MDS/MaxKey 环境，并用当前源码重新打包完整助手。实机暴露的框架 MCP/Web 双 any-request 安全链冲突已在框架适配层修复：只匹配配置的 MCP 端点及其 OAuth 资源发现入口，先于业务兜底链执行；MDS 的账号映射、操作权限和 Web 登录规则仍由业务层持有。新增回归、完整构建和 HTTP 复验通过。
+
+环境恢复阶段的安全链修复已通过；后续又完成真实 A/B/C 业务权限、错误包投影与并发隔离验证，并对协议/观测修复独立复测。当前未关闭的是生产 HTTPS/audience/scope/每用户 broker、执行前凭据过期竞态、真实模型下 Web/MCP 一致性、目标版本/SLA 与三方签收。早期环境记录中的“尚未执行真实业务”仅反映当时快照；以[实机清单第 5.2 节](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#52-2026-12-04-codex-独立复测与交接当前结论)和[归档证据](validation/mds-stage0-retest-2026-12-04/README.md)为当前状态。生产门控未放行，默认关闭，不进入 Stage A。

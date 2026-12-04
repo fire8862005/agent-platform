@@ -1,0 +1,354 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "gate": "BLOCKED_NO_STAGE_A",
+  "productionAccepted": false,
+  "environment": "Restored local loopback integration environment; not an approved production identity setup",
+  "sourceHead": "781f601d57d6081e91d3435d489c21cfa8514a1c",
+  "sourceHashes": {
+    "agent-platform-mcp-adapter/src/main/java/quick/start/boot/agentplatform/mcp/McpSpringSecurityConfiguration.java": "1e1cf62504b2f5c56a43ed0f828c2539537a105bb1449a6cf73b1bd15e65965e",
+    "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpProductionIntegrationTest.java": "fc6ab6aae89be27cff1f75120099add83b4dc81bd6cb6d680adb518e9e1d17ca"
+  },
+  "mdsArtifact": {
+    "sha256": "a3e91b03b16a3cff5aa544091184c1af55508eca0c94a61c16f611cc71b7934c",
+    "modified": "2026-11-20T03:21:46.249Z"
+  },
+  "http": [
+    {
+      "id": "default-health",
+      "url": "http://127.0.0.1:9095/actuator/health",
+      "status": 200,
+      "location": null,
+      "body": "{\"groups\":[\"liveness\",\"readiness\"],\"status\":\"UP\"}"
+    },
+    {
+      "id": "default-mcp",
+      "url": "http://127.0.0.1:8095/mcp",
+      "status": 403,
+      "location": null,
+      "body": "{\"timestamp\":\"2026-12-04T00:41:13.175Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/mcp\"}"
+    },
+    {
+      "id": "mds-equipment-anonymous",
+      "url": "http://127.0.0.1:8082/api/EQ01/SvcGetObjectInfo",
+      "status": 401,
+      "location": null,
+      "body": "{\"code\":401,\"message\":\"Not logged in yet or token has expired!\",\"data\":\"Full authentication is required to access this resource\"}\r\n"
+    },
+    {
+      "id": "mds-flow-anonymous",
+      "url": "http://127.0.0.1:8082/utility/flow/searchFlowDetail",
+      "status": 401,
+      "location": null,
+      "body": "{\"code\":401,\"message\":\"Not logged in yet or token has expired!\",\"data\":\"Full authentication is required to access this resource\"}\r\n"
+    },
+    {
+      "id": "mds-health-final",
+      "url": "http://127.0.0.1:8082/actuator/health",
+      "status": 200,
+      "location": null,
+      "wwwAuthenticate": null,
+      "body": "{\"status\":\"UP\",\"details\":{\"diskSpace\":{\"status\":\"UP\",\"details\":{\"total\":\"484949618688\",\"free\":\"105505718272\",\"threshold\":\"10485760\"}},\"db\":{\"status\":\"UP\",\"details\":{\"database\":\"Oracle\",\"hello\":\"Hello\"}},\"refreshScope\":{\"status\":\"UP\"}}}"
+    },
+    {
+      "id": "oidc-discovery-final",
+      "url": "http://127.0.0.1:8096/sign/maxkey/.well-known/openid-configuration",
+      "status": 200,
+      "location": null,
+      "wwwAuthenticate": null,
+      "body": {
+        "issuer": "http://127.0.0.1:8096/sign/maxkey"
+      }
+    },
+    {
+      "id": "assistant-health-final",
+      "url": "http://127.0.0.1:9095/actuator/health",
+      "status": 200,
+      "location": null,
+      "wwwAuthenticate": null,
+      "body": "{\"groups\":[\"liveness\",\"readiness\"],\"status\":\"UP\"}"
+    },
+    {
+      "id": "enabled-health-final",
+      "url": "http://127.0.0.1:9097/actuator/health",
+      "status": 200,
+      "location": null,
+      "wwwAuthenticate": null,
+      "body": "{\"groups\":[\"liveness\",\"readiness\"],\"status\":\"UP\"}"
+    },
+    {
+      "id": "mcp-anonymous",
+      "url": "http://127.0.0.1:8097/mcp",
+      "status": 401,
+      "location": null,
+      "wwwAuthenticate": "Bearer resource_metadata=\"http://127.0.0.1:8097/.well-known/oauth-protected-resource\"",
+      "body": ""
+    },
+    {
+      "id": "mcp-invalid-bearer",
+      "url": "http://127.0.0.1:8097/mcp",
+      "status": 401,
+      "location": null,
+      "wwwAuthenticate": "Bearer error=\"invalid_token\", error_description=\"Invalid or expired delegation\", error_uri=\"https://tools.ietf.org/html/rfc6750#section-3.1\", resource_metadata=\"http://127.0.0.1:8097/.well-known/oauth-protected-resource\"",
+      "body": ""
+    },
+    {
+      "id": "web-chain-preserved",
+      "url": "http://127.0.0.1:8097/launch/assistant",
+      "status": 303,
+      "location": "/oauth2/authorization/assistant",
+      "wwwAuthenticate": null,
+      "body": ""
+    },
+    {
+      "id": "bridge-unsigned",
+      "url": "http://127.0.0.1:8082/internal/maxkey/session",
+      "status": 401,
+      "location": null,
+      "wwwAuthenticate": null,
+      "body": "{\"timestamp\":\"2026-12-04 08:53:05\",\"status\":\"401\",\"error\":\"Unauthorized\",\"message\":\"No message available\",\"path\":\"/internal/maxkey/session\"}"
+    },
+    {
+      "id": "final-mcp-anonymous",
+      "url": "http://127.0.0.1:8097/mcp",
+      "status": 401,
+      "body": "",
+      "location": null
+    },
+    {
+      "id": "final-mcp-invalid-bearer",
+      "url": "http://127.0.0.1:8097/mcp",
+      "status": 401,
+      "body": "",
+      "location": null
+    },
+    {
+      "id": "final-resource-metadata",
+      "url": "http://127.0.0.1:8097/.well-known/oauth-protected-resource",
+      "status": 200,
+      "body": "{\"resource\":\"http://127.0.0.1:8097\",\"bearer_methods_supported\":[\"header\"],\"tls_client_certificate_bound_access_tokens\":true}",
+      "location": null
+    },
+    {
+      "id": "final-resource-metadata-mcp",
+      "url": "http://127.0.0.1:8097/.well-known/oauth-protected-resource/mcp",
+      "status": 200,
+      "body": "{\"resource\":\"http://127.0.0.1:8097/mcp\",\"bearer_methods_supported\":[\"header\"],\"tls_client_certificate_bound_access_tokens\":true}",
+      "location": null
+    },
+    {
+      "id": "final-web-chain",
+      "url": "http://127.0.0.1:8097/launch/assistant",
+      "status": 303,
+      "body": "",
+      "location": "/oauth2/authorization/assistant"
+    },
+    {
+      "id": "final-default-health",
+      "url": "http://127.0.0.1:9095/actuator/health",
+      "status": 200,
+      "body": "{\"groups\":[\"liveness\",\"readiness\"],\"status\":\"UP\"}",
+      "location": null
+    }
+  ],
+  "regression": [
+    {
+      "module": "quick-start-boot-core",
+      "summary": "[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0"
+    },
+    {
+      "module": "quick-start-boot-identity",
+      "summary": "[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0"
+    },
+    {
+      "module": "quick-start-boot-spring-ai",
+      "summary": "[INFO] Tests run: 140, Failures: 0, Errors: 0, Skipped: 0"
+    },
+    {
+      "module": "quick-start-boot-agent-task-state",
+      "summary": "[INFO] Tests run: 64, Failures: 0, Errors: 0, Skipped: 0"
+    },
+    {
+      "module": "quick-start-boot-agent-knowledge-pgvector",
+      "summary": "[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 2"
+    },
+    {
+      "module": "quick-start-boot-web",
+      "summary": "[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0"
+    },
+    {
+      "module": "quick-start-boot-mcp-adapter",
+      "summary": "[INFO] Tests run: 35, Failures: 0, Errors: 0, Skipped: 0"
+    },
+    {
+      "module": "mds-assistant",
+      "summary": "[INFO] Tests run: 117, Failures: 0, Errors: 0, Skipped: 6"
+    }
+  ],
+  "logScan": [
+    {
+      "name": "assistant-default-accepted.stderr.log",
+      "configuredSecretMatches": 0
+    },
+    {
+      "name": "assistant-default-accepted.stdout.log",
+      "configuredSecretMatches": 0
+    },
+    {
+      "name": "assistant-default-final.stderr.log",
+      "configuredSecretMatches": 0
+    },
+    {
+      "name": "assistant-default-final.stdout.log",
+      "configuredSecretMatches": 0
+    },
+    {
+      "name": "assistant-default.stderr.log",
+      "configuredSecretMatches": 0
+    },
+    {
+      "name": "assistant-default.stdout.log",
+      "configuredSecretMatches": 0
+    },
+    {
+      "name": "assistant-transport-accepted.stderr.log",
+      "configuredSecretMatches": 0
+    },
+    {
+      "name": "assistant-transport-accepted.stdout.log",
+      "configuredSecretMatches": 0
+    },
+    {
+      "name": "assistant-transport-configured.stderr.log",
+      "configuredSecretMatches": 0
+    },
+    {
+      "name": "assistant-transport-configured.stdout.log",
+      "configuredSecretMatches": 0
+    },
+    {
+      "name": "assistant-transport-final.stderr.log",
+      "configuredSecretMatches": 0
+    },
+    {
+      "name": "assistant-transport-final.stdout.log",
+      "configuredSecretMatches": 0
+    },
+    {
+      "name": "assistant-transport.stderr.log",
+      "configuredSecretMatches": 0
+    },
+    {
+      "name": "assistant-transport.stdout.log",
+      "configuredSecretMatches": 0
+    },
+    {
+      "name": "mds.stderr.log",
+      "configuredSecretMatches": 0
+    },
+    {
+      "name": "mds.stdout.log",
+      "configuredSecretMatches": 0
+    }
+  ],
+  "cases": [
+    {
+      "id": "L-01",
+      "status": "BLOCKED",
+      "evidence": "启动日志登记 2 个工具；缺少可信用户 MCP 凭据，未执行已认证 tools/list。"
+    },
+    {
+      "id": "L-02",
+      "status": "BLOCKED",
+      "evidence": "缺少已认证 MCP 主体及 broker/下游计数，不以匿名 401 替代 UNSUPPORTED_TOOL 验证。"
+    },
+    {
+      "id": "L-03",
+      "status": "BLOCKED",
+      "evidence": "缺少已认证 MCP 主体及 broker/下游计数，参数零调用待实测。"
+    },
+    {
+      "id": "L-04",
+      "status": "PARTIAL",
+      "evidence": "真实完整应用 LOCAL 空委托文件：匿名/非法 Bearer 均 HTTP 401；可信 MaxKey/JWT 生产链、下游计数待验。"
+    },
+    {
+      "id": "L-05",
+      "status": "BLOCKED",
+      "evidence": "未具备可控生命周期的每用户真实委托凭据；已有单测不替代实机。"
+    },
+    {
+      "id": "L-06",
+      "status": "PARTIAL",
+      "evidence": "真实 /api 设备接口匿名 HTTP 401；A/B/C 的 Equipment_Search 权限差异未验。"
+    },
+    {
+      "id": "L-07",
+      "status": "BLOCKED",
+      "evidence": "缺少仅有第 1 步权限的真实 B 主体，未触发第 2 步 403。"
+    },
+    {
+      "id": "L-08",
+      "status": "BLOCKED",
+      "evidence": "缺少独立 A/B 身份与业务凭据，不进行共享账号并发替代。"
+    },
+    {
+      "id": "L-09",
+      "status": "BLOCKED",
+      "evidence": "缺少获准设备标识、真实用户凭据及不存在对象错误包。"
+    },
+    {
+      "id": "L-10",
+      "status": "BLOCKED",
+      "evidence": "缺少获准流程标识、真实用户凭据与第 2 步调用计数。"
+    },
+    {
+      "id": "L-11",
+      "status": "BLOCKED",
+      "evidence": "无获准的真实业务错误/5xx 注入条件，未对运行中业务服务制造故障。"
+    },
+    {
+      "id": "L-12",
+      "status": "BLOCKED",
+      "evidence": "未具备独立网络故障注入和基线，不能用本地单测判实机通过。"
+    },
+    {
+      "id": "L-13",
+      "status": "PARTIAL",
+      "evidence": "本轮应用日志中配置密钥精确匹配数为 0；尚无真实工具调用、错误体与指标标签验收。"
+    },
+    {
+      "id": "L-14",
+      "status": "PARTIAL",
+      "evidence": "MCP 开启实例中 Web 登录入口 HTTP 303；同用户跨入口数据/权限一致性未验。"
+    }
+  ],
+  "blockers": [
+    "MCP production issuer must use HTTPS; restored MaxKey issuer is HTTP loopback.",
+    "Existing OIDC clients have openid,profile; no approved MCP audience/scope and per-user credential broker configuration found.",
+    "A/B/C real users, MDS permission matrix, allowed fixture IDs and request counters are not yet available.",
+    "MDS jar provenance is a binary hash and modification date; corresponding deployment source commit and three-party signoff remain unconfirmed."
+  ],
+  "finalRuntime": {
+    "mds": {
+      "pid": 45396,
+      "port": 8082,
+      "state": "running"
+    },
+    "assistant": {
+      "pid": 43728,
+      "port": 8095,
+      "managementPort": 9095,
+      "mcpEnabled": false,
+      "state": "running"
+    },
+    "temporaryTransport": {
+      "pid": 39196,
+      "ports": [
+        8097,
+        9097
+      ],
+      "state": "stopped_after_probe"
+    }
+  }
+}

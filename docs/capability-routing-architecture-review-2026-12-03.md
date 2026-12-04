@@ -1,6 +1,6 @@
 # 业务能力分级路由架构方案审核记录（2026-12-03）
 
-> **状态**：v1–v9 文档层审核与历史结论保留。2026-12-04 Codex 已复核 Gemini 的 CQ-1/2/3 局部重构并关闭这 3 项整改；原功能 P1/P2 保持关闭，未发现新增阻塞项，框架/业务职责保持清晰。9 模块回归、格式校验、复杂度/重复度复查及派生规则独立行为核验通过；未采集覆盖率或执行变异体测试。真实 MDS/MaxKey 联调和生产验收未完成。以[最新维护性重构验收](#codex-cq-refactor-accepted-20261204)为当前结论，历史问题与修复说明保留。
+> **状态**：历史 v1–v9 文档审核与 CQ-1/2/3 验收结论保留。2026-12-04 Codex 已独立复测当前打包应用：MCP JSON 错误码、MCP 业务指标及 Web null capability 指标修复均通过本机实机验证，A/B/C 权限与 32 路并发隔离复测通过；9 模块回归共 416 项、8 跳过、0 失败/错误。生产 MCP 身份链、执行前凭据过期竞态、真实模型下 Web/MCP 一致性及三方签收仍未完成，默认关闭、不进入 Stage A。当前以[本轮独立复测](#codex-stage0-protocol-metrics-retest-20261204)及[逐项清单第 5.2 节](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#52-2026-12-04-codex-独立复测与交接当前结论)为准。
 > **审阅对象**：[业务能力分级路由架构设计方案（2026-12-03）](capability-routing-architecture-design-2026-12-03.md)
 
 ## 首轮结论（针对 v1）
@@ -755,3 +755,109 @@ java -cp "$reviewDir/classes;$probeClasspath" quick.start.boot.mdsassistant.Deri
 设计稿首页与第 8 节、审核记录首页已同步为本轮验收结论；上轮问题和 Gemini 自验说明保留。当前无需新增架构层次，也无需为数值继续机械拆分异常映射。后续继续按既定门控完成目标 MDS/MaxKey 的每用户身份、权限/视图绑定及真实错误包验收，再推进能力扩量；内部 Planner 候选路由和 HYBRID 仍属未实施范围。
 
 文档交付检查：对本轮两份文档执行 `python "$env:USERPROFILE\.agents\tools\encoding_guard\encoding_guard.py" --check-question-runs docs/capability-routing-architecture-design-2026-12-03.md docs/capability-routing-architecture-review-2026-12-03.md`，结果 `inspected=2, skipped=0, missing=0`，均通过。已核对 `git status -sb`、`git diff --name-only` 和 staged 范围，本轮未暂存或提交。
+
+<a id="stage0-live-run-and-protocol-metrics-fix-20261204"></a>
+### Stage 0 实机联调首轮结果与协议/观测缺口修复（2026-12-04）
+
+**当前结论：真实 MDS 业务行为及 MaxKey → Web → 每用户 MDS 短期会话/登出撤销链已获实机验证；针对首轮实机暴露的 3 项工程缺口（MCP 协议错误码未交付客户端、MCP 业务指标缺失、Web 失败路径 `capability=null` 引发指标 NPE）已完成代码修复与本地 9 模块全量验证，并完成临时进程收尾。但生产 MCP 身份链（HTTPS/audience/scope/每用户 broker）、上述 3 项修复的实机复测、Web/MCP 同源查询一致性（需运行 `127.0.0.1:11434` 模型服务）及三方签收仍未完成，Stage A 保持未放行。**
+
+#### 1. Codex 首轮真实 MDS / MaxKey 实机验证记录
+
+- **脱敏产物**（本地 `target` 构建产物）：`samples/mds-assistant/target/stage0-fixtures-20261204/mcp-live-results.json`、`samples/mds-assistant/target/stage0-fixtures-20261204/web-live-results.json`。
+- **已验证通过的真实业务行为**：
+  - 三类测试账号（A 完整只读、B 部分受限、C 无权限）均完成真实 MaxKey 登录、助手授权码回调及各自 MDS 短期会话签发；三用户 Web 登出后原 MDS token 均返回 `401`。
+  - 设备权限：A 查询成功，B/C 返回 `403`，实际请求携带 `MPERM_OP_ID=Equipment_Search`；未通过管理员提权绕过权限测试。
+  - 固定两步组合：A 返回完整流程步骤总览；B 第 1 步成功、第 2 步 `403`，整单拒绝且无部分结果。
+  - 对象不存在与短路：设备不存在时真实 MDS 返回 HTTP 200 `code=400`，MCP 正确投影为空结果；父流程不存在时仅调用第 1 步。
+  - 并发隔离与认证：32 路 A/B 并发调用（48 次下游请求）全部符合各自权限，未见跨用户串话；匿名、非法令牌与 LOCAL 文件中过期委托均返回 `401` 且零下游调用。
+  - 错误脱敏与超时差异：隔离注入权限错误、系统错误与 503 均已脱敏；约 20s 时原子请求与组合 deadline 返回不同脱敏提示。
+- **收尾处理**：已停止本轮遗留的临时 MCP 助手（PID `9724`）、临时 Web 助手（PID `20548`）与计数代理（PID `28448`）。
+
+#### 2. 首轮实机暴露的工程缺口与 Gemini 代码闭环
+
+1. **MCP 协议错误码交付（已代码闭环，待实机复测）**：
+   - **根因**：Spring AI MCP Server 仅将 `ToolCallback` 抛出异常的 `getMessage()` 放入 `CallToolResult.content[0].text`（`isError=true`），丢弃了 `ToolExecutionException.code()`。
+   - **修复**：`MdsMcpToolAdapter.toToolCallback` 捕获 `ToolExecutionException` 并以稳定 JSON 错误投影 `{"code":"<ERROR_CODE>","message":"<脱敏文案>"}` 作为协议文本输出（与成功路径的 JSON 文本投影契约一致），覆盖 `ACCESS_DENIED`、`DEADLINE_EXCEEDED`、`EXPIRED_MDS_CREDENTIAL`、`MISSING_MDS_CREDENTIAL`、`INTERNAL_ERROR`、`UNSUPPORTED_TOOL`、`INVALID_ARGUMENTS`；同时在验收清单中明确 MCP SDK 协议层前置拦截语义（未注册工具返回 JSON-RPC `-32602`，Schema 校验不通过返回 `isError=true`，均保证零凭据、零下游调用）。
+2. **MCP 业务查询指标缺失（已代码闭环，待实机复测）**：
+   - **修复**：`MdsMcpToolAdapter` 新增 `MdsQueryMetrics` 依赖（默认 `MdsQueryMetrics.NOOP`），在 `callTool` 统一记录低基数 `mds.assistant.queries` / `duration` / `results`（覆盖 `SUCCEEDED`/`DENIED`/`TIMED_OUT`/`REJECTED`/`FAILED`，异常捕获隔离不影响主流程）；`MdsMcpConfiguration` 通过 `ObjectProvider<MdsQueryMetrics>` 自动接入同一 `MicrometerMdsQueryMetrics`。
+3. **Web 失败路径指标上报 `NullPointerException`（已代码闭环）**：
+   - **根因**：`MicrometerMdsQueryMetrics.record` 对不可变集合 `Set.copyOf(...)` 调用 `knownCapabilities.contains(capability)`，当 Web Planner/Ollama 连接失败等路径传入 `capability=null` 时抛出 `NullPointerException`。
+   - **修复**：`MicrometerMdsQueryMetrics.record` 对 `capability == null` 与 `outcome == null` 先做空值保护再归并为 `"unknown"`。
+
+#### 3. 本地回归验证与未关闭生产门控
+
+- **新增回归测试**：
+  - `MdsQueryMetricsTest.nullCapabilityAndNullOutcomeCollapseToUnknownWithoutNullPointerException`
+  - `MdsMcpToolAdapterTest.recordsLowCardinalityMetricsAndEmitsStructuredJsonErrorCodesThroughToolCallback`
+  - `MdsMcpVerticalSliceTest`（真实 Streamable HTTP MCP 断言 `ACCESS_DENIED`/`INTERNAL_ERROR` JSON 文本错误码及 `mds.assistant.queries` 指标计数）
+- **全量验证**：Temurin 25.0.4.1 执行 `mvn -B -ntp -o -pl samples/mds-assistant spring-javaformat:apply` 及 `mvn -B -ntp -o -pl "agent-platform-core,agent-platform-mcp-adapter,samples/mds-assistant" -am test spring-javaformat:validate`，9 个模块全部 `BUILD SUCCESS`，格式校验通过；`mds-assistant` 119 项运行 / 0 失败 / 0 错误 / 6 项外部环境依赖跳过。
+- **仍未关闭的实机/生产门控（Stage A 维持未放行）**：
+  1. 在真实 MDS 环境复测 L-06/L-07/L-11/L-12 的协议 JSON 错误码与 L-13 的 MCP/Web Prometheus 指标。
+  2. 完成生产 MCP 身份链（HTTPS、audience、scope、每用户凭据 broker，取代本轮 LOCAL 委托）及 L-05 执行期过期竞态验收。
+  3. 启动目标模型服务（`127.0.0.1:11434`）完成 L-14 Web/MCP 同源查询一致性验证，并取得业务/MDS/安全三方签收。
+
+<a id="codex-stage0-environment-20261204"></a>
+
+## Codex：Stage 0 环境恢复与实机验收（2026-12-04）
+
+> 本节为环境恢复阶段历史快照；后续真实业务证据见[清单第 5.1 节](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#51-2026-12-04-第二轮真实业务与-maxkeymds-实机验证及协议观测修复)，当前状态以文末独立复测为准。
+
+用户授权按清单实机推进。本轮恢复已有 MaxKey/Oracle/Nacos/Pulsar 环境，在独立 target 目录启动真实 MDS 和从当前源码重新构建的完整助手。环境检查已执行，生产门控未放行，不能将此前 MCP-only 垂直切片视为包含业务 Web 链的完整应用验收。
+
+**ENV-P1（本轮修复）**：显式启用 MCP 后，框架 `mcpSecurity` 与 `MdsWeb.Security.security` 都匹配 any request，Spring Security 抛出 `UnreachableFilterChainException`。新增共存回归先复现失败，然后将框架链限定为配置的 MCP 端点及其 OAuth 资源发现入口，赋予先于业务兜底链的顺序。资源发现回归也先复现 403 再修复。没有往框架加入 MDS 账号/权限规则，没有兼容链，业务 Web 安全配置未改。
+
+验证结果：
+
+- `mvn -pl samples/mds-assistant -am package`：9 模块 reactor BUILD SUCCESS，core 23、MCP adapter 35、mds-assistant 117（6 跳过）；所有模块 0 failures/0 errors。
+- 新增 `businessSecurityChainCoexistsWithMcpAuthentication` 和 `protectedResourceMetadataRemainsPublicAlongsideWebSecurity`；格式调整后重跑该集成测试类通过，Maven 格式检查通过。
+- 真实 HTTP：MDS/助手健康 UP，OIDC 发现返回正确元数据；MDS 设备/流程匿名 401；完整助手 MCP 匿名/非法令牌 401，OAuth 两个资源发现入口 200，Web 登录入口 303。8 项无凭据探针全部通过。
+- 默认关闭由条件报告及端点拒绝共同确认；临时 MCP 实例是 LOCAL 空委托模式，不承担生产身份链验证。
+- 本轮修改的生产文件 `McpSpringSecurityConfiguration` 中 `mcpSecurity` CC=2；crapper 未采集覆盖率，dryer 阈值 0.8 无重复候选；mutator 仅扫描 5 个候选，不宣称变异测试通过。
+
+**仍阻断门控的前置**：现有本机 MaxKey 是 HTTP issuer，客户端只有 `openid,profile`；未取得获准的 MCP audience/scope、可信主体到 MDS 的每用户短期凭据 broker/CUSTOM 业务实现及 A/B/C 权限矩阵。未执行已认证工具发现/调用、并发隔离、真实不存在对象和错误包/超时等核心验收；请求计数及三方签收未完成。MDS 本次运行包已固定 SHA-256，但未确认其对应部署源提交。
+
+逐项 L-01–L-14 状态、版本与源码指纹、操作日志、证据边界和重跑命令见[实机记录](validation/mds-stage0-environment-2026-12-04/README.md)与[脱敏证据](validation/mds-stage0-environment-2026-12-04/summary.json)；[清单](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md)同步更新。保持默认关闭，不进入 Stage A，不扩展 19 项工具或引入内部 Planner/HYBRID。未改账号权限或业务对象，未替责任方签收，未提交/推送。
+
+本轮交付检查：全局 `encoding_guard --check-question-runs` 检查 7 项通过、1 项（PowerShell 扩展名）跳过、0 缺失；PowerShell 探针另已严格 UTF-8 解码并实跑通过。临时 8097/9097 已停止，常驻环境 4 项复验通过。
+
+<a id="codex-stage0-protocol-metrics-retest-20261204"></a>
+## Codex：协议错误码、观测修复独立实机复测与交接（2026-12-04）
+
+**结论：本轮受审的 3 项修复可按本机实机范围关闭，未发现新的阻断性代码问题；生产门控仍未通过。** 当前文件已经包含 Gemini 的协议/指标改动和安全链改动，本轮保留原有改动，重新回归、打包、运行完整应用，仅新增验收记录与复跑探针，不修改生产 Java 代码。完整证据、命令、源码指纹及逐步操作日志见[复测记录](validation/mds-stage0-retest-2026-12-04/README.md)。
+
+### 修复关闭证据
+
+| 受审项 | 实机观察 | 审核结论 |
+| --- | --- | --- |
+| MCP JSON 错误码交付 | 当前 JAR 经 HTTP MCP 调用，真实 B/C 设备拒绝及 B 组合第 2 步拒绝均为 `isError=true`、JSON `ACCESS_DENIED`；隔离注入系统错误返回 JSON `INTERNAL_ERROR`；20.009s 组合 deadline 返回 JSON `DEADLINE_EXCEEDED` | 已关闭受测错误路径；`EXPIRED_MDS_CREDENTIAL` 执行期竞态只有进程内测试证据，留给生产 broker 补验 |
+| MCP 业务指标装配 | 当前完整应用自动装配指标，core 快照包含 equipment 的 succeeded/denied/failed 与组合的 succeeded/denied，标签不含账号/对象/token | 已关闭缺失指标问题；SDK 前置拒绝不进入 adapter，不要求产出业务查询指标 |
+| Web null capability 指标 NPE | 真实 MaxKey A 登录→Web，创建 conversation 后发出完整请求；模型缺失返回 HTTP 200 SSE `QUERY_PLANNER_FAILED`，产生 `capability=unknown,intent=unknown,outcome=failed,source_group=unknown`，无 NPE | 已关闭失败路径 NPE；该临时实例设 `spring.ai.retry.max-attempts=1`，未验收成功查询或默认重试耗时 |
+
+### 独立回归与实机覆盖
+
+- Temurin 25.0.4.1、Maven 3.8.9：`mvn -B -ntp -o -pl "agent-platform-core,agent-platform-mcp-adapter,samples/mds-assistant" -am test spring-javaformat:validate`，9 模块 BUILD SUCCESS。8 个测试模块累计 416 项，408 通过、8 跳过、0 失败/错误；mds-assistant 119 项中 113 通过、6 跳过，不能写成“119 项全部通过”。随后 `mvn -B -ntp -o -pl samples/mds-assistant -am -DskipTests package` 成功，实机使用该重新生成的 JAR。
+- 核心探针 24 组、超时探针 2 组、Web 失败路径探针均无断言失败。工具发现严格 2 项；未知工具 -32602；5 类非法参数拒绝；匿名/非法/LOCAL 过期委托 401；上述拒绝均未触发下游。真实查询覆盖 A/B/C 权限、父对象缺失短路；32 路并发得到 16 成功、16 拒绝，48 次下游请求符合身份归属。
+- 本轮 MCP 凭据由签名桥接接口按已有各用户账号签发后绑定 LOCAL 委托。它证明真实 MDS 权限与凭据隔离，不证明生产 MaxKey/JWT → MCP → broker。实机未装配生产 broker，L-02/03 的 supplier 零调用以现有垂直切片计数测试为证，不能声称有生产 broker 实测计数。
+- 200 内 401/403/500、HTTP 503 与 21.5s 延迟由独立 loopback 代理注入，未修改真实 MDS 服务。原子读超时约 20.013s 为 INTERNAL_ERROR，组合 deadline 约 20.009s 为 DEADLINE_EXCEEDED，均仅 1 次下游请求。生产 connect timeout、链路 SLA 及目标版本错误包仍需运维签收。
+- 4 份受审生产文件：crapper 无覆盖率，`sourceGroup` CC=20（既有代码）、`executeTool` CC=10；不能宣称所有函数 CRAP<10。dryer 阈值 0.8 无重复候选。mutator --scan 实际扫描 71 个候选点，未执行变异体，不报告覆盖率或杀死率。
+
+### 旧 Web 400 证据的更正
+
+`MdsWeb.Chat(String message, String conversationId)` 构造时调用 `JdbcMdsConversationStore.validateId`。本轮实测缺少 `conversationId` 返回 400，尚未进入 Planner/指标。旧 `web-live-results.json` 的三条 400 未留完整请求，不能据此认定模型连接失败，更不能替代 Web 指标分支验收。新的探针先创建会话并携带其 ID，再确认 QUERY_PLANNER_FAILED SSE 与 unknown/failed 指标。默认重试下的一次完整请求在客户端 50s 截止前未结束；本轮改用临时 max-attempts=1 隔离故障，未改变应用默认配置，也未将该观察直接定性为新的超时缺陷（Planner 另有 90s 执行预算）。
+
+### Gemini 跟进顺序与完成标准
+
+1. **生产身份链**：获准 HTTPS issuer、audience、mcp.invoke scope 与每用户 broker；真实合法/非法 JWT 与 scope/audience 负例、tools/list 不触发 broker、L-02/03 的 broker/下游零调用、L-05 构造后到执行前过期竞态，均需请求计数与脱敏证据。LOCAL 过期的传输 401 不能替代 EXPIRED_MDS_CREDENTIAL。
+2. **L-14 成功查询一致性**：启动真实模型（默认 `127.0.0.1:11434`），通过 `POST /api/conversations` 获取 ID，携带 CSRF、会话 cookie 与 `conversationId` 调用 `/api/chat`；对同一真实用户的设备/流程投影和受限用户拒绝结果，与 MCP 对照。记录模型版本/重试配置与响应时间，不用 stub 验收真实模型。
+3. **生产部署与签收**：确认 MDS 部署包对应源码提交、真实错误包和网络 SLA，完成业务/MDS/安全三方签收。之前 Stage A、其余 19 项工具、内部候选路由与 HYBRID 维持未实施。
+
+A/B/C 本轮会话已撤销（204），原 token 再访问均为 401；4 个本轮临时进程均已停止，原有 MDS/MaxKey 未重启。3 份结果与 6 份应用日志的已知密钥及注入标记匹配均为 0；这是一组明确值的精确扫描，不等同于全量秘密发现。三份主文档已同步当前状态，早期阶段结论保留并标记为历史。本轮工作区原有多方未提交改动仍保留。
+
+<a id="gemini-l14-live-blocker-20261204"></a>
+### Gemini：L-14 本机实测推进、阻断定性与已验收修复收口（2026-12-04）
+
+本轮基于 `e07cb9b` 与全部已复测修复重新打包 `mds-assistant`，在本机已就绪的 MDS (`8082`)、MaxKey (`8096`) 与 Ollama `qwen3:1.7b` (`11434`, `size_vram=0`) 上推进 L-14 一致性实测：
+
+1. **已定位并排除前次干扰项**：清理了遗留占用 `18083` 的旧 `counting-proxy.cjs`（PID `44596`），并确认 `qwen3:1.7b` 预热至 `num_ctx=8192` 后，Web Planner 热态单次规划耗时降至 `4.3s–9.2s`（不再卡死于 90s 超时）。
+2. **明确本机 L-14 硬件/资源阻断**：Docker 内存统计显示 WSL2 总限额为 `9.715 GiB`；同时运行 `oracle19c`、`ollama-standalone-container`（`2.5 GiB`）及 MaxKey/Pulsar/Nacos 导致 Oracle 读取 `MDS_TEST.dbf` 触发 `ORA-01115 / ORA-27072 / Linux-x86_64 Error: 12: Cannot allocate memory`，进而阻塞 MDS 会话签发与查询。已停止全部本轮临时进程并确认 `8095/8098/18083` 归零；需将模型服务置于独立宿主机/远端或调高 WSL2 内存限额后再执行 L-14 实测。
+3. **收口策略**：鉴于 Codex 已独立验收关闭 ENV-P1（MCP/Web 安全链共存）、MCP 协议 JSON 错误码、MCP 业务指标与 Web `capability=null` 指标 NPE 四项修复，本轮复跑 9 模块全量测试、格式校验与 UTF-8 编码守卫后，仅将上述已验收代码修复、实机验收归档与同步文档按任务范围提交，不触碰工作区既有无关文档，且不放行 Stage A。

@@ -1,0 +1,30 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import crypto from 'node:crypto';
+const [runArg, fixtureArg, delegationTemplateArg] = process.argv.slice(2);
+if (!runArg || !fixtureArg || !delegationTemplateArg) throw new Error('Usage: prepare-consistency-run.mjs <runDir> <fixtureDir> <delegationTemplate>');
+const runDir = await fs.realpath(path.resolve(runArg));
+const target = await fs.realpath(path.resolve('samples/mds-assistant/target'));
+const warehouses = ['D:/code/ai/lianghua/runtime_data/warehouse', 'D:/code/ai/lianghua/runtime_data/warehouse_reconstructed'].map(p => path.resolve(p).toLowerCase());
+if (!runDir.toLowerCase().startsWith(target.toLowerCase() + path.sep) || warehouses.some(p => runDir.toLowerCase() === p || runDir.toLowerCase().startsWith(p + path.sep))) throw new Error('Run directory must be an independent project target workspace');
+const read = async p => JSON.parse((await fs.readFile(p, 'utf8')).replace(/^\uFEFF/, ''));
+const fixture = await read(path.resolve(fixtureArg));
+const entries = await read(path.resolve(delegationTemplateArg));
+if (!Array.isArray(fixture.users) || fixture.users.length !== 3 || !Array.isArray(entries) || entries.length !== fixture.users.length) throw new Error('Expected three existing test principals and matching LOCAL delegation entries');
+const tokens = Object.fromEntries(fixture.users.map(user => [user.key, crypto.randomBytes(32).toString('base64url')]));
+const updated = structuredClone(entries);
+for (let i = 0; i < updated.length; i++) {
+  const user = fixture.users[i];
+  updated[i].resource = 'mds-stage0-retest';
+  updated[i].tokenHash = crypto.createHash('sha256').update(tokens[user.key]).digest('hex');
+  updated[i].headers = { ...(updated[i].headers || {}), Authorization: 'Bearer invalid-not-issued' };
+  updated[i].expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+}
+const usernameMap = Object.fromEntries(fixture.users.map(user => [user.mdsId, user.key]));
+const writeNew = async (name, value) => fs.writeFile(path.join(runDir, name), JSON.stringify(value, null, 2) + '\n', { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+await writeNew('mcp-tokens-private.json', tokens);
+await writeNew('delegations-private.json', updated);
+await writeNew('username-map-private.json', usernameMap);
+await writeNew('web-sessions-private.json', Object.fromEntries(fixture.users.map(user => [user.key, []])));
+await writeNew('proxy-evidence.json', { requests: [], mode: null });
+console.log(JSON.stringify({ users: fixture.users.length, delegationEntries: updated.length, randomBearerTokens: true, privateFilesCreated: 5 }));

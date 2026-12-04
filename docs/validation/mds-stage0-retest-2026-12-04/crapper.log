@@ -1,0 +1,40 @@
+CRAP Report
+===========
+Languages: java
+
+Function                       Namespace                                                                CC    Cov%     CRAP
+---------------------------------------------------------------------------------------------------------------------------
+sourceGroup                    quick.start.boot.mdsassistant.MicrometerMdsQueryMetrics                  20   N/A       N/A
+executeTool                    quick.start.boot.mdsassistant.MdsMcpToolAdapter                          10   N/A       N/A
+buildInputSchema               quick.start.boot.mdsassistant.MdsMcpToolAdapter                           9   N/A       N/A
+validateStringConstraints      quick.start.boot.mdsassistant.MdsMcpToolAdapter                           9   N/A       N/A
+parseJsonObject                quick.start.boot.mdsassistant.MdsMcpToolAdapter                           8   N/A       N/A
+Wrote D:\code\ai\agent-platform\samples\mds-assistant\target\stage0-retest-20261204\.metrics\crap.edn
+extractBearerToken             quick.start.boot.mdsassistant.MdsMcpToolAdapter                           6   N/A       N/A
+record                         quick.start.boot.mdsassistant.MicrometerMdsQueryMetrics                   6   N/A       N/A
+businessCredentialResolver     quick.start.boot.agentplatform.mcp.McpSpringSecurityConfiguration         5   N/A       N/A
+extractValidatedParameter      quick.start.boot.mdsassistant.MdsMcpToolAdapter                           5   N/A       N/A
+outcomeForError                quick.start.boot.mdsassistant.MdsMcpToolAdapter                           5   N/A       N/A
+mcpRequestAuthenticator        quick.start.boot.agentplatform.mcp.McpSpringSecurityConfiguration         3   N/A       N/A
+mdsMcpExposedExecutor          quick.start.boot.mdsassistant.MdsMcpConfiguration                         3   N/A       N/A
+parseAndValidateArguments      quick.start.boot.mdsassistant.MdsMcpToolAdapter                           3   N/A       N/A
+rejectUnexpectedParameters     quick.start.boot.mdsassistant.MdsMcpToolAdapter                           3   N/A       N/A
+mcpSecurity                    quick.start.boot.agentplatform.mcp.McpSpringSecurityConfiguration         2   N/A       N/A
+callTool                       quick.start.boot.mdsassistant.MdsMcpToolAdapter                           2   N/A       N/A
+callToolJson                   quick.start.boot.mdsassistant.MdsMcpToolAdapter                           2   N/A       N/A
+formatErrorJson                quick.start.boot.mdsassistant.MdsMcpToolAdapter                           2   N/A       N/A
+indexParameters                quick.start.boot.mdsassistant.MdsMcpToolAdapter                           2   N/A       N/A
+intentForError                 quick.start.boot.mdsassistant.MdsMcpToolAdapter                           2   N/A       N/A
+recordMetric                   quick.start.boot.mdsassistant.MdsMcpToolAdapter                           2   N/A       N/A
+requireIfMandatory             quick.start.boot.mdsassistant.MdsMcpToolAdapter                           2   N/A       N/A
+jwtDecoder                     quick.start.boot.agentplatform.mcp.McpSpringSecurityConfiguration         1   N/A       N/A
+localDelegationStore           quick.start.boot.agentplatform.mcp.McpSpringSecurityConfiguration         1   N/A       N/A
+mdsMcpToolAdapter              quick.start.boot.mdsassistant.MdsMcpConfiguration                         1   N/A       N/A
+mdsMcpToolCallbacks            quick.start.boot.mdsassistant.MdsMcpConfiguration                         1   N/A       N/A
+exposedDescriptions            quick.start.boot.mdsassistant.MdsMcpToolAdapter                           1   N/A       N/A
+inputSchema                    quick.start.boot.mdsassistant.MdsMcpToolAdapter                           1   N/A       N/A
+toToolCallback                 quick.start.boot.mdsassistant.MdsMcpToolAdapter                           1   N/A       N/A
+toolCallbacks                  quick.start.boot.mdsassistant.MdsMcpToolAdapter                           1   N/A       N/A
+code                           quick.start.boot.mdsassistant.MdsMcpToolAdapter.ToolExecutionException    1   N/A       N/A
+from                           quick.start.boot.mdsassistant.MdsMcpToolAdapter.ToolResult                1   N/A       N/A
+buildKnownCapabilities         quick.start.boot.mdsassistant.MicrometerMdsQueryMetrics                   1   N/A       N/A

@@ -1,0 +1,75 @@
+{
+  "phase": "timeouts",
+  "at": "2026-12-04T03:19:20.687Z",
+  "endpoint": "http://127.0.0.1:8098/mcp",
+  "identityMode": "LOCAL; real per-user MDS sessions; no production identity claim",
+  "failures": [],
+  "results": [
+    {
+      "id": "L-12-atomic-read-timeout",
+      "user": "a",
+      "tool": "equipment.master",
+      "http": 200,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"INTERNAL_ERROR\",\"message\":\"MDS tool execution failed\"}"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "durationMs": 20013,
+      "requests": [
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:40.661Z"
+        }
+      ],
+      "checks": {
+        "error": true,
+        "calls": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-12-composite-deadline",
+      "user": "a",
+      "tool": "flow.step.overview",
+      "http": 200,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"DEADLINE_EXCEEDED\",\"message\":\"MDS query exceeded composite deadline\"}"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "durationMs": 20009,
+      "requests": [
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "a",
+          "permission": null,
+          "at": "2026-12-04T03:19:00.681Z"
+        }
+      ],
+      "checks": {
+        "error": true,
+        "calls": true,
+        "redaction": true
+      }
+    }
+  ]
+}

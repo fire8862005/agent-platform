@@ -1,0 +1,89 @@
+{
+  "at": "2026-12-04T03:28:09.386Z",
+  "revocations": [
+    {
+      "user": "a",
+      "revokeHttp": 204,
+      "revokedTokenHttp": 401
+    },
+    {
+      "user": "b",
+      "revokeHttp": 204,
+      "revokedTokenHttp": 401
+    },
+    {
+      "user": "c",
+      "revokeHttp": 204,
+      "revokedTokenHttp": 401
+    }
+  ],
+  "secretScan": [
+    {
+      "file": "core-results.json",
+      "knownSecretMatches": 0,
+      "injectedLeakMarkerMatches": 0
+    },
+    {
+      "file": "timeouts-results.json",
+      "knownSecretMatches": 0,
+      "injectedLeakMarkerMatches": 0
+    },
+    {
+      "file": "web-results.json",
+      "knownSecretMatches": 0,
+      "injectedLeakMarkerMatches": 0
+    },
+    {
+      "file": "assistant.stdout.log",
+      "knownSecretMatches": 0,
+      "injectedLeakMarkerMatches": 0
+    },
+    {
+      "file": "assistant.stderr.log",
+      "knownSecretMatches": 0,
+      "injectedLeakMarkerMatches": 0
+    },
+    {
+      "file": "web.stdout.log",
+      "knownSecretMatches": 0,
+      "injectedLeakMarkerMatches": 0
+    },
+    {
+      "file": "web.stderr.log",
+      "knownSecretMatches": 0,
+      "injectedLeakMarkerMatches": 0
+    },
+    {
+      "file": "web-failure.stdout.log",
+      "knownSecretMatches": 0,
+      "injectedLeakMarkerMatches": 0
+    },
+    {
+      "file": "web-failure.stderr.log",
+      "knownSecretMatches": 0,
+      "injectedLeakMarkerMatches": 0
+    }
+  ],
+  "processes": {
+    "proxy": {
+      "pid": 41840,
+      "exitCode": null,
+      "signal": "SIGTERM"
+    },
+    "assistant": {
+      "pid": 47904,
+      "exitCode": null,
+      "signal": "SIGTERM"
+    },
+    "web": {
+      "pid": 3632,
+      "exitCode": null,
+      "signal": "SIGTERM"
+    },
+    "web-failure": {
+      "pid": 24564,
+      "exitCode": null,
+      "signal": "SIGTERM"
+    }
+  }
+}

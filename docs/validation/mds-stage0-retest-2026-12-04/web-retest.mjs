@@ -1,0 +1,33 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+const [runDir,fixtureDir]=process.argv.slice(2);
+const requestedRun=path.resolve(runDir);
+const forbidden=['D:/code/ai/lianghua/runtime_data/warehouse','D:/code/ai/lianghua/runtime_data/warehouse_reconstructed'].map(p=>path.resolve(p).toLowerCase());
+if(forbidden.some(p=>requestedRun.toLowerCase()===p||requestedRun.toLowerCase().startsWith(p+path.sep)))throw new Error('Read-only warehouse cannot be a run workspace');
+const resolvedRun=await fs.realpath(requestedRun);
+if(forbidden.some(p=>resolvedRun.toLowerCase()===p||resolvedRun.toLowerCase().startsWith(p+path.sep)))throw new Error('Resolved workspace is a read-only warehouse');
+const allowedTarget=await fs.realpath(path.resolve('samples/mds-assistant/target'));
+if(!resolvedRun.toLowerCase().startsWith(allowedTarget.toLowerCase()+path.sep))throw new Error('Run from repository root and use an independent directory under samples/mds-assistant/target');
+
+const fixture=JSON.parse((await fs.readFile(path.join(fixtureDir,'fixture-private.json'),'utf8')).replace(/^\uFEFF/,''));
+const user=fixture.users.find(u=>u.key==='a');const jar={};const failures=[];
+async function request(url,options={}){const origin=new URL(url).origin;const r=await fetch(url,{...options,redirect:'manual',headers:{...(jar[origin]?{Cookie:Object.entries(jar[origin]).map(([k,v])=>k+'='+v).join('; ')}:{}),...options.headers}});for(const value of r.headers.getSetCookie()){const kv=value.split(';')[0],i=kv.indexOf('=');jar[origin]??={};jar[origin][kv.slice(0,i)]=kv.slice(i+1);}return r;}
+const maxkey='http://127.0.0.1:8096',web='http://127.0.0.1:8095';
+const launch=await request(web+'/oauth2/authorization/assistant');const authUrl=launch.headers.get('location');
+const init=await(await request(maxkey+'/sign/login/get')).json();
+const login=await(await request(maxkey+'/sign/login/signin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,password:user.password,authType:'normal',state:init.data.state})})).json();
+if(!login.data?.token)throw new Error('MaxKey login failed');jar[maxkey].congress=login.data.token;
+const authorize=await request(authUrl);const approve=await(await request(maxkey+'/sign/authz/oauth/v20/authorize/approval',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({user_oauth_approval:'true','scope.openid':'true','scope.profile':'true'}).toString()})).json();
+if(typeof approve.data!=='string')throw new Error('OIDC approval failed');const callback=await request(approve.data);const session=await(await request(web+'/api/session')).json();if(session.username!==user.username)throw new Error('Web user mismatch');
+const headers={'Content-Type':'application/json',[session.csrfHeader]:session.csrf};
+const malformed=await request(web+'/api/chat',{method:'POST',headers,body:JSON.stringify({message:'query equipment '+fixture.equipment})});await malformed.text();if(malformed.status!==400)failures.push('Missing conversationId should fail before planner');
+const created=await(await request(web+'/api/conversations',{method:'POST',headers})).json();if(!created.id)throw new Error('Conversation creation failed');
+const start=Date.now();const response=await request(web+'/api/chat',{method:'POST',headers,body:JSON.stringify({message:'query equipment '+fixture.equipment,conversationId:created.id}),signal:AbortSignal.timeout(50000)});const sse=await response.text();
+const metrics=await(await fetch('http://127.0.0.1:9095/actuator/prometheus')).text();const lines=metrics.split('\n').filter(l=>l.startsWith('mds_assistant_'));const log=await fs.readFile(path.join(runDir,'web-failure.stdout.log'),'utf8');
+if(response.status!==200||!sse.includes('QUERY_PLANNER_FAILED'))failures.push('Expected planner failure SSE');
+if(!lines.some(l=>l.startsWith('mds_assistant_queries_total{')&&l.includes('capability="unknown"')&&l.includes('outcome="failed"')))failures.push('Missing unknown capability failure metric');
+if(log.includes('NullPointerException'))failures.push('Unexpected NPE in Web log');
+const secrets=[login.data.token,session.csrf,user.password];if(secrets.some(s=>s&&(sse.includes(s)||metrics.includes(s))))failures.push('Secret leak in SSE/metrics');
+const deleted=await request(web+'/api/conversations/'+created.id,{method:'DELETE',headers});await deleted.text();const logout=await request(web+'/logout',{method:'POST',headers});await logout.text();
+const output={at:new Date().toISOString(),scope:'Real MaxKey OIDC Web failure path only; no model success or Web/MCP data equivalence claim',testOverride:'spring.ai.retry.max-attempts=1; real missing Ollama endpoint',failures,authentication:{loginCode:login.code,authorizationHttp:authorize.status,callbackHttp:callback.status,matchedMappedUser:session.username===user.username},malformedRequest:{http:malformed.status,missing:'conversationId',reachesPlanner:false},validRequest:{http:response.status,contentType:response.headers.get('content-type'),sse,durationMs:Date.now()-start},metricLines:lines,metricNpe:log.includes('NullPointerException'),cleanup:{deleteConversation:deleted.status,logout:logout.status}};
+await fs.writeFile(path.join(runDir,'web-results.json'),JSON.stringify(output,null,2)+'\n');await fs.writeFile(path.join(runDir,'metrics-after-web.prom'),metrics);console.log(JSON.stringify({failures,http:response.status,metricLines:lines.length,cleanup:output.cleanup}));if(failures.length)process.exitCode=1;

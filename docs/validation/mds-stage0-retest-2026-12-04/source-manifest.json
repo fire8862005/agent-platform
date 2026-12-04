@@ -1,0 +1,183 @@
+{
+  "at": "2026-12-04T03:28:34.288Z",
+  "head": "781f601d57d6081e91d3435d489c21cfa8514a1c",
+  "branch": "codex/upgrade-spring-boot-4-spring-ai-2",
+  "workingTree": "dirty at entry; pre-existing Gemini/user edits retained; tests ran against current files",
+  "java": "Temurin 25.0.4.1",
+  "maven": "3.8.9",
+  "sourceHashes": {
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMcpToolAdapter.java": "9e26464819e1fc954e06e32291f24dfd1b58ef97725e92c76d2fb2272818e9cb",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMcpConfiguration.java": "6bf521259e4cefeafdf0abe3ca9eeedbcb64443a10417a66e56e195a30583664",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MicrometerMdsQueryMetrics.java": "cb7544ca58a9b166c91c75d88c1a2a0a246afecf9cf2f06d990f19c1e082246c",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsWeb.java": "219f1baca0cf7e48d1017b96022faeab9bcc37ad58c305bde14ed4fb1f16ebca",
+    "agent-platform-mcp-adapter/src/main/java/quick/start/boot/agentplatform/mcp/McpSpringSecurityConfiguration.java": "1e1cf62504b2f5c56a43ed0f828c2539537a105bb1449a6cf73b1bd15e65965e",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpToolAdapterTest.java": "6330637a9caf952d7e7092f704cf9a4405689c623fddecb5ba9067745a914f11",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java": "f4751634df157ab8831d81caaee52620b76bcc0a6bea14951daa399b476aa857",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "99df1c5c643206dfbeb5c8a11af51eb648e7023cc63abf91834607176a4f0ba6",
+    "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpProductionIntegrationTest.java": "fc6ab6aae89be27cff1f75120099add83b4dc81bd6cb6d680adb518e9e1d17ca"
+  },
+  "assistantJarSha256": "4d667358815fa7db9420df0cac1e5cdadb722d75164f002126b64c16e4e1edbd",
+  "testTotals": [
+    {
+      "module": "agent-platform-core",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-identity",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "tests": 140,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-task-state",
+      "tests": 64,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-knowledge-pgvector",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    {
+      "module": "agent-platform-web",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-mcp-adapter",
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "tests": 119,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 6
+    }
+  ],
+  "testSummary": {
+    "tests": 416,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 8
+  },
+  "evidenceHashes": {
+    "core-results.json": "12f2d20587b88610233d5cf301564e9a614d0e8a9f964ac65a2c90e224b9d2fd",
+    "timeouts-results.json": "ddd25ba58b399ca5b2d39c8e40767f7f1a9739ba9a25c719e2e81746248f5f8b",
+    "web-results.json": "3fbcc79124d4adb9ae1972e88ed1a1b42d6d6ecc53d5683630645222fdd7eecb",
+    "cleanup.json": "8287bad00fb22300940614294e91c71375912109b3e4f55f5d941e040e5d5809",
+    "crapper.log": "b8c8e65666de587de48c8d1a391a29368a20ee9294793d26015eca4cd7b33b00",
+    "dryer.log": "ab142bee81bfff60f27bf0e34b9673bc360e23b1aaf4be09aad421af077042c9",
+    "mutator-scan.log": "12600183a6a9327de28433960a2722b7b533d882f4976919e581efd2f5cb326d",
+    "retest.mjs": "2d7c75c322dc70c07083446c9d4ca366ecb76ecc29307fefd97a9eb2cb47079c",
+    "web-retest.mjs": "a138522e588272bd21ef66ab41764f550fcaab8d6c91098677dda0e03342ea32",
+    "counting-proxy.cjs": "fd4862ed8ebec8c0c531339221ad738c6849fc7b3522045242fb846055a4f99a",
+    "README.md": "77b225b877d5c08278ff80704c97c43a0594573a4aaba4b506d65af928ebcf61"
+  },
+  "limits": [
+    "LOCAL MCP mode; direct signed bridge issues real A/B/C MDS sessions; no new MaxKey-to-MCP identity bridge acceptance",
+    "Zero MDS requests observed for SDK/transport rejections; no production broker instrumentation present",
+    "Injected HTTP errors/timeouts affect isolated loopback proxy only",
+    "Web failure probe uses max-attempts=1; model-success consistency and production retry/SLA not accepted",
+    "crapper without coverage; mutator scan only; no mutation kill-rate claim"
+  ],
+  "verification": {
+    "guardChecks": [
+      {
+        "test": "syntax retest.mjs",
+        "passed": true
+      },
+      {
+        "test": "syntax web-retest.mjs",
+        "passed": true
+      },
+      {
+        "test": "syntax counting-proxy.cjs",
+        "passed": true
+      },
+      {
+        "test": "retest.mjs rejects warehouse",
+        "passed": true
+      },
+      {
+        "test": "retest.mjs rejects warehouse_reconstructed",
+        "passed": true
+      },
+      {
+        "test": "retest.mjs rejects docs output",
+        "passed": true
+      },
+      {
+        "test": "web-retest.mjs rejects warehouse",
+        "passed": true
+      },
+      {
+        "test": "web-retest.mjs rejects warehouse_reconstructed",
+        "passed": true
+      },
+      {
+        "test": "web-retest.mjs rejects docs output",
+        "passed": true
+      },
+      {
+        "test": "proxy rejects docs runtime",
+        "passed": true
+      },
+      {
+        "test": "retest accepts independent target directory before phase validation",
+        "passed": true
+      }
+    ],
+    "strictUtf8Files": 15,
+    "missingLocalLinks": [],
+    "encodingGuard": {
+      "inspected": 9,
+      "skipped": 6,
+      "missing": 0
+    },
+    "stoppedTestPorts": [
+      8095,
+      9095,
+      8098,
+      9098,
+      18083
+    ],
+    "preservedServices": [
+      {
+        "port": 8082,
+        "pid": 45616
+      },
+      {
+        "port": 8096,
+        "pid": 45536
+      }
+    ]
+  },
+  "executedProbeHashes": {
+    "retest.mjs": "2b069f9f0a387d57ccd386cb773328828b35b35a1e428eed2455d8513e331f68",
+    "web-retest.mjs": "2d7b21c9c4c1a13045848be090ddeb93fea75778a3673e7df477f2b35adfd3bf",
+    "counting-proxy.cjs": "e8e32cf76f9e7c14efdca1b1a97863b0223b66eb4106e2d8c46ddc5950d82780"
+  },
+  "probeNote": "Exported probes add fail-closed output-workspace guards and record metricNpe from the inspected log; test requests/assertions match executed probes. Guards and syntax independently verified.",
+  "finalSourceHashesMatch": true
+}

@@ -1,0 +1,978 @@
+{
+  "phase": "core",
+  "at": "2026-12-04T03:18:34.539Z",
+  "endpoint": "http://127.0.0.1:8098/mcp",
+  "identityMode": "LOCAL; real per-user MDS sessions; no production identity claim",
+  "failures": [],
+  "results": [
+    {
+      "id": "L-01",
+      "http": 200,
+      "tools": [
+        {
+          "name": "flow.step.overview",
+          "description": "组合查询流程的操作和步骤总览（含每个步骤的名称、能力、类型和部署状态）",
+          "inputSchema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "ident": {
+                "type": "string",
+                "description": "完整流程标识（格式：ID.版本号，必须原样取自用户问题）",
+                "pattern": "^[A-Za-z0-9_-]{1,128}\\.[0-9]{1,12}$",
+                "minLength": 1,
+                "maxLength": 141
+              }
+            },
+            "required": [
+              "ident"
+            ]
+          }
+        },
+        {
+          "name": "equipment.master",
+          "description": "按设备 ID 查询单台设备主数据、所属工厂和设备种类",
+          "inputSchema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "ident": {
+                "type": "string",
+                "description": "设备 ID（不含版本，必须原样取自用户问题）",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "ident"
+            ]
+          }
+        }
+      ],
+      "requests": []
+    },
+    {
+      "id": "L-02",
+      "user": "a",
+      "tool": "flow.detail",
+      "http": 200,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "error": {
+          "code": -32602,
+          "message": "Unknown tool: invalid_tool_name",
+          "data": "Tool not found: flow.detail"
+        }
+      },
+      "durationMs": 12,
+      "requests": [],
+      "checks": {
+        "calls": true,
+        "rpc": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-03-missing",
+      "user": "a",
+      "tool": "equipment.master",
+      "http": 200,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Tool (equipment.master) input validation failed: Validation failed: JSON schema validation errors: [: 未找到所需属性“ident”]"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "durationMs": 26,
+      "requests": [],
+      "checks": {
+        "calls": true,
+        "sdk": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-03-number",
+      "user": "a",
+      "tool": "equipment.master",
+      "http": 200,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Tool (equipment.master) input validation failed: Validation failed: JSON schema validation errors: [/ident: 已找到 integer，必须是 string]"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "durationMs": 7,
+      "requests": [],
+      "checks": {
+        "calls": true,
+        "sdk": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-03-long",
+      "user": "a",
+      "tool": "equipment.master",
+      "http": 200,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Tool (equipment.master) input validation failed: Validation failed: JSON schema validation errors: [/ident: 与正则表达式模式 ^[A-Za-z0-9_-]{1,128}$ 不匹配, /ident: 长度不得超过 128 个字符]"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "durationMs": 6,
+      "requests": [],
+      "checks": {
+        "calls": true,
+        "sdk": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-03-extra",
+      "user": "a",
+      "tool": "equipment.master",
+      "http": 200,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Tool (equipment.master) input validation failed: Validation failed: JSON schema validation errors: [: 架构中未定义属性“path”，并且架构不允许附加属性]"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "durationMs": 7,
+      "requests": [],
+      "checks": {
+        "calls": true,
+        "sdk": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-03-pattern",
+      "user": "a",
+      "tool": "equipment.master",
+      "http": 200,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Tool (equipment.master) input validation failed: Validation failed: JSON schema validation errors: [/ident: 与正则表达式模式 ^[A-Za-z0-9_-]{1,128}$ 不匹配]"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "durationMs": 6,
+      "requests": [],
+      "checks": {
+        "calls": true,
+        "sdk": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-04-anonymous",
+      "user": "anonymous",
+      "tool": "equipment.master",
+      "http": 401,
+      "response": {
+        "nonJson": ""
+      },
+      "durationMs": 6,
+      "requests": [],
+      "checks": {
+        "calls": true,
+        "http": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-04-invalid",
+      "user": "invalid-token",
+      "tool": "equipment.master",
+      "http": 401,
+      "response": {
+        "nonJson": ""
+      },
+      "durationMs": 6,
+      "requests": [],
+      "checks": {
+        "calls": true,
+        "http": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-05-transport-expired",
+      "user": "a",
+      "tool": "equipment.master",
+      "http": 401,
+      "response": {
+        "nonJson": ""
+      },
+      "durationMs": 4,
+      "requests": [],
+      "checks": {
+        "calls": true,
+        "http": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-06-A",
+      "user": "a",
+      "tool": "equipment.master",
+      "http": 200,
+      "isError": false,
+      "projection": {
+        "capability": "equipment.master",
+        "source": "/api/EQ01/SvcGetObjectInfo",
+        "displayMode": "detail",
+        "total": 1,
+        "rowCount": 1,
+        "rowsSha256": "bccfdb24be9f12c30a17f18a958a60ffec76cda2cb7cf91fce4a77e24ee277dc"
+      },
+      "durationMs": 146,
+      "requests": [
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:31.917Z"
+        }
+      ],
+      "checks": {
+        "success": true,
+        "total": true,
+        "calls": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-06-B",
+      "user": "b",
+      "tool": "equipment.master",
+      "http": 200,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"ACCESS_DENIED\",\"message\":\"MDS denied access for the authenticated user\"}"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "durationMs": 29,
+      "requests": [
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "b",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:32.034Z"
+        }
+      ],
+      "checks": {
+        "error": true,
+        "calls": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-06-C",
+      "user": "c",
+      "tool": "equipment.master",
+      "http": 200,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"ACCESS_DENIED\",\"message\":\"MDS denied access for the authenticated user\"}"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "durationMs": 22,
+      "requests": [
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "c",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:32.065Z"
+        }
+      ],
+      "checks": {
+        "error": true,
+        "calls": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-10-A",
+      "user": "a",
+      "tool": "flow.step.overview",
+      "http": 200,
+      "isError": false,
+      "projection": {
+        "capability": "flow.step.overview",
+        "source": "/utility/flow/searchFlowDetail + /utility/flow/step/searchStepList",
+        "displayMode": "detail",
+        "total": 1,
+        "rowCount": 1,
+        "rowsSha256": "3d935f514c381b9a7c7340effa8025fd40e397cf7aa290102e456840fd1c1d22"
+      },
+      "durationMs": 719,
+      "requests": [
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "a",
+          "permission": null,
+          "at": "2026-12-04T03:18:32.093Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "a",
+          "permission": null,
+          "at": "2026-12-04T03:18:32.174Z"
+        }
+      ],
+      "checks": {
+        "success": true,
+        "calls": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-07-B",
+      "user": "b",
+      "tool": "flow.step.overview",
+      "http": 200,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"ACCESS_DENIED\",\"message\":\"MDS denied access for the authenticated user\"}"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "durationMs": 77,
+      "requests": [
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:32.813Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:32.870Z"
+        }
+      ],
+      "checks": {
+        "error": true,
+        "calls": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-07-C",
+      "user": "c",
+      "tool": "flow.step.overview",
+      "http": 200,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"ACCESS_DENIED\",\"message\":\"MDS denied access for the authenticated user\"}"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "durationMs": 19,
+      "requests": [
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "c",
+          "permission": null,
+          "at": "2026-12-04T03:18:32.891Z"
+        }
+      ],
+      "checks": {
+        "error": true,
+        "calls": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-09-missing-equipment",
+      "user": "a",
+      "tool": "equipment.master",
+      "http": 200,
+      "isError": false,
+      "projection": {
+        "capability": "equipment.master",
+        "source": "/api/EQ01/SvcGetObjectInfo",
+        "displayMode": "detail",
+        "total": 0,
+        "rowCount": 0,
+        "rowsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "durationMs": 32,
+      "requests": [
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:32.913Z"
+        }
+      ],
+      "checks": {
+        "success": true,
+        "total": true,
+        "calls": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-10-missing-parent",
+      "user": "a",
+      "tool": "flow.step.overview",
+      "http": 200,
+      "isError": false,
+      "projection": {
+        "capability": "flow.step.overview",
+        "source": "/utility/flow/searchFlowDetail + /utility/flow/step/searchStepList",
+        "displayMode": "detail",
+        "total": 0,
+        "rowCount": 0,
+        "rowsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "durationMs": 23,
+      "requests": [
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "a",
+          "permission": null,
+          "at": "2026-12-04T03:18:32.947Z"
+        }
+      ],
+      "checks": {
+        "success": true,
+        "total": true,
+        "calls": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-11-http200-401",
+      "user": "a",
+      "tool": "equipment.master",
+      "http": 200,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 19,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"ACCESS_DENIED\",\"message\":\"MDS denied access for the authenticated user\"}"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "durationMs": 9,
+      "requests": [
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:32.972Z"
+        }
+      ],
+      "checks": {
+        "error": true,
+        "calls": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-11-http200-403",
+      "user": "a",
+      "tool": "equipment.master",
+      "http": 200,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 20,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"ACCESS_DENIED\",\"message\":\"MDS denied access for the authenticated user\"}"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "durationMs": 9,
+      "requests": [
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:32.984Z"
+        }
+      ],
+      "checks": {
+        "error": true,
+        "calls": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-11-http200-500",
+      "user": "a",
+      "tool": "equipment.master",
+      "http": 200,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 21,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"INTERNAL_ERROR\",\"message\":\"MDS tool execution failed\"}"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "durationMs": 13,
+      "requests": [
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:32.996Z"
+        }
+      ],
+      "checks": {
+        "error": true,
+        "calls": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-11-http503",
+      "user": "a",
+      "tool": "equipment.master",
+      "http": 200,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 22,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"INTERNAL_ERROR\",\"message\":\"MDS tool execution failed\"}"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "durationMs": 11,
+      "requests": [
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.011Z"
+        }
+      ],
+      "checks": {
+        "error": true,
+        "calls": true,
+        "redaction": true
+      }
+    },
+    {
+      "id": "L-08",
+      "concurrency": 32,
+      "requests": [
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.030Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.048Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.051Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.055Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.058Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.061Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.063Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.065Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.068Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.070Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.072Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.075Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.077Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.078Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.080Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.082Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.084Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.085Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.087Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.093Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.096Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.099Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.103Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.107Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.109Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.112Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.114Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.116Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.119Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.121Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.123Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "at": "2026-12-04T03:18:33.126Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.145Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.158Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.160Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.164Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.203Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.230Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.267Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.275Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.279Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.285Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.287Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.365Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.407Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.413Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.426Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "at": "2026-12-04T03:18:33.428Z"
+        }
+      ],
+      "success": 16,
+      "denied": 16
+    },
+    {
+      "id": "L-13",
+      "metricLines": [
+        "mds_assistant_queries_total{capability=\"equipment.master\",intent=\"business_query\",outcome=\"denied\",source_group=\"unknown\"} 4.0",
+        "mds_assistant_queries_total{capability=\"equipment.master\",intent=\"business_query\",outcome=\"failed\",source_group=\"unknown\"} 2.0",
+        "mds_assistant_queries_total{capability=\"equipment.master\",intent=\"business_query\",outcome=\"succeeded\",source_group=\"equipment\"} 18.0",
+        "mds_assistant_queries_total{capability=\"flow.step.overview\",intent=\"business_query\",outcome=\"denied\",source_group=\"unknown\"} 18.0",
+        "mds_assistant_queries_total{capability=\"flow.step.overview\",intent=\"business_query\",outcome=\"succeeded\",source_group=\"composite\"} 2.0",
+        "mds_assistant_query_duration_seconds_count{capability=\"equipment.master\",intent=\"business_query\",outcome=\"denied\",source_group=\"unknown\"} 4",
+        "mds_assistant_query_duration_seconds_sum{capability=\"equipment.master\",intent=\"business_query\",outcome=\"denied\",source_group=\"unknown\"} 0.042",
+        "mds_assistant_query_duration_seconds_count{capability=\"equipment.master\",intent=\"business_query\",outcome=\"failed\",source_group=\"unknown\"} 2",
+        "mds_assistant_query_duration_seconds_sum{capability=\"equipment.master\",intent=\"business_query\",outcome=\"failed\",source_group=\"unknown\"} 0.008",
+        "mds_assistant_query_duration_seconds_count{capability=\"equipment.master\",intent=\"business_query\",outcome=\"succeeded\",source_group=\"equipment\"} 18",
+        "mds_assistant_query_duration_seconds_sum{capability=\"equipment.master\",intent=\"business_query\",outcome=\"succeeded\",source_group=\"equipment\"} 4.111",
+        "mds_assistant_query_duration_seconds_count{capability=\"flow.step.overview\",intent=\"business_query\",outcome=\"denied\",source_group=\"unknown\"} 18",
+        "mds_assistant_query_duration_seconds_sum{capability=\"flow.step.overview\",intent=\"business_query\",outcome=\"denied\",source_group=\"unknown\"} 5.206",
+        "mds_assistant_query_duration_seconds_count{capability=\"flow.step.overview\",intent=\"business_query\",outcome=\"succeeded\",source_group=\"composite\"} 2",
+        "mds_assistant_query_duration_seconds_sum{capability=\"flow.step.overview\",intent=\"business_query\",outcome=\"succeeded\",source_group=\"composite\"} 0.721",
+        "mds_assistant_query_duration_seconds_max{capability=\"equipment.master\",intent=\"business_query\",outcome=\"denied\",source_group=\"unknown\"} 0.02",
+        "mds_assistant_query_duration_seconds_max{capability=\"equipment.master\",intent=\"business_query\",outcome=\"failed\",source_group=\"unknown\"} 0.004",
+        "mds_assistant_query_duration_seconds_max{capability=\"equipment.master\",intent=\"business_query\",outcome=\"succeeded\",source_group=\"equipment\"} 0.378",
+        "mds_assistant_query_duration_seconds_max{capability=\"flow.step.overview\",intent=\"business_query\",outcome=\"denied\",source_group=\"unknown\"} 0.397",
+        "mds_assistant_query_duration_seconds_max{capability=\"flow.step.overview\",intent=\"business_query\",outcome=\"succeeded\",source_group=\"composite\"} 0.705",
+        "mds_assistant_query_results_count{capability=\"equipment.master\",intent=\"business_query\",outcome=\"succeeded\",source_group=\"equipment\"} 18",
+        "mds_assistant_query_results_sum{capability=\"equipment.master\",intent=\"business_query\",outcome=\"succeeded\",source_group=\"equipment\"} 17.0",
+        "mds_assistant_query_results_count{capability=\"flow.step.overview\",intent=\"business_query\",outcome=\"succeeded\",source_group=\"composite\"} 2",
+        "mds_assistant_query_results_sum{capability=\"flow.step.overview\",intent=\"business_query\",outcome=\"succeeded\",source_group=\"composite\"} 1.0",
+        "mds_assistant_query_results_max{capability=\"equipment.master\",intent=\"business_query\",outcome=\"succeeded\",source_group=\"equipment\"} 1.0",
+        "mds_assistant_query_results_max{capability=\"flow.step.overview\",intent=\"business_query\",outcome=\"succeeded\",source_group=\"composite\"} 1.0"
+      ]
+    }
+  ]
+}
