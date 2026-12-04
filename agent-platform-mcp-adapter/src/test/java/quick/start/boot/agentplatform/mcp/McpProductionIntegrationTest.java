@@ -20,6 +20,7 @@ import java.security.interfaces.RSAPublicKey;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -41,11 +42,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.mock.http.client.MockClientHttpRequest;
 import org.springframework.mock.http.client.MockClientHttpResponse;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.test.web.client.ExpectedCount;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
 import static org.assertj.core.api.Assertions.*;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
 
@@ -74,6 +79,32 @@ class McpProductionIntegrationTest {
         FAULT.set("");
         BROKER_CALLS.set(0);
         BARRIER.set(null);
+    }
+
+    @Test
+    void protectedResourceMetadataRemainsPublicAlongsideWebSecurity() throws Exception {
+        for (String path : List.of("/.well-known/oauth-protected-resource",
+                "/.well-known/oauth-protected-resource/mcp")) {
+            var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path)).GET().build();
+            var response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+            assertThat(response.statusCode()).isEqualTo(200);
+            assertThat(JSON.readTree(response.body()).path("resource").asString())
+                .isEqualTo("http://127.0.0.1:" + port + path.replace("/.well-known/oauth-protected-resource", ""));
+        }
+        assertThat(BROKER_CALLS).hasValue(0);
+    }
+
+    @Test
+    void businessSecurityChainCoexistsWithMcpAuthentication() throws Exception {
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/web-probe"))
+            .header("Authorization", "Bearer invalid-for-mcp")
+            .GET()
+            .build();
+        var response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body()).isEqualTo("web-ok");
+        assertThat(BROKER_CALLS).hasValue(0);
+        assertThat(status("invalid-for-mcp")).isEqualTo(401);
     }
 
     @Test
@@ -199,6 +230,18 @@ class McpProductionIntegrationTest {
     static class App {
 
         @Bean
+        SecurityFilterChain businessSecurity(HttpSecurity http) {
+            http.authorizeHttpRequests(
+                    requests -> requests.requestMatchers("/web-probe").permitAll().anyRequest().denyAll());
+            return http.build();
+        }
+
+        @Bean
+        WebProbe webProbe() {
+            return new WebProbe();
+        }
+
+        @Bean
         JwtDecoder jwtDecoder() {
             var decoder = NimbusJwtDecoder.withPublicKey((RSAPublicKey) KEYS.getPublic()).build();
             decoder.setJwtValidator(McpAdapterConfiguration.jwtValidator("https://id.example", "orders-mcp"));
@@ -244,6 +287,16 @@ class McpProductionIntegrationTest {
         @Bean
         ToolCallbackProvider tools() {
             return MethodToolCallbackProvider.builder().toolObjects(new Orders()).build();
+        }
+
+    }
+
+    @RestController
+    static class WebProbe {
+
+        @GetMapping("/web-probe")
+        String probe() {
+            return "web-ok";
         }
 
     }
