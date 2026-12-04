@@ -331,7 +331,7 @@ v9 设计契约已完成文档层收敛（不升版）。以下状态基于当�
 
 ### 仍待真实环境验收的生产门槛（未完成）
 
-- **生产身份、权限与部署签收**：真实 MDS 权限、固定两步组合拒绝、对象缺失短路、32 路并发隔离，以及 MCP JSON 错误码、MCP 业务指标和 Web null capability 指标修复，均已获本机实机复测证据。9 模块回归共 416 项、408 通过、8 跳过、0 失败/错误；mds-assistant 119 项中 113 通过、6 跳过。生产 MCP 的 HTTPS/audience/scope/每用户 broker、执行前过期竞态、Web/MCP 成功查询一致性（需真实模型服务）及三方签收仍未完成；旧 Web 400 不能作为模型/指标验收证据。范围、证据与 Gemini 接续步骤见[独立复测记录](capability-routing-architecture-review-2026-12-03.md#codex-stage0-protocol-metrics-retest-20261204)及[清单第 5.2 节](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#52-2026-12-04-codex-独立复测与交接当前结论)。默认关闭，不进入 Stage A，其余 19 项工具、内部 Planner 候选路由与 HYBRID 保持未实施。
+- **生产身份、权限与部署签收**：真实 MDS 权限、固定两步组合拒绝、对象缺失短路、32 路并发隔离、MCP JSON 错误码与低基数指标、Web null capability 指标修复，以及 **L-14 真实模型（`qwen3:1.7b`）Web vs MCP 6/6 同源一致性**（A 投影 `rowsSha256` 逐项一致、B/C 拒绝一致、登出撤销 401，见[L-14 通过记录](capability-routing-architecture-review-2026-12-03.md#gemini-l14-live-pass-20261204)与[清单第 5.4 节](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#54-2026-12-04-wsl2-扩容至-18g-后-l-14-真实模型-66-全量通过)），均已获本机实机复测证据。最新 9 模块回归通过（`mds-assistant` 146 项运行 / 140 通过 / 6 跳过 / 0 失败错误）。剩余未关闭门槛为生产 MCP 的 HTTPS/audience/scope/每用户 broker、执行前凭据过期竞态、目标 MDS 版本/错误包/SLA 及三方签收；默认关闭，不进入 Stage A，其余 19 项工具、内部 Planner 候选路由与 HYBRID 保持未实施。
 
 ### 8.1 2026-12-04 实机执行补充
 

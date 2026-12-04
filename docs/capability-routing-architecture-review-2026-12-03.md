@@ -861,3 +861,12 @@ A/B/C 本轮会话已撤销（204），原 token 再访问均为 401；4 个本�
 1. **已定位并排除前次干扰项**：清理了遗留占用 `18083` 的旧 `counting-proxy.cjs`（PID `44596`），并确认 `qwen3:1.7b` 预热至 `num_ctx=8192` 后，Web Planner 热态单次规划耗时降至 `4.3s–9.2s`（不再卡死于 90s 超时）。
 2. **明确本机 L-14 硬件/资源阻断**：Docker 内存统计显示 WSL2 总限额为 `9.715 GiB`；同时运行 `oracle19c`、`ollama-standalone-container`（`2.5 GiB`）及 MaxKey/Pulsar/Nacos 导致 Oracle 读取 `MDS_TEST.dbf` 触发 `ORA-01115 / ORA-27072 / Linux-x86_64 Error: 12: Cannot allocate memory`，进而阻塞 MDS 会话签发与查询。已停止全部本轮临时进程并确认 `8095/8098/18083` 归零；需将模型服务置于独立宿主机/远端或调高 WSL2 内存限额后再执行 L-14 实测。
 3. **收口策略**：鉴于 Codex 已独立验收关闭 ENV-P1（MCP/Web 安全链共存）、MCP 协议 JSON 错误码、MCP 业务指标与 Web `capability=null` 指标 NPE 四项修复，本轮复跑 9 模块全量测试、格式校验与 UTF-8 编码守卫后，仅将上述已验收代码修复、实机验收归档与同步文档按任务范围提交，不触碰工作区既有无关文档，且不放行 Stage A。
+
+<a id="gemini-l14-live-pass-20261204"></a>
+### Gemini：18G Docker 下 L-14 真实模型 6/6 一致性实机通过（2026-12-04）
+
+用户将 WSL2 内存扩容至 `18GB`（经优雅停容器 + `wsl --shutdown` + `docker desktop start` 生效为 `MemTotal=17.57 GiB`）并修正 `prepare-consistency-run.mjs` 兼容映射 `mdsId`/`username` 后，复跑完整 L-14 实测（真实 MaxKey + 真实 Ollama `qwen3:1.7b` + 真实 MDS + 同用户票据绑定 MCP），**6/6 全部通过（`failures: []`）**，脱敏结果归档至 [consistency-results.json](validation/mds-stage0-retest-2026-12-04/consistency-results.json)：
+
+- **A 主体（完整权限）**：`equipment.master`（`44.9s`，`rowsSha256=8f9f18ff...`）与 `flow.step.overview`（`25.0s`，`rowsSha256=161c252b...`）的 Web 与 MCP 规范化投影、票据哈希、路由能力及下游调用数（1 / 2）完全一致。
+- **B/C 主体（受限/无权限）**：设备与流程 4 组对照（`22.5s–64.7s`）的 Web `BUSINESS_PERMISSION_DENIED` 与 MCP JSON `ACCESS_DENIED`、票据哈希及下游调用数（B: 1/2，C: 1/1）完全一致；三用户登出后原票据均返回 `401`。
+- **安全与边界**：12 项已知密钥/口令/票据精确扫描 0 命中；临时端口 `8095/8098/18083` 归零，退出前优雅停止 `oracle19c`。本次为本机 LOCAL 委托绑定同用户 Web 票据的一致性验证，**不替代生产 MCP 身份链（HTTPS/audience/scope/每用户 broker）与三方签收，Stage A 仍未放行**。

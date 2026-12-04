@@ -56,7 +56,7 @@
 | 编号 | 验证场景 | 检查方式 | 通过标准 | 状态 |
 | --- | --- | --- | --- | --- |
 | L-13 | 脱敏日志与低基数指标 | 检查应用日志与 Prometheus 指标 | 日志不含 Bearer token、原始 MDS 错误体或凭据 header；Web 与 MCP 均记录 `mds.assistant.queries` 等低基数指标，错误路径无指标 NPE | 本机修复复测通过（MCP 成功/拒绝/失败指标，Web unknown/failed 无 NPE，9 份结果/日志已知密钥匹配 0；生产审计待签收） |
-| L-14 | 多入口同源一致性（如保留 Web） | 同一主体分别经 Web 与 MCP 查询同一设备与流程 | 两者复用同一 `MdsCapabilityCatalog.Assembly` 与 `MdsQueries`，数据、权限判定与过滤口径一致 | 部分完成（真实 OIDC Web 失败路径已复测；见 5.3：本机 WSL2 9.7 GiB 限额同时运行 Oracle 19c 与 Ollama `qwen3:1.7b` 触发 Oracle `ORA-27072` 内存不足，需独立模型宿主机或调高内存后补测成功一致性） |
+| L-14 | 多入口同源一致性（如保留 Web） | 同一主体分别经 Web 与 MCP 查询同一设备与流程 | 两者复用同一 `MdsCapabilityCatalog.Assembly` 与 `MdsQueries`，数据、权限判定与过滤口径一致 | 本机实机通过（6/6，见 5.4：17.57 GiB Docker 下真实 MaxKey + 真实 `qwen3:1.7b` + 真实 MDS，A/B/C × 设备/流程全部一致，登出撤销 401） |
 
 ## 4. 生产签收与 Stage A 扩量门控
 
@@ -111,3 +111,16 @@
 - **Planner 实测表现**：`qwen3:1.7b` 冷加载 `num_ctx=8192` 后，热态规划耗时收敛至 `4.3s–9.2s`，Web Planner 可在 90s 预算内正常返回。
 - **本机环境阻断原因**：本机 WSL2/Docker 总内存限额 `9.715 GiB`，同时承载 `oracle19c`、`ollama-standalone-container`（约 `2.5 GiB`）、`maxkey`、`mysql`、`pulsar` 与 `nacos` 时触发内核内存耗尽，Oracle 实例访问 `MDS_TEST.dbf` 报 `ORA-01115 / ORA-27072 / Linux-x86_64 Error: 12: Cannot allocate memory`，导致 MDS 会话签发与业务查询超时失败。为保护本机 Oracle 数据文件安全，不再在同限额内强行并发压测；后续需将 Ollama 迁出 WSL2（独立宿主机/远端模型端点）或调高 `.wslconfig` 内存限额后再执行 L-14 实机对照。
 - **门控状态不变**：L-14、生产 MCP 身份链（HTTPS/audience/scope/每用户 broker）与三方签收均未关闭，Stage A 维持未放行。
+
+### 5.4 2026-12-04 WSL2 扩容至 18G 后 L-14 真实模型 6/6 全量通过
+
+将 `%USERPROFILE%\.wslconfig` 的 `memory=18GB` 生效（`Docker MemTotal=17.57 GiB`）并修正 `prepare-consistency-run.mjs` 同时映射 `mdsId` 与 `username` 后，在独立目录 `samples/mds-assistant/target/stage0-l14-live-20261204-pass` 执行完整 `consistency-retest.mjs`（先以 1 次预热请求填充 `qwen3:1.7b` 2500-token 系统提示词 KV 缓存），**6/6 全部通过（`failures: []`）**，脱敏证据归档于 [consistency-results.json](validation/mds-stage0-retest-2026-12-04/consistency-results.json)：
+
+- **模型与资源**：Ollama `0.20.2`，`qwen3:1.7b`（digest `8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7`，纯 CPU）；峰值内存 `oracle19c` `4.76 GiB`、`ollama` `2.52 GiB`（共占 `17.57 GiB` 的约 53%，全程零 OOM）。
+- **逐项结果（全部 `sameCredential=true / outcome=true / identity=true / counts=true / capability=true`）**：
+  - `L-14-a-equipment`（Web `44.9s`）：Web 与 MCP 使用同一用户票据（`82dc6025...`），投影 `rowsSha256` 完全一致（`8f9f18ff...`），各 1 次下游 `Equipment_Search`。
+  - `L-14-a-flow`（Web `25.0s`）：Web 与 MCP 使用同一用户票据，两步组合投影 `rowsSha256` 完全一致（`161c252b...`），各 2 次下游调用。
+  - `L-14-b-equipment`（`22.5s`）、`L-14-b-flow`（`23.7s`）：Web 返回 `BUSINESS_PERMISSION_DENIED`，MCP 返回 `isError=true` + JSON `ACCESS_DENIED`，票据与下游次数（1 / 2）完全一致。
+  - `L-14-c-equipment`（`23.7s`）、`L-14-c-flow`（`64.7s`）：Web 返回 `BUSINESS_PERMISSION_DENIED`，MCP 返回 `isError=true` + JSON `ACCESS_DENIED`，票据与下游次数（1 / 1）完全一致。
+- **收尾与脱敏**：A/B/C 登出均返回 `302` 且原 MDS 票据复访均返回 `401`；12 项已知口令/token/票据精确扫描 0 命中；临时端口 `8095/8098/18083` 归零，退出前优雅停止 `oracle19c`。
+- **剩余生产门控（Stage A 仍未放行）**：生产 MCP 身份链（HTTPS issuer、audience、`mcp.invoke` scope、每用户 broker 及 L-05 执行期过期竞态实测）与第 4 节三方签收仍未完成，MCP 默认保持关闭。

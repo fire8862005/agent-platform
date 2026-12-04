@@ -20,7 +20,7 @@ for (let i = 0; i < updated.length; i++) {
   updated[i].headers = { ...(updated[i].headers || {}), Authorization: 'Bearer invalid-not-issued' };
   updated[i].expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
 }
-const usernameMap = Object.fromEntries(fixture.users.map(user => [user.mdsId, user.key]));
+const usernameMap = Object.fromEntries(fixture.users.flatMap(user => [user.mdsId, user.username].filter(Boolean).map(name => [name, user.key])));
 const writeNew = async (name, value) => fs.writeFile(path.join(runDir, name), JSON.stringify(value, null, 2) + '\n', { encoding: 'utf8', flag: 'wx', mode: 0o600 });
 await writeNew('mcp-tokens-private.json', tokens);
 await writeNew('delegations-private.json', updated);

@@ -1,0 +1,392 @@
+{
+  "at": "2026-12-04T09:17:21.248Z",
+  "scope": "Real MaxKey/OIDC Web + real Ollama + real MDS; MCP LOCAL delegation bound to the same Web-issued per-user ticket; no production JWT/broker claim",
+  "model": {
+    "version": "0.20.2",
+    "name": "qwen3:1.7b",
+    "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+  },
+  "failures": [],
+  "logins": [
+    {
+      "user": "a",
+      "loginCode": 0,
+      "authorized": 200,
+      "callback": 302,
+      "mappedUserMatched": true
+    },
+    {
+      "user": "b",
+      "loginCode": 0,
+      "authorized": 200,
+      "callback": 302,
+      "mappedUserMatched": true
+    },
+    {
+      "user": "c",
+      "loginCode": 0,
+      "authorized": 200,
+      "callback": 302,
+      "mappedUserMatched": true
+    }
+  ],
+  "results": [
+    {
+      "id": "L-14-a-equipment",
+      "user": "a",
+      "kind": "equipment",
+      "sameBusinessTicket": true,
+      "web": {
+        "http": 200,
+        "durationMs": 44911,
+        "eventTypes": [
+          "start",
+          "mds-result",
+          "complete"
+        ],
+        "errorCode": null,
+        "projection": {
+          "capability": "equipment.master",
+          "source": "/api/EQ01/SvcGetObjectInfo",
+          "displayMode": "detail",
+          "total": 1,
+          "rowCount": 1,
+          "rowsSha256": "8f9f18ffdd0c67989412dbaacd9bfaedeeb5cb273657f183911fd1cb84e5388f"
+        },
+        "requests": [
+          {
+            "path": "/api/EQ01/SvcGetObjectInfo",
+            "user": "a",
+            "permission": "Equipment_Search",
+            "authorizationSha256": "82dc602586807157c9ddce89118cd29f530c9127ee2b0b2d30d5146c9791f84c",
+            "at": "2026-12-04T09:14:38.082Z"
+          }
+        ]
+      },
+      "mcp": {
+        "http": 200,
+        "isError": false,
+        "errorCode": null,
+        "projection": {
+          "capability": "equipment.master",
+          "source": "/api/EQ01/SvcGetObjectInfo",
+          "displayMode": "detail",
+          "total": 1,
+          "rowCount": 1,
+          "rowsSha256": "8f9f18ffdd0c67989412dbaacd9bfaedeeb5cb273657f183911fd1cb84e5388f"
+        },
+        "requests": [
+          {
+            "path": "/api/EQ01/SvcGetObjectInfo",
+            "user": "a",
+            "permission": "Equipment_Search",
+            "authorizationSha256": "82dc602586807157c9ddce89118cd29f530c9127ee2b0b2d30d5146c9791f84c",
+            "at": "2026-12-04T09:14:39.164Z"
+          }
+        ]
+      },
+      "checks": {
+        "sameCredential": true,
+        "outcome": true,
+        "identity": true,
+        "counts": true,
+        "capability": true
+      }
+    },
+    {
+      "id": "L-14-a-flow",
+      "user": "a",
+      "kind": "flow",
+      "sameBusinessTicket": true,
+      "web": {
+        "http": 200,
+        "durationMs": 24960,
+        "eventTypes": [
+          "start",
+          "mds-result",
+          "complete"
+        ],
+        "errorCode": null,
+        "projection": {
+          "capability": "flow.step.overview",
+          "source": "/utility/flow/searchFlowDetail + /utility/flow/step/searchStepList",
+          "displayMode": "detail",
+          "total": 1,
+          "rowCount": 1,
+          "rowsSha256": "161c252b760714dbe83c7625bc51f6897685ef3a668ac5c2c866ed55c8a7bdea"
+        },
+        "requests": [
+          {
+            "path": "/utility/flow/searchFlowDetail",
+            "user": "a",
+            "permission": null,
+            "authorizationSha256": "82dc602586807157c9ddce89118cd29f530c9127ee2b0b2d30d5146c9791f84c",
+            "at": "2026-12-04T09:15:01.882Z"
+          },
+          {
+            "path": "/utility/flow/step/searchStepList",
+            "user": "a",
+            "permission": null,
+            "authorizationSha256": "82dc602586807157c9ddce89118cd29f530c9127ee2b0b2d30d5146c9791f84c",
+            "at": "2026-12-04T09:15:02.558Z"
+          }
+        ]
+      },
+      "mcp": {
+        "http": 200,
+        "isError": false,
+        "errorCode": null,
+        "projection": {
+          "capability": "flow.step.overview",
+          "source": "/utility/flow/searchFlowDetail + /utility/flow/step/searchStepList",
+          "displayMode": "detail",
+          "total": 1,
+          "rowCount": 1,
+          "rowsSha256": "161c252b760714dbe83c7625bc51f6897685ef3a668ac5c2c866ed55c8a7bdea"
+        },
+        "requests": [
+          {
+            "path": "/utility/flow/searchFlowDetail",
+            "user": "a",
+            "permission": null,
+            "authorizationSha256": "82dc602586807157c9ddce89118cd29f530c9127ee2b0b2d30d5146c9791f84c",
+            "at": "2026-12-04T09:15:04.397Z"
+          },
+          {
+            "path": "/utility/flow/step/searchStepList",
+            "user": "a",
+            "permission": null,
+            "authorizationSha256": "82dc602586807157c9ddce89118cd29f530c9127ee2b0b2d30d5146c9791f84c",
+            "at": "2026-12-04T09:15:04.544Z"
+          }
+        ]
+      },
+      "checks": {
+        "sameCredential": true,
+        "outcome": true,
+        "identity": true,
+        "counts": true,
+        "capability": true
+      }
+    },
+    {
+      "id": "L-14-b-equipment",
+      "user": "b",
+      "kind": "equipment",
+      "sameBusinessTicket": true,
+      "web": {
+        "http": 200,
+        "durationMs": 22498,
+        "eventTypes": [
+          "start",
+          "error"
+        ],
+        "errorCode": "BUSINESS_PERMISSION_DENIED",
+        "projection": null,
+        "requests": [
+          {
+            "path": "/api/EQ01/SvcGetObjectInfo",
+            "user": "b",
+            "permission": "Equipment_Search",
+            "authorizationSha256": "9bdff5976dbfed5babc32277477ad1c35bea271fe6befc51a198a4cd37c3c49b",
+            "at": "2026-12-04T09:15:28.392Z"
+          }
+        ]
+      },
+      "mcp": {
+        "http": 200,
+        "isError": true,
+        "errorCode": "ACCESS_DENIED",
+        "projection": null,
+        "requests": [
+          {
+            "path": "/api/EQ01/SvcGetObjectInfo",
+            "user": "b",
+            "permission": "Equipment_Search",
+            "authorizationSha256": "9bdff5976dbfed5babc32277477ad1c35bea271fe6befc51a198a4cd37c3c49b",
+            "at": "2026-12-04T09:15:28.441Z"
+          }
+        ]
+      },
+      "checks": {
+        "sameCredential": true,
+        "outcome": true,
+        "identity": true,
+        "counts": true,
+        "capability": true
+      }
+    },
+    {
+      "id": "L-14-b-flow",
+      "user": "b",
+      "kind": "flow",
+      "sameBusinessTicket": true,
+      "web": {
+        "http": 200,
+        "durationMs": 23711,
+        "eventTypes": [
+          "start",
+          "error"
+        ],
+        "errorCode": "BUSINESS_PERMISSION_DENIED",
+        "projection": null,
+        "requests": [
+          {
+            "path": "/utility/flow/searchFlowDetail",
+            "user": "b",
+            "permission": null,
+            "authorizationSha256": "9bdff5976dbfed5babc32277477ad1c35bea271fe6befc51a198a4cd37c3c49b",
+            "at": "2026-12-04T09:15:52.076Z"
+          },
+          {
+            "path": "/utility/flow/step/searchStepList",
+            "user": "b",
+            "permission": null,
+            "authorizationSha256": "9bdff5976dbfed5babc32277477ad1c35bea271fe6befc51a198a4cd37c3c49b",
+            "at": "2026-12-04T09:15:52.182Z"
+          }
+        ]
+      },
+      "mcp": {
+        "http": 200,
+        "isError": true,
+        "errorCode": "ACCESS_DENIED",
+        "projection": null,
+        "requests": [
+          {
+            "path": "/utility/flow/searchFlowDetail",
+            "user": "b",
+            "permission": null,
+            "authorizationSha256": "9bdff5976dbfed5babc32277477ad1c35bea271fe6befc51a198a4cd37c3c49b",
+            "at": "2026-12-04T09:15:52.223Z"
+          },
+          {
+            "path": "/utility/flow/step/searchStepList",
+            "user": "b",
+            "permission": null,
+            "authorizationSha256": "9bdff5976dbfed5babc32277477ad1c35bea271fe6befc51a198a4cd37c3c49b",
+            "at": "2026-12-04T09:15:52.289Z"
+          }
+        ]
+      },
+      "checks": {
+        "sameCredential": true,
+        "outcome": true,
+        "identity": true,
+        "counts": true,
+        "capability": true
+      }
+    },
+    {
+      "id": "L-14-c-equipment",
+      "user": "c",
+      "kind": "equipment",
+      "sameBusinessTicket": true,
+      "web": {
+        "http": 200,
+        "durationMs": 23737,
+        "eventTypes": [
+          "start",
+          "error"
+        ],
+        "errorCode": "BUSINESS_PERMISSION_DENIED",
+        "projection": null,
+        "requests": [
+          {
+            "path": "/api/EQ01/SvcGetObjectInfo",
+            "user": "c",
+            "permission": "Equipment_Search",
+            "authorizationSha256": "2d5ab36c5f432cecf9f3d53aff7df2dcec78b9ebba83707ec18e7c6db808caca",
+            "at": "2026-12-04T09:16:16.311Z"
+          }
+        ]
+      },
+      "mcp": {
+        "http": 200,
+        "isError": true,
+        "errorCode": "ACCESS_DENIED",
+        "projection": null,
+        "requests": [
+          {
+            "path": "/api/EQ01/SvcGetObjectInfo",
+            "user": "c",
+            "permission": "Equipment_Search",
+            "authorizationSha256": "2d5ab36c5f432cecf9f3d53aff7df2dcec78b9ebba83707ec18e7c6db808caca",
+            "at": "2026-12-04T09:16:16.366Z"
+          }
+        ]
+      },
+      "checks": {
+        "sameCredential": true,
+        "outcome": true,
+        "identity": true,
+        "counts": true,
+        "capability": true
+      }
+    },
+    {
+      "id": "L-14-c-flow",
+      "user": "c",
+      "kind": "flow",
+      "sameBusinessTicket": true,
+      "web": {
+        "http": 200,
+        "durationMs": 64715,
+        "eventTypes": [
+          "start",
+          "error"
+        ],
+        "errorCode": "BUSINESS_PERMISSION_DENIED",
+        "projection": null,
+        "requests": [
+          {
+            "path": "/utility/flow/searchFlowDetail",
+            "user": "c",
+            "permission": null,
+            "authorizationSha256": "2d5ab36c5f432cecf9f3d53aff7df2dcec78b9ebba83707ec18e7c6db808caca",
+            "at": "2026-12-04T09:17:21.087Z"
+          }
+        ]
+      },
+      "mcp": {
+        "http": 200,
+        "isError": true,
+        "errorCode": "ACCESS_DENIED",
+        "projection": null,
+        "requests": [
+          {
+            "path": "/utility/flow/searchFlowDetail",
+            "user": "c",
+            "permission": null,
+            "authorizationSha256": "2d5ab36c5f432cecf9f3d53aff7df2dcec78b9ebba83707ec18e7c6db808caca",
+            "at": "2026-12-04T09:17:21.168Z"
+          }
+        ]
+      },
+      "checks": {
+        "sameCredential": true,
+        "outcome": true,
+        "identity": true,
+        "counts": true,
+        "capability": true
+      }
+    }
+  ],
+  "cleanup": [
+    {
+      "user": "a",
+      "logout": 302,
+      "revokedTicketHttp": 401
+    },
+    {
+      "user": "b",
+      "logout": 302,
+      "revokedTicketHttp": 401
+    },
+    {
+      "user": "c",
+      "logout": 302,
+      "revokedTicketHttp": 401
+    }
+  ]
+}
