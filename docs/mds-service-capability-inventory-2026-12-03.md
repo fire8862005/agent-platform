@@ -2,6 +2,8 @@
 
 > **状态**：基于当前本地源码工作区的只读盘点，供 `mds-assistant` 扩展和 MCP 服务架构复核；不是生产实例已启用接口清单，也不是上线验收。源码来自 `D:\work\fa\code\mes\xindao\mycim-mds` 与本仓库 `samples/mds-assistant`。盘点时外部仓 HEAD 为 `5b912e5a1ae995a0b0af2bb136b65d8f4ebd2b9b`，且工作区有未提交/未跟踪改动；本文计数对应当时实际检查的工作区，不应解释为干净 HEAD 的统计或生产部署清单。部署版本及运行时开关仍需联调确认。
 
+> **2026-12-06 现行边界说明**：本文前四节的计数与助手状态为 2026-12-03 盘点快照，外部 MDS 统计未在本轮重扫；第五节后续规划已按现行架构同步。现役助手为 **38 项（26 单项、11 固定组合、1 横向查询）**，在历史快照之后已接入 Route / Machine Recipe 定向详情、LRCP → EDC、Route → Step、CPO → LRCP / EDC、Route 有界操作历史、CN 绑定对象一层影响面、Fab 与跨域主数据十项；自然语言理解交给 LLM，旧词法路由撤销，全局执行关闭。当前接入以[结构化提案设计](capability-routing-architecture-design-2026-12-03.md)与[能力指南](mds-assistant-capability-guide.md)为准，推进状态见 [TODO](todo.md#结构化提案与查询边界)；下文“当前助手 21 项”仅指盘点日。
+
 ## 1. 结论
 
 MDS 具备远多于当前助手 21 项目录能力的可查询面，但不能把所有底层交易直接变成 MCP 工具：
@@ -101,9 +103,11 @@ MDS class/transaction 与 Utility endpoint
 
 ### 4.2 区分 MCP 工具面与 Planner 路由面
 
-MDS MCP server 本身不必内嵌 LLM Planner：MCP 客户端发现固定工具并决定调用；服务端每次调用仍按服务端注册表、认证身份和业务授权验证。MCP `tools/list` 返回工具不等于授权，也不能只依赖客户端隐藏工具。`FULL/LEXICAL/HYBRID`、`Recall@K` 和 Prompt 的 `includedIds` 只适用于 `mds-assistant` 同时运行内部 Planner 的场景，不自动适用于远端 MCP 客户端。
+MDS MCP server 本身不必内嵌 LLM Planner：MCP 客户端发现固定工具并决定调用；服务端每次调用仍按服务端注册表、认证身份和业务授权验证。MCP `tools/list` 返回工具不等于授权，也不能只依赖客户端隐藏工具。内部 Planner 的 Prompt 预算和本次目录白名单也不自动适用于远端 MCP 客户端。盘点时讨论的 `FULL/LEXICAL/HYBRID` 分级路线现已撤销，后续以第五节和 TODO 为准；不在服务端新增问题关键词筛选。
 
-目前 `MdsCapabilityCatalog` 定义 Planner 的业务能力描述和字符串参数，不是已经完成的 MCP JSON Schema。core 的 `CapabilityDescription` 目前也不足以充当 schema 出口：其参数描述未带出 `Parameter.format`，且没有结构化输出形状契约。MCP 落地时应在唯一业务能力定义中补齐实际需要的协议无关类型、必填、格式/枚举/长度及必要输出投影约束，由 MCP adapter 转换为 JSON Schema；暴露元数据与执行 scope 必须从同一冻结快照产生，不得维护平行语义/路由注册表。不要预建协议不要求的输出字段。若无需 Web Planner，MCP-only 服务不应为兼容保留内部 LLM 规划和候选路由。
+**2026-12-03 盘点当时快照（下述缺口不代表现状）**：当时 `MdsCapabilityCatalog` 定义 Planner 的业务能力描述和字符串参数，不是已经完成的 MCP JSON Schema。当时 core 的 `CapabilityDescription` 也不足以充当 schema 出口：其参数描述未带出 `Parameter.format`，且没有结构化输出形状契约。MCP 落地时应在唯一业务能力定义中补齐实际需要的协议无关类型、必填、格式/枚举/长度及必要输出投影约束，由 MCP adapter 转换为 JSON Schema；暴露元数据与执行 scope 必须从同一冻结快照产生，不得维护平行语义/路由注册表。不要预建协议不要求的输出字段。若无需 Web Planner，MCP-only 服务不应为兼容保留内部 LLM 规划和候选路由。
+
+**2026-12-05 现状**：`ParameterSchema` 元数据出口与 Stage 0 工具 JSON Schema 已落地；当前接入与执行边界见[能力指南](mds-assistant-capability-guide.md)，开发联调步骤见[实机清单](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#当前基线与执行顺序)。不再按上述历史缺口重复建设。
 
 ### 4.3 三层责任
 
@@ -113,25 +117,45 @@ MDS MCP server 本身不必内嵌 LLM Planner：MCP 客户端发现固定工具�
 | MDS 应用 | MCP 工具语义与 schema、MDS 对象类型/标识解析、只读操作白名单、显式权限映射、MaxKey/OIDC 身份到 MDS 账号/会话的可信绑定、Utility 注解授权、业务组合计划、结果投影与审计 |
 | MDS 服务 | 最终对象级数据可见性与操作权限裁决 |
 
-本仓已有通用 `agent-platform-mcp-adapter` 的 stateless WebMVC 传输和认证/业务凭据桥接；当前 `samples/mds-assistant` 尚未装配为 MDS MCP 服务，其 Web 登录经 `MdsSessions` 取得 MDS 会话的方式与通用 MCP bearer/broker 身份模型不能未经验证直接等同。接入时应优先复用可复用 transport/认证边界，并由业务侧实现经过确认的用户到 MDS 凭据映射；不得退化成共享管理员令牌。
+**2026-12-03 盘点当时快照**：当时本仓已有通用 `agent-platform-mcp-adapter` 的 stateless WebMVC 传输和认证/业务凭据桥接；`samples/mds-assistant` 尚未装配为 MDS MCP 服务，其 Web 登录经 `MdsSessions` 取得 MDS 会话的方式与通用 MCP bearer/broker 身份模型不能未经验证直接等同。接入时应优先复用可复用 transport/认证边界，并由业务侧实现经过确认的用户到 MDS 凭据映射；不得退化成共享管理员令牌。
 
-## 5. 重新审视路由复杂度与落地阶段
+**2026-12-06 现状**：Stage 0 MCP 两项工具的垂直切片已落地并默认关闭；按开发需要验证每用户凭据桥接、权限与跨入口行为。实现以[能力指南](mds-assistant-capability-guide.md)为准，验收以[实机清单](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md)为准；Web 的账号配置不等于 MCP 的身份桥接。
 
-当前分级路由稿适用于当前 21 项业务能力的 Prompt/候选治理，但它把 Large 主要描述为“多域分派”，没有覆盖“单一 MDS 治理域内有 513 个底层只读交易组合、并逐步扩展业务工具”的场景。修正结论：**单域能力规模、查询计划复杂度和治理域数量是三条正交轴，不用一个 Small/Medium/Large 开关代替。**
+## 5. 按现行架构调整后续推进（2026-12-05）
 
-1. **目录小且完整可放入预算**：`FULL`，用于保留全部可见业务能力的基线。
-2. **业务目录适中**：先用本地 `LEXICAL` 候选选择，不凭底层交易总数直接切换 HYBRID。
-3. **大型单域 MCP 业务目录**：先将未筛选 MDS 交易隔离在应用适配白名单外，不将 513 个原始只读 class-transaction 组合直接暴露。按真实需求形成有限的原子业务工具与固定组合工具。只有产品同时保留内部 Planner，且实际工具目录的预算、候选 Recall@K、歧义率或延迟出现问题，才评估元数据分层候选检索；MCP-only 路径按客户端工具发现/调用体验和服务端执行安全评估，不引入 Planner 候选筛选。任何分层都只是候选筛选，不是授权；低置信/歧义可澄清，候选筛选不能缩小对象权限。没有评测证据时不预先增加分类模型、向量数据库或动态规划执行器。
-4. **多治理域共享 MCP 入口**：只有出现身份、凭据或授权边界独立的第二治理域后，才设计域分派。MDS 的 74 个对象类和多个模块仍是一个 MDS 服务域，不因模块数就推成多租户/多域联邦。
-5. **复杂组合**：继续由业务应用定义固定计划。已有同步 executor 可支撑当前线性依赖；只有出现多业务复用且被真实使用的通用并发、超时、取消或部分结果语义，才抽取对应的框架机制。模型不生成可执行依赖图。
+2026-12-03 的 Stage 0～4 与 Small/Medium/Large 路由建议已由[TODO 推进顺序](todo.md#推进顺序与验收门槛)替代。当前目录为 22 项、完整渲染且超预算拒绝；旧“目录适中即 LEXICAL”“分层 lexical/HYBRID 升级”的安排撤销，不再是未来实施项。自然语言语义始终由模型理解，不能以目录优化之名恢复代码原文匹配。
 
-### 分阶段交付
+| 原规划 | 当前处理 | 推进依据 |
+| --- | --- | --- |
+| 建立可靠清单、核验 DTO/权限/视图 | 按对象域持续梳理单项与固定组合候选，逐批核实契约 | 原始盘点作为候选来源；记录已支持、可接入、受阻及不适合的原因，逐项确认版本、授权、范围及预算 |
+| MCP 垂直切片 | 保留已实现的两项工具，按开发需要补实机联调证据 | 按[Stage 0 实机清单](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#当前基线与执行顺序)验收，不重建切片或自动扩量 |
+| 先扩原子、再扩组合工具 | 业务侧先补现有链路单项，再延伸固定组合与其他业务域 | 当前 2A/2B 基线已有开发验证；按 TODO 批次逐项提供结构、模型和权限证据，Web 扩展不自动扩 MCP |
+| lexical/HYBRID 分层升级 | 撤销旧词法路线，取消按能力数量自动升级 | 仅在真实预算、延迟或语义评测暴露问题时再评审目录组织；代码子集只来自可信配置或结构化边界 |
+| 多域分派、复杂通用执行器 | 继续按真实共性需求触发 | 第二个独立治理域或多个业务确有共同执行语义时再设计，模型不生成任意 URL、交易或执行图 |
 
-- **Stage 0：建立可靠清单。** 固化只读交易白名单，逐项核验 MDS 版本、权限/Utility 注解、DTO、视图、最大返回量和敏感字段；业务负责人按使用频率与风险确定首批，而不是按代码行数或组合数量选取。
-- **Stage 1：MCP 垂直切片。** 选一项单操作能力和一项跨接口组合，接通 MCP 调用身份 → MDS 用户凭据 → 业务权限 → 固定执行计划 → typed projection；验证无凭据/403/超时/父对象缺失/部分关联的实际行为。复用唯一业务目录，不复制 Web 处理器。
-- **Stage 2：扩充原子业务工具。** 依据确认的高频只读任务增加每一项能力，保持 ID、参数、对象解析、来源和授权规则可测；每个 tool 都有单操作调用与权限契约测试。
-- **Stage 3：扩充有证据的组合工具。** 只为跨接口答案确实不可替代、且顺序与关联规则稳定的问法增加固定 plan；记录下游调用次数上界、批处理上限、短路条件及全单/部分失败策略。
-- **Stage 4：按对应入口的证据升级。** 仅内部 Planner 的 Prompt 预算或候选召回持续不达标时，才评估分层 lexical；语义问法缺口经对照证明且数据范围获批后才评估 HYBRID。MCP-only 根据工具发现/调用体验和服务端资源、安全证据决定是否调整已登记工具的分组或 schema，不因工具数本身增加候选路由。共享治理域增加时再评估域分派。任何阶段都不自动开放写交易或模型自由组合。
+Web 定向路径、MCP 启用与可选全局查询分别验收。全局仍关闭，未来开放必须证明服务端分页/有界读取、能力允许范围、账号授权、结果/时间预算和数据权限。前四节的 513 个底层只读交易组合不产生自动暴露清单，也不构成开放全局的依据。具体任务状态只在 TODO 跟踪，不在本盘点文档重建清单。
+
+<a id="mds-coverage-20261206"></a>
+
+### 2026-12-07 现行覆盖与候选域
+
+下表依据现役 41 项注册目录区分业务覆盖；候选不是已注册能力，也不代表实机已经可用。2026-12-03 的 513 个交易组合未重扫。后续任务和完成状态统一在 [TODO 两条主线](todo.md#mds-单项与固定组合扩展)维护。
+
+| 业务域 | 已有覆盖 | 优先核实的缺口或候选 |
+| --- | --- | --- |
+| 工艺流程、Route、Step、CPO | 流程最新/详情/版本/部署状态、Step 主数据、流程步骤组合、CPO 详情与步骤组合及 LRCP / EDC 配置组合、Route 详情、步骤固定组合与有界操作历史（12 项） | Route 最近操作历史（单对象、20 条首屏）已接入，使用 Route_History；通用历史差异因 historyId 对象归属校验未证实暂不注册 |
+| Product | 主数据与默认流程步骤组合（2 项） | 同对象历史 / 比较；产品其他关联域逐项核实，不能从默认流程推导任意下游 |
+| Equipment、LRCP、Machine Recipe | 设备主数据、LRCP 详情、LRCP / 设备两种配方映射组合、Machine Recipe 详情、LRCP → EDC Plan / Spec 固定组合（6 项） | 继续依据实际 DTO 扩展；特殊配置只含 Spec，不能臆造 Plan |
+| EDC | Plan / Spec / Formula 单项、Plan → Formula 组合（4 项） | 已作为 LRCP 与 CPO 固定组合的原子查询；Spec 与 Plan 关系由实际 DTO 证明，不能按名称猜配 |
+| CN 与横向关联 | CN 概览、10 类对象关联报告与 CN 绑定对象一层影响面（3 项） | 有界影响面已接入，最多 10 个白名单对象 / 12 次读取 / 200 条记录；不猜 Recipe 命名空间，服务端无分页；已有对象历史与差异逐项核实 |
+| 厂务组织 | Fab、Area、Department 单对象主数据（3 项），共用严格字段契约 | 不展开组织人员或权限；科室清单、区域设备等子列表另行核实范围 |
+| BOM / 耐用品 | BOM 头部及 Carrier / Category / Usage Type、Reticle / Group / Pod / Pod Type 单对象主数据（8 项） | 不展开 BOM 明细、人员、权限或任意关联；Carrier/Reticle 数值与开关配置不在本批文本投影范围 |
+| 基础代码 | Reason Code / Message Code / CDA Code 当前视图详情（3 项）；共享双字段身份、读取与严格文本投影 | 按真实类别.代码、服务.消息代码、自定义类型.代码核验输入与返回；只显示通知标识，不展开通知接收者、部门或权限。离线接入完成，真实成功读取待联调，见[本批证据](validation/mds-code-details-batch-2026-12-07/README.md) |
+| Material | 尚无专属能力 | 有独立版本开关，不能复用 Recipe 版本语义；待专属版本契约核实后成组接入。HistoryDiff、未证实服务端分页的搜索、权限管理及写入继续受阻/不适合自动开放 |
+
+Route 有界历史沿 ObjectHistoryListService 与 HistoryQueryParam 接入 GET_OBJECT_HISTORY；固定 pageNumber=1/pageSize=20，使用 Route_History 操作权限，按精确 refIdent 回包校验且只保留审计摘要字段。HistoryDiffQueryParam 仅含 historyId，HistoryDiffQueryService 按该 ID 查单记录；本轮未证实额外对象归属校验，因此未开放差异查询。
+
+本轮定向核对外部源码：RouteQueryService（process/service/route）与 RecipeQueryService（eqp/service/rcp）均以 QueryParam 注册 GET_OBJECT_INFO；RouteDTO 含 operationList，RouteOperationDTO 含 stepIdent 及默认配方 / EDC 引用；RecipeDTO 含命名空间、版本与设备列表。两项详情已接入目录并有投影与边界测试；真实 A/B 读取均按当前 ACL 被拒绝，尚无真实成功读取证据，详见[本轮记录](validation/mds-route-recipe-2026-12-06/README.md)。本仓 MdsQueries 的 LogicalRecipeDefaultSet / LogicalRecipeSpecialSet 提供 EDC 关联字段，EdcPlanItem 提供 formulaIdent；组合只沿这些已返回的标识查询。LRCP → EDC 固定组合已实现，按类型和标识去重、最多 10 个关联对象 / 11 次调用，复用默认 20 秒整单预算，代码与离线结果见[本轮记录](validation/mds-lrcp-edc-2026-12-06/README.md)；真实成功读取另行联调。Route → Step 也已实现：依据 RouteOperationDTO.stepIdent 和 utility StepSearchParam.idents 精确批量关联，最多 50 个去重标识 / 2 次读取，共享默认 20 秒预算；Route 父权限为 Route_Search，Step 批量端点权限为 Flow_Modelling，不因注册而扩权。三类关联状态、完整操作计数与离线边界见[本轮记录](validation/mds-route-step-2026-12-06/README.md)。CPO → LRCP / EDC 已沿 CpoFlowOperationDTO 三类 InProcess 字段接入；父权限 U_Cpo_Flow_Query，子对象按各自 Search 权限读取。最多 10 个规范化去重关联 / 11 次调用、共享默认 20 秒预算，不递归展开 LRCP 或 Formula；代码与离线边界见[本轮记录](validation/mds-cpo-config-2026-12-06/README.md)。
 
 ## 6. MCP 服务验收矩阵
 
@@ -143,7 +167,7 @@ MDS MCP server 本身不必内嵌 LLM Planner：MCP 客户端发现固定工具�
 | 组合完整性（共用执行面） | 每个依赖调用按固定次序执行；真实关联键；父缺失短路；任何子步骤 `401/403`、HTTP 200 包装错误码、超时、`5xx` 或解析异常均整单 fail-closed（不伪装为空关联）；单批上限、整体下游调用数上限与整单截止时间受控 |
 | 隔离与资源（共用 / MCP 面） | 并发调用之间无身份/凭据/参数串扰；请求参数与负载上限、每请求/整单超时、下游连接池/并发上限及返回投影体积有界；请求取消语义经验证 |
 | MCP 协议与客户端联调（MCP 面） | 在目标 MCP 客户端真实联调 `tools/list`、`tools/call`、参数校验错误、结构化结果、错误对象和超时行为；服务端每次 `tools/call` 均独立校验暴露白名单、schema 与业务授权；结果与错误对象不泄漏 token、会话凭据、权限头或原始未投影对象 |
-| 内部 Planner 路由与预算质量（仅保留内部 Planner 时适用） | 使用业务确认黄金集报告候选 Recall@K、目标能力/参数准确、澄清拒绝、端到端结果和延迟；验证模型输入 Token 预算有界、裁剪后 `includedIds` 与实际 Prompt 一致，并单独报告 FULL 是否可装入预算；不将此类指标套用于 MCP-only，也不以 513 个底层交易组合数推断模型质量 |
+| 内部 Planner 结构化提案与预算验收（仅保留内部 Planner 时适用） | 按[现行结构化提案设计](capability-routing-architecture-design-2026-12-03.md)与[TODO 推进顺序](todo.md#推进顺序与验收门槛)分别留存严格协议/执行边界、真实模型语义及真实权限报告。完整目录渲染，超预算 fail-closed；本表不另定义词法候选或目录裁剪指标。该项不套用于 MCP-only，也不以底层交易数量推断模型质量 |
 
 ## 7. 本次操作记录
 

@@ -1,0 +1,164 @@
+[
+  {
+    "id": "01",
+    "name": "单轮、结构化与多模态",
+    "guide": "docs/scenarios/01-basic-structured-multimodal.md",
+    "java": [
+      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentRequestImageTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentRequestExecutorTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentClientBoundaryTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentRuntimeTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentAutoConfigurationTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ManagedEntityTest.java"
+    ],
+    "node": []
+  },
+  {
+    "id": "02",
+    "name": "HTTP 与 SSE 交付",
+    "guide": "docs/scenarios/02-http-sse-delivery.md",
+    "java": [
+      "agent-platform-web/src/test/java/quick/start/boot/agentplatform/web/AgentSseSupportTest.java",
+      "agent-platform-web/src/test/java/quick/start/boot/agentplatform/web/TaskRunSseSupportTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentFlowTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentRuntimeTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentPublicErrorTest.java"
+    ],
+    "node": []
+  },
+  {
+    "id": "03",
+    "name": "本地与 HTTP 工具",
+    "guide": "docs/scenarios/03-local-and-http-tools.md",
+    "java": [
+      "samples/local-sample/src/test/java/quick/start/boot/agentplatform/sample/local/LocalCustomerToolTest.java",
+      "samples/remote-sample/src/test/java/quick/start/boot/agentplatform/sample/remote/RemoteCustomerClientTest.java",
+      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentToolGroupResolverTest.java",
+      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/tool/GuardedToolCallbackTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/SupportConversationHttpExampleTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentExecutionPolicyTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/DemoProfilesTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/PreparationExampleTest.java"
+    ],
+    "node": []
+  },
+  {
+    "id": "04",
+    "name": "多轮记忆与持久历史",
+    "guide": "docs/scenarios/04-conversations-and-history.md",
+    "java": [
+      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentConversationsTest.java",
+      "agent-platform-conversation/src/test/java/quick/start/boot/agentplatform/conversation/ConversationSupportTest.java",
+      "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/PersistentConversationTest.java",
+      "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversationTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsConversationWebTest.java"
+    ],
+    "node": []
+  },
+  {
+    "id": "05",
+    "name": "RAG 知识问答",
+    "guide": "docs/scenarios/05-rag-knowledge-qa.md",
+    "java": [
+      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/CitationVerifierTest.java",
+      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/CitedQueryAugmenterTest.java",
+      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/HybridDocumentRetrieverTest.java",
+      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/ResilientDocumentPostProcessorTest.java",
+      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/ResilientQueryTransformerTest.java",
+      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/RrfDocumentJoinerTest.java",
+      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/StructuredChunkerTest.java",
+      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/SynonymQueryTransformerTest.java",
+      "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/CustomerSupportAgentTest.java",
+      "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversationTest.java",
+      "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ContextRagApplicationTest.java",
+      "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/KnowledgeIndexTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeConfigurationTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeQaTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeWebTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeBaselineTest.java",
+      "agent-platform-knowledge-pgvector/src/test/java/quick/start/boot/agentplatform/knowledge/pgvector/KnowledgeReleaseRepositoryContractTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/config/DemoRagConfigurationTest.java"
+    ],
+    "node": []
+  },
+  {
+    "id": "06",
+    "name": "实时只读与固定组合查询",
+    "guide": "docs/scenarios/06-readonly-business-query.md",
+    "java": [
+      "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryCatalogTest.java",
+      "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutorTest.java",
+      "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/contract/BusinessQueryCatalogBoundaryTest.java",
+      "agent-platform-identity/src/test/java/quick/start/boot/agentplatform/identity/oidc/OidcAgentIdentityResolverTest.java",
+      "agent-platform-identity/src/test/java/quick/start/boot/agentplatform/identity/session/OidcBusinessSessionsTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverviewTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCnImpactOverviewTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerAuthorizationScopeTest.java"
+    ],
+    "node": [
+      "samples/mds-assistant/src/test/js/app.test.js"
+    ]
+  },
+  {
+    "id": "07",
+    "name": "任务、审批与恢复",
+    "guide": "docs/scenarios/07-task-state-approval-recovery.md",
+    "java": [
+      "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/JdbcTaskStateStoreTest.java",
+      "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/JdbcTaskRunStoreTest.java",
+      "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/operation/TaskOperationExecutorTest.java",
+      "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/TaskStatePatchToolSupportTest.java",
+      "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/TaskRunStreamSupportTest.java",
+      "samples/legal-agent/src/test/java/quick/start/boot/agentplatform/sample/legal/LegalCaseAgentTest.java",
+      "samples/legal-agent/src/test/java/quick/start/boot/agentplatform/sample/legal/LegalCaseTaskFlowTest.java",
+      "samples/booking-agent/src/test/java/quick/start/boot/agentplatform/sample/booking/BookingRunFlowTest.java",
+      "samples/booking-agent/src/test/java/quick/start/boot/agentplatform/sample/booking/BookingRecoveryTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingAssistantServiceTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingAssistantControllerTest.java",
+      "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/TaskStatePatchProposalValidatorTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingSseEventMapperTest.java"
+    ],
+    "node": [
+      "agent-platform-app/src/test/js/booking-replay.test.cjs"
+    ]
+  },
+  {
+    "id": "08",
+    "name": "委派与有界并行",
+    "guide": "docs/scenarios/08-multi-agent-delegation.md",
+    "java": [
+      "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BoundedExecutionLoopTest.java",
+      "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ResearchHandoffTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ManagedAgentRuntimeTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ParallelAgentTest.java",
+      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ExecutionScopeTest.java"
+    ],
+    "node": []
+  },
+  {
+    "id": "09",
+    "name": "MCP 客户端与业务适配",
+    "guide": "docs/scenarios/09-mcp-client-and-adapter.md",
+    "java": [
+      "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpAgentToolsTest.java",
+      "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpClientFactoryTest.java",
+      "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpToolErrorBoundaryTest.java",
+      "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpPreparationLoggingTest.java",
+      "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpClientConfigurationTest.java",
+      "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpDiagnosticTest.java",
+      "samples/ruoyi-mcp-adapter/src/test/java/quick/start/boot/agentplatform/sample/ruoyi/RuoyiMcpAdapterTest.java",
+      "samples/ruoyi-mcp-adapter/src/test/java/quick/start/boot/agentplatform/sample/ruoyi/RuoyiAdapterConfigurationTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java",
+      "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/BusinessCredentialsTest.java",
+      "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/BusinessDelegationDiagnosticsTest.java",
+      "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/LocalDelegationStoreTest.java",
+      "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpAdapterConfigurationTest.java",
+      "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpAuthenticationBoundaryTest.java",
+      "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpCustomAuthenticationTest.java",
+      "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpProductionIntegrationTest.java"
+    ],
+    "node": []
+  }
+]

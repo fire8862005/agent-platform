@@ -1,6 +1,6 @@
 # Agent 快速开始
 
-先跑离线样例，再将最小 Agent 接入自己的 Spring Boot 应用。按需查看[切换大模型](#切换大模型)、[9 大场景详细上手指南](scenarios/README.md)和[场景速查表](#5-按需运行示例)。模块职责和安全边界见[架构文档](architecture.md)。
+先跑离线样例，再将最小 Agent 接入自己的 Spring Boot 应用。接入优先验证框架调用与业务契约，模型解析准确率留作独立效果优化；先不需要调整模型参数。按需查看[切换大模型](#切换大模型)、[9 大场景详细上手指南](scenarios/README.md)和[场景速查表](#5-按需运行示例)。模块职责和安全边界见[架构文档](architecture.md)。
 
 ## 1. 验证接入
 
@@ -19,6 +19,10 @@ mvn -B -ntp -pl agent-platform-app -am '-Dtest=SupportConversationHttpExampleTes
 ~~~
 
 这个样例不需要 API Key、模型服务或登录服务。确定性模型和本地 H2 验证同步与 SSE 共用入口、重连续聊、不同主体隔离，以及客户端不能自行选取高权限工具。
+
+验证通过后，按业务复杂度选择[最小接入路径](scenarios/README.md#接入时的最小选择与职责)：单次调用 → 单项工具/查询 → 固定多步组合；多轮/RAG、状态任务与多 Agent 按实际需求接入。每一步只提供当前需要的业务实现、参数与授权规则，不要求先完成复杂场景。
+
+日常开发用确定性模型和受控下游验证成功、错误、隔离与恢复；真实身份/数据联调和模型理解效果分别记录。离线通过不等于真实系统联调通过，模型效果暂时不足也不阻塞框架和业务 API 的后续开发。
 
 要体验浏览器里的订票流程，按 [demo 启动步骤](../agent-platform-app/README.md#启动与请求)启动并访问首页。页面需要本机 Ollama 或已配置模型；航空端是模拟器，身份是固定演示主体。
 
@@ -59,12 +63,14 @@ var answer = agent.answer(request);
 | --- | --- |
 | 文本问答 | `answer` / `answerStream` |
 | 原生响应、元数据或用量 | `chatResponse` / `chatResponseStream` |
-| 结构化结果 | `entity(request, Summary.class)`；应用校验字段，不自动重跑 |
+| 结构化结果 | `entity(request, Summary.class)`；严格协议用 `entity(request, converter)` 在托管生命周期内解析原始输出，应用校验字段，不自动重跑 |
 | 视觉输入 | `request.withImage(bytes)`；PNG/JPEG，启用上下文预算时另配多模态估算器 |
+
+普通 DTO 转换不等于严格 JSON 协议校验；缺字段、重复键或类型等约束需要显式转换器验证，见 [MDS 示例](capability-routing-architecture-design-2026-12-03.md#提案协议)。
 
 ### 业务 Agent 请求路由
 
-需要将同一入口的请求分派到不同 Agent 时，注入 `AgentRuntime` 并提供一个 `AgentRoutePolicy` Bean。默认策略保持请求中的 `agentId` 不变；自定义策略在注册表查找前执行，可使用服务端分类器和已校验的请求上下文：
+需要将同一入口的请求分派到不同 Agent 时，注入 `AgentRuntime` 并提供一个 `AgentRoutePolicy` Bean。默认策略保持请求中的 `agentId` 不变；自定义策略在注册表查找前执行，可使用服务端分类器和已校验的请求上下文。下例 `SupportRequestClassifier` 由应用提供；自然语言分类应由模型完成，无法确定时澄清或拒绝，不用原文关键词兜底，也不因路由自动扩大权限。示例只展示分类结果明确时的分派：
 
 ~~~java
 @Bean
@@ -212,7 +218,7 @@ var toolsDrained = execution.toolsDrained(); // 独立观察，不启动执行
 
 ### MDS 助手观测
 
-MDS 助手将查询审计写入本地 H2 文件 `target/mds-assistant-audit`。部署时可设置 `MDS_AUDIT_JDBC_URL`、`MDS_AUDIT_DB_USERNAME` 和 `MDS_AUDIT_DB_PASSWORD` 指向批准使用的审计库。审计记录包含 request ID、MDS 账号、planner 意图、能力、结果状态、数据来源、数量、耗时和错误码，不包含问题正文、模型输出或业务数据行。保留期限和审计访问权限由部署及业务方确定。
+MDS 助手将查询审计写入公共 PostgreSQL 的 `quick_ai_local.mds_audit`，与会话、知识库共用 `spring.datasource.url/username/password`。连接配置、初始化和 schema 边界统一见[数据库管理](database-management.md)；原 `MDS_AUDIT_JDBC_URL` 及独立审计库凭据入口已退役。审计记录包含 request ID、MDS 账号、planner 意图、能力、结果状态、数据来源、数量、耗时和错误码，不包含问题正文、模型输出或业务数据行。保留期限和审计访问权限由部署及业务方确定。
 
 Prometheus 指标端点为 `http://127.0.0.1:9095/actuator/prometheus`，health 端点为 `http://127.0.0.1:9095/actuator/health`。管理服务默认绑定 `127.0.0.1`，可通过 `MDS_MANAGEMENT_BIND` 和 `MDS_MANAGEMENT_PORT` 配置。只暴露 health 与 Prometheus 指标，health 不返回组件明细；若监控系统位于其他主机，应由部署侧提供受控网络入口。
 
@@ -220,7 +226,7 @@ Prometheus 指标端点为 `http://127.0.0.1:9095/actuator/prometheus`，health 
 
 审计和指标落库/记录失败不会改变业务查询响应。实现、测试和字段边界见[身份与查询结果模块说明](identity-and-query-result.md)；通用查询观察接口的条件和状态见[TODO 跟踪文档](todo.md)。
 
-MDS 助手已经实现基于 MaxKey OIDC 身份隔离的持久会话，规则、接口和验收范围见[MDS 助手能力指南](mds-assistant-capability-guide.md)。追问 planner 从数据库直接读取最近 10 个完整轮次，历史读取仍返回保留期内的完整历史。可通过 `MDS_PLANNER_CONTEXT_WINDOW` 设置 planner 上下文窗口，默认值为 8192，系统预留 96 个输出 Token 和 512 个安全余量，估算超预算时在调用模型前停止本次规划。MDS 另提供由 `mds.knowledge.enabled=true` 开启的可选 PG 知识问答接线，依赖和约束见下方[知识发布接入](#可选postgresql-版本化知识发布)。MDS 与框架事项的状态及部署联调缺口见[TODO 跟踪文档](todo.md)。
+MDS 业务查询须在 mds.query-capabilities 中显式为映射账号授予能力 ID，未配置默认拒绝；当前无服务端分页保障的全局查询已关闭。模型提案必须显式携带 scope，参见[提案协议与授权配置](capability-routing-architecture-design-2026-12-03.md)。MDS 助手已经实现基于 MaxKey OIDC 身份隔离的持久会话，规则、接口和验收范围见[MDS 助手能力指南](mds-assistant-capability-guide.md)。追问 planner 从数据库直接读取最近 10 个完整轮次，历史读取仍返回保留期内的完整历史。可通过 `MDS_PLANNER_CONTEXT_WINDOW` 设置 planner 上下文窗口，默认值为 8192，系统预留 384 个输出 Token 和 512 个安全余量，估算超预算时在调用模型前停止本次规划。MDS 另提供由 `mds.knowledge.enabled=true` 开启的可选 PG 知识问答接线，MDS 配置与身份边界见[能力指南](mds-assistant-capability-guide.md#可选知识问答)，仓库依赖与事务约束见下方[知识发布接入](#可选postgresql-版本化知识发布)。MDS 与框架事项的状态及部署联调缺口见[TODO 跟踪文档](todo.md)。
 
 ### 能力与系统接入样例
 

@@ -1,6 +1,10 @@
 # 场景 05：RAG 知识问答与可控知识库发布 Agent
 
+本指南同时覆盖 MDS DOCX 持久化接入，具体启动、私有配置与版本发布步骤见[MDS 本地持久化场景](../mds-assistant-capability-guide.md#本地持久化开发场景)。MDS 与 Context RAG 使用同一个共享仓库；默认场景回归覆盖通用组件、共享契约及 MDS 配置/问答/Web 接线，真实 PG、文档与模型验证单独记录，不混算离线结果。
+
 本指南依据 `samples/customer-support-agent`（[CustomerSupportAgent.java](../../samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/CustomerSupportAgent.java)）和 `samples/context-rag`（[PgKnowledgeLibrary.java](../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PgKnowledgeLibrary.java)）中的真实实现，说明如何构建带权限过滤、引用证据与上下文预算保护的 RAG Agent。
+
+`agent-platform-app` 的单文档入口复用原生 `SimpleVectorStore` / `VectorStoreDocumentRetriever`，使用配置的 `EmbeddingModel`，首次请求才初始化内存索引；不会因问题包含“退货”“退款”就返回固定资料。离线受控向量测试仅证明接线与失败传播，不能替代真实模型召回评测。
 
 ## 先选最小路径
 
@@ -258,6 +262,8 @@ StructuredChunker.ParentChildResult parentChild = chunker.splitParentChild("doc-
 - **缺少外部向量库离线替代、语义缓存与离线评测套件**：`PgKnowledgeLibraryTest` 依赖真实 PostgreSQL/pgvector；语义缓存（需按租户/ACL 隔离）以及召回率/忠实度（faithfulness）金标准回归集仍由业务按领域构建。
 
 ## 5. 本地验收与参考源码
+
+本类成组验收：`python scripts/verify-scenarios.py 05`；环境、报告判定和全部场景入口见[全场景离线验收](README.md#全场景离线验收)。以下命令用于进一步定向排查。
 
 ~~~powershell
 . .\scripts\use-jdk25.ps1

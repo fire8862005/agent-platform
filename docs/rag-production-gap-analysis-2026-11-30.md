@@ -1,10 +1,12 @@
 # 企业级 RAG 生产落地对照与缺口分析（2026-11-30）
 
+> 本文按轮次保留审核事实：第 2–18 节的命令、数字和“本轮未提交”等表述属于各轮当时的记录。现行模块边界见[架构](architecture.md)，接入见[快速开始](api-quickstart.md)，后续事项统一见[TODO](todo.md)；历史测试通过不表示生产部署完成。
+
 ## 1. 背景、基线与参考来源评估
 
 - **审核状态**：2026-12-01 已完成 REVIEW-08 / P2 的局部修复及质量门禁，详见第 18 节。四操作、三表、私有预计算与自有事务的首版结构保持；最终相关 Maven verify 360 项中 358 成功、0 失败/错误、2 项外部条件跳过，前端 6/6 通过；边界行 4 个可编译原生变异全部检出，含 record 构造器的最高 CRAP 为 9。第 17 节保留修复前复核证据，不再表示当前待办。首版范围以[现行实施方案](rag-framework-abstraction-design-2026-11-30.md)为准；真实模型与生产容量证据仍缺，不扩大本轮验收结论；`RAG-NEW-01`–`RAG-NEW-05` 维持关闭。
 
-- **仓库基线**：`D:\code\ai\agent-platform`，分支 `codex/upgrade-spring-boot-4-spring-ai-2`，HEAD `39f02d39c9181d333b7bd0c98d521b6e833e791e` 及其之上的当前工作区代码（包含 `agent-platform-spring-ai` 下新增的 `rag` 治理包、`agent-platform-conversation` 与 [PersistentSupportConversation.java](../samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversation.java) 等未提交改动）。
+- **审核起始基线（历史）**：`D:\code\ai\agent-platform`，分支 `codex/upgrade-spring-boot-4-spring-ai-2`，最初基于 HEAD `39f02d39c9181d333b7bd0c98d521b6e833e791e` 及当时未提交的治理包、会话模块和样例改动。相关实现与文档后续已按 `974cbfa`、`76057f5`、`217d082`、`7722f4f`、`aead6ec` 分步提交，不再表示当前工作区仍待提交。
 - **延续上下文**：本分析建立在 [workspace-review-2026-11-29.md](workspace-review-2026-11-29.md) 与 [2026-11-29-rag-conversation-adoption.md](session/2026-11-29-rag-conversation-adoption.md) 之后，遵循最小接入与按需增强分层，不重复把已修复的历史缺陷计为当前问题。
 - **外部参考材料**：微信公众号文章《企业知识库 RAG 落地笔记：检索、重排、溯源，和上线后踩过的坑》（作者“小林聊编程”，`https://mp.weixin.qq.com/s/4kryWBdk97UESecLf0LF0Q`）。
 - **参考材料的使用边界**：

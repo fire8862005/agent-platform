@@ -2,6 +2,8 @@
 
 本指南依据 `samples/local-sample`、`samples/remote-sample`、`agent-platform-spring-ai` 和 `agent-platform-app` 中的真实代码，说明如何把本地 Java 方法或既有 REST API 封装为受管工具，并按服务端上下文分组暴露。
 
+示例的 `grouped-tools` 与兼容 profile `custom-routing` 均复用 `AgentToolGroupResolver.byContext`。工具组由服务端可信上下文显式选择；缺失或未知组返回空集合，不按问题中的“本地”“远程”猜测。选择工具组本身不替代身份授权。
+
 ## 1. Maven 依赖
 
 ~~~xml
@@ -116,11 +118,13 @@ var answer = runtime.answer(request);
 
 ## 5. 本地验收与参考源码
 
+本类成组验收：`python scripts/verify-scenarios.py 03`；环境、报告判定和全部场景入口见[全场景离线验收](README.md#全场景离线验收)。以下命令用于进一步定向排查。
+
 ~~~powershell
 . .\scripts\use-jdk25.ps1
 mvn -B -ntp -pl samples/local-sample,samples/remote-sample -am test
-mvn -B -ntp -pl agent-platform-spring-ai -am -Dtest=AgentToolGroupResolverTest,GuardedToolCallbackTest test
-mvn -B -ntp -pl agent-platform-app -am -Dtest=SupportConversationHttpExampleTest,AgentExecutionPolicyTest test
+mvn -B -ntp -pl agent-platform-spring-ai -am -Dtest=AgentToolGroupResolverTest,GuardedToolCallbackTest "-Dsurefire.failIfNoSpecifiedTests=false" test
+mvn -B -ntp -pl agent-platform-app -am -Dtest=SupportConversationHttpExampleTest,AgentExecutionPolicyTest "-Dsurefire.failIfNoSpecifiedTests=false" test
 ~~~
 
 - 参考实现：[LocalCustomerTool.java](../../samples/local-sample/src/main/java/quick/start/boot/agentplatform/sample/local/LocalCustomerTool.java)、[RemoteCustomerClient.java](../../samples/remote-sample/src/main/java/quick/start/boot/agentplatform/sample/remote/RemoteCustomerClient.java)、[GuardedToolCallback.java](../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/tool/GuardedToolCallback.java)、[AgentToolGroupRegistry.java](../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentToolGroupRegistry.java)

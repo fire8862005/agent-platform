@@ -134,10 +134,12 @@ AgentClient.Answer visionAnswer = runtime.answer(imageRequest);
 
 ## 5. 本地验收与参考源码
 
+本类成组验收：`python scripts/verify-scenarios.py 01`；环境、报告判定和全部场景入口见[全场景离线验收](README.md#全场景离线验收)。以下命令用于进一步定向排查。
+
 ~~~powershell
 . .\scripts\use-jdk25.ps1
-mvn -B -ntp -pl agent-platform-spring-ai -am -Dtest=AgentRequestImageTest,AgentExecutionMetricsTest test
-mvn -B -ntp -pl agent-platform-app -am -Dtest=AgentRuntimeTest,AgentAutoConfigurationTest test
+mvn -B -ntp -pl agent-platform-spring-ai -am -Dtest=AgentRequestImageTest,AgentExecutionMetricsTest "-Dsurefire.failIfNoSpecifiedTests=false" test
+mvn -B -ntp -pl agent-platform-app -am -Dtest=AgentRuntimeTest,AgentAutoConfigurationTest "-Dsurefire.failIfNoSpecifiedTests=false" test
 ~~~
 
 - 参考实现：[AgentAutoConfiguration.java](../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/config/AgentAutoConfiguration.java)、[NativeAgentService.java](../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/NativeAgentService.java)、[RuntimeExamplesController.java](../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/RuntimeExamplesController.java)

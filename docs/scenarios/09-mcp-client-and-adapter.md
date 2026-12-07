@@ -113,6 +113,8 @@ public Department getDepartment(@ToolParam(description = "部门 ID，必须为�
 
 ## 5. 本地验收与参考源码
 
+本类成组验收：`python scripts/verify-scenarios.py 09`；环境、报告判定和全部场景入口见[全场景离线验收](README.md#全场景离线验收)。以下命令用于进一步定向排查。
+
 ~~~powershell
 . .\scripts\use-jdk25.ps1
 mvn -B -ntp -pl agent-platform-mcp-client,agent-platform-mcp-adapter,samples/ruoyi-mcp-adapter -am test

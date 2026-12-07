@@ -101,11 +101,13 @@ var client = AgentContextSupport.configure(
 
 ## 6. 本地验收与参考源码
 
+本类成组验收：`python scripts/verify-scenarios.py 04`；环境、报告判定和全部场景入口见[全场景离线验收](README.md#全场景离线验收)。以下命令用于进一步定向排查。
+
 ~~~powershell
 . .\scripts\use-jdk25.ps1
-mvn -B -ntp -pl agent-platform-app -am -Dtest=SupportConversationHttpExampleTest test
-mvn -B -ntp -pl samples/context-rag -am -Dtest=PersistentConversationTest test
-mvn -B -ntp -pl samples/mds-assistant -am -Dtest=JdbcMdsConversationStoreTest,MdsConversationWebTest test
+mvn -B -ntp -pl agent-platform-app -am -Dtest=SupportConversationHttpExampleTest "-Dsurefire.failIfNoSpecifiedTests=false" test
+mvn -B -ntp -pl samples/context-rag -am -Dtest=PersistentConversationTest "-Dsurefire.failIfNoSpecifiedTests=false" test
+mvn -B -ntp -pl samples/mds-assistant -am -Dtest=JdbcMdsConversationStoreTest,MdsConversationWebTest "-Dsurefire.failIfNoSpecifiedTests=false" test
 ~~~
 
 - 参考实现：[AgentConversations.java](../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentConversations.java)、[PersistentConversation.java](../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PersistentConversation.java)、[JdbcMdsConversationStore.java](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcMdsConversationStore.java)

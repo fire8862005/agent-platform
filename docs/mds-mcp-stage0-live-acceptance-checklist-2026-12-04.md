@@ -1,6 +1,17 @@
-# MDS MCP Stage 0 目标环境实机联调与生产验收清单（2026-12-04）
+# MDS MCP Stage 0 开发实机联调清单（2026-12-04）
 
-> **用途**：本清单用于完成 [业务能力分级路由架构设计方案（v9）](capability-routing-architecture-design-2026-12-03.md) 第 8 节保留的**目标环境实机门控**。本地 9 模块单测与垂直切片测试不能替代本清单中的实机验证；本清单全部必选项通过并签收前，`mds.mcp.enabled` 保持默认 `false`，不进入 Stage A 扩量。
+> **用途（2026-12-06 调整）**：本清单只跟踪 Stage 0 开发联调，现行职责与协议以[MDS 结构化提案设计](capability-routing-architecture-design-2026-12-03.md)为准，状态见 [TODO](todo.md#stage-0-mcp-目标环境验收)。不再包含生产部署与签收任务；历史记录留在第 5 节，不作为当前推进要求。MCP 默认关闭，按实际业务需求验证和启用。
+
+## 当前基线与执行顺序
+
+当前业务目录为 38 项（含新增单项、固定组合、Route 有界操作历史、CN 绑定对象影响面、Fab 与跨域主数据整批），Stage 0 仍只暴露下列两项定向工具，全局查询关闭。新增 Web 能力不自动进入 MCP；现行目录的[离线回归与 fixture](validation/mds-master-data-batch-2026-12-06/README.md)和[第一批历史模型、权限证据](validation/mds-route-recipe-2026-12-06/README.md)分别留存，不代表本清单已重新完成实机联调。MCP 客户端直接提供工具参数，执行工具专属 Schema/领域校验；Web 内部 Planner 才输出六字段提案。不得为统一入口给 MCP 添加自然语言解析或旧协议适配。
+
+1. 按开发使用需求核对可信 issuer、audience、scope 和每用户短期凭据；验证 L-04/L-05 过期竞态及凭据/下游调用计数，拒绝共享管理员回退。
+2. 用当前构建重验 L-01～L-13：冻结暴露范围，缺对象、未知参数、类型/领域格式非法时在凭据与下游调用前拒绝；核验权限与数据 ACL、组合 fail-closed、超时和脱敏。下表本机通过项均保留为 2026-12-04 的历史证据，不能据此跳过受本次共享执行边界变化影响的复验。
+3. 若保留 Web，按 L-14 前置条件给主体 A/B/C 在 Web 显式授予 `equipment.master` 与 `flow.step.overview`，用当前六字段 Planner 和有效会话对照跨入口执行、下游 MDS 数据 ACL 与投影一致性。Stage 0 MCP 不读取 Web 的 `mds.query-capabilities`，未获 Web 能力授权时的凭据前拒绝及入口差异属于设计预期。L-14 不替代 32 项基础样本加业务样本的真实模型语义评测；验证当前构建时分别留存跨入口执行/ACL 报告与模型语义报告，旧协议 L-14 结果不能关闭当前验收。
+4. 按第 4 节核对新增工具的真实 API、字段、权限和预算，再逐项扩量。
+
+MCP 是按需开发项，不阻塞 Web 定向业务功能。第 5 节保留当时执行记录和审核结论；其中生产门控、签收及旧路由推进安排均属于历史，本节和 TODO 才是现行计划。
 
 ## 1. Stage 0 冻结暴露范围与目标下游对照
 
@@ -12,7 +23,7 @@
 ## 2. 联调前置配置检查（严禁共享管理员回退）
 
 - [x] **默认关闭核验**：未显式开启配置时启动 `mds-assistant`，确认 `MdsMcpConfiguration` 不装配，MCP 端点不对外暴露任何业务工具。
-- [x] **显式最小暴露（本机已复测，生产仍需按相同配置核验）**：联调环境仅开启 Stage 0 白名单：
+- [x] **显式最小暴露（本机已复测，当前构建变化后复验）**：联调环境仅开启 Stage 0 白名单：
   - `mds.mcp.enabled=true`
   - `spring.ai.mcp.server.enabled=true`
   - `mds.mcp.exposed-capabilities=equipment.master,flow.step.overview`
@@ -29,15 +40,15 @@
 | 编号 | 验证场景 | 操作方式 | 通过标准 | 状态 |
 | --- | --- | --- | --- | --- |
 | L-01 | `tools/list` 固定子集 | 已认证主体 A 调用 MCP `tools/list` | 仅返回 `equipment.master` 与 `flow.step.overview` 2 项；`inputSchema` 均为 `type=object`、`additionalProperties=false`、参数 `type=string` | 本机复测通过（2 项白名单与 Schema；LOCAL，见 5.2） |
-| L-02 | 未暴露工具零探测拒绝 | 主体 A 调用未暴露能力（如 `flow.detail`、`equipment.list` 或任意底层路径） | MCP SDK 协议层返回 JSON-RPC `-32602`（`Unknown tool`），进程内 adapter/executor 独立返回 `UNSUPPORTED_TOOL`；凭据桥接调用数 = 0，下游 MDS 请求数 = 0 | 本机复测通过（SDK `-32602`，下游 0；未观测生产 broker，见 5.2） |
-| L-03 | 非法参数零凭据拒绝 | 主体 A 调用 `equipment.master`，传入缺失 `ident`、非字符串值、越长值或多余字段 | MCP SDK Schema 层前置拦截并返回 `isError=true`（进程内 adapter 独立返回 `INVALID_ARGUMENTS`）；凭据桥接调用数 = 0，下游 MDS 请求数 = 0 | 本机复测通过（5 类非法参数均 `isError=true`，下游 0；见 5.2） |
+| L-02 | 未暴露/未注册工具零探测拒绝 | 主体 A 分别调用已注册但未暴露的 `flow.detail`，以及已移除/未注册的 `equipment.list` 或任意底层路径 | MCP SDK 协议层返回 JSON-RPC `-32602`（`Unknown tool`），进程内 adapter/executor 独立返回 `UNSUPPORTED_TOOL`；凭据桥接调用数 = 0，下游 MDS 请求数 = 0 | 旧本机零探测拒绝复测通过（见 5.2）；当前构建的已注册未暴露/已移除未注册两类对照及每用户凭据 broker 零调用待复验 |
+| L-03 | 非法参数零凭据拒绝 | 主体 A 调用 `equipment.master`，传入缺失 `ident`、非字符串值、越长值或多余字段；另对已暴露能力构造通过基础参数 Schema、但违反该能力装配领域约束的 `ident` | Schema 非法由 MCP SDK 前置拦截并返回 `isError=true`（进程内 adapter 独立返回 `INVALID_ARGUMENTS`）；领域格式非法由共享 `BusinessQueryCatalog.validateDomain` 在凭据与下游调用前拒绝，adapter 返回 `isError=true`、`code=INVALID_ARGUMENTS`。两类用例均要求凭据桥接调用数 = 0、下游 MDS 请求数 = 0 | 旧本机 5 类非法参数复测通过（见 5.2）；当前构建的领域格式非法用例及凭据/下游零调用计数待复验 |
 
 ### 3.2 每用户身份、短期凭据与授权隔离
 
 | 编号 | 验证场景 | 操作方式 | 通过标准 | 状态 |
 | --- | --- | --- | --- | --- |
-| L-04 | 未认证/非法令牌拒绝 | 匿名请求或篡改后的 MCP Bearer 访问 MCP 端点 | 在传输认证层直接拒绝（HTTP 401）；不进入工具分发，下游 MDS 请求数 = 0 | 部分完成（本机匿名/非法令牌 401、下游 0 已复测；生产身份链待验） |
-| L-05 | 短期业务凭据运行期过期 | 使用构造时有效、执行时已过 `expiresAt` 的委托凭据调用 `equipment.master` | 返回 `isError=true` 且 JSON 文本含 `code=EXPIRED_MDS_CREDENTIAL`；错误消息不含 token/header；下游 MDS 请求数 = 0 | 部分完成（LOCAL 传输前过期 401、下游 0 已复测；执行前过期竞态及 JSON 码仍待生产 broker 实测） |
+| L-04 | 未认证/非法令牌拒绝 | 匿名请求或篡改后的 MCP Bearer 访问 MCP 端点 | 在传输认证层直接拒绝（HTTP 401）；不进入工具分发，下游 MDS 请求数 = 0 | 部分完成（本机匿名/非法令牌 401、下游 0 已复测；每用户身份链待验） |
+| L-05 | 短期业务凭据运行期过期 | 使用构造时有效、执行时已过 `expiresAt` 的委托凭据调用 `equipment.master` | 返回 `isError=true` 且 JSON 文本含 `code=EXPIRED_MDS_CREDENTIAL`；错误消息不含 token/header；下游 MDS 请求数 = 0 | 部分完成（LOCAL 传输前过期 401、下游 0 已复测；执行前过期竞态及 JSON 码仍待每用户凭据 broker 实测） |
 | L-06 | `/api` `MPERM_OP_ID` 权限实机校验 | 主体 A（有 `Equipment_Search`）与主体 B/C（无 `Equipment_Search`）分别调用 `equipment.master` | 主体 A 返回目标设备主数据；无权限主体返回 `isError=true` 且 JSON 文本含 `code=ACCESS_DENIED`，不回退共享账号 | 本机复测通过（A 成功、B/C JSON `ACCESS_DENIED`，真实 `Equipment_Search`；见 5.2） |
 | L-07 | Utility 权限与组合第 2 步 403 fail-closed | 主体 B（仅第 1 步有权限、第 2 步无权限）调用 `flow.step.overview` | 整单 fail-closed 返回 `isError=true` 且 JSON 文本含 `code=ACCESS_DENIED`，不得伪装为空步骤列表或部分结果 | 本机复测通过（B 第 2 步拒绝、JSON `ACCESS_DENIED`，无部分结果；见 5.2） |
 | L-08 | 并发多用户会话隔离 | 主体 A 与主体 B 并发交替调用 `equipment.master` / `flow.step.overview` | 各自仅使用本人 MDS 凭据与权限结果，无跨用户凭据串话或结果泄漏 | 本机复测通过（32 路、48 次下游请求；A 16 成功/B 16 拒绝，无串话；见 5.2） |
@@ -48,25 +59,21 @@
 | --- | --- | --- | --- | --- |
 | L-09 | 原子查询正常与对象不存在 | 主体 A 用存在设备 ID 与不存在设备 ID 调用 `equipment.master` | 存在时返回 `total=1` 及完整投影字段；不存在时确认目标 MDS 真实错误包与 `MdsQueries.isExactNotFoundMessage` 一致（返回空结果而非误判系统异常） | 本机复测通过（存在 total=1、不存在 total=0；首轮真实 HTTP 200 `code=400` 证据保留） |
 | L-10 | 组合查询正常与父对象缺失短路 | 主体 A 用存在流程标识与不存在流程标识调用 `flow.step.overview` | 存在时返回步骤总览；父流程不存在时在第 1 步短路返回 `total=0`，第 2 步下游调用数 = 0 | 本机复测通过（正常 2 次下游请求；缺父对象 total=0、仅 1 次请求；见 5.2） |
-| L-11 | HTTP 200 业务错误包与下游 5xx 脱敏 | 触发目标 MDS 返回 HTTP 200 非 0 `code`（含 `401/403` 权限码与系统错误码）或下游 5xx | `code=401/403` 映射 `ACCESS_DENIED`；其他非 0 `code` 与 5xx 映射为脱敏 `INTERNAL_ERROR`，公开响应为 `{"code","message"}` 且不含 Bearer token、`MPERM_OP_ID` 或原始响应正文 | 本机隔离注入复测通过（200 内 401/403→`ACCESS_DENIED`，500/HTTP 503→`INTERNAL_ERROR` 且脱敏；目标错误包签收待办） |
-| L-12 | 组合 deadline 与单请求超时归因 | 核对目标环境 `connectTimeout`、`readTimeout`、`mds.composite-timeout` 与网络基线 | 整单 deadline 耗尽返回 `DEADLINE_EXCEEDED`；未到期连接超时或独立单请求超时返回脱敏 `INTERNAL_ERROR` | 部分完成（20s 原子读超时→`INTERNAL_ERROR`、组合→`DEADLINE_EXCEEDED` 已复测；生产连接超时/网络 SLA 待验） |
+| L-11 | HTTP 200 业务错误包与下游 5xx 脱敏 | 触发目标 MDS 返回 HTTP 200 非 0 `code`（含 `401/403` 权限码与系统错误码）或下游 5xx | `code=401/403` 映射 `ACCESS_DENIED`；其他非 0 `code` 与 5xx 映射为脱敏 `INTERNAL_ERROR`，公开响应为 `{"code","message"}` 且不含 Bearer token、`MPERM_OP_ID` 或原始响应正文 | 本机隔离注入复测通过（200 内 401/403→`ACCESS_DENIED`，500/HTTP 503→`INTERNAL_ERROR` 且脱敏；真实错误包待复验） |
+| L-12 | 组合 deadline 与单请求超时归因 | 核对目标环境 `connectTimeout`、`readTimeout`、`mds.composite-timeout` 与网络基线 | 整单 deadline 耗尽返回 `DEADLINE_EXCEEDED`；未到期连接超时或独立单请求超时返回脱敏 `INTERNAL_ERROR` | 部分完成（20s 原子读超时→`INTERNAL_ERROR`、组合→`DEADLINE_EXCEEDED` 已复测；连接超时与网络边界待验） |
 
 ### 3.4 观测、日志与安全审计
 
 | 编号 | 验证场景 | 检查方式 | 通过标准 | 状态 |
 | --- | --- | --- | --- | --- |
-| L-13 | 脱敏日志与低基数指标 | 检查应用日志与 Prometheus 指标 | 日志不含 Bearer token、原始 MDS 错误体或凭据 header；Web 与 MCP 均记录 `mds.assistant.queries` 等低基数指标，错误路径无指标 NPE | 本机修复复测通过（MCP 成功/拒绝/失败指标，Web unknown/failed 无 NPE，9 份结果/日志已知密钥匹配 0；生产审计待签收） |
-| L-14 | 多入口同源一致性（如保留 Web） | 同一主体分别经 Web 与 MCP 查询同一设备与流程 | 两者复用同一 `MdsCapabilityCatalog.Assembly` 与 `MdsQueries`，数据、权限判定与过滤口径一致 | 本机实机通过（6/6，见 5.4：17.57 GiB Docker 下真实 MaxKey + 真实 `qwen3:1.7b` + 真实 MDS，A/B/C × 设备/流程全部一致，登出撤销 401） |
+| L-13 | 脱敏日志与低基数指标 | 检查应用日志与 Prometheus 指标 | 日志不含 Bearer token、原始 MDS 错误体或凭据 header；Web 与 MCP 均记录 `mds.assistant.queries` 等低基数指标，错误路径无指标 NPE | 本机修复复测通过（MCP 成功/拒绝/失败指标，Web unknown/failed 无 NPE，9 份结果/日志已知密钥匹配 0；当前构建脱敏复验待办） |
+| L-14 | 跨入口执行与下游 ACL/投影一致性（如保留 Web） | 前置：主体 A/B/C 均已认证、会话有效，并在 Web 的 `mds.query-capabilities` 显式授予 `equipment.master` / `flow.step.overview`；再按各自下游 MDS 权限分别经 Web/MCP 查询同一设备与流程 | 两入口复用同一 `MdsCapabilityCatalog.Assembly` / `MdsQueries`，在 Web 能力准入已满足时对照下游数据 ACL、投影和过滤口径。Stage 0 MCP 不读取 Web 的账号能力配置；未授予 Web 能力时，Web 凭据前拒绝而 MCP 按其独立准入与下游权限执行，属于设计预期。匿名/过期会话按 L-04/L-05 另测。L-14 只证明跨入口执行及下游 ACL 同源一致，不替代 32+ 项真实模型语义评测；复验时分别留存两份报告 | 旧协议本机实机通过（6/6，见 5.4）；2026-12-05 六字段协议与账号能力授权已替换，当前构建需重新对照 |
 
-## 4. 生产签收与 Stage A 扩量门控
+## 4. 开发扩量条件
 
-进入 Stage A（扩展其余获准原子/固定组合 MCP 工具）前，需留存以下签收记录：
-
-| 责任方 | 签收范围 | 签收结果 | 记录/日期 |
-| --- | --- | --- | --- |
-| 业务负责人 | 确认 Stage 0 投影字段语义、对象不存在/缺关联口径及后续 Stage A 获准暴露清单 | [ ] 待签收 | |
-| MDS 运维/研发 | 确认目标 MDS 实例版本、`/api` `MPERM_OP_ID` 与 Utility 权限策略、HTTP 200 错误码包格式与响应 SLA | [ ] 待签收 | |
-| 安全/身份团队 | 确认 MaxKey/OIDC 到 MDS 每用户短期凭据桥接、无管理员回退、日志脱敏与审计留痕 | [ ] 待签收 | |
+- 每项新增工具先确认真实 API、参数 Schema、对象范围、投影字段与空值语义。
+- 使用当前身份的下游权限，逐项验证未授权、过期、错误和超时，不扩大账号权限以迎合测试。
+- 固定组合明确依赖、调用/时间/结果预算；新增能力补边界回归与实机验证，保留 Web 时另补模型样本。
 
 ## 5. 2026-12-04 本机实机执行结果
 

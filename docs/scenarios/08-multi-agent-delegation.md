@@ -107,11 +107,13 @@ try (var scope = new AgentExecutionScope(Duration.ofSeconds(45), limits, 3)) {
 
 ## 5. 本地验收与参考源码
 
+本类成组验收：`python scripts/verify-scenarios.py 08`；环境、报告判定和全部场景入口见[全场景离线验收](README.md#全场景离线验收)。以下命令用于进一步定向排查。
+
 ~~~powershell
 . .\scripts\use-jdk25.ps1
-mvn -B -ntp -pl agent-platform-core -am -Dtest=BoundedExecutionLoopTest test
-mvn -B -ntp -pl samples/context-rag -am -Dtest=ResearchHandoffTest test
-mvn -B -ntp -pl agent-platform-app -am -Dtest=ManagedAgentRuntimeTest,ParallelAgentTest,ExecutionScopeTest test
+mvn -B -ntp -pl agent-platform-core -am -Dtest=BoundedExecutionLoopTest "-Dsurefire.failIfNoSpecifiedTests=false" test
+mvn -B -ntp -pl samples/context-rag -am -Dtest=ResearchHandoffTest "-Dsurefire.failIfNoSpecifiedTests=false" test
+mvn -B -ntp -pl agent-platform-app -am -Dtest=ManagedAgentRuntimeTest,ParallelAgentTest,ExecutionScopeTest "-Dsurefire.failIfNoSpecifiedTests=false" test
 ~~~
 
 - 参考实现：[ResearchHandoff.java](../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/ResearchHandoff.java)、[CustomerAgentDelegationTool.java](../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/CustomerAgentDelegationTool.java)、[AgentExecutionScope.java](../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentExecutionScope.java)、[BoundedExecutionLoop.java](../../agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BoundedExecutionLoop.java)

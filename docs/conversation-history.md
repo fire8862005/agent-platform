@@ -1,6 +1,6 @@
 # 持久会话与近期窗口
 
-需要同时支持多轮追问、历史分页和完整问答提交时，可接入 `org.dw:quick-start-boot-agent-conversation:0.2.0-SNAPSHOT`。使用 JDBC 实现时，再引入 Spring Boot JDBC starter 或应用已有的 `spring-jdbc` 和数据库驱动。通过应用的迁移工具创建会话表，并验证目标数据库。仓库自动化测试使用 H2。[会话表参考 SQL](../agent-platform-conversation/src/main/resources/agent-conversation-schema.sql)
+需要同时支持多轮追问、历史分页和完整问答提交时，可接入 `org.dw:quick-start-boot-agent-conversation:0.2.0-SNAPSHOT`。使用 JDBC 实现时，再引入 Spring Boot JDBC starter 或应用已有的 `spring-jdbc` 和数据库驱动。通过应用的迁移工具创建会话表，并验证目标数据库。仓库离线回归使用测试作用域 H2；现有持久化运行样例的公共 PostgreSQL 连接与 schema 见[数据库管理](database-management.md)。[会话表参考 SQL](../agent-platform-conversation/src/main/resources/agent-conversation-schema.sql)
 
 ## 在认证后的服务层接入
 

@@ -116,10 +116,12 @@ return sse.adapt(agent.answerStream(AgentRequest.of(question.message())), demoSs
 
 ## 5. 本地验收与参考源码
 
+本类成组验收：`python scripts/verify-scenarios.py 02`；环境、报告判定和全部场景入口见[全场景离线验收](README.md#全场景离线验收)。以下命令用于进一步定向排查。
+
 ~~~powershell
 . .\scripts\use-jdk25.ps1
 mvn -B -ntp -pl agent-platform-web -am test
-mvn -B -ntp -pl agent-platform-app -am -Dtest=AgentFlowTest test
+mvn -B -ntp -pl agent-platform-app -am -Dtest=AgentFlowTest "-Dsurefire.failIfNoSpecifiedTests=false" test
 ~~~
 
 - 参考实现：[AgentSseSupport.java](../../agent-platform-web/src/main/java/quick/start/boot/agentplatform/web/AgentSseSupport.java)、[AgentChatController.java](../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/AgentChatController.java)、[DemoSseEventMapper.java](../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/DemoSseEventMapper.java)
