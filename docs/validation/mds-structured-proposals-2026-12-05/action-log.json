@@ -1,0 +1,122 @@
+[
+  {
+    "step": 1,
+    "action": "inspect",
+    "work": "读取 ub-mode、编码与 CodeGraph 约定，检查当前工作区和旧路由实现",
+    "reason": "在已有未提交改动上继续，避免覆盖无关工作"
+  },
+  {
+    "step": 2,
+    "action": "red-tests",
+    "work": "新增提案多余参数与历史职责边界测试并运行",
+    "reason": "旧实现 2 项均失败，证实边界问题而非把新 DTO 编译失败当红灯"
+  },
+  {
+    "step": 3,
+    "action": "proposal",
+    "work": "替换提案为 intent/capability/arguments/scope/page/reason；新增 CLARIFY",
+    "reason": "让对象和范围由模型显式表达"
+  },
+  {
+    "step": 4,
+    "action": "subtract",
+    "work": "删除 MdsTurnContext 与全部词法路由类型、旧路由测试；移除 QueryRequirement 和写意图正则",
+    "reason": "避免把语义复判搬到其他位置或留下兼容路径"
+  },
+  {
+    "step": 5,
+    "action": "registry",
+    "work": "保留领域格式映射、目录白名单与 Schema 验证，完整目录超预算直接失败",
+    "reason": "代码仅验证确定性约束"
+  },
+  {
+    "step": 6,
+    "action": "authorization",
+    "work": "增加按映射 MDS 账号授予能力 ID 的服务端检查，缺失默认拒绝",
+    "reason": "授权通过后才签发用户业务凭据，MDS 继续执行数据 ACL"
+  },
+  {
+    "step": 7,
+    "action": "scope",
+    "work": "缺参不补全，定向不转全局；分页缺项/越界拒绝；关闭无服务端分页契约的全局执行",
+    "reason": "不把返回后截断当成有界读取或扩大目标范围"
+  },
+  {
+    "step": 8,
+    "action": "tests",
+    "work": "重写语义正则预期为结构、授权、范围、领域格式与失败无副作用测试",
+    "reason": "固定提案不能证明模型理解正确"
+  },
+  {
+    "step": 9,
+    "action": "filter-red",
+    "work": "增加真实 HTTP 载荷断言并看到 processId 为空的失败",
+    "reason": "复现先读取全集再过滤的范围扩大"
+  },
+  {
+    "step": 10,
+    "action": "filter-fix",
+    "work": "流程最新版、版本历史与部署查询把 processId 下推给 MDS，更新旧载荷预期",
+    "reason": "上游过滤失败应失败，不自动改为空过滤"
+  },
+  {
+    "step": 11,
+    "action": "strict-output",
+    "work": "拒绝提案和分页的未知 JSON 字段，补充真实规划器转换失败测试",
+    "reason": "结构不合法时不得执行"
+  },
+  {
+    "step": 12,
+    "action": "web-regression",
+    "work": "增加真实会话存储下的澄清/不支持/缺参/全局拒绝/权限拒绝测试",
+    "reason": "验证失败不签发凭据、不调用 MDS、不保存成功轮次"
+  },
+  {
+    "step": 13,
+    "action": "model-eval",
+    "work": "新增 32 项模型语义评测集及 runner，由集成测试导出完整生产消息模板",
+    "reason": "把语言理解评测与代码边界测试分离"
+  },
+  {
+    "step": 14,
+    "action": "eval-check",
+    "work": "校验数据集、评分器正反例、输出路径约束",
+    "reason": "只验证评测工具，不冒充真实模型正确率"
+  },
+  {
+    "step": 15,
+    "action": "docs",
+    "work": "重写当前设计，更新能力指南、API、场景、身份说明与 TODO，旧审计明确标记历史",
+    "reason": "消除仍要求代码继承对象或词法路由的现役约定"
+  },
+  {
+    "step": 16,
+    "action": "static-quality",
+    "work": "运行 crapper --no-coverage、dryer --threshold 0.8、mutator --scan",
+    "reason": "实测复杂度与重复候选，不声称覆盖率或 CRAP 达标"
+  },
+  {
+    "step": 17,
+    "action": "mutation",
+    "work": "用 mutator 在隔离 worker 中运行缺对象检查的 2 个变异体，均被测试杀死",
+    "reason": "实际检验边界测试能发现守卫退化；不外推全仓变异得分"
+  },
+  {
+    "step": 18,
+    "action": "regression",
+    "work": "运行 9 模块 Maven 测试与仓库格式检查、前端 7 项测试",
+    "reason": "覆盖实现替换对框架、Web、MCP 与知识链路的影响"
+  },
+  {
+    "step": 19,
+    "action": "encoding",
+    "work": "对本轮存在的变更文件运行全局 encoding_guard 和 git diff --check",
+    "reason": "保证 UTF-8、中文内容和差异格式"
+  },
+  {
+    "step": 20,
+    "action": "delivery",
+    "work": "保留可重放证据与本轮文件清单；不提交/推送或清理其他工作树",
+    "reason": "当前分支含用户已有且相互重叠的未提交工作，不把它们纳入本轮提交"
+  }
+]

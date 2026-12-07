@@ -1,0 +1,13 @@
+{
+  "files": [
+    "docs/todo.md",
+    "docs/mds-assistant-capability-guide.md",
+    "docs/mds-service-capability-inventory-2026-12-03.md",
+    "docs/scenarios/06-readonly-business-query.md",
+    "docs/mds-assistant-capability-expansion-design-2026-12-02.md",
+    "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+    "docs/validation/mds-master-data-batch-2026-12-06/README.md"
+  ],
+  "localLinksChecked": 178,
+  "broken": []
+}

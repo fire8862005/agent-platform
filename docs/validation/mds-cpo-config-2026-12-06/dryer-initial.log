@@ -1,0 +1,8 @@
+Wrote D:\code\ai\agent-platform\.metrics\dry.edn
+DUPLICATE score=1.00
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:86-98
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverview.java:79-91
+
+DUPLICATE score=0.92
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:71-84
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverview.java:64-77

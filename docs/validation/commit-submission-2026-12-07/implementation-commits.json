@@ -1,0 +1,22 @@
+[
+  {
+    "commit": "6b51de8",
+    "subject": "fix(build): 修正提交钩子的源码范围并验证混合暂存"
+  },
+  {
+    "commit": "9edd081",
+    "subject": "feat(core): 扩展领域查询校验与结构化结果契约"
+  },
+  {
+    "commit": "22bf935",
+    "subject": "feat(samples): 统一 PostgreSQL 持久化并收敛业务接入边界"
+  },
+  {
+    "commit": "e5d8896",
+    "subject": "feat(mds): 统一查询能力契约并扩展详情与固定组合"
+  },
+  {
+    "commit": "4eb8ecd",
+    "subject": "test(scenarios): 增加场景验收器并同步接入指南"
+  }
+]

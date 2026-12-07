@@ -1,0 +1,543 @@
+{
+  "scope": "Real MaxKey/OIDC, live Ollama six-field planner, MDS 8082 and Oracle; isolated development Web instance and database; current ACL expectations; separate from model semantic evaluation",
+  "checks": [
+    {
+      "id": "oidc-setup-a",
+      "passed": true,
+      "callback": 302
+    },
+    {
+      "id": "oidc-setup-b",
+      "passed": true,
+      "callback": 302
+    },
+    {
+      "id": "oidc-setup-c",
+      "passed": true,
+      "callback": 302
+    },
+    {
+      "id": "isolated-lists",
+      "passed": true
+    },
+    {
+      "id": "foreign-history-hidden",
+      "passed": true,
+      "http": 200
+    },
+    {
+      "id": "foreign-delete-no-effect",
+      "passed": true,
+      "http": 204
+    },
+    {
+      "id": "foreign-chat-no-business-calls",
+      "passed": true,
+      "http": 200
+    },
+    {
+      "id": "csrf-before-planner",
+      "passed": true,
+      "http": 403
+    },
+    {
+      "id": "anonymous-session-denied",
+      "passed": true,
+      "http": 302
+    },
+    {
+      "id": "owner-scoped-id-cleanup-isolated",
+      "passed": true
+    },
+    {
+      "id": "a-equipment",
+      "passed": true,
+      "expected": "success",
+      "expectedBusiness": 1
+    },
+    {
+      "id": "a-followup",
+      "passed": true,
+      "expected": "success",
+      "expectedBusiness": 1
+    },
+    {
+      "id": "a-flow",
+      "passed": true,
+      "expected": "success",
+      "expectedBusiness": 2
+    },
+    {
+      "id": "b-web-ungranted",
+      "passed": true,
+      "expected": "BUSINESS_PERMISSION_DENIED",
+      "expectedBusiness": 0
+    },
+    {
+      "id": "c-equipment-acl",
+      "passed": true,
+      "expected": "BUSINESS_PERMISSION_DENIED",
+      "expectedBusiness": 1
+    },
+    {
+      "id": "c-flow-acl",
+      "passed": true,
+      "expected": "BUSINESS_PERMISSION_DENIED",
+      "expectedBusiness": 1
+    },
+    {
+      "id": "oidc-phase2-a",
+      "passed": true,
+      "callback": 302
+    },
+    {
+      "id": "oidc-phase2-b",
+      "passed": true,
+      "callback": 302
+    },
+    {
+      "id": "oidc-phase2-c",
+      "passed": true,
+      "callback": 302
+    },
+    {
+      "id": "restart-history-restored",
+      "passed": true,
+      "turns": 3
+    },
+    {
+      "id": "restart-list-restored",
+      "passed": true
+    },
+    {
+      "id": "b-granted-equipment-acl",
+      "passed": true,
+      "expected": "BUSINESS_PERMISSION_DENIED",
+      "expectedBusiness": 1
+    },
+    {
+      "id": "b-granted-flow-acl",
+      "passed": true,
+      "expected": "BUSINESS_PERMISSION_DENIED",
+      "expectedBusiness": 2
+    },
+    {
+      "id": "clear-all-a-isolated",
+      "passed": true,
+      "http": 204
+    },
+    {
+      "id": "cleared-history-inaccessible",
+      "passed": true
+    },
+    {
+      "id": "clear-all-b",
+      "passed": true,
+      "http": 204
+    },
+    {
+      "id": "clear-all-c",
+      "passed": true,
+      "http": 204
+    },
+    {
+      "id": "logout-a",
+      "passed": true,
+      "http": 302
+    },
+    {
+      "id": "logout-b",
+      "passed": true,
+      "http": 302
+    },
+    {
+      "id": "logout-c",
+      "passed": true,
+      "http": 302
+    },
+    {
+      "id": "oidc-phase3-a",
+      "passed": true,
+      "callback": 302
+    },
+    {
+      "id": "oidc-phase3-b",
+      "passed": true,
+      "callback": 302
+    },
+    {
+      "id": "oidc-phase3-c",
+      "passed": true,
+      "callback": 302
+    },
+    {
+      "id": "post-restart-cleared-a",
+      "passed": true
+    },
+    {
+      "id": "post-restart-cleared-b",
+      "passed": true
+    },
+    {
+      "id": "post-restart-cleared-c",
+      "passed": true
+    },
+    {
+      "id": "final-logout-a",
+      "passed": true,
+      "http": 302
+    },
+    {
+      "id": "final-logout-b",
+      "passed": true,
+      "http": 302
+    },
+    {
+      "id": "final-logout-c",
+      "passed": true,
+      "http": 302
+    }
+  ],
+  "queries": [
+    {
+      "id": "a-equipment",
+      "user": "a",
+      "http": 200,
+      "durationMs": 23503,
+      "eventTypes": [
+        "start",
+        "mds-result",
+        "complete"
+      ],
+      "errorCode": null,
+      "projection": {
+        "capability": "equipment.master",
+        "total": 1,
+        "rowCount": 1,
+        "rowsSha256": "bccfdb24be9f12c30a17f18a958a60ffec76cda2cb7cf91fce4a77e24ee277dc"
+      },
+      "calls": [
+        {
+          "path": "/internal/maxkey/session",
+          "user": "unmapped",
+          "permission": null,
+          "authorizationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "at": "2026-12-05T23:56:03.462Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "authorizationSha256": "8d4b3e43dcf56090f764a09f777411e7ad1c8f57e7135be19f055e27d645c474",
+          "at": "2026-12-05T23:56:04.001Z"
+        }
+      ],
+      "credentialCalls": 1,
+      "businessCalls": 1,
+      "historyBefore": 0,
+      "historyBeforeSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "historyAfterSha256": "7ae07ab79c3b469f6ba9366a65dc7573b0a6409df3fcfa9d9c68e0ce8da53537",
+      "historyAfter": 1
+    },
+    {
+      "id": "a-followup",
+      "user": "a",
+      "http": 200,
+      "durationMs": 42123,
+      "eventTypes": [
+        "start",
+        "mds-result",
+        "complete"
+      ],
+      "errorCode": null,
+      "projection": {
+        "capability": "equipment.master",
+        "total": 1,
+        "rowCount": 1,
+        "rowsSha256": "bccfdb24be9f12c30a17f18a958a60ffec76cda2cb7cf91fce4a77e24ee277dc"
+      },
+      "calls": [
+        {
+          "path": "/internal/maxkey/session",
+          "user": "unmapped",
+          "permission": null,
+          "authorizationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "at": "2026-12-05T23:56:46.304Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "a",
+          "permission": "Equipment_Search",
+          "authorizationSha256": "8d4b3e43dcf56090f764a09f777411e7ad1c8f57e7135be19f055e27d645c474",
+          "at": "2026-12-05T23:56:46.401Z"
+        }
+      ],
+      "credentialCalls": 1,
+      "businessCalls": 1,
+      "historyBefore": 1,
+      "historyBeforeSha256": "7ae07ab79c3b469f6ba9366a65dc7573b0a6409df3fcfa9d9c68e0ce8da53537",
+      "historyAfterSha256": "5d005c60abf2a596f6b0cdd0c7fb06c16d5c7e51ebc91ac6087874759fe4760f",
+      "historyAfter": 2
+    },
+    {
+      "id": "a-flow",
+      "user": "a",
+      "http": 200,
+      "durationMs": 47050,
+      "eventTypes": [
+        "start",
+        "mds-result",
+        "complete"
+      ],
+      "errorCode": null,
+      "projection": {
+        "capability": "flow.step.overview",
+        "total": 1,
+        "rowCount": 1,
+        "rowsSha256": "3d935f514c381b9a7c7340effa8025fd40e397cf7aa290102e456840fd1c1d22"
+      },
+      "calls": [
+        {
+          "path": "/internal/maxkey/session",
+          "user": "unmapped",
+          "permission": null,
+          "authorizationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "at": "2026-12-05T23:57:32.124Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "a",
+          "permission": null,
+          "authorizationSha256": "8d4b3e43dcf56090f764a09f777411e7ad1c8f57e7135be19f055e27d645c474",
+          "at": "2026-12-05T23:57:32.205Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "a",
+          "permission": null,
+          "authorizationSha256": "8d4b3e43dcf56090f764a09f777411e7ad1c8f57e7135be19f055e27d645c474",
+          "at": "2026-12-05T23:57:32.621Z"
+        }
+      ],
+      "credentialCalls": 1,
+      "businessCalls": 2,
+      "historyBefore": 2,
+      "historyBeforeSha256": "5d005c60abf2a596f6b0cdd0c7fb06c16d5c7e51ebc91ac6087874759fe4760f",
+      "historyAfterSha256": "94a5320910776f22f97afcf02e5398f1883d5022fccc8f4e61c822093d629b0a",
+      "historyAfter": 3
+    },
+    {
+      "id": "b-web-ungranted",
+      "user": "b",
+      "http": 200,
+      "durationMs": 42399,
+      "eventTypes": [
+        "start",
+        "error"
+      ],
+      "errorCode": "BUSINESS_PERMISSION_DENIED",
+      "projection": null,
+      "calls": [],
+      "credentialCalls": 0,
+      "businessCalls": 0,
+      "historyBefore": 0,
+      "historyBeforeSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "historyAfterSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "historyAfter": 0
+    },
+    {
+      "id": "c-equipment-acl",
+      "user": "c",
+      "http": 200,
+      "durationMs": 13467,
+      "eventTypes": [
+        "start",
+        "error"
+      ],
+      "errorCode": "BUSINESS_PERMISSION_DENIED",
+      "projection": null,
+      "calls": [
+        {
+          "path": "/internal/maxkey/session",
+          "user": "unmapped",
+          "permission": null,
+          "authorizationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "at": "2026-12-05T23:58:29.351Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "c",
+          "permission": "Equipment_Search",
+          "authorizationSha256": "5053d2b3eb2aba3c238e8d7d1a371e86c136ba7b9f38bc6f9a227fd8d36b7f4a",
+          "at": "2026-12-05T23:58:29.406Z"
+        }
+      ],
+      "credentialCalls": 1,
+      "businessCalls": 1,
+      "historyBefore": 0,
+      "historyBeforeSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "historyAfterSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "historyAfter": 0
+    },
+    {
+      "id": "c-flow-acl",
+      "user": "c",
+      "http": 200,
+      "durationMs": 43281,
+      "eventTypes": [
+        "start",
+        "error"
+      ],
+      "errorCode": "BUSINESS_PERMISSION_DENIED",
+      "projection": null,
+      "calls": [
+        {
+          "path": "/internal/maxkey/session",
+          "user": "unmapped",
+          "permission": null,
+          "authorizationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "at": "2026-12-05T23:59:12.662Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "c",
+          "permission": null,
+          "authorizationSha256": "5053d2b3eb2aba3c238e8d7d1a371e86c136ba7b9f38bc6f9a227fd8d36b7f4a",
+          "at": "2026-12-05T23:59:12.725Z"
+        }
+      ],
+      "credentialCalls": 1,
+      "businessCalls": 1,
+      "historyBefore": 0,
+      "historyBeforeSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "historyAfterSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "historyAfter": 0
+    },
+    {
+      "id": "b-granted-equipment-acl",
+      "user": "b",
+      "http": 200,
+      "durationMs": 44889,
+      "eventTypes": [
+        "start",
+        "error"
+      ],
+      "errorCode": "BUSINESS_PERMISSION_DENIED",
+      "projection": null,
+      "calls": [
+        {
+          "path": "/internal/maxkey/session",
+          "user": "unmapped",
+          "permission": null,
+          "authorizationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "at": "2026-12-06T00:00:41.707Z"
+        },
+        {
+          "path": "/api/EQ01/SvcGetObjectInfo",
+          "user": "b",
+          "permission": "Equipment_Search",
+          "authorizationSha256": "7c3408ec1aa9c0a00343afcf728f8d2d240d7539d8e4324005186b9961eb6f03",
+          "at": "2026-12-06T00:00:41.777Z"
+        }
+      ],
+      "credentialCalls": 1,
+      "businessCalls": 1,
+      "historyBefore": 0,
+      "historyBeforeSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "historyAfterSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "historyAfter": 0
+    },
+    {
+      "id": "b-granted-flow-acl",
+      "user": "b",
+      "http": 200,
+      "durationMs": 36215,
+      "eventTypes": [
+        "start",
+        "error"
+      ],
+      "errorCode": "BUSINESS_PERMISSION_DENIED",
+      "projection": null,
+      "calls": [
+        {
+          "path": "/internal/maxkey/session",
+          "user": "unmapped",
+          "permission": null,
+          "authorizationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "at": "2026-12-06T00:01:17.855Z"
+        },
+        {
+          "path": "/utility/flow/searchFlowDetail",
+          "user": "b",
+          "permission": null,
+          "authorizationSha256": "7c3408ec1aa9c0a00343afcf728f8d2d240d7539d8e4324005186b9961eb6f03",
+          "at": "2026-12-06T00:01:17.916Z"
+        },
+        {
+          "path": "/utility/flow/step/searchStepList",
+          "user": "b",
+          "permission": null,
+          "authorizationSha256": "7c3408ec1aa9c0a00343afcf728f8d2d240d7539d8e4324005186b9961eb6f03",
+          "at": "2026-12-06T00:01:18.036Z"
+        }
+      ],
+      "credentialCalls": 1,
+      "businessCalls": 2,
+      "historyBefore": 0,
+      "historyBeforeSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "historyAfterSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "historyAfter": 0
+    }
+  ],
+  "passed": 39,
+  "failed": 0,
+  "beforeRestart": {
+    "aTurns": 3,
+    "aIds": [
+      "b3a2e426-2e33-4df1-a77a-a6e35187d492",
+      "cddac317-60ff-408a-9684-128e61ffd375"
+    ],
+    "cIds": [
+      "60e19cae-f771-476d-af83-3861d790bdb2"
+    ]
+  },
+  "clearAllIsolation": {
+    "before": {
+      "b": [
+        {
+          "id": "1f693f22-135f-45f0-bc64-73719fecb605",
+          "historySha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "id": "de6669ef-cd6c-4ce2-a39e-47302da46ae5",
+          "historySha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ],
+      "c": [
+        {
+          "id": "60e19cae-f771-476d-af83-3861d790bdb2",
+          "historySha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ]
+    },
+    "after": {
+      "b": [
+        {
+          "id": "1f693f22-135f-45f0-bc64-73719fecb605",
+          "historySha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "id": "de6669ef-cd6c-4ce2-a39e-47302da46ae5",
+          "historySha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ],
+      "c": [
+        {
+          "id": "60e19cae-f771-476d-af83-3861d790bdb2",
+          "historySha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ]
+    },
+    "ownerAfterCount": 0
+  }
+}

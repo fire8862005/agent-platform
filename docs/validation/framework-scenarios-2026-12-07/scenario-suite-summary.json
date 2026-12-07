@@ -1,0 +1,1222 @@
+[
+  {
+    "source": "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentRequestImageTest.java",
+    "tests": 5,
+    "reportSha256": "deae65501e6c9c3f952334a8f1667bf33e218171b09eafb9e57b7bed896165ac",
+    "cases": [
+      "appendsImagesToPreparedTextAndIsolatesTheBytesAcrossCallsAndSubscriptions",
+      "rejectsMoreThanFourImagesOrMoreThanTenMebibytesPerRequest",
+      "leavesTheOriginalRequestUnchangedAndDoesNotReplaceTheText",
+      "rejectsUnreadableUnsupportedAndOversizedImagesAtTheRequestBoundary",
+      "textOnlyBudgetRejectsAnImageBeforeCallingTheModel"
+    ]
+  },
+  {
+    "source": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentRequestExecutorTest.java",
+    "tests": 10,
+    "reportSha256": "8ed226fc4eac2531056dfc01d689f6104008c1e3f2dbc4e2b91af690a49a75b3",
+    "cases": [
+      "streamingSubscriptionAndCancellationHaveIndependentScopesAndOneTerminalObservation",
+      "nativeCallbacksAndProvidersCanCollectEvidenceWithoutToolSelection",
+      "syncExecutionTimeoutRetainsEvidenceWithoutReportingSuccess",
+      "failuresAlwaysPropagateWithExecutionIdAndEvidence",
+      "syncExecutionUsesWorkerAndKeepsParentObservation",
+      "failedToolEvidenceSurvivesStreamingFailure",
+      "nativeResponsesAndStructuredOutputKeepTheirTypesWithoutTextFacadeLimits",
+      "syncNullAndStreamingEmptyResultsStillCompleteOnce",
+      "resolverIsOptionalAndSelectedCallbacksUseTheSameEvidenceTrace",
+      "nativeResponseStreamHasNoFacadeStartSummaryOrEvidenceFilter"
+    ]
+  },
+  {
+    "source": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentClientBoundaryTest.java",
+    "tests": 11,
+    "reportSha256": "4b16a59f37b45d48d1f77d5670f06186cefa2567fe9eb5df738af971104f1e17",
+    "cases": [
+      "exactMaximumMessageLengthIsAcceptedButOneMoreCharacterIsRejected(boolean)[1]",
+      "exactMaximumMessageLengthIsAcceptedButOneMoreCharacterIsRejected(boolean)[2]",
+      "removingAnAgentReportsWhetherItExisted",
+      "runtimeRejectsMissingIdentifiersBeforeRegistryLookup(String)[1]",
+      "runtimeRejectsMissingIdentifiersBeforeRegistryLookup(String)[2]",
+      "runtimeRejectsMissingIdentifiersBeforeRegistryLookup(String)[3]",
+      "registryRejectsBlankGroupNames(String)[1]",
+      "registryRejectsBlankGroupNames(String)[2]",
+      "registryRejectsBlankGroupNames(String)[3]",
+      "finalPolicyStatusMatchesTheExecutionCompletedEvent(boolean)[1]",
+      "finalPolicyStatusMatchesTheExecutionCompletedEvent(boolean)[2]"
+    ]
+  },
+  {
+    "source": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentRuntimeTest.java",
+    "tests": 10,
+    "reportSha256": "b3fad81bb450a1b878a0a08eb9a8f19526dd36c44145fb868fc0918465345b24",
+    "cases": [
+      "invalidStreamRequestsReachTheHttp400HandlerBeforeSseAdaptation",
+      "missingAgentFailsAtRuntimeBoundary",
+      "routesByRegisteredAgentDefinition",
+      "blockingRegistryQueriesAreLazyAndLeaveTheSubscriberSchedulerFree",
+      "cancellingARegistryQueryDoesNotStartAModelExecution",
+      "streamCarriesTheBusinessSelectedContentFormatToSseClients",
+      "routesNativeResponseAndMetadataWithoutImposingTextAnswerTypes",
+      "duplicateRegistrationRequiresExplicitReplacement",
+      "registryTimeoutDoesNotStartAnExecutionOrDeliverALateDefinition",
+      "invalidMessagesFailImmediatelyBeforeRegistryAccessForBothEntrypoints"
+    ]
+  },
+  {
+    "source": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentAutoConfigurationTest.java",
+    "tests": 18,
+    "reportSha256": "da6cc616d9c1a7441b416b07adce95f2491f99f659444184cd864f06f553e4e7",
+    "cases": [
+      "missingModelDoesNotCreateAnUnusableChatService",
+      "definitionBeansAreRegisteredWithoutAnExtraRegistryConfiguration",
+      "nativeToolExceptionConfigurationIsRespected",
+      "platformIsDiscoverableWithoutComponentScanning",
+      "toolBeansAreNotImplicitlyExposedAndMultipleClientsNeedExplicitBinding",
+      "applicationServiceAndExceptionProcessorTakePrecedence",
+      "businessRegistryReplacesTheDefaultRegistry",
+      "applicationToolResultPolicyIsAppliedByTheDefaultExecutor",
+      "agentsCanBeRegisteredAndRemovedThroughTheRegistryInterfaceAtRuntime",
+      "defaultClientDoesNotAddABusinessSystemPrompt",
+      "suppliedExecutorCanAssembleTheFactoryWithoutAnObjectMapperBean",
+      "applicationClientOverridesDefaultsForSyncAndStreamingWithoutBypassingEvidence",
+      "applicationToolResolverTakesPrecedence",
+      "boot4NativeJacksonAssemblesTheExecutorWithoutJackson2Configuration",
+      "duplicateDefinitionIdsFailAtStartup",
+      "applicationEvidencePolicyReplacesDefaultAndControlsBothDeliveryModes",
+      "runtimeAndDefaultServiceUseTheSameRegisteredDefaultDefinition",
+      "customExecutorTimeoutsApplyToDefaultAndFactoryAgents"
+    ]
+  },
+  {
+    "source": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ManagedEntityTest.java",
+    "tests": 3,
+    "reportSha256": "0ca320f7e144002eef345e5c11b281654fd1076841cfeb4e0042b77ad5d460ee",
+    "cases": [
+      "entityUsesPreparationRoutingToolsAndTypedLifecycle",
+      "jacksonErrorsOutsideOutputConversionKeepTheirOriginalMeaning",
+      "genericEntityPreservesElementTypeAndConversionFailureFailsLifecycle"
+    ]
+  },
+  {
+    "source": "agent-platform-web/src/test/java/quick/start/boot/agentplatform/web/AgentSseSupportTest.java",
+    "tests": 13,
+    "reportSha256": "da0d1b91fecb03ff62a655d90165d1cfc80f9f8bf85fc33ba5d9563ea64ab827",
+    "cases": [
+      "mapsInteractionAsASeparateActionRequestWithSafePromptFields",
+      "errorMappingFailureStillTerminatesHeartbeatAndPreservesTheFailure",
+      "mappingFailureCancelsSourceWithoutRetryingTheOperation",
+      "eachSubscriptionHasItsOwnExecutionIdFallbackAndDoesNotReusePreviousIds",
+      "mapsExplicitEventTypesInOrderWithExactlyOneLazyUpstreamSubscription",
+      "zeroIntervalDisablesHeartbeatWhileKeepingTheOriginalCompletion",
+      "failureProducesOneErrorEventWithEvidenceAndNoSyntheticCompletion",
+      "heartbeatsCannotRefreshTheUpstreamIdleTimeoutAndStopAfterFailure",
+      "cancellationStopsHeartbeatAndCancelsUpstreamOnceWithoutGeneratingAnErrorEvent",
+      "heartbeatsStopWhenTheSourceCompletes",
+      "customMapperControlsEventNamesPayloadAndErrorProtocol",
+      "slowConsumersDropExcessHeartbeatsWithoutFailingOrResubscribing",
+      "nativeFluxCanReuseDeliveryWithoutBeingConvertedToTextEvents"
+    ]
+  },
+  {
+    "source": "agent-platform-web/src/test/java/quick/start/boot/agentplatform/web/TaskRunSseSupportTest.java",
+    "tests": 2,
+    "reportSha256": "ed769c264646c01e7c99792a1ecb69ebd080e1ee81455bdea456c4b50bd54ec3",
+    "cases": [
+      "lastEventIdTakesPrecedenceAndInvalidCursorsAreRejected",
+      "mapsDurableEventsToSseWithoutLeakingEventPayload"
+    ]
+  },
+  {
+    "source": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentFlowTest.java",
+    "tests": 41,
+    "reportSha256": "5ef8f082945a184fe9bb97db7f7fec829049be2cd2a06be96fa33d32ad8de46b",
+    "cases": [
+      "streamingFailureBeforeToolExecutionEndsWithErrorEvent",
+      "strictRagStreamPublishesTheAnswerWithoutSerializingSourceEvidence",
+      "directEndpointsUseTheRegisteredTools",
+      "nativeToolExamplesUseSelectedOrWrappedCallbacks(String, String, int)[1]",
+      "nativeToolExamplesUseSelectedOrWrappedCallbacks(String, String, int)[2]",
+      "nativeToolExamplesUseSelectedOrWrappedCallbacks(String, String, int)[3]",
+      "nativeResponseAndEntityExamplesRetainTheirResultTypesWithoutStrictTextPolicy",
+      "unknownLocalCustomerFailsTheRequestWithoutPublishingEvidence",
+      "runtimeExampleNativeResponseDoesNotApplyTextPolicy",
+      "customSseFailureUsesSafeNoticeAndDoesNotBecomeACompletedBusinessEvent",
+      "streamingEmitsDeltaBeforeModelFinishesAndCompletesWithoutEvidence(String)[1]",
+      "streamingEmitsDeltaBeforeModelFinishesAndCompletesWithoutEvidence(String)[2]",
+      "streamingInvalidInputIsRejectedBeforeOpeningModelStream",
+      "syncFailureBeforeToolExecutionReturnsSearchableExecutionId",
+      "nativeStreamExamplePreservesResponsesWithoutTextProtocolOrEvidenceFiltering",
+      "modelFailureDoesNotExposeRetrievedSourcesInHttpError",
+      "publicChatDoesNotUseClientToolGroupAsServerContext",
+      "configuredTextRejectsMissingConversationIdentityBeforeCallingModel",
+      "streamingNativeObservationsRemainChildrenOfTheAgentExecution",
+      "remoteFailureIsRecordedWithoutLeakingUpstreamBody(CapturedOutput)",
+      "configuredTextRequiresAnExplicitMemoryIdentityBeforeCallingModel",
+      "runtimeExampleReportsUnknownAgentWithoutCallingModel",
+      "ragSourcesAreSerializedAndRemainIsolatedFromTheNextRequest(CapturedOutput)",
+      "blankCustomerIdIsRejectedByBusinessToolBeforeRemoteCall(String)[1]",
+      "blankCustomerIdIsRejectedByBusinessToolBeforeRemoteCall(String)[2]",
+      "runtimeNativeStreamKeepsToolManagementWithoutTextPolicy",
+      "runtimeLifecycleExampleLogsTheResultAndClosesAfterCompletion(String, CapturedOutput)[1]",
+      "runtimeLifecycleExampleLogsTheResultAndClosesAfterCompletion(String, CapturedOutput)[2]",
+      "configuredTextExampleUsesHistoryRequestOptionsAndConversationMemory",
+      "runtimeExampleRoutesToolsAndPoliciesByAgentId",
+      "directEndpointsReturnExecutionErrorsWithoutPublishingFailedEvidence",
+      "customSseExampleReusesDeliveryWithBusinessEventNamesAndPayload",
+      "runtimeLifecycleExampleClosesOnToolFailure(CapturedOutput)",
+      "coordinatorExampleCompletesTheParentAndChildToolLoops",
+      "actualToolLoopReturnsResultToModelButDoesNotPublishRawEvidence(String)[1]",
+      "actualToolLoopReturnsResultToModelButDoesNotPublishRawEvidence(String)[2]",
+      "modelClaimsWithoutToolAreBlockedAndTraceDoesNotLeakBetweenRequests",
+      "streamingWithoutEvidenceDoesNotLeakAnyModelText",
+      "streamingToolFailureDoesNotExposeEvidenceOrUpstreamError(CapturedOutput)",
+      "runtimeExampleStreamingUsesItsExplicitTextPolicy",
+      "actuatorExposesMetadataMetricsWithoutBusinessContent"
+    ]
+  },
+  {
+    "source": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentPublicErrorTest.java",
+    "tests": 1,
+    "reportSha256": "c2c3c79a7848d86c07586c7d4a5df79530d6ccb3d51b1548d3edde09c511f117",
+    "cases": [
+      "httpAndDefaultSseExposeTheSameSafeFailureFields"
+    ]
+  },
+  {
+    "source": "samples/local-sample/src/test/java/quick/start/boot/agentplatform/sample/local/LocalCustomerToolTest.java",
+    "tests": 2,
+    "reportSha256": "ead484198d98c9940636c6db63661a1b6817d6fa747238d2e19ad821a410d045",
+    "cases": [
+      "returnsDemoSummaryForKnownCustomerAndRejectsUnknown",
+      "exposesToolCallbackUnderCatalogNameAndExecutesJsonInput"
+    ]
+  },
+  {
+    "source": "samples/remote-sample/src/test/java/quick/start/boot/agentplatform/sample/remote/RemoteCustomerClientTest.java",
+    "tests": 2,
+    "reportSha256": "a0e1bfe8d6a2a9a443794202c8cf134e686ef4bf83bc44ac8622b35f63fc7b4c",
+    "cases": [
+      "queriesControlledPathAndValidatesResponseCustomerId",
+      "validatesRemoteToolPropertiesBoundaries"
+    ]
+  },
+  {
+    "source": "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentToolGroupResolverTest.java",
+    "tests": 2,
+    "reportSha256": "8710952ef8ef823d8e14758b61e6dc0c26c9a9b8f31a762ee4b53dd6b9f9d920",
+    "cases": [
+      "rejectsDuplicateGroupNames",
+      "resolvesOneRegisteredGroupAndReturnsEmptyForUnknownGroup"
+    ]
+  },
+  {
+    "source": "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/tool/GuardedToolCallbackTest.java",
+    "tests": 3,
+    "reportSha256": "6d6107ffe6c977228b675171f986b823f445d4739ba22c3d23687ded00ed1958",
+    "cases": [
+      "rejectsUnauthorizedAndOversizedInputBeforeAnySideEffects",
+      "projectsSensitiveResultsAndRejectsOversizedResultsWithoutRetrying",
+      "keepsNativeMetadataAndAcceptsExactResultLimit"
+    ]
+  },
+  {
+    "source": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/SupportConversationHttpExampleTest.java",
+    "tests": 1,
+    "reportSha256": "dcc8e8de7da7a7db98d402429c99bb1444047d48f67fbd8b29c0076cf5503223",
+    "cases": [
+      "reopensJdbcHistoryAndIsolatesToolPermissionsForUsersWithSameExternalId"
+    ]
+  },
+  {
+    "source": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentExecutionPolicyTest.java",
+    "tests": 18,
+    "reportSha256": "ef357e0eb0a39970ab4b1eb9a00733a9c36026b233559d50a7163a2e9ae534ef",
+    "cases": [
+      "nestedDelegationUsesRelativeDepthAndTheChildsShorterDeadline",
+      "requestIdleTimeoutCancelsAnOtherwiseActiveStream",
+      "policyRejectsInvalidDurationsAndRetainsTheTightestValues",
+      "everyManagedEntryAppliesRequestDeadline(boolean, String)[1]",
+      "everyManagedEntryAppliesRequestDeadline(boolean, String)[2]",
+      "everyManagedEntryAppliesRequestDeadline(boolean, String)[3]",
+      "everyManagedEntryAppliesRequestDeadline(boolean, String)[4]",
+      "everyManagedEntryAppliesRequestDeadline(boolean, String)[5]",
+      "everyManagedEntryAppliesRequestDeadline(boolean, String)[6]",
+      "everyManagedEntryAppliesRequestDeadline(boolean, String)[7]",
+      "everyManagedEntryAppliesRequestDeadline(boolean, String)[8]",
+      "everyManagedEntryAppliesRequestDeadline(boolean, String)[9]",
+      "everyManagedEntryAppliesRequestDeadline(boolean, String)[10]",
+      "tighterToolBudgetsAreRequestLocalAndDoNotLeakToTheNextExecution",
+      "requestAndDefinitionTimeoutsOnlyTightenGlobalPolicy(boolean)[1]",
+      "requestAndDefinitionTimeoutsOnlyTightenGlobalPolicy(boolean)[2]",
+      "childCannotIncreaseParentBudgetAndOwnSubtreeBudgetAlsoApplies(int, int)[1]",
+      "childCannotIncreaseParentBudgetAndOwnSubtreeBudgetAlsoApplies(int, int)[2]"
+    ]
+  },
+  {
+    "source": "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentConversationsTest.java",
+    "tests": 2,
+    "reportSha256": "710cdfcf32d06b3fff145201a3ad0776987430bf6aa636a309f56029c0f25bc4",
+    "cases": [
+      "readsAndClearsHistoryUsingTheSameIsolatedStorageKey",
+      "separatesHistoryByNamespaceTenantSubjectAndConversation"
+    ]
+  },
+  {
+    "source": "agent-platform-conversation/src/test/java/quick/start/boot/agentplatform/conversation/ConversationSupportTest.java",
+    "tests": 7,
+    "reportSha256": "05d86cbe7c08fbcc0ebe3bf91ca2e2a3f9e100f3f28be599955667220295b7d0",
+    "cases": [
+      "skipsBlockedAndFailedAnswers",
+      "projectsRecentTurnsWithoutDiscardingHistoryAndPagesAnObservedVersion",
+      "rejectsAConcurrentWriterAndRollsBackAnAppendWithADuplicateTurnId",
+      "sendsStreamCompletionAfterCommitAndSkipsAnIncompleteOrFailedStream",
+      "passesOnlyRecentCompleteTurnsToTheModelViaAgentClient",
+      "isolatesScopesAndPreventsAStaleRequestFromWritingAfterRecreation",
+      "doesNotDeliverSuccessfulStreamCompletionAfterACommitConflict"
+    ]
+  },
+  {
+    "source": "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/PersistentConversationTest.java",
+    "tests": 5,
+    "reportSha256": "0d581ccede09d3ceb46df13f40c8283542cf36178baec60203cfd4a3afdf5eac",
+    "cases": [
+      "concurrentWritersAcrossServiceInstancesConflictWithoutOverwriting",
+      "retainsCompletePairsAndRejectsTruncatedOrEmptyResponses",
+      "identityEncodingHasNoDelimiterCollisions",
+      "rollsBackHistoryAndRevisionIfPersistenceFailsAfterWriting",
+      "reloadsSuccessfulTurnsAndDoesNotSaveFailedTurnsOrOtherOwners"
+    ]
+  },
+  {
+    "source": "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversationTest.java",
+    "tests": 7,
+    "reportSha256": "41face6a3d794d704e595a9028fde7573bb302d40e258efa94a6bdd3b8c60b30",
+    "cases": [
+      "doesNotCommitCancelledStreams",
+      "isolatesHistoryBetweenSubjectsWithTheSameConversationId",
+      "rejectsInvalidCitationsBeforeHistoryCommitAndSuccessfulCompletion",
+      "rejectsEmptyAuthorizedRetrievalBeforeCallingModel",
+      "servesPersistentFollowUpOverHttpSseAndCommitsBeforeComplete",
+      "enforcesCombinedHistoryAndRetrievalBudgetBeforeCallingModel",
+      "reportsConcurrentCommitAsSseErrorWithoutCompletingTheStaleTurn"
+    ]
+  },
+  {
+    "source": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsConversationWebTest.java",
+    "tests": 3,
+    "reportSha256": "f711cc64296264c9a2228dd0a0336fa8fae1e7f1a5773d12b09c5588599604ab",
+    "cases": [
+      "rejectedProposalOrDeniedCapabilityDoesNotSaveHistoryIssueCredentialsOrQueryMds",
+      "createConversationFailsWithServiceUnavailableWhenConversationStoreIsNotConfigured",
+      "successfulConversationUsesMaxKeyIssuerAndSubjectAndRestoresHistoryForFollowUp"
+    ]
+  },
+  {
+    "source": "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/CitationVerifierTest.java",
+    "tests": 8,
+    "reportSha256": "df639f6e24366bfdd9dc8eff6f820d6007039adac3076ae3047ed0471a550f25",
+    "cases": [
+      "detectsOutOfRangeAndZeroCitations",
+      "validatesInRangeCitationsAndExtractsReferencedSourcesInOrder",
+      "detectsFiveDigitAndOverflowingNumericCitations",
+      "handlesBlankAnswerAndZeroSources",
+      "projectsOnlyReferencedSuccessfulSourcesUsingExplicitIndices",
+      "treatsMissingOrFailedCitationIndicesAsInvalidWithoutRenumbering",
+      "rejectsAmbiguousDuplicateCitationIndices",
+      "ignoresUnnumberedMalformedAndNonRetrievalEvidence"
+    ]
+  },
+  {
+    "source": "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/CitedQueryAugmenterTest.java",
+    "tests": 4,
+    "reportSha256": "ebbb9c8bf412a21e35a326829ffb71f5abafb02f867545b76544890d22ff30bc",
+    "cases": [
+      "extractsCitedSourcesFromAgentClientAnswerInCitationOrderAndVerifies",
+      "injectsNumberedReferencesAndRecordsCitationIndexInEvidenceTrace",
+      "supportsCustomInstructionsAndRejectsBlankOnes",
+      "refusesFabricationOnEmptyContextByDefaultAndSupportsPassThrough"
+    ]
+  },
+  {
+    "source": "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/HybridDocumentRetrieverTest.java",
+    "tests": 5,
+    "reportSha256": "6edd90bc4bb577fccde8aa7965756dbd13a13a8f551741c3a1f4efa348453fc3",
+    "cases": [
+      "failsClosedWhenAllBranchesFailUnlessExplicitlyAllowed",
+      "runsBranchesConcurrentlyAndAppliesWeightedRrfFusion",
+      "degradesRejectedBranchSubmissionsAndFailsClosedWhenAllRejected",
+      "cancelsRunningBranchesWhenCallerThreadIsInterrupted",
+      "degradesGracefullyWhenOneBranchTimesOutOrThrows"
+    ]
+  },
+  {
+    "source": "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/ResilientDocumentPostProcessorTest.java",
+    "tests": 7,
+    "reportSha256": "8ddfc7379f5d41c1be93533c0ef3ebc46f41e56bc6a1ff7aa2103bc6d5e12e22",
+    "cases": [
+      "fallsBackToInputAndStillEnforcesMaxDocumentsOnTimeout",
+      "fallsBackOnExceptionAndRespectsApplyMinScoreOnFallback",
+      "fallsBackAndStillCapsTopNWhenExecutorRejectsSubmission",
+      "rejectsInvalidBuilderArguments",
+      "worksWithoutDelegateAsPureScoreGateReturningEmptyWhenAllBelowMinScore",
+      "isolatesFallbackDocumentsFromLateDelegateMutationsAfterTimeout",
+      "reranksFiltersByMinScoreAndCapsTopNOnSuccess"
+    ]
+  },
+  {
+    "source": "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/ResilientQueryTransformerTest.java",
+    "tests": 5,
+    "reportSha256": "a05226ce446f7d19630bbdb845bac2374b7b5861f1851aaa333ebbe4dc33afb6",
+    "cases": [
+      "returnsTransformedQueryWhenDelegateSucceeds",
+      "usesCustomFallbackOnErrorOrBlankResultAndSurvivesFallbackFailure",
+      "fallsBackWhenExecutorRejectsSubmission",
+      "rejectsInvalidBuilderArguments",
+      "fallsBackToOriginalQueryOnTimeout"
+    ]
+  },
+  {
+    "source": "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/RrfDocumentJoinerTest.java",
+    "tests": 3,
+    "reportSha256": "ca6613884a2e7e57903cd9fafb1179d186d8f295444a43e975f1b5ed37bdd8b3",
+    "cases": [
+      "deduplicatesRepeatedSameDocumentWithinSingleRankingAndValidatesInputs",
+      "fusesMultiQueryRankingsByRankAndBreaksTiesDeterministically",
+      "aggregatesChildHitsByParentDedupKeyAndRespectsBranchWeights"
+    ]
+  },
+  {
+    "source": "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/StructuredChunkerTest.java",
+    "tests": 6,
+    "reportSha256": "404e5f8fd321812f10dd2941d14b9bdd6264bfa7c67e7cd58aeb7b311a02f808",
+    "cases": [
+      "generatesParentChildChunksWithSingleHeadingPrefixAndValidParentLinks",
+      "neverSplitsSupplementaryUnicodeSurrogatePairsUnderTightBudget",
+      "supportsDefaultJTokkitEstimatorAndRejectsInvalidBudgets",
+      "keepsSmallCodeBlockIntactAndSplitsLargeFencedCodeAtLineBoundaries",
+      "repeatsMarkdownTableHeaderOnEverySplitChunk",
+      "prefixesHeadingPathAndPreservesOverlapAcrossParagraphSplits"
+    ]
+  },
+  {
+    "source": "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/SynonymQueryTransformerTest.java",
+    "tests": 3,
+    "reportSha256": "b83457c6d1ed851b70614c8f00b600f01ebb3934625b7a4c3021d5c019056f45",
+    "cases": [
+      "enforcesMaxAddedTermsCapAndValidatesInputs",
+      "avoidsFalseAsciiSubstringMatchesAndSkipsAlreadyPresentTerms",
+      "expandsMixedChineseAndEnglishTermsPreservingHistoryAndContext"
+    ]
+  },
+  {
+    "source": "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/CustomerSupportAgentTest.java",
+    "tests": 6,
+    "reportSha256": "bb197f63e6a3d11af78d259febe4f69cae684d1d6089c9cbe32484e379eeb6e8",
+    "cases": [
+      "missingPolicyDoesNotAskModelToInventAnAnswer",
+      "privateManualIsVisibleToItsAuthorizedSubject",
+      "modelSearchOnlyReturnsAuthorizedManualAndPublicSources",
+      "readsScopedPolicyBeforeGenerationAndDoesNotOfferTools",
+      "rejectsOversizedToolResultBeforeSecondModelCall",
+      "modelCanSkipSearchAndFollowUpOnlyWithinSamePrincipal"
+    ]
+  },
+  {
+    "source": "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ContextRagApplicationTest.java",
+    "tests": 4,
+    "reportSha256": "4309fa68a5ee8f12731572b291f06cd49f6f9371c64a83434e85dbf2eadcab8f",
+    "cases": [
+      "helpNeedsNoModelCalls(CapturedOutput)",
+      "memoryCommandReloadsItsFileStore(CapturedOutput)",
+      "handoffCommandUsesTheConfiguredRuntimeAndStructuredBrief(CapturedOutput)",
+      "handoffCommandStopsWhenNoReferenceMatches(CapturedOutput)"
+    ]
+  },
+  {
+    "source": "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/KnowledgeIndexTest.java",
+    "tests": 5,
+    "reportSha256": "34e52f3a231137d00910cc6661302b7e7a5c5bd663e4c9cd423849092e80f500",
+    "cases": [
+      "embedsChunksAndFiltersTenantAndVersionBeforeReturningHits",
+      "nativeRagReceivesActualHitsAndReturnsOnlyTheirProvenance",
+      "rejectsDuplicateSourceVersionsAndBlankScopeBeforeEmbedding",
+      "evaluatesRecallAndReciprocalRankOnALabeledRetrievalSet",
+      "emptyRetrievalDoesNotAskTheModelToInventAnAnswer"
+    ]
+  },
+  {
+    "source": "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryCatalogTest.java",
+    "tests": 7,
+    "reportSha256": "fb28f36ad66ca7f508a4f06180bff7916aa29893680bc6d1885c968fc28f53b1",
+    "cases": [
+      "parameterSchemaConstraintsAreEnforcedBeforeCredentialsEvenWhenFormatIsBroad",
+      "defaultParameterConstructorDoesNotBlindlyCopyJavaRegexIntoNeutralSchema",
+      "rendersFullAndSubsetCandidatesWithinBudgetAndEnforcesPlannerScopeBeforeParametersAndCredentials",
+      "exposesImmutableCapabilityMetadataWithNeutralParameterSchemaAndNoHandlers",
+      "fullPromptRenderingFailsClosedWhenOverBudgetInsteadOfSilentlyTruncating",
+      "parameterSchemaRejectsUnsupportedNonStringTypesToPreventSchemaExecutionDrift",
+      "exposedExecutorFreezesSubsetEnforcesScopeBeforeParametersAndSupportsEmptyDisabledScope"
+    ]
+  },
+  {
+    "source": "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutorTest.java",
+    "tests": 6,
+    "reportSha256": "939233b1b9b76c78dcaee2e394898ab63feaca342a215d4aa553157475f6f89c",
+    "cases": [
+      "assemblerExceedingDeadlineFailsClosedBeforeReturningResult",
+      "failedStepsStopThePlanBeforeLaterQueriesRun",
+      "expiredDeadlineOrNonPositiveTimeoutRejectsBeforeCredentialAcquisition",
+      "runsDeclaredDependenciesWithOneCredentialAndAssemblesTheBusinessResult",
+      "invalidDependencyGraphsAreRejectedWhenThePlanIsDeclared",
+      "propagatesShrinkingRemainingBudgetAcrossStepsAndFailsClosedWhenDeadlineExpires"
+    ]
+  },
+  {
+    "source": "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/contract/BusinessQueryCatalogBoundaryTest.java",
+    "tests": 3,
+    "reportSha256": "37fd9d91d9f4fb1fe5ef9d2785f0d4ba003eebb77fe1f6a71142714a97b88e12",
+    "cases": [
+      "renderedCandidatesCannotBeConstructedOutsideCorePackageAndIsImmutable",
+      "exposedExecutorFailsFastOnNullBlankOrUnknownIdsAndFreezesInputSet",
+      "publicApiExposesNoRawHandlerAccessorAndNoUnscopedCatalogExecute"
+    ]
+  },
+  {
+    "source": "agent-platform-identity/src/test/java/quick/start/boot/agentplatform/identity/oidc/OidcAgentIdentityResolverTest.java",
+    "tests": 3,
+    "reportSha256": "899d629902214b637f8e8da5a2af8e7a669364e368ab8a5c82a2d0e426ee3efe",
+    "cases": [
+      "resolvesOnlyTheConfiguredTrustedIssuerAndAccountClaim",
+      "rejectsAnUntrustedIssuer",
+      "rejectsAnIdentityWithoutTheConfiguredAccountClaim"
+    ]
+  },
+  {
+    "source": "agent-platform-identity/src/test/java/quick/start/boot/agentplatform/identity/session/OidcBusinessSessionsTest.java",
+    "tests": 2,
+    "reportSha256": "68ad86cf436dc50e7a4d56c04b259b0c638f57067bb68d824bf5ce3bf34675ce",
+    "cases": [
+      "clearsTheBrowserLeaseEvenWhenDownstreamRevocationFails",
+      "isolatesBrowserSessionsAndRevokesOnIdentitySwitch"
+    ]
+  },
+  {
+    "source": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java",
+    "tests": 23,
+    "reportSha256": "6b7d7c175ae203290f0b6dc3d42e8ac1bf829617a1456ce976cc7cc9dce3a079",
+    "cases": [
+      "elevenReferencesRejectBeforeAnyChildReadInsteadOfReturningASilentSubset",
+      "sharesOneDeadlineAcrossChildReadsWithoutResettingTheBudget",
+      "plannerAuthorizationRejectsBeforeCredentialAndDownstreamAccess",
+      "malformedSettingsCannotSilentlyHideReferences(String)[1]",
+      "malformedSettingsCannotSilentlyHideReferences(String)[2]",
+      "exactlyTenTypedReferencesAreAllowedButDuplicatesAndBlankReferencesDoNotConsumeCalls",
+      "preservesLrcpVersionRulesAndDoesNotInventUnconfiguredReferences(boolean, String, String)[1]",
+      "preservesLrcpVersionRulesAndDoesNotInventUnconfiguredReferences(boolean, String, String)[2]",
+      "deniedErroneousOrMismatchedChildFailsTheWholeQueryAndStopsLaterReads(String)[1]",
+      "deniedErroneousOrMismatchedChildFailsTheWholeQueryAndStopsLaterReads(String)[2]",
+      "deniedErroneousOrMismatchedChildFailsTheWholeQueryAndStopsLaterReads(String)[3]",
+      "deniedErroneousOrMismatchedChildFailsTheWholeQueryAndStopsLaterReads(String)[4]",
+      "validatesAllReferencesBeforeFirstChildRead(String)[1]",
+      "validatesAllReferencesBeforeFirstChildRead(String)[2]",
+      "validatesAllReferencesBeforeFirstChildRead(String)[3]",
+      "missingParentStopsBeforeAnyChildCall",
+      "rejectsInvalidUnknownOrUnexposedArgumentsBeforeIssuingCredentials",
+      "malformedEdcItemsCannotBecomeSuccessfulEmptySections(String, String, String, String)[1]",
+      "malformedEdcItemsCannotBecomeSuccessfulEmptySections(String, String, String, String)[2]",
+      "followsOnlyReturnedTypedReferencesOnceAndPreservesSettingsAndBoundedPublicDetails",
+      "exactMissingChildrenAreReportedWithoutLosingParentOrInventingData",
+      "plannerUsesTheSameFixedPlanAfterAuthorization",
+      "globalScopeRejectsBeforeAuthorizationOrCredentialAcquisition"
+    ]
+  },
+  {
+    "source": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java",
+    "tests": 44,
+    "reportSha256": "668c00a05fbe74bda07db229b22c873332563f5b3f5821978e0cb6ee2ccdde92",
+    "cases": [
+      "emptyBatchPreservesReferencesAndMarksEveryReferencedOperationAsNotReturned",
+      "fiftyOneReferencesRejectBeforeAnyStepReadRatherThanSilentlyDroppingTheLastReference",
+      "absentOrUnconfiguredStepsDoNotTriggerABatchQuery(String)[1]",
+      "absentOrUnconfiguredStepsDoNotTriggerABatchQuery(String)[2]",
+      "absentOrUnconfiguredStepsDoNotTriggerABatchQuery(String)[3]",
+      "absentOrUnconfiguredStepsDoNotTriggerABatchQuery(String)[4]",
+      "absentOrUnconfiguredStepsDoNotTriggerABatchQuery(String)[5]",
+      "absentOrUnconfiguredStepsDoNotTriggerABatchQuery(String)[6]",
+      "deterministicPlannerUsesTheSamePlanAfterCapabilityAuthorization",
+      "malformedStepRowsCannotSilentlyBecomeMissingReferences(String)[1]",
+      "malformedStepRowsCannotSilentlyBecomeMissingReferences(String)[2]",
+      "malformedStepRowsCannotSilentlyBecomeMissingReferences(String)[3]",
+      "malformedStepRowsCannotSilentlyBecomeMissingReferences(String)[4]",
+      "malformedStepRowsCannotSilentlyBecomeMissingReferences(String)[5]",
+      "joinsOnlyReferencedVersionsInOperationOrderAndKeepsConfigurationSeparateFromStepData",
+      "unexposedCapabilityAndPlannerAuthorizationDenyBeforeCredentialAcquisition",
+      "wrappedChildDenialOrBusinessErrorFailsTheWholeQuery(int)[1]",
+      "wrappedChildDenialOrBusinessErrorFailsTheWholeQuery(int)[2]",
+      "wrappedChildDenialOrBusinessErrorFailsTheWholeQuery(int)[3]",
+      "globalScopeRejectsBeforeAuthorizationOrCredentials",
+      "parentHttpDenialStopsThePlan(int)[1]",
+      "parentHttpDenialStopsThePlan(int)[2]",
+      "exactMissingParentStopsBeforeStepRead",
+      "nonTextRouteStepReferencesCannotBecomeUnconfiguredOperations(String)[1]",
+      "nonTextRouteStepReferencesCannotBecomeUnconfiguredOperations(String)[2]",
+      "invalidInputRejectsBeforeIssuingCredentials(String)[1]",
+      "invalidInputRejectsBeforeIssuingCredentials(String)[2]",
+      "invalidInputRejectsBeforeIssuingCredentials(String)[3]",
+      "invalidInputRejectsBeforeIssuingCredentials(String)[4]",
+      "nonArrayStepPayloadFailsTheWholeQuery(String)[1]",
+      "nonArrayStepPayloadFailsTheWholeQuery(String)[2]",
+      "nonArrayStepPayloadFailsTheWholeQuery(String)[3]",
+      "bothStepsAndFinalAssemblyShareOneDeadline(String)[1]",
+      "bothStepsAndFinalAssemblyShareOneDeadline(String)[2]",
+      "invalidRoutePayloadFailsBeforeAnyStepRead(String)[1]",
+      "invalidRoutePayloadFailsBeforeAnyStepRead(String)[2]",
+      "invalidRoutePayloadFailsBeforeAnyStepRead(String)[3]",
+      "invalidRoutePayloadFailsBeforeAnyStepRead(String)[4]",
+      "displayTruncationDoesNotRemoveReferencesOrAlterCounts",
+      "fiftyDistinctStepVersionsAreAllowedAndNormalizedDuplicatesDoNotConsumeBudget",
+      "invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead(String)[1]",
+      "invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead(String)[2]",
+      "invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead(String)[3]",
+      "invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead(String)[4]"
+    ]
+  },
+  {
+    "source": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverviewTest.java",
+    "tests": 52,
+    "reportSha256": "0ed238372b7ab9a68b88599a07dca578e7d45755e75cb0d77d8d28d20b3c34bc",
+    "cases": [
+      "malformedChildTablesFailRatherThanProduceAnEmptySection(String, String, String, String, String, String, String)[1]",
+      "malformedChildTablesFailRatherThanProduceAnEmptySection(String, String, String, String, String, String, String)[2]",
+      "malformedChildTablesFailRatherThanProduceAnEmptySection(String, String, String, String, String, String, String)[3]",
+      "theParentEveryChildAndAssemblyShareOneDeadline(String)[1]",
+      "theParentEveryChildAndAssemblyShareOneDeadline(String)[2]",
+      "theParentEveryChildAndAssemblyShareOneDeadline(String)[3]",
+      "plannerUsesTheSameRegisteredPlanAfterAuthorization",
+      "usesExistingRecipeVersionRules(boolean, String, String, String)[1]",
+      "usesExistingRecipeVersionRules(boolean, String, String, String)[2]",
+      "usesExistingRecipeVersionRules(boolean, String, String, String)[3]",
+      "usesExistingRecipeVersionRules(boolean, String, String, String)[4]",
+      "elevenReferencesAcrossTypesRejectBeforeReadingAnyChild",
+      "malformedCpoCannotSilentlyBecomeAnEmptyOrUnconfiguredResult(String)[1]",
+      "malformedCpoCannotSilentlyBecomeAnEmptyOrUnconfiguredResult(String)[2]",
+      "malformedCpoCannotSilentlyBecomeAnEmptyOrUnconfiguredResult(String)[3]",
+      "malformedCpoCannotSilentlyBecomeAnEmptyOrUnconfiguredResult(String)[4]",
+      "malformedCpoCannotSilentlyBecomeAnEmptyOrUnconfiguredResult(String)[5]",
+      "malformedCpoCannotSilentlyBecomeAnEmptyOrUnconfiguredResult(String)[6]",
+      "exactMissingChildrenKeepEveryOriginalReferenceAndAnExplicitNotice",
+      "nonStringConfigurationCannotDisappearAsAnEmptyReference(String, String)[1]",
+      "nonStringConfigurationCannotDisappearAsAnEmptyReference(String, String)[2]",
+      "nonStringConfigurationCannotDisappearAsAnEmptyReference(String, String)[3]",
+      "nonStringConfigurationCannotDisappearAsAnEmptyReference(String, String)[4]",
+      "nonStringConfigurationCannotDisappearAsAnEmptyReference(String, String)[5]",
+      "nonStringConfigurationCannotDisappearAsAnEmptyReference(String, String)[6]",
+      "followsOnlyCpoConfiguredTypedReferencesAndKeepsOriginalOperationsAndPublicDetails",
+      "deniedParentDoesNotReadChildren(int)[1]",
+      "deniedParentDoesNotReadChildren(int)[2]",
+      "emptyParentStopsWithoutChildReads",
+      "nonObjectParentCannotBecomeASuccessfulEmptyResult(String)[1]",
+      "nonObjectParentCannotBecomeASuccessfulEmptyResult(String)[2]",
+      "nonObjectParentCannotBecomeASuccessfulEmptyResult(String)[3]",
+      "exactlyTenReferencesAreAllowedAndDuplicateReferencesConsumeNoExtraCalls",
+      "validatesTheCompleteReferenceSetBeforeAnyChildRead(String, String)[1]",
+      "validatesTheCompleteReferenceSetBeforeAnyChildRead(String, String)[2]",
+      "validatesTheCompleteReferenceSetBeforeAnyChildRead(String, String)[3]",
+      "validatesTheCompleteReferenceSetBeforeAnyChildRead(String, String)[4]",
+      "noConfiguredChildrenDoesNotCauseAnUnfilteredQuery(String)[1]",
+      "noConfiguredChildrenDoesNotCauseAnUnfilteredQuery(String)[2]",
+      "noConfiguredChildrenDoesNotCauseAnUnfilteredQuery(String)[3]",
+      "noConfiguredChildrenDoesNotCauseAnUnfilteredQuery(String)[4]",
+      "noConfiguredChildrenDoesNotCauseAnUnfilteredQuery(String)[5]",
+      "invalidParametersRejectBeforeCredentialAcquisition(String)[1]",
+      "invalidParametersRejectBeforeCredentialAcquisition(String)[2]",
+      "invalidParametersRejectBeforeCredentialAcquisition(String)[3]",
+      "invalidParametersRejectBeforeCredentialAcquisition(String)[4]",
+      "failedChildStopsTheWholeQueryBeforeLaterChildren(String)[1]",
+      "failedChildStopsTheWholeQueryBeforeLaterChildren(String)[2]",
+      "failedChildStopsTheWholeQueryBeforeLaterChildren(String)[3]",
+      "failedChildStopsTheWholeQueryBeforeLaterChildren(String)[4]",
+      "failedChildStopsTheWholeQueryBeforeLaterChildren(String)[5]",
+      "authorizationScopeAndUnexposedCapabilityRejectBeforeCredentialAcquisition"
+    ]
+  },
+  {
+    "source": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCnImpactOverviewTest.java",
+    "tests": 104,
+    "reportSha256": "65270917ab5463f0a0131524c24ded3c964c7271d8909963c10e5a4acf55a85c",
+    "cases": [
+      "eachFailureStageStopsWithoutReturningPartialData(String)[1]",
+      "eachFailureStageStopsWithoutReturningPartialData(String)[2]",
+      "eachFailureStageStopsWithoutReturningPartialData(String)[3]",
+      "excessiveReferenceOrContentCountRejectsBeforeAnyReportCall(int)[1]",
+      "excessiveReferenceOrContentCountRejectsBeforeAnyReportCall(int)[2]",
+      "oneDeadlineCoversParentContentsReportsAndFinalAssembly(String)[1]",
+      "oneDeadlineCoversParentContentsReportsAndFinalAssembly(String)[2]",
+      "optionalLeafFieldsRemainOptionalWithoutExpandingNestedReferences(String)[1]",
+      "optionalLeafFieldsRemainOptionalWithoutExpandingNestedReferences(String)[2]",
+      "optionalLeafFieldsRemainOptionalWithoutExpandingNestedReferences(String)[3]",
+      "optionalLeafFieldsRemainOptionalWithoutExpandingNestedReferences(String)[4]",
+      "expandsOnlyValidatedContentsOnceAndPreservesDirectionScopeAndActualCounts",
+      "invalidParametersRejectBeforeCredentials(String)[1]",
+      "invalidParametersRejectBeforeCredentials(String)[2]",
+      "invalidParametersRejectBeforeCredentials(String)[3]",
+      "invalidParametersRejectBeforeCredentials(String)[4]",
+      "moreThanTwoHundredRecordsAcrossObjectsFailBeforeTheNextReport",
+      "reportRootIdentifierMustBeAStringEvenWhenNumericTextMatchesTheRequestedIdent",
+      "plannerUsesTheRegisteredPlanAfterAccountAuthorization",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[1]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[2]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[3]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[4]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[5]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[6]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[7]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[8]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[9]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[10]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[11]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[12]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[13]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[14]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[15]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[16]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[17]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[18]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[19]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[20]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[21]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[22]",
+      "malformedOrForeignContentsRejectBeforeReports(Object)[23]",
+      "eachAllowlistedTypeUsesItsOwnReportPermission(String, String, String, String)[1]",
+      "eachAllowlistedTypeUsesItsOwnReportPermission(String, String, String, String)[2]",
+      "eachAllowlistedTypeUsesItsOwnReportPermission(String, String, String, String)[3]",
+      "eachAllowlistedTypeUsesItsOwnReportPermission(String, String, String, String)[4]",
+      "eachAllowlistedTypeUsesItsOwnReportPermission(String, String, String, String)[5]",
+      "eachAllowlistedTypeUsesItsOwnReportPermission(String, String, String, String)[6]",
+      "eachAllowlistedTypeUsesItsOwnReportPermission(String, String, String, String)[7]",
+      "eachAllowlistedTypeUsesItsOwnReportPermission(String, String, String, String)[8]",
+      "eachAllowlistedTypeUsesItsOwnReportPermission(String, String, String, String)[9]",
+      "eachAllowlistedTypeUsesItsOwnReportPermission(String, String, String, String)[10]",
+      "additionalTreeShapeAndCombinedDirectionLimitsFailClosed(String)[1]",
+      "additionalTreeShapeAndCombinedDirectionLimitsFailClosed(String)[2]",
+      "additionalTreeShapeAndCombinedDirectionLimitsFailClosed(String)[3]",
+      "additionalTreeShapeAndCombinedDirectionLimitsFailClosed(String)[4]",
+      "additionalTreeShapeAndCombinedDirectionLimitsFailClosed(String)[5]",
+      "additionalTreeShapeAndCombinedDirectionLimitsFailClosed(String)[6]",
+      "additionalTreeShapeAndCombinedDirectionLimitsFailClosed(String)[7]",
+      "additionalTreeShapeAndCombinedDirectionLimitsFailClosed(String)[8]",
+      "twoHundredRecordsAreCountedButOnlyFiftyAreDisplayedPerSection",
+      "recipeWithLostNamespaceIsRejectedWhenVersionControlIsOff",
+      "zeroReportsDoNotClaimThatBoundObjectsExist",
+      "recipeReferenceWithoutItsCompleteServerIdentityIsRejected(String)[1]",
+      "recipeReferenceWithoutItsCompleteServerIdentityIsRejected(String)[2]",
+      "recipeReferenceWithoutItsCompleteServerIdentityIsRejected(String)[3]",
+      "lastScopeSharesTheSameRecordBudgetAndUsesActualLeafCount",
+      "anOversizedSingleReportIsRejected",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[1]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[2]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[3]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[4]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[5]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[6]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[7]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[8]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[9]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[10]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[11]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[12]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[13]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[14]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[15]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[16]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[17]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[18]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[19]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[20]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[21]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[22]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[23]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[24]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[25]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[26]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[27]",
+      "malformedOrForeignReportFailsTheWholePlan(Object)[28]",
+      "deniedAuthorizationGlobalScopeAndUnexposedCapabilityRejectBeforeCredentials",
+      "normalizedIdentifierIsDeduplicatedPerTypeRatherThanAcrossTypes",
+      "tenDistinctReferencesAndFiftyDuplicateContentRowsAreAccepted",
+      "emptyContentsKeepsTheParentAndMakesNoReportCalls",
+      "missingParentShortCircuitsContentsAndReports",
+      "explicitVersionedRecipeIdentityUsesItsActualNamespace",
+      "fullContentSetIsValidatedBeforeTheFirstReportCall",
+      "denialAtAChildReportStopsThePlanWithoutReturningPartialResults"
+    ]
+  },
+  {
+    "source": "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/JdbcTaskStateStoreTest.java",
+    "tests": 5,
+    "reportSha256": "593e9f5abf5c1f780e74825638f43af837a8d0540ca2233d144da90a40070e12",
+    "cases": [
+      "unreadableStateIsRejectedBeforeItCanPoisonTheDatabase",
+      "isolatesTenantSubjectAndTaskWithoutRevealingAnotherOwnersState",
+      "rejectsInvalidIdentityAndVersionsAtTheBoundary",
+      "reloadsConfirmedConstraintsAndMakesRepeatedCreationIdempotent",
+      "onlyOneConcurrentWriterCanCommitTheSameVersion"
+    ]
+  },
+  {
+    "source": "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/JdbcTaskRunStoreTest.java",
+    "tests": 7,
+    "reportSha256": "3d42d032a497a4f00028e44053c18dbe27dd96cb551432ac91c9d72cd9395323",
+    "cases": [
+      "parksAndResumesTaskAfterStoreRestartWithReplayableEvents",
+      "scopesTasksAndEventCursorsToAuthenticatedOwner",
+      "persistsApprovalAndAllowsApplicationToResumeAndComplete",
+      "concurrentRetriesWithTheSameEventIdCommitExactlyOnce",
+      "competingInputConsumersOnlyGrantOneClaim",
+      "concurrentWritersCannotCommitTheSameTaskVersion",
+      "rejectsInvalidTransitionsStaleWritersAndReusedEventIds"
+    ]
+  },
+  {
+    "source": "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/operation/TaskOperationExecutorTest.java",
+    "tests": 8,
+    "reportSha256": "958e47b43e05f9505c533b4eac5f953793924a94d86cc8651b99927328f59de5",
+    "cases": [
+      "businessValidationRunsAgainImmediatelyBeforeExecution",
+      "absentPendingAndRejectedRemainDistinctAndDoNotTriggerRetries",
+      "concurrentRequestsOnlyClaimOneExecution",
+      "localCommitFailureLeavesSubmittingAndCanBeReconciled",
+      "anyTaskRevisionChangeInvalidatesConfirmationEvenWhenApprovalIsCopied",
+      "frameworkConfirmsPersistsAndExecutesAnIndependentDomain",
+      "approvalExpiresAtExactBoundaryAndCannotBeRenewedByTheModel",
+      "lostResponseIsQueriedAfterRestartWithoutRepeatingExecute"
+    ]
+  },
+  {
+    "source": "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/TaskStatePatchToolSupportTest.java",
+    "tests": 5,
+    "reportSha256": "59b7f5ba8bd7094320ae7481eca32a2a26d995a00384fdc633639adcc7b27f9b",
+    "cases": [
+      "rejectsMissingTaskContextAndBlankInput",
+      "proposalToolUsesTrustedUserMessageAndValidatorSchema",
+      "malformedJsonCannotHideMissingContextOrStorageFailure",
+      "mapsEveryPatchOutcomeToTheSameToolResponseContract",
+      "directToolMapsOnlyInvalidModelJsonAndAppliesTypedPatch"
+    ]
+  },
+  {
+    "source": "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/TaskRunStreamSupportTest.java",
+    "tests": 9,
+    "reportSha256": "7c6a4367f51f740510774eafe2e33fe28afec30aaf90078fa392b504a73505c7",
+    "cases": [
+      "exposesCompletionPersistenceFailureWithoutPublishingTerminalEvents",
+      "onlyWaitingOrCompletedStatesCanFinishANormalAgentStream",
+      "rejectsAnAgentStreamWhoseExecutionIdChanges",
+      "exposesCasFailureWithoutPublishingTerminalEvents",
+      "persistsNormalCompletionBeforePublishingCompleteAndInteractionRequested",
+      "rejectsACompletionDecisionWithAnInvalidPendingInteraction",
+      "rejectsAgentEventsAfterCompleteBeforePersistingTheRunCompletion",
+      "doesNotPersistCompletionWhenAgentFails",
+      "rejectsASecondSubscriptionWhileTheRunIsAlreadyRunning"
+    ]
+  },
+  {
+    "source": "samples/legal-agent/src/test/java/quick/start/boot/agentplatform/sample/legal/LegalCaseAgentTest.java",
+    "tests": 4,
+    "reportSha256": "5531b3546c310216b38405d4c94309341a4f3b0f49c8834c5cd7bc4aeae47ae1",
+    "cases": [
+      "combinesCaseStateAndRetrievedLawEvidenceThroughTheSameRuntime",
+      "streamsLegalAnswerThroughTheRequestScopedAgentPath",
+      "updatesOnlyTheCaseObjectiveAndRefreshesItAlongsideRetrievedLawEvidence",
+      "keepsExplicitAndDefaultTaskConversationMemoryIsolated"
+    ]
+  },
+  {
+    "source": "samples/legal-agent/src/test/java/quick/start/boot/agentplatform/sample/legal/LegalCaseTaskFlowTest.java",
+    "tests": 2,
+    "reportSha256": "199be7bcd1689c6087b63af1a8db06e8dcf84b68d9d8087d07f26de4dfacb39e",
+    "cases": [
+      "rejectedHumanReviewCannotCompleteTheCaseRun",
+      "intakeCanWaitAcrossStoreRecreationThenResumeThroughHumanReview"
+    ]
+  },
+  {
+    "source": "samples/booking-agent/src/test/java/quick/start/boot/agentplatform/sample/booking/BookingRunFlowTest.java",
+    "tests": 6,
+    "reportSha256": "e653638cd056e97c3d6b12634e8436c053dda0ac82c6592a7d471a313b187a35",
+    "cases": [
+      "mismatchedApprovalCannotResumeAndRejectedApprovalCancelsRun",
+      "bookingDemoPersistsInteractionAndBookingOutcomeAcrossRepeatedRuns",
+      "cannotClaimTheSameInteractionTwice",
+      "recordsValidatedTaskStateChangesWithoutStoringConversationText",
+      "runningTaskCanPauseAgainAndApprovedTaskCannotAskForInput",
+      "approvalSurvivesStoreRecreationAndEventsResumeFromCursor"
+    ]
+  },
+  {
+    "source": "samples/booking-agent/src/test/java/quick/start/boot/agentplatform/sample/booking/BookingRecoveryTest.java",
+    "tests": 4,
+    "reportSha256": "b126c1b57b99f9f0eaa7d3512c5361e7975a524988721bafd03d9676da1fcc2e",
+    "cases": [
+      "lostResponseIsReconciledFromIndependentPersistentAirlineAfterRestart",
+      "rejectionAndPendingHaveDistinctPersistentOutcomes",
+      "downstreamIdempotencySurvivesConcurrencyAndRejectsDifferentPayload",
+      "externalSuccessAndLocalSaveFailureLeaveRecoverableSubmittingState"
+    ]
+  },
+  {
+    "source": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingAssistantServiceTest.java",
+    "tests": 7,
+    "reportSha256": "8f60219612a6668511521ca31ae7c5fb91d68996e03db145cac3cdbdf87b1128",
+    "cases": [
+      "concurrentAndStaleSubmissionsCannotConsumeANewerInteraction",
+      "cancelledDeliveryDoesNotReopenInputWhileBookingToolCanStillSave",
+      "noChangeTurnShowsFinalPlanBeforeOfferingAnotherAdjustment",
+      "naturalLanguageTurnParksAgainAndPersistsOnlySafeTaskEvents",
+      "failedModelFollowUpKeepsTheSavedBudgetAndDoesNotClaimRollback",
+      "httpReplayPagesDurableEventsAndRestoresThePendingPromptWithoutCallingTheModel",
+      "incompleteBudgetTurnUsesFieldClarificationFromTheSseServiceEntryPoint"
+    ]
+  },
+  {
+    "source": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingAssistantControllerTest.java",
+    "tests": 5,
+    "reportSha256": "71854bd9c14453e2bdbe81dc183af4023f4382a0d4377c9f7310b708af612048",
+    "cases": [
+      "taskSummaryIsReadOnlyAndConversationUsesTheServerSession",
+      "bookingStreamShowsBusinessNoticeAndKeepsRawEvidenceInTheExecutionResult",
+      "taskAccessHookRunsAfterOwnerResolution",
+      "taskEventsResumeAfterLastEventIdAndDoNotExposeConversationText",
+      "ownerIsResolvedFromTheServerAuthenticatedPrincipal"
+    ]
+  },
+  {
+    "source": "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BoundedExecutionLoopTest.java",
+    "tests": 4,
+    "reportSha256": "3001b237c6fe518529bab3f15f8fac3d8f8ecb76c928bdd52d765bc4269e3ef3",
+    "cases": [
+      "handlesCompletedAndInitiallyCancelledSessions",
+      "cancellationDuringDecisionPreventsPreparation",
+      "preparationFailurePropagatesWithoutStartingAnotherRound",
+      "enforcesTheLimitBeforePreparingAnExtraRound"
+    ]
+  },
+  {
+    "source": "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ResearchHandoffTest.java",
+    "tests": 3,
+    "reportSha256": "a7c31313219c656b424439d5630a317f98d8d035d942cb3065346b97855bb594",
+    "cases": [
+      "rejectsMalformedFindingsAndReferencesTheChildWasNotGiven",
+      "rejectsModelSuppliedIdentityOrOversizedAndEmptyBriefs",
+      "usesManagedChildInvocationAndPassesOnlyTheStructuredBrief"
+    ]
+  },
+  {
+    "source": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ManagedAgentRuntimeTest.java",
+    "tests": 13,
+    "reportSha256": "87aeb829dc0671c475b1ad63e7ea31185b4f80a8f35d9a4383c464c0974d3ce3",
+    "cases": [
+      "ownsRequestSelectionAndContextWhilePreservingTheFullResponse",
+      "sharedChildBudgetAndDepthLimitStopDelegation",
+      "childPreparationUsesTheParentsRemainingDeadlineAndCancelsItsOwnedResource",
+      "executesTheRealSpringToolLoopWithManagedCallbacks",
+      "cancellingRootInterruptsActiveChildAndClosesBothExecutions",
+      "rootDeadlineEndsAnActiveChildWithoutASeparateChildTimeBudget",
+      "delegatesWithLineageExplicitContextAndIsolatedTools",
+      "rejectsUnselectedDelegationBeforeLookingUpOrInvokingChild",
+      "textEntrypointsUseManagedDelegationWithoutInheritingParentMemory(boolean, boolean)[1]",
+      "textEntrypointsUseManagedDelegationWithoutInheritingParentMemory(boolean, boolean)[2]",
+      "textEntrypointsUseManagedDelegationWithoutInheritingParentMemory(boolean, boolean)[3]",
+      "textEntrypointsUseManagedDelegationWithoutInheritingParentMemory(boolean, boolean)[4]",
+      "sharedBudgetStopsChildToolsBeforeTheirSideEffects"
+    ]
+  },
+  {
+    "source": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ParallelAgentTest.java",
+    "tests": 14,
+    "reportSha256": "a11964cbeae3a6dd7bc26e7737f3cd61a75a63edbd266a3964035210a86e2427",
+    "cases": [
+      "boundsConcurrencyPreservesInputOrderAndIsolatesChildContexts",
+      "emptyBatchAndInvalidConcurrencyDoNotStartChildren",
+      "scopeSharesChildBudgetAcrossRounds",
+      "failFastCancelsRunningSiblingAndDoesNotStartQueuedChildren",
+      "collectKeepsIndividualFailuresAndSharedBudgetCannotBeExceeded",
+      "scopeDepthPreventsGrandchildEvenWhenLocalLimitsAllowIt",
+      "rejectsUnselectedTargetsBeforeStartingAnyChild",
+      "childCannotReplaceScope",
+      "childrenKeepTheirParentObservationAcrossWorkerThreads(boolean)[1]",
+      "childrenKeepTheirParentObservationAcrossWorkerThreads(boolean)[2]",
+      "completedLaterChildFreesItsSlotWhileFirstChildIsStillRunning",
+      "closingScopeCancelsRunningBatchEvenInCollectMode",
+      "descendantsShareScopeToolBudgetAcrossRounds",
+      "collectRetainsWorkerFailureAndContinuesQueuedWork"
+    ]
+  },
+  {
+    "source": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ExecutionScopeTest.java",
+    "tests": 19,
+    "reportSha256": "cc3eb0f313095313dbf23954a61d0ca92fa15f50f70a7d2ee5b49c7c03a07734",
+    "cases": [
+      "runRejectsNextRoundWhenPreparationCrossesScopeDeadline",
+      "validatesScopeBoundaryAndRunCannotReplaceAnotherScope",
+      "everyChatEntryConsumesTheScopeRoundBudget(String)[1]",
+      "everyChatEntryConsumesTheScopeRoundBudget(String)[2]",
+      "everyChatEntryConsumesTheScopeRoundBudget(String)[3]",
+      "everyChatEntryConsumesTheScopeRoundBudget(String)[4]",
+      "everyChatEntryConsumesTheScopeRoundBudget(String)[5]",
+      "everyChatEntryConsumesTheScopeRoundBudget(String)[6]",
+      "everyChatEntryConsumesTheScopeRoundBudget(String)[7]",
+      "everyChatEntryConsumesTheScopeRoundBudget(String)[8]",
+      "everyChatEntryConsumesTheScopeRoundBudget(String)[9]",
+      "everyChatEntryConsumesTheScopeRoundBudget(String)[10]",
+      "closeCancelsActiveExecutionAndScopeRejectsConcurrentRootWriters",
+      "continuousStreamDoesNotRefreshTheScopeDeadline",
+      "deadlineIncludesTheGapBetweenRoundsAndRegistryLookup",
+      "scopeLimitsTotalRoundsAndRepeatedSubscriptionsConsumeNewRounds",
+      "runRejectsCompletionWhenContinuationDecisionCrossesScopeDeadline",
+      "scopeRunStopsAtItsRoundLimitWithoutPreparingAnExtraRound",
+      "continuationSharesToolBudgetAndNeverStartsAnotherToolAfterExhaustion"
+    ]
+  },
+  {
+    "source": "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpAgentToolsTest.java",
+    "tests": 13,
+    "reportSha256": "6c0f6e75bea132542b10b17b897407283ffff5cf894ab92bd75a1e6b3927921c",
+    "cases": [
+      "redirectDoesNotForwardAuthorizationToAnotherServer",
+      "modelFailureAndCancellationReleasePreparedConnections",
+      "metadataWhitelistHonorsTypeAndSizeBoundary",
+      "executionDeadlineClosesPreparedSession",
+      "executionUsesFreshUserTokenAndOnlyExplicitToolsAndMetadata",
+      "eachStreamSubscriptionPreparesAndReleasesItsOwnConnection",
+      "discoveryAndPartialPreparationFailuresCloseAlreadyOpenedSessions",
+      "cancellingInFlightToolCallClosesSessionWithoutWaitingForBusinessResponse",
+      "concurrentTenantsNeverShareCredentialsOrSessions",
+      "missingPreparationOrTrustedSubjectNeverCallsRemoteService",
+      "toolFailureKeepsFailedEvidenceAndClosesConnection",
+      "multipleServicesExposeDistinctNamesAndDefaultMetadataIsEmpty",
+      "initializationDenialDoesNotFallbackToAnonymousCredentials"
+    ]
+  },
+  {
+    "source": "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpClientFactoryTest.java",
+    "tests": 7,
+    "reportSha256": "dd41f4d52d237cf6ccbf728c9288ca4e8fb2d3d258ed6598cff206d3d4fa2b5c",
+    "cases": [
+      "clientReturnedAfterCancellationIsClosedWithoutInitialization",
+      "customToolsBeanDoesNotForceCreationOfDefaultFactory",
+      "unsupportedModesAndUnknownPropertiesFailBeforeNetworkUseWithActionableMessages",
+      "customFactoryNeedsNoBearerResolverOrHttpUrlAndKeepsDiscoveryAndCleanup",
+      "factoryFailureClosesRegisteredPartialResourcesAndHidesRawError",
+      "initializationFailureClosesCustomClient",
+      "nullOrAlreadyInitializedClientFailsInCreatePhaseAndOwnedClientIsClosed"
+    ]
+  },
+  {
+    "source": "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpToolErrorBoundaryTest.java",
+    "tests": 4,
+    "reportSha256": "18785c9f1fdd451694eae4de9b2069392bb183463b28b399c2c9e366231e520b",
+    "cases": [
+      "invalidArgumentsAndResultsCannotExposeRawData(CapturedOutput)",
+      "clientFailureKeepsSafeTypesAndToolDefinitionWithoutChangingGlobalLogging(CapturedOutput)",
+      "successfulContentArgumentsAndNullErrorFlagKeepNativeSemantics",
+      "remoteToolErrorNeverLogsOrPropagatesItsBodyAndKeepsEvidenceAndCleanup(CapturedOutput)"
+    ]
+  },
+  {
+    "source": "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpPreparationLoggingTest.java",
+    "tests": 3,
+    "reportSha256": "1f5a72c22ca6d6f0ea5c9e02905db87557d5ccb09ca44747a5fe7bf647fac2af",
+    "cases": [
+      "credentialFailureRecordsNestedFailedTimingsAndPreservesCredentialStage(CapturedOutput)",
+      "failedDiscoveryStillEmitsEndTimingWithoutSensitiveMessages(CapturedOutput)",
+      "slowCredentialPhaseIsVisibleBeforeCompletionAndTimingsCorrelateWithAnswer(CapturedOutput)"
+    ]
+  },
+  {
+    "source": "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpClientConfigurationTest.java",
+    "tests": 4,
+    "reportSha256": "783eb8d79c4b8de2ea0da464f923a46fd36a5a059b3b896747f5ff362b2b0c5c",
+    "cases": [
+      "optInRequiresResolverAndNeverConnectsDuringStartupOrReplacesDefaultToolResolver",
+      "tokensCannotInjectHeadersOrLeakInDiagnosticsAndExpiryBlocksEveryOutboundRequest",
+      "invalidTimeoutsAndAmbiguousConnectionNamesFailAtStartup",
+      "remoteHttpAndCredentialBearingOriginsAndUnsafePathsAreRejected"
+    ]
+  },
+  {
+    "source": "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpDiagnosticTest.java",
+    "tests": 6,
+    "reportSha256": "5117f92799ac5edea70d3a50f3a59d9b14739fb29726b489dd2b54601eaa1ebf",
+    "cases": [
+      "supportedNetworkAndControlTypesKeepTheirCategories",
+      "arbitraryMessagesCyclesAndDeepChainsCannotSupplyDiagnosticFields",
+      "credentialHttpFailureKeepsSafeStatusAndCorrelatesWithExecution(CapturedOutput)",
+      "failureLogIsSearchableByExecutionAndConnectionWithoutExposingCredentialMessages(CapturedOutput)",
+      "typedNestedFailuresAreClassifiedWithoutReadingMessages",
+      "actualSdkDenialDoesNotInventAnHttpStatus(CapturedOutput)"
+    ]
+  },
+  {
+    "source": "samples/ruoyi-mcp-adapter/src/test/java/quick/start/boot/agentplatform/sample/ruoyi/RuoyiMcpAdapterTest.java",
+    "tests": 23,
+    "reportSha256": "5951a38dc9d0ce41a74155b280d4f2c9a5ef1797e176b4655cc074e11b739e13",
+    "cases": [
+      "httpFailuresDoNotReturnSuccessOrRawResponse(int)[1]",
+      "httpFailuresDoNotReturnSuccessOrRawResponse(int)[2]",
+      "httpFailuresDoNotReturnSuccessOrRawResponse(int)[3]",
+      "modelToolLoopTraversesMcpAndRestAndRecordsGovernedEvidence",
+      "businessPermissionDenialRemainsFailedPlatformEvidence",
+      "invalidIdNeverReachesBusinessService",
+      "forgedMetaCannotSwitchTheBusinessUser",
+      "limitedListReportsTruncationAndNeverIncludesUnselectedFields",
+      "departmentDetailUsesTheExistingReadOnlyEndpoint",
+      "unauthenticatedMcpRequestsAreRejectedBeforeDispatch",
+      "http200BusinessFailuresBecomeFailedExecutionAndEvidence(int)[1]",
+      "http200BusinessFailuresBecomeFailedExecutionAndEvidence(int)[2]",
+      "http200BusinessFailuresBecomeFailedExecutionAndEvidence(int)[3]",
+      "invalidExpiredOrBusinessTokensCannotAuthenticateToMcp(String)[1]",
+      "invalidExpiredOrBusinessTokensCannotAuthenticateToMcp(String)[2]",
+      "invalidExpiredOrBusinessTokensCannotAuthenticateToMcp(String)[3]",
+      "officialMcpServerDiscoversOnlyTheTwoBusinessTools",
+      "concurrentAgentsUseTheirOwnBusinessCredentials",
+      "malformedResponsesAreErrors(String)[1]",
+      "malformedResponsesAreErrors(String)[2]",
+      "malformedResponsesAreErrors(String)[3]",
+      "malformedResponsesAreErrors(String)[4]",
+      "malformedResponsesAreErrors(String)[5]"
+    ]
+  },
+  {
+    "source": "samples/ruoyi-mcp-adapter/src/test/java/quick/start/boot/agentplatform/sample/ruoyi/RuoyiAdapterConfigurationTest.java",
+    "tests": 5,
+    "reportSha256": "c1d11170789ab82d477b78f6298b7a65218c257056fd2b4f870286590fd20edf",
+    "cases": [
+      "invalidServiceBaseUrlsAreRejected(String)[1]",
+      "invalidServiceBaseUrlsAreRejected(String)[2]",
+      "invalidServiceBaseUrlsAreRejected(String)[3]",
+      "invalidServiceBaseUrlsAreRejected(String)[4]",
+      "invalidServiceBaseUrlsAreRejected(String)[5]"
+    ]
+  },
+  {
+    "source": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java",
+    "tests": 4,
+    "reportSha256": "2d3b2392f84e382e280861846fb35d87c5d65b20cb1d8bc049c57fbf955b295b",
+    "cases": [
+      "mcpOnlyContextContainsNoPlannerOrEmbeddingAndRejectsUnauthenticatedBeforeDispatch",
+      "listsOnlyStage0ToolsWithoutResolvingMdsCredentialsAndRejectsUnexposedToolBeforeCredentials",
+      "executesAtomicEquipmentMasterAndCompositeFlowStepOverviewEndToEndWithPerUserCredentials",
+      "credentialExpiringAfterConstructionReturnsJsonErrorBeforeDownstreamRequest"
+    ]
+  },
+  {
+    "source": "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/BusinessCredentialsTest.java",
+    "tests": 3,
+    "reportSha256": "c670282f6619da3e2b586c57fdb2d957d3174421ff12e275649a300612cad220",
+    "cases": [
+      "expiredCredentialsAreRejectedByBothApplyToAndHeaders",
+      "unapprovedHeadersExpiredCredentialsAndHeaderInjectionAreRejected",
+      "credentialsAreImmutableRedactedAndOnlyReadFromTrustedTransport"
+    ]
+  },
+  {
+    "source": "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/BusinessDelegationDiagnosticsTest.java",
+    "tests": 6,
+    "reportSha256": "bee6e55790b9b6b189e5787d274189d35703a0e34510e5bf13f4298a53bda091",
+    "cases": [
+      "deepCauseChainsStopAtTheDocumentedLimit(CapturedOutput)",
+      "successLogsTimingWithoutCredentialsOrIdentity(CapturedOutput)",
+      "unverifiedOrIncompleteIdentityNeverCallsBroker(CapturedOutput)",
+      "distinctFailuresKeepSafeCategoriesTimingsAndIndependentReferences(CapturedOutput)",
+      "exceptionMessagesAndCauseCyclesCannotInventHttpStatus(CapturedOutput)",
+      "nestedNetworkAndControlFailuresKeepSafeTypes(CapturedOutput)"
+    ]
+  },
+  {
+    "source": "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/LocalDelegationStoreTest.java",
+    "tests": 2,
+    "reportSha256": "864a07a8314aa6f7e4f29256588e4d59b4afd4195aaf3af4cd36b22319f390f7",
+    "cases": [
+      "wrongResourceSubjectExpiryAndMalformedFileFailClosed",
+      "credentialsAreRevocableAndNeverPrinted"
+    ]
+  },
+  {
+    "source": "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpAdapterConfigurationTest.java",
+    "tests": 9,
+    "reportSha256": "196efc4c1ceff1f72c59aa0df28dc33179cf8675bd8774e51c90af7e3093fc21",
+    "cases": [
+      "defaultProductionBrokerRejectsInsecureOrMissingEndpoint(String)[1]",
+      "defaultProductionBrokerRejectsInsecureOrMissingEndpoint(String)[2]",
+      "defaultProductionBrokerRejectsInsecureOrMissingEndpoint(String)[3]",
+      "defaultProductionBrokerRejectsInsecureOrMissingEndpoint(String)[4]",
+      "defaultProductionBrokerRejectsInsecureOrMissingEndpoint(String)[5]",
+      "defaultProductionBrokerRejectsInsecureOrMissingEndpoint(String)[6]",
+      "missingModeLocalFileOrIssuerPreventsStartup",
+      "productionCreatesHttpResolverWithoutReadingLocalFile",
+      "tokensWithoutExpiryOrNotYetValidAreRejected"
+    ]
+  },
+  {
+    "source": "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpAuthenticationBoundaryTest.java",
+    "tests": 5,
+    "reportSha256": "1c28f6933d0edbdff30e665048216ea0374e1f389075c57a1651c8ded96b59a6",
+    "cases": [
+      "localResolverKeepsVerifiedCredentialBindingAndRejectsOtherAuthentication",
+      "delegationIsLazyRedactedAndRejectsMissingSupplierOrCredentials",
+      "customModeWithoutAuthenticatorFailsWithAnActionableMessage",
+      "defaultBridgeRejectsUnverifiedPrincipalAndDefersCredentials",
+      "customAuthenticationNeedsNoJwtBrokerOrLocalFileConfiguration"
+    ]
+  },
+  {
+    "source": "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpCustomAuthenticationTest.java",
+    "tests": 4,
+    "reportSha256": "8ed413b9adbf7be17b01714b07f80274604b0c30ba567cd5fce561740aadb758",
+    "cases": [
+      "revocationIsCheckedOnTheNextHttpRequest",
+      "nativePrincipalCanUseTheExistingDelegationWithoutSpringAuthentication",
+      "parallelUsersKeepTheirOwnIdentityAndCredentials",
+      "missingInvalidExpiredAndDeniedSessionsNeverResolveBusinessCredentials"
+    ]
+  },
+  {
+    "source": "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpProductionIntegrationTest.java",
+    "tests": 6,
+    "reportSha256": "fa07574f3c4bc54c7a2396b00f083768ef738388ea1ca223f3c0e8e826a50738",
+    "cases": [
+      "missingExpiredWrongIdentityAndUnapprovedCredentialsNeverFallBack",
+      "businessSecurityChainCoexistsWithMcpAuthentication",
+      "invalidIssuerAudienceExpirySignatureAndMissingSubjectAreRejectedBeforeBroker",
+      "protectedResourceMetadataRemainsPublicAlongsideWebSecurity",
+      "concurrentProductionUsersKeepTheirOwnBusinessIdentity",
+      "independentBusinessToolUsesOnlyVerifiedUsersDelegatedCredentials"
+    ]
+  },
+  {
+    "source": "samples/mds-assistant/src/test/js/app.test.js",
+    "tests": 7,
+    "reportSha256": "54894429ef9d1a3344dbbeadb5c9cfb18f4fac82bb05e4ca591f6283dc33c090",
+    "cases": [
+      "escapeHtml escapes all HTML metacharacters and handles nullish values",
+      "formatCellValue preserves numeric zero and boolean false while falling back on nullish or empty",
+      "resultSummary and resultCardClass reflect unified detail and table modes",
+      "factItems uses explicit DetailOverview statusLabel without inferring existence for related reports",
+      "parseSseBlock and drainSseBuffer parse multi-line SSE payloads and retain partial tail",
+      "showResult renders multi-section DetailOverview with empty section, truncation note, notices, and zero/false values",
+      "showResult for empty object.related report shows unverified notice and never claims object was found"
+    ]
+  },
+  {
+    "source": "agent-platform-app/src/test/js/booking-replay.test.cjs",
+    "tests": 3,
+    "reportSha256": "e77f54d1e5f500614ea5789e146c3c9b69792d24f657c2cec47f395a8f55970d",
+    "cases": [
+      "replays multiple pages immediately and renders each cursor only once",
+      "submits the displayed interaction once and restores the draft after a stale response",
+      "stops on a page with no progress instead of looping or advancing past the gap"
+    ]
+  }
+]

@@ -1,0 +1,3 @@
+dryer --root <isolated run> --threshold 0.8 <identity-assertions.mjs>
+No source files to analyze.
+JavaScript mjs is not supported by this dryer installation; no duplicate-rate conclusion.

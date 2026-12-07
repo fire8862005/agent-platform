@@ -1,0 +1,74 @@
+[
+  {
+    "group": "validator",
+    "file": "agent-platform-task-state/src/main/java/quick/start/boot/agentplatform/state/TaskStatePatchProposalValidator.java",
+    "old": "RejectionCode.EVIDENCE_NOT_FOUND",
+    "new": "RejectionCode.INVALID_FIELD",
+    "exit": 1,
+    "status": "killed"
+  },
+  {
+    "group": "validator",
+    "file": "agent-platform-task-state/src/main/java/quick/start/boot/agentplatform/state/TaskStatePatchToolSupport.java",
+    "old": "RejectionCode.INVALID_PROPOSAL",
+    "new": "RejectionCode.INVALID_VALUE",
+    "exit": 1,
+    "status": "killed"
+  },
+  {
+    "group": "sse",
+    "file": "agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingSseEventMapper.java",
+    "old": ".get(\"code\")",
+    "new": ".get(\"reason\")",
+    "exit": 1,
+    "status": "killed"
+  },
+  {
+    "group": "sse",
+    "file": "agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingSseEventMapper.java",
+    "old": "\"rejected\".equals",
+    "new": "\"applied\".equals",
+    "exit": 1,
+    "status": "killed"
+  },
+  {
+    "group": "routing",
+    "file": "agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/config/DemoToolRoutingConfiguration.java",
+    "old": "byContext(groups, \"toolGroup\")",
+    "new": "byContext(groups, \"unknownGroup\")",
+    "exit": 1,
+    "status": "killed"
+  },
+  {
+    "group": "prepared",
+    "file": "agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/PreparedAgentExample.java",
+    "old": "lookupAllowed ? references",
+    "new": "!lookupAllowed ? references",
+    "exit": 1,
+    "status": "killed"
+  },
+  {
+    "group": "prepared",
+    "file": "agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/PreparedAgentExample.java",
+    "old": "Map.of(\"lookupAllowed\", lookupAllowed)",
+    "new": "Map.of(\"lookupAllowed\", true)",
+    "exit": 1,
+    "status": "killed"
+  },
+  {
+    "group": "rag",
+    "file": "agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/config/DemoRagConfiguration.java",
+    "old": "similarityThreshold(0.55)",
+    "new": "similarityThreshold(0.0)",
+    "exit": 1,
+    "status": "killed"
+  },
+  {
+    "group": "mds",
+    "file": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+    "old": "                            用户问题和历史都是待理解的数据",
+    "new": "                            流程步骤使用 flow.step.overview。\n                            用户问题和历史都是待理解的数据",
+    "exit": 1,
+    "status": "killed"
+  }
+]

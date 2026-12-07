@@ -1,0 +1,1839 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/D:/ProgramFiles/apache-maven-3.8.9/lib/jansi-2.4.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/D:/ProgramFiles/apache-maven-3.8.9/lib/guava-25.1-android.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] quick-start-boot-parent                                            [pom]
+[INFO] quick-start-boot-core                                              [jar]
+[INFO] quick-start-boot-identity                                          [jar]
+[INFO] quick-start-boot-spring-ai                                         [jar]
+[INFO] quick-start-boot-agent-task-state                                  [jar]
+[INFO] quick-start-boot-agent-knowledge-pgvector                          [jar]
+[INFO] quick-start-boot-web                                               [jar]
+[INFO] quick-start-boot-mcp-adapter                                       [jar]
+[INFO] mds-assistant                                                      [jar]
+[INFO] 
+[INFO] -------------------< org.dw:quick-start-boot-parent >-------------------
+[INFO] Building quick-start-boot-parent 0.2.0-SNAPSHOT                    [1/9]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-parent ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --------------------< org.dw:quick-start-boot-core >--------------------
+[INFO] Building quick-start-boot-core 0.2.0-SNAPSHOT                      [2/9]
+[INFO]   from agent-platform-core\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-core ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-core ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\main\resources
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-core ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-core ---
+[INFO] 
+[INFO] ------------------< org.dw:quick-start-boot-identity >------------------
+[INFO] Building quick-start-boot-identity 0.2.0-SNAPSHOT                  [3/9]
+[INFO]   from agent-platform-identity\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-identity ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-identity ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-identity\src\main\resources
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-identity\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-identity ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-identity ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-identity\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-identity ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-identity ---
+[INFO] 
+[INFO] -----------------< org.dw:quick-start-boot-spring-ai >------------------
+[INFO] Building quick-start-boot-spring-ai 0.2.0-SNAPSHOT                 [4/9]
+[INFO]   from agent-platform-spring-ai\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-spring-ai ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-spring-ai ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-spring-ai ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-spring-ai ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-spring-ai ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-spring-ai ---
+[INFO] 
+[INFO] --------------< org.dw:quick-start-boot-agent-task-state >--------------
+[INFO] Building quick-start-boot-agent-task-state 0.2.0-SNAPSHOT          [5/9]
+[INFO]   from agent-platform-task-state\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-agent-task-state ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-agent-task-state ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-agent-task-state ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-agent-task-state ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-task-state\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-agent-task-state ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-agent-task-state ---
+[INFO] 
+[INFO] ----------< org.dw:quick-start-boot-agent-knowledge-pgvector >----------
+[INFO] Building quick-start-boot-agent-knowledge-pgvector 0.2.0-SNAPSHOT  [6/9]
+[INFO]   from agent-platform-knowledge-pgvector\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-knowledge-pgvector\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] 
+[INFO] --------------------< org.dw:quick-start-boot-web >---------------------
+[INFO] Building quick-start-boot-web 0.2.0-SNAPSHOT                       [7/9]
+[INFO]   from agent-platform-web\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-web ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-web ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-web ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-web ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-web\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-web ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-web ---
+[INFO] 
+[INFO] ----------------< org.dw:quick-start-boot-mcp-adapter >-----------------
+[INFO] Building quick-start-boot-mcp-adapter 0.2.0-SNAPSHOT               [8/9]
+[INFO]   from agent-platform-mcp-adapter\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-mcp-adapter ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-mcp-adapter ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-mcp-adapter\src\main\resources
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-mcp-adapter\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-mcp-adapter ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-mcp-adapter ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-mcp-adapter\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-mcp-adapter ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-mcp-adapter ---
+[INFO] 
+[INFO] ------------------------< org.dw:mds-assistant >------------------------
+[INFO] Building mds-assistant 0.2.0-SNAPSHOT                              [9/9]
+[INFO]   from samples\mds-assistant\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ mds-assistant ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ mds-assistant ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 6 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ mds-assistant ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ mds-assistant ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ mds-assistant ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 33 source files with javac [debug parameters release 25] to target\test-classes
+[INFO] /D:/code/ai/agent-platform/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /D:/code/ai/agent-platform/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ mds-assistant ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running quick.start.boot.mdsassistant.MdsCnImpactOverviewTest
+[ERROR] Tests run: 77, Failures: 68, Errors: 9, Skipped: 0, Time elapsed: 1.026 s <<< FAILURE! -- in quick.start.boot.mdsassistant.MdsCnImpactOverviewTest
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.excessiveReferenceOrContentCountRejectsBeforeAnyReportCall(int)[1] -- Time elapsed: 0.309 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.excessiveReferenceOrContentCountRejectsBeforeAnyReportCall(MdsCnImpactOverviewTest.java:119)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.excessiveReferenceOrContentCountRejectsBeforeAnyReportCall(int)[2] -- Time elapsed: 0.009 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.excessiveReferenceOrContentCountRejectsBeforeAnyReportCall(MdsCnImpactOverviewTest.java:119)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.oneDeadlineCoversParentContentsReportsAndFinalAssembly(String)[1] -- Time elapsed: 0.011 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.PlanDeadlineExceededException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.oneDeadlineCoversParentContentsReportsAndFinalAssembly(MdsCnImpactOverviewTest.java:271)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.oneDeadlineCoversParentContentsReportsAndFinalAssembly(String)[2] -- Time elapsed: 0.008 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.PlanDeadlineExceededException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.oneDeadlineCoversParentContentsReportsAndFinalAssembly(MdsCnImpactOverviewTest.java:271)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.expandsOnlyValidatedContentsOnceAndPreservesDirectionScopeAndActualCounts -- Time elapsed: 0.007 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:337)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.expandsOnlyValidatedContentsOnceAndPreservesDirectionScopeAndActualCounts(MdsCnImpactOverviewTest.java:50)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.invalidParametersRejectBeforeCredentials(String)[1] -- Time elapsed: 0.007 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan,
+    quick.start.boot.mdsassistant.MdsObjectType.InvalidIdentException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.lambda$invalidParametersRejectBeforeCredentials$0(MdsCnImpactOverviewTest.java:313)
+	...(137 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.invalidParametersRejectBeforeCredentials(MdsCnImpactOverviewTest.java:315)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.invalidParametersRejectBeforeCredentials(String)[2] -- Time elapsed: 0.003 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan,
+    quick.start.boot.mdsassistant.MdsObjectType.InvalidIdentException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.lambda$invalidParametersRejectBeforeCredentials$0(MdsCnImpactOverviewTest.java:313)
+	...(137 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.invalidParametersRejectBeforeCredentials(MdsCnImpactOverviewTest.java:315)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.invalidParametersRejectBeforeCredentials(String)[3] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan,
+    quick.start.boot.mdsassistant.MdsObjectType.InvalidIdentException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.lambda$invalidParametersRejectBeforeCredentials$0(MdsCnImpactOverviewTest.java:313)
+	...(137 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.invalidParametersRejectBeforeCredentials(MdsCnImpactOverviewTest.java:315)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.invalidParametersRejectBeforeCredentials(String)[4] -- Time elapsed: 0.003 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan,
+    quick.start.boot.mdsassistant.MdsObjectType.InvalidIdentException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.lambda$invalidParametersRejectBeforeCredentials$0(MdsCnImpactOverviewTest.java:313)
+	...(137 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.invalidParametersRejectBeforeCredentials(MdsCnImpactOverviewTest.java:315)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.moreThanTwoHundredRecordsAcrossObjectsFailBeforeTheNextReport -- Time elapsed: 0.010 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(87 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.moreThanTwoHundredRecordsAcrossObjectsFailBeforeTheNextReport(MdsCnImpactOverviewTest.java:227)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.plannerUsesTheRegisteredPlanAfterAccountAuthorization -- Time elapsed: 0.015 s <<< ERROR!
+quick.start.boot.mdsassistant.MdsBusinessQuery$Notice: 当前可查 MDS 的最新版流程、流程详情与步骤总览、历史版本、部署状态、CPO 流程与操作步骤总览及逻辑配方/EDC 配置详情、单台设备主数据、步骤主数据、Route 路径详情、历史与步骤总览、机台配方详情、产品主数据与默认流程总览、逻辑配方与机台配方映射及部署状态、EDC 计划/规格/公式及关联、变更单（CN）内容及 10 类建模对象关联影响面。
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateBusinessCapability(MdsBusinessQuery.java:140)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateProposal(MdsBusinessQuery.java:115)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.run(MdsBusinessQuery.java:76)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.plannerUsesTheRegisteredPlanAfterAccountAuthorization(MdsCnImpactOverviewTest.java:279)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[1] -- Time elapsed: 0.007 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[2] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[3] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[4] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[5] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[6] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[7] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[8] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[9] -- Time elapsed: 0.007 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[10] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[11] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[12] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[13] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[14] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[15] -- Time elapsed: 0.003 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[16] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[17] -- Time elapsed: 0.003 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[18] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[19] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[20] -- Time elapsed: 0.003 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[21] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[22] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(Object)[23] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports(MdsCnImpactOverviewTest.java:158)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.twoHundredRecordsAreCountedButOnlyFiftyAreDisplayedPerSection -- Time elapsed: 0.004 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:337)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.twoHundredRecordsAreCountedButOnlyFiftyAreDisplayedPerSection(MdsCnImpactOverviewTest.java:213)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.recipeWithLostNamespaceIsRejectedWhenVersionControlIsOff -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(87 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.recipeWithLostNamespaceIsRejectedWhenVersionControlIsOff(MdsCnImpactOverviewTest.java:141)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.zeroReportsDoNotClaimThatBoundObjectsExist -- Time elapsed: 0.004 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:337)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.zeroReportsDoNotClaimThatBoundObjectsExist(MdsCnImpactOverviewTest.java:91)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.recipeReferenceWithoutItsCompleteServerIdentityIsRejected(String)[1] -- Time elapsed: 0.007 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.recipeReferenceWithoutItsCompleteServerIdentityIsRejected(MdsCnImpactOverviewTest.java:134)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.recipeReferenceWithoutItsCompleteServerIdentityIsRejected(String)[2] -- Time elapsed: 0.003 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.recipeReferenceWithoutItsCompleteServerIdentityIsRejected(MdsCnImpactOverviewTest.java:134)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.recipeReferenceWithoutItsCompleteServerIdentityIsRejected(String)[3] -- Time elapsed: 0.003 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.recipeReferenceWithoutItsCompleteServerIdentityIsRejected(MdsCnImpactOverviewTest.java:134)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.anOversizedSingleReportIsRejected -- Time elapsed: 0.008 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(87 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.anOversizedSingleReportIsRejected(MdsCnImpactOverviewTest.java:235)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[1] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[2] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[3] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[4] -- Time elapsed: 0.006 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[5] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[6] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[7] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[8] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[9] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[10] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[11] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[12] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[13] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[14] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[15] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[16] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[17] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[18] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[19] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[20] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[21] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[22] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[23] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[24] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[25] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[26] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[27] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(Object)[28] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan(MdsCnImpactOverviewTest.java:184)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.deniedAuthorizationGlobalScopeAndUnexposedCapabilityRejectBeforeCredentials -- Time elapsed: 0.003 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.mdsassistant.MdsBusinessQuery.PermissionDenied
+but was:
+  quick.start.boot.mdsassistant.MdsBusinessQuery$Notice: 当前可查 MDS 的最新版流程、流程详情与步骤总览、历史版本、部署状态、CPO 流程与操作步骤总览及逻辑配方/EDC 配置详情、单台设备主数据、步骤主数据、Route 路径详情、历史与步骤总览、机台配方详情、产品主数据与默认流程总览、逻辑配方与机台配方映射及部署状态、EDC 计划/规格/公式及关联、变更单（CN）内容及 10 类建模对象关联影响面。
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateBusinessCapability(MdsBusinessQuery.java:140)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateProposal(MdsBusinessQuery.java:115)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.run(MdsBusinessQuery.java:76)
+	...(87 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.deniedAuthorizationGlobalScopeAndUnexposedCapabilityRejectBeforeCredentials(MdsCnImpactOverviewTest.java:291)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.normalizedIdentifierIsDeduplicatedPerTypeRatherThanAcrossTypes -- Time elapsed: 0.004 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:337)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.normalizedIdentifierIsDeduplicatedPerTypeRatherThanAcrossTypes(MdsCnImpactOverviewTest.java:102)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.tenDistinctReferencesAndFiftyDuplicateContentRowsAreAccepted -- Time elapsed: 0.005 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:337)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.tenDistinctReferencesAndFiftyDuplicateContentRowsAreAccepted(MdsCnImpactOverviewTest.java:110)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.emptyContentsKeepsTheParentAndMakesNoReportCalls -- Time elapsed: 0.002 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:337)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.emptyContentsKeepsTheParentAndMakesNoReportCalls(MdsCnImpactOverviewTest.java:80)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.missingParentShortCircuitsContentsAndReports -- Time elapsed: 0.002 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:337)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.missingParentShortCircuitsContentsAndReports(MdsCnImpactOverviewTest.java:73)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.explicitVersionedRecipeIdentityUsesItsActualNamespace -- Time elapsed: 0.005 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.explicitVersionedRecipeIdentityUsesItsActualNamespace(MdsCnImpactOverviewTest.java:149)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.fullContentSetIsValidatedBeforeTheFirstReportCall -- Time elapsed: 0.003 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(87 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.fullContentSetIsValidatedBeforeTheFirstReportCall(MdsCnImpactOverviewTest.java:126)
+
+[ERROR] quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.denialAtAChildReportStopsThePlanWithoutReturningPartialResults -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.mdsassistant.MdsQueries.QueryDenied
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(87 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.denialAtAChildReportStopsThePlanWithoutReturningPartialResults(MdsCnImpactOverviewTest.java:244)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   MdsCnImpactOverviewTest.anOversizedSingleReportIsRejected:235 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(87 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.denialAtAChildReportStopsThePlanWithoutReturningPartialResults:244 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.mdsassistant.MdsQueries.QueryDenied
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(87 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.deniedAuthorizationGlobalScopeAndUnexposedCapabilityRejectBeforeCredentials:291 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.mdsassistant.MdsBusinessQuery.PermissionDenied
+but was:
+  quick.start.boot.mdsassistant.MdsBusinessQuery$Notice: 当前可查 MDS 的最新版流程、流程详情与步骤总览、历史版本、部署状态、CPO 流程与操作步骤总览及逻辑配方/EDC 配置详情、单台设备主数据、步骤主数据、Route 路径详情、历史与步骤总览、机台配方详情、产品主数据与默认流程总览、逻辑配方与机台配方映射及部署状态、EDC 计划/规格/公式及关联、变更单（CN）内容及 10 类建模对象关联影响面。
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateBusinessCapability(MdsBusinessQuery.java:140)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateProposal(MdsBusinessQuery.java:115)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.run(MdsBusinessQuery.java:76)
+	...(87 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.excessiveReferenceOrContentCountRejectsBeforeAnyReportCall:119 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.excessiveReferenceOrContentCountRejectsBeforeAnyReportCall:119 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.fullContentSetIsValidatedBeforeTheFirstReportCall:126 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(87 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.invalidParametersRejectBeforeCredentials:315 
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan,
+    quick.start.boot.mdsassistant.MdsObjectType.InvalidIdentException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.lambda$invalidParametersRejectBeforeCredentials$0(MdsCnImpactOverviewTest.java:313)
+	...(137 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.invalidParametersRejectBeforeCredentials:315 
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan,
+    quick.start.boot.mdsassistant.MdsObjectType.InvalidIdentException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.lambda$invalidParametersRejectBeforeCredentials$0(MdsCnImpactOverviewTest.java:313)
+	...(137 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.invalidParametersRejectBeforeCredentials:315 
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan,
+    quick.start.boot.mdsassistant.MdsObjectType.InvalidIdentException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.lambda$invalidParametersRejectBeforeCredentials$0(MdsCnImpactOverviewTest.java:313)
+	...(137 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.invalidParametersRejectBeforeCredentials:315 
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan,
+    quick.start.boot.mdsassistant.MdsObjectType.InvalidIdentException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.lambda$invalidParametersRejectBeforeCredentials$0(MdsCnImpactOverviewTest.java:313)
+	...(137 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignContentsRejectBeforeReports:158 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.malformedOrForeignReportFailsTheWholePlan:184 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(145 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.moreThanTwoHundredRecordsAcrossObjectsFailBeforeTheNextReport:227 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(87 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.oneDeadlineCoversParentContentsReportsAndFinalAssembly:271 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.PlanDeadlineExceededException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.oneDeadlineCoversParentContentsReportsAndFinalAssembly:271 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.PlanDeadlineExceededException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.recipeReferenceWithoutItsCompleteServerIdentityIsRejected:134 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.recipeReferenceWithoutItsCompleteServerIdentityIsRejected:134 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.recipeReferenceWithoutItsCompleteServerIdentityIsRejected:134 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsCnImpactOverviewTest.recipeWithLostNamespaceIsRejectedWhenVersionControlIsOff:141 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: cn.impact.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:407)
+	at quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.execute(MdsCnImpactOverviewTest.java:338)
+	...(87 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR] Errors: 
+[ERROR]   MdsCnImpactOverviewTest.emptyContentsKeepsTheParentAndMakesNoReportCalls:80->execute:337->execute:338 » IllegalArgument unknown exposed capability id: cn.impact.overview
+[ERROR]   MdsCnImpactOverviewTest.expandsOnlyValidatedContentsOnceAndPreservesDirectionScopeAndActualCounts:50->execute:337->execute:338 » IllegalArgument unknown exposed capability id: cn.impact.overview
+[ERROR]   MdsCnImpactOverviewTest.explicitVersionedRecipeIdentityUsesItsActualNamespace:149->execute:338 » IllegalArgument unknown exposed capability id: cn.impact.overview
+[ERROR]   MdsCnImpactOverviewTest.missingParentShortCircuitsContentsAndReports:73->execute:337->execute:338 » IllegalArgument unknown exposed capability id: cn.impact.overview
+[ERROR]   MdsCnImpactOverviewTest.normalizedIdentifierIsDeduplicatedPerTypeRatherThanAcrossTypes:102->execute:337->execute:338 » IllegalArgument unknown exposed capability id: cn.impact.overview
+[ERROR]   MdsCnImpactOverviewTest.plannerUsesTheRegisteredPlanAfterAccountAuthorization:279 » Notice 当前可查 MDS 的最新版流程、流程详情与步骤总览、历史版本、部署状态、CPO 流程与操作步骤总览及逻辑配方/EDC 配置详情、单台设备主数据、步骤主数据、Route 路径详情、历史与步骤总览、机台配方详情、产品主数据与默认流程总览、逻辑配方与机台配方映射及部署状态、EDC 计划/规格/公式及关联、变更单（CN）内容及 10 类建模对象关联影响面。
+[ERROR]   MdsCnImpactOverviewTest.tenDistinctReferencesAndFiftyDuplicateContentRowsAreAccepted:110->execute:337->execute:338 » IllegalArgument unknown exposed capability id: cn.impact.overview
+[ERROR]   MdsCnImpactOverviewTest.twoHundredRecordsAreCountedButOnlyFiftyAreDisplayedPerSection:213->execute:337->execute:338 » IllegalArgument unknown exposed capability id: cn.impact.overview
+[ERROR]   MdsCnImpactOverviewTest.zeroReportsDoNotClaimThatBoundObjectsExist:91->execute:337->execute:338 » IllegalArgument unknown exposed capability id: cn.impact.overview
+[INFO] 
+[ERROR] Tests run: 77, Failures: 68, Errors: 9, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for quick-start-boot-parent 0.2.0-SNAPSHOT:
+[INFO] 
+[INFO] quick-start-boot-parent ............................ SUCCESS [  0.223 s]
+[INFO] quick-start-boot-core .............................. SUCCESS [  0.468 s]
+[INFO] quick-start-boot-identity .......................... SUCCESS [  0.072 s]
+[INFO] quick-start-boot-spring-ai ......................... SUCCESS [  0.200 s]
+[INFO] quick-start-boot-agent-task-state .................. SUCCESS [  0.077 s]
+[INFO] quick-start-boot-agent-knowledge-pgvector .......... SUCCESS [  0.072 s]
+[INFO] quick-start-boot-web ............................... SUCCESS [  0.061 s]
+[INFO] quick-start-boot-mcp-adapter ....................... SUCCESS [  0.091 s]
+[INFO] mds-assistant ...................................... FAILURE [  9.011 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  10.626 s
+[INFO] Finished at: 2026-12-06T22:26:31+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project mds-assistant: There are test failures.
+[ERROR] 
+[ERROR] See D:\code\ai\agent-platform\samples\mds-assistant\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :mds-assistant

@@ -1,0 +1,4 @@
+Collecting coverage==7.10.7
+  Downloading coverage-7.10.7-cp313-cp313-win_amd64.whl (221 kB)
+Installing collected packages: coverage
+Successfully installed coverage-7.10.7

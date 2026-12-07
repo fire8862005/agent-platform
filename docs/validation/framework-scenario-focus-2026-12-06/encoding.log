@@ -1,0 +1,10 @@
+[encoding_guard][ok] docs/api-quickstart.md
+[encoding_guard][ok] docs/scenarios/README.md
+[encoding_guard][ok] docs/todo.md
+[encoding_guard][ok] docs/validation/framework-scenario-focus-2026-12-06/README.md
+[encoding_guard][ok] docs/validation/framework-scenario-focus-2026-12-06/action-log.json
+[encoding_guard][ok] docs/validation/framework-scenario-focus-2026-12-06/checks.json
+[encoding_guard][skip] docs/validation/framework-scenario-focus-2026-12-06/document-change.patch: non-text file
+[encoding_guard][ok] docs/validation/framework-scenario-focus-2026-12-06/links.json
+[encoding_guard][skip] docs/validation/framework-scenario-focus-2026-12-06/onboarding-smoke.log: non-text file
+[encoding_guard][summary] inspected=7 skipped=2 missing=0 recursive=False preset=custom

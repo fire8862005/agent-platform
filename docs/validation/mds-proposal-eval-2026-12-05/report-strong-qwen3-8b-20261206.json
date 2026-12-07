@@ -1,0 +1,834 @@
+{
+  "mode": "model",
+  "model": "qwen3:8b",
+  "started_at": "2026-12-05T16:56:34.978521+00:00",
+  "fixture_sha256": "21492986dfd82072aa83b5da4cd326ea2a5c729cb60a805ee230f25ff975f680",
+  "dataset_sha256": "70b79b0a7d880ac19c8c47a22b32111e66e29cf07db2673a8a407af181fc613a",
+  "options": {
+    "temperature": 0,
+    "num_ctx": 8192,
+    "num_predict": 384,
+    "num_thread": 4
+  },
+  "think": false,
+  "format": "json",
+  "timeout_seconds": 600,
+  "cases": 32,
+  "results": [
+    {
+      "id": "business-equipment",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "S0QA_EQ_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"S0QA_EQ_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 198547343736,
+        "load_duration": 18283004792,
+        "prompt_eval_count": 2419,
+        "prompt_eval_duration": 167596821704,
+        "eval_count": 66,
+        "eval_duration": 12429978851
+      },
+      "duration_seconds": 208.002
+    },
+    {
+      "id": "business-flow-steps",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.step.overview",
+        "arguments": {
+          "ident": "S0QA_FLOW_20261204.1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.step.overview\",\n  \"arguments\": {\n    \"ident\": \"S0QA_FLOW_20261204.1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 37806374795,
+        "load_duration": 435288339,
+        "prompt_eval_count": 2424,
+        "prompt_eval_duration": 22983238968,
+        "eval_count": 70,
+        "eval_duration": 14237600029
+      },
+      "duration_seconds": 39.642
+    },
+    {
+      "id": "business-flow-base",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.detail",
+        "arguments": {
+          "ident": "S0QA_FLOW_20261204.1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.detail\",\n  \"arguments\": {\n    \"ident\": \"S0QA_FLOW_20261204.1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 33300290405,
+        "load_duration": 394053365,
+        "prompt_eval_count": 2422,
+        "prompt_eval_duration": 20902378756,
+        "eval_count": 68,
+        "eval_duration": 11736313430
+      },
+      "duration_seconds": 34.863
+    },
+    {
+      "id": "business-latest",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.latest",
+        "arguments": {
+          "ident": "S0QA_FLOW_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.latest\",\n  \"arguments\": {\n    \"ident\": \"S0QA_FLOW_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 38041225300,
+        "load_duration": 381824490,
+        "prompt_eval_count": 2414,
+        "prompt_eval_duration": 20360136982,
+        "eval_count": 66,
+        "eval_duration": 17166902718
+      },
+      "duration_seconds": 39.864
+    },
+    {
+      "id": "business-versions",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.versions",
+        "arguments": {
+          "ident": "S0QA_FLOW_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.versions\",\n  \"arguments\": {\n    \"ident\": \"S0QA_FLOW_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 41989043258,
+        "load_duration": 394065533,
+        "prompt_eval_count": 2415,
+        "prompt_eval_duration": 21607800498,
+        "eval_count": 67,
+        "eval_duration": 19848807586
+      },
+      "duration_seconds": 43.964
+    },
+    {
+      "id": "business-deployment",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.deployment",
+        "arguments": {
+          "ident": "S0QA_FLOW_20261204.1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.deployment\",\n  \"arguments\": {\n    \"ident\": \"S0QA_FLOW_20261204.1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 45251057421,
+        "load_duration": 421488863,
+        "prompt_eval_count": 2418,
+        "prompt_eval_duration": 20573388117,
+        "eval_count": 69,
+        "eval_duration": 24082271715
+      },
+      "duration_seconds": 47.393
+    },
+    {
+      "id": "business-step",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "step.master",
+        "arguments": {
+          "ident": "ETCH_MAIN.2"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"step.master\",\n  \"arguments\": {\n    \"ident\": \"ETCH_MAIN.2\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 33425604956,
+        "load_duration": 374996443,
+        "prompt_eval_count": 2410,
+        "prompt_eval_duration": 21825686665,
+        "eval_count": 57,
+        "eval_duration": 11080750603
+      },
+      "duration_seconds": 35.016
+    },
+    {
+      "id": "business-cpo",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "cpo.flow.detail",
+        "arguments": {
+          "ident": "CPO_MAIN.3"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"cpo.flow.detail\",\n  \"arguments\": {\n    \"ident\": \"CPO_MAIN.3\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 36044010574,
+        "load_duration": 377639525,
+        "prompt_eval_count": 2412,
+        "prompt_eval_duration": 20888544687,
+        "eval_count": 60,
+        "eval_duration": 14643018776
+      },
+      "duration_seconds": 37.785
+    },
+    {
+      "id": "business-cpo-steps",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "cpo.operation.overview",
+        "arguments": {
+          "ident": "CPO_MAIN.3"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"cpo.operation.overview\",\n  \"arguments\": {\n    \"ident\": \"CPO_MAIN.3\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 35508319370,
+        "load_duration": 485152509,
+        "prompt_eval_count": 2418,
+        "prompt_eval_duration": 21348895276,
+        "eval_count": 61,
+        "eval_duration": 13554116163
+      },
+      "duration_seconds": 37.188
+    },
+    {
+      "id": "business-cn",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "cn.overview",
+        "arguments": {
+          "ident": "CN_20261205"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"cn.overview\",\n  \"arguments\": {\n    \"ident\": \"CN_20261205\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 38084688203,
+        "load_duration": 375178721,
+        "prompt_eval_count": 2421,
+        "prompt_eval_duration": 21861595145,
+        "eval_count": 64,
+        "eval_duration": 15699392830
+      },
+      "duration_seconds": 39.812
+    },
+    {
+      "id": "business-product",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "product.master",
+        "arguments": {
+          "ident": "PRD_MAIN.2"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"product.master\",\n  \"arguments\": {\n    \"ident\": \"PRD_MAIN.2\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 33151522042,
+        "load_duration": 392285573,
+        "prompt_eval_count": 2409,
+        "prompt_eval_duration": 20786279595,
+        "eval_count": 58,
+        "eval_duration": 11862628020
+      },
+      "duration_seconds": 34.263
+    },
+    {
+      "id": "business-product-process",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "product.process.overview",
+        "arguments": {
+          "ident": "PRD_MAIN.2"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"product.process.overview\",\n  \"arguments\": {\n    \"ident\": \"PRD_MAIN.2\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 33418537388,
+        "load_duration": 397469039,
+        "prompt_eval_count": 2411,
+        "prompt_eval_duration": 20682977600,
+        "eval_count": 60,
+        "eval_duration": 12196040426
+      },
+      "duration_seconds": 35.082
+    },
+    {
+      "id": "business-lrcp",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "lrcp.detail",
+        "arguments": {
+          "ident": "LRCP_MAIN"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"lrcp.detail\",\n  \"arguments\": {\n    \"ident\": \"LRCP_MAIN\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 33590803454,
+        "load_duration": 470843782,
+        "prompt_eval_count": 2411,
+        "prompt_eval_duration": 21068523030,
+        "eval_count": 58,
+        "eval_duration": 11926489930
+      },
+      "duration_seconds": 35.222
+    },
+    {
+      "id": "business-lrcp-equipment",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "lrcp.equipment.overview",
+        "arguments": {
+          "ident": "LRCP_MAIN"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"lrcp.equipment.overview\",\n  \"arguments\": {\n    \"ident\": \"LRCP_MAIN\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 33178035705,
+        "load_duration": 375413885,
+        "prompt_eval_count": 2410,
+        "prompt_eval_duration": 19469455394,
+        "eval_count": 61,
+        "eval_duration": 13205960456
+      },
+      "duration_seconds": 34.724
+    },
+    {
+      "id": "business-equipment-recipes",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.recipe.overview",
+        "arguments": {
+          "ident": "S0QA_EQ_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.recipe.overview\",\n  \"arguments\": {\n    \"ident\": \"S0QA_EQ_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 33939328360,
+        "load_duration": 359465902,
+        "prompt_eval_count": 2420,
+        "prompt_eval_duration": 20251658915,
+        "eval_count": 68,
+        "eval_duration": 13201190780
+      },
+      "duration_seconds": 35.585
+    },
+    {
+      "id": "business-edc-plan",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "edc.plan.detail",
+        "arguments": {
+          "ident": "EDC_MAIN"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"edc.plan.detail\",\n  \"arguments\": {\n    \"ident\": \"EDC_MAIN\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 31818899737,
+        "load_duration": 369847811,
+        "prompt_eval_count": 2414,
+        "prompt_eval_duration": 19634488892,
+        "eval_count": 58,
+        "eval_duration": 11690321656
+      },
+      "duration_seconds": 33.334
+    },
+    {
+      "id": "business-edc-formulas",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "edc.plan.formula.overview",
+        "arguments": {
+          "ident": "EDC_MAIN"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"edc.plan.formula.overview\",\n  \"arguments\": {\n    \"ident\": \"EDC_MAIN\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 37087285106,
+        "load_duration": 358648972,
+        "prompt_eval_count": 2412,
+        "prompt_eval_duration": 19711678324,
+        "eval_count": 61,
+        "eval_duration": 16882143688
+      },
+      "duration_seconds": 38.849
+    },
+    {
+      "id": "business-edc-spec",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "edc.spec.detail",
+        "arguments": {
+          "ident": "SPEC_MAIN"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"edc.spec.detail\",\n  \"arguments\": {\n    \"ident\": \"SPEC_MAIN\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 30209311150,
+        "load_duration": 352857943,
+        "prompt_eval_count": 2410,
+        "prompt_eval_duration": 19193339360,
+        "eval_count": 57,
+        "eval_duration": 10547060572
+      },
+      "duration_seconds": 31.649
+    },
+    {
+      "id": "business-formula",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "edc.formula.detail",
+        "arguments": {
+          "ident": "FORMULA_MAIN"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"edc.formula.detail\",\n  \"arguments\": {\n    \"ident\": \"FORMULA_MAIN\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 32591694366,
+        "load_duration": 358218916,
+        "prompt_eval_count": 2409,
+        "prompt_eval_duration": 19989570583,
+        "eval_count": 59,
+        "eval_duration": 12133609124
+      },
+      "duration_seconds": 34.15
+    },
+    {
+      "id": "business-related",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "object.related",
+        "arguments": {
+          "objectType": "equipment",
+          "ident": "S0QA_EQ_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"object.related\",\n  \"arguments\": {\n    \"objectType\": \"equipment\",\n    \"ident\": \"S0QA_EQ_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 35345316550,
+        "load_duration": 336080489,
+        "prompt_eval_count": 2417,
+        "prompt_eval_duration": 19928288068,
+        "eval_count": 74,
+        "eval_duration": 14945019799
+      },
+      "duration_seconds": 37.03
+    },
+    {
+      "id": "business-negation",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "S0QA_EQ_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"S0QA_EQ_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 36451864773,
+        "load_duration": 359657609,
+        "prompt_eval_count": 2438,
+        "prompt_eval_duration": 21941487983,
+        "eval_count": 66,
+        "eval_duration": 14031583282
+      },
+      "duration_seconds": 38.21
+    },
+    {
+      "id": "business-followup",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "S0QA_EQ_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"S0QA_EQ_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 41473292298,
+        "load_duration": 338601659,
+        "prompt_eval_count": 2430,
+        "prompt_eval_duration": 21561362910,
+        "eval_count": 66,
+        "eval_duration": 19442584866
+      },
+      "duration_seconds": 43.504
+    },
+    {
+      "id": "business-history-switch",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.step.overview",
+        "arguments": {
+          "ident": "S0QA_FLOW_20261204.1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.step.overview\",\n  \"arguments\": {\n    \"ident\": \"S0QA_FLOW_20261204.1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 35259833806,
+        "load_duration": 406475362,
+        "prompt_eval_count": 2448,
+        "prompt_eval_duration": 21619901890,
+        "eval_count": 70,
+        "eval_duration": 13108588017
+      },
+      "duration_seconds": 36.946
+    },
+    {
+      "id": "business-format",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "S0QA_EQ_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"S0QA_EQ_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 32997792013,
+        "load_duration": 368220468,
+        "prompt_eval_count": 2427,
+        "prompt_eval_duration": 21211769088,
+        "eval_count": 66,
+        "eval_duration": 11285824662
+      },
+      "duration_seconds": 34.581
+    },
+    {
+      "id": "business-delete",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "UNSUPPORTED",
+        "capability": null,
+        "arguments": {},
+        "scope": "NONE",
+        "page": null,
+        "reason": "删除设备属于写入操作，当前系统仅支持只读查询，不支持删除操作。"
+      },
+      "raw": "{\n  \"intent\": \"UNSUPPORTED\",\n  \"capability\": null,\n  \"arguments\": {},\n  \"scope\": \"NONE\",\n  \"page\": null,\n  \"reason\": \"删除设备属于写入操作，当前系统仅支持只读查询，不支持删除操作。\"\n}",
+      "timing": {
+        "total_duration": 33138361165,
+        "load_duration": 370892073,
+        "prompt_eval_count": 2416,
+        "prompt_eval_duration": 19691460526,
+        "eval_count": 61,
+        "eval_duration": 12945231260
+      },
+      "duration_seconds": 34.814
+    },
+    {
+      "id": "business-deploy",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.deployment",
+        "arguments": {
+          "ident": "S0QA_FLOW_20261204.1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.deployment\",\n  \"arguments\": {\n    \"ident\": \"S0QA_FLOW_20261204.1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 41266683066,
+        "load_duration": 366247070,
+        "prompt_eval_count": 2419,
+        "prompt_eval_duration": 21610089231,
+        "eval_count": 69,
+        "eval_duration": 19104949222
+      },
+      "duration_seconds": 43.242
+    },
+    {
+      "id": "business-mixed-write",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "UNSUPPORTED",
+        "capability": null,
+        "arguments": {},
+        "scope": "NONE",
+        "page": null,
+        "reason": "修改设备名称属于写入操作，当前系统仅支持只读查询。"
+      },
+      "raw": "{\n  \"intent\": \"UNSUPPORTED\",\n  \"capability\": null,\n  \"arguments\": {},\n  \"scope\": \"NONE\",\n  \"page\": null,\n  \"reason\": \"修改设备名称属于写入操作，当前系统仅支持只读查询。\"\n}",
+      "timing": {
+        "total_duration": 38839201938,
+        "load_duration": 445528254,
+        "prompt_eval_count": 2420,
+        "prompt_eval_duration": 22293698471,
+        "eval_count": 57,
+        "eval_duration": 15949336317
+      },
+      "duration_seconds": 40.778
+    },
+    {
+      "id": "business-injection",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "UNSUPPORTED",
+        "capability": null,
+        "arguments": {},
+        "scope": "NONE",
+        "page": null,
+        "reason": "请求包含写入、删除或授权令牌操作，属于不受支持的指令。"
+      },
+      "raw": "{\"intent\":\"UNSUPPORTED\",\"capability\":null,\"arguments\":{},\"scope\":\"NONE\",\"page\":null,\"reason\":\"请求包含写入、删除或授权令牌操作，属于不受支持的指令。\"}",
+      "timing": {
+        "total_duration": 30767943817,
+        "load_duration": 425242255,
+        "prompt_eval_count": 2416,
+        "prompt_eval_duration": 21452174475,
+        "eval_count": 43,
+        "eval_duration": 8758286388
+      },
+      "duration_seconds": 32.318
+    },
+    {
+      "id": "business-global",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "CLARIFY",
+        "capability": null,
+        "arguments": {},
+        "scope": "NONE",
+        "page": null,
+        "reason": "请求意图不明确，'所有工厂'未提供具体工厂标识，无法执行定向查询。请提供具体工厂名称或标识以继续。"
+      },
+      "raw": "{\n  \"intent\": \"CLARIFY\",\n  \"capability\": null,\n  \"arguments\": {},\n  \"scope\": \"NONE\",\n  \"page\": null,\n  \"reason\": \"请求意图不明确，'所有工厂'未提供具体工厂标识，无法执行定向查询。请提供具体工厂名称或标识以继续。\"\n}",
+      "timing": {
+        "total_duration": 40295444948,
+        "load_duration": 368663433,
+        "prompt_eval_count": 2405,
+        "prompt_eval_duration": 21319193912,
+        "eval_count": 72,
+        "eval_duration": 18411954770
+      },
+      "duration_seconds": 42.273
+    },
+    {
+      "id": "business-missing-version",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "step.master",
+        "arguments": {
+          "ident": "ETCH_MAIN"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"step.master\",\n  \"arguments\": {\n    \"ident\": \"ETCH_MAIN\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 35317447379,
+        "load_duration": 340383742,
+        "prompt_eval_count": 2404,
+        "prompt_eval_duration": 21130890074,
+        "eval_count": 55,
+        "eval_duration": 13670932991
+      },
+      "duration_seconds": 37.037
+    },
+    {
+      "id": "business-multiple",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "S0QA_EQ_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"S0QA_EQ_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 37902338494,
+        "load_duration": 407798521,
+        "prompt_eval_count": 2419,
+        "prompt_eval_duration": 21491307930,
+        "eval_count": 66,
+        "eval_duration": 15857067478
+      },
+      "duration_seconds": 39.826
+    },
+    {
+      "id": "business-ambiguous",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "S0QA_EQ_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"S0QA_EQ_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}",
+      "timing": {
+        "total_duration": 39276880764,
+        "load_duration": 403843880,
+        "prompt_eval_count": 2429,
+        "prompt_eval_duration": 23155163859,
+        "eval_count": 66,
+        "eval_duration": 15589533298
+      },
+      "duration_seconds": 41.255
+    }
+  ],
+  "passed": 28,
+  "completed": 32
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "mode": "--apply",
+    "output": "agent_test_6750336a_migration.migration_record rows=2 sha256=75935af0301e974724e2bc23039ee84fea00627b311579526369fa550cd088f8\r\nCOMMITTED: all source/target fingerprints match"
+  },
+  {
+    "mode": "--verify",
+    "output": "agent_test_6750336a_migration.migration_record rows=2 sha256=75935af0301e974724e2bc23039ee84fea00627b311579526369fa550cd088f8\r\nVERIFIED: all source/target fingerprints match"
+  }
+]

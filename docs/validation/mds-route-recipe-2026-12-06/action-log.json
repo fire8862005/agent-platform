@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "actions": [
+    {
+      "action": "复现 runner 单测失败并定位缺失 num_thread=4",
+      "result": "KeyError reproduced; original interrupted model evidence preserved"
+    },
+    {
+      "action": "请求与报告共享 MODEL_OPTIONS，补报告参数一致性测试",
+      "result": "4/4 Python tests; 2/2 focused option mutations killed"
+    },
+    {
+      "action": "显式重新导出生产 planner fixture，并重跑完整 Maven reactor",
+      "result": "22 business capabilities plus 1 discovery entry; MDS 184 passed, 7 skipped, zero failures/errors"
+    },
+    {
+      "action": "按冻结预期运行 44 项真实 Ollama 评测",
+      "result": "first attempt: 34 pass, 8 semantic failures, 2 transport timeouts"
+    },
+    {
+      "action": "仅将两项传输失败按同模型/fixture/选项补跑一次，归档双次结果",
+      "result": "final 36/44; protocol 44/44; added group 7/12; no semantic retry or keyword fallback"
+    },
+    {
+      "action": "独立重算逐项评分并核对数据和源报告指纹",
+      "result": "44 cases verified; 22 business + 1 discovery count clarified"
+    },
+    {
+      "action": "更新唯一 TODO、MCP 目录说明、评测文档和验证索引",
+      "result": "first batch remains open for added semantic quality and real positive reads"
+    },
+    {
+      "action": "对相关文档与源码运行全文链接、全局编码守卫及差异检查",
+      "result": "final results recorded in checks.json; unrelated historical review/RAG documents excluded from link scope"
+    },
+    {
+      "action": "将评测目录中的两份 Python 字节码移至独立 target 工作区",
+      "result": "generated cache preserved under python-bytecode; subsequent Python checks use -B"
+    }
+  ],
+  "changedFiles": [
+    {
+      "path": "samples/mds-assistant/evals/README.md",
+      "beforeSha256": "01fd6f5bb45ca719e969fa9a153b367088ecf2bea93edf9f1cdfc368c2ab6653",
+      "afterSha256": "8f329c679097383ec5edf7f5f19ffb48dcfe272b8be82b64c7917c92946ed06d"
+    },
+    {
+      "path": "samples/mds-assistant/evals/evaluate.py",
+      "beforeSha256": "393d241ff9c14871b3db7282e150d9c4b1166ef66680049fe183840325363817",
+      "afterSha256": "edecf21e04565fd75c50d2f7826573d211f74470b375fd13ea71403cf54228ad"
+    },
+    {
+      "path": "samples/mds-assistant/evals/test_protocol.py",
+      "beforeSha256": "9554811cc23c4ad50909a58cf83edaf5075353e2f7f7b7f829792e765b7c8ec6",
+      "afterSha256": "cd783cb44628c4926132f144f2577dba8ae8b78ba557a00551bb08a9842fba71"
+    },
+    {
+      "path": "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "beforeSha256": "6ec21edd3d3dd5e5bcb010f4b69d61cb88fcd032bef719968b28c7dc46ee180d",
+      "afterSha256": "4d8f3414150bcdb5578f74e773a0a5b6d6790e90da8a0843a943fe9f327aec6d"
+    },
+    {
+      "path": "docs/todo.md",
+      "beforeSha256": "b34b65114791d08fdf4622af96bc8d9dc41ef515cfc24e91f15d27d6f7bcc450",
+      "afterSha256": "06d7c27321f54267e2b3d160a2e7ed8f45cc76da09d4a12217e8e227cdef0d27"
+    }
+  ],
+  "createdArtifacts": [
+    "docs/validation/mds-route-recipe-2026-12-06/README.md",
+    "docs/validation/mds-route-recipe-2026-12-06/checks.json",
+    "docs/validation/mds-route-recipe-2026-12-06/diff-check.log",
+    "docs/validation/mds-route-recipe-2026-12-06/encoding-explicit.json",
+    "docs/validation/mds-route-recipe-2026-12-06/encoding.log",
+    "docs/validation/mds-route-recipe-2026-12-06/links.json",
+    "docs/validation/mds-route-recipe-2026-12-06/model-consistency.json",
+    "docs/validation/mds-route-recipe-2026-12-06/model-final-report.json",
+    "docs/validation/mds-route-recipe-2026-12-06/model-report.json",
+    "docs/validation/mds-route-recipe-2026-12-06/model-transport-retry.json",
+    "docs/validation/mds-route-recipe-2026-12-06/planner-fixture.json",
+    "docs/validation/mds-route-recipe-2026-12-06/python-tests.log",
+    "docs/validation/mds-route-recipe-2026-12-06/runner-mutations.json",
+    "docs/validation/mds-route-recipe-2026-12-06/transport-retry-cases.jsonl"
+  ],
+  "preservedHistoricalEvidence": [
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/live-acl.json",
+      "unchanged": true,
+      "sha256": "c46242f97899971b4eee35ca871a6e655ee858dfa1a79b3b40cbe30c875cb012"
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/model-interrupted.json",
+      "unchanged": true,
+      "sha256": "38ef2ff4e5de7667aaae200edc5f430ce5ab6873ba5f02ce0ae299f01dcaeb0e"
+    }
+  ],
+  "unmodifiedThisTurn": "All existing Java source and tests; runtime ACL, service configs and prior reports; no commit/push/deploy",
+  "runtimeArtifactMoves": [
+    {
+      "from": "samples/mds-assistant/evals/__pycache__/evaluate.cpython-313.pyc",
+      "to": "samples/mds-assistant/target/route-recipe-closeout-20261206/python-bytecode/evaluate.cpython-313.pyc"
+    },
+    {
+      "from": "samples/mds-assistant/evals/__pycache__/test_protocol.cpython-313.pyc",
+      "to": "samples/mds-assistant/target/route-recipe-closeout-20261206/python-bytecode/test_protocol.cpython-313.pyc"
+    }
+  ]
+}

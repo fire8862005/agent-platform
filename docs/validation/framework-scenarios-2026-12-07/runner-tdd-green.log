@@ -1,0 +1,20 @@
+test_combines_scenarios_in_one_maven_reactor_and_counts_shared_suites_once (test_verify_scenarios.ScenarioVerificationTest.test_combines_scenarios_in_one_maven_reactor_and_counts_shared_suites_once) ... ok
+test_invalid_manifest_fails_before_starting_processes (test_verify_scenarios.ScenarioVerificationTest.test_invalid_manifest_fails_before_starting_processes) ... ok
+test_maven_failure_cannot_be_hidden_by_successful_reports (test_verify_scenarios.ScenarioVerificationTest.test_maven_failure_cannot_be_hidden_by_successful_reports) ... ok
+test_missing_and_stale_reports_fail (test_verify_scenarios.ScenarioVerificationTest.test_missing_and_stale_reports_fail) ... ok
+test_missing_executable_is_recorded_as_failure (test_verify_scenarios.ScenarioVerificationTest.test_missing_executable_is_recorded_as_failure) ... ok
+test_node_failure_marks_only_the_scenarios_that_use_it (test_verify_scenarios.ScenarioVerificationTest.test_node_failure_marks_only_the_scenarios_that_use_it) ... ok
+test_online_is_an_explicit_choice (test_verify_scenarios.ScenarioVerificationTest.test_online_is_an_explicit_choice) ... ok
+test_rejects_missing_selected_suite_even_when_maven_exits_zero (test_verify_scenarios.ScenarioVerificationTest.test_rejects_missing_selected_suite_even_when_maven_exits_zero) ... ok
+test_rejects_previous_run_reports_even_when_maven_exits_zero (test_verify_scenarios.ScenarioVerificationTest.test_rejects_previous_run_reports_even_when_maven_exits_zero) ... ok
+test_report_accepts_nested_node_junit_suites (test_verify_scenarios.ScenarioVerificationTest.test_report_accepts_nested_node_junit_suites) ... ok
+test_report_accepts_real_success_cases (test_verify_scenarios.ScenarioVerificationTest.test_report_accepts_real_success_cases) ... ok
+test_report_rejects_zero_tests_skips_failures_errors_and_invalid_xml (test_verify_scenarios.ScenarioVerificationTest.test_report_rejects_zero_tests_skips_failures_errors_and_invalid_xml) ... ok
+test_run_directory_cannot_be_reused (test_verify_scenarios.ScenarioVerificationTest.test_run_directory_cannot_be_reused) ... ok
+test_selection_is_exact_and_keeps_manifest_order (test_verify_scenarios.ScenarioVerificationTest.test_selection_is_exact_and_keeps_manifest_order) ... ok
+test_single_writer_lock_fails_closed_and_releases_after_an_error (test_verify_scenarios.ScenarioVerificationTest.test_single_writer_lock_fails_closed_and_releases_after_an_error) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.549s
+
+OK

@@ -1,0 +1,16 @@
+{
+  "modules": 9,
+  "status": "BUILD SUCCESS",
+  "run": 471,
+  "passed": 463,
+  "skipped": 8,
+  "failures": 0,
+  "errors": 0,
+  "MdsPlannerRoutingTest": {
+    "run": 19,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "command": "mvn -B -ntp -o -pl 'agent-platform-core,agent-platform-mcp-adapter,samples/mds-assistant' -am test spring-javaformat:validate"
+}

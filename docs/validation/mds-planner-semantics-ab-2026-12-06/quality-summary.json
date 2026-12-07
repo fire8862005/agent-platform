@@ -1,0 +1,46 @@
+{
+  "crapper": {
+    "exitCode": 2,
+    "coverageSource": "fresh full JaCoCo 0.8.14 run, append=false",
+    "scope": "two changed source files",
+    "changedMethods": [
+      {
+        "method": "MdsAssistant.mdsPlanner",
+        "cc": 1,
+        "instructionCoverage": 1,
+        "crap": 1
+      },
+      {
+        "method": "MdsCapabilityCatalog.assemble",
+        "cc": 1,
+        "instructionCoverage": 1,
+        "crap": 1
+      }
+    ],
+    "wholeFileThresholdPassed": false,
+    "existingDebt": [
+      {
+        "method": "MdsCapabilityCatalog.summarizeRelated",
+        "cc": 7,
+        "instructionCoverage": 0,
+        "crap": 56,
+        "sourceUnchangedThisRound": true,
+        "sourceSha256": "c280a739372c7bf2240138611361ea0ede4f80b449bdc568e29aa0ee8431f256"
+      }
+    ],
+    "decision": "Keep unrelated unchanged helper outside this prompt/catalog experiment; disclose full-file threshold failure"
+  },
+  "dryer": {
+    "threshold": 0.8,
+    "duplicateCandidates": 0,
+    "exitCode": 0
+  },
+  "mutator": {
+    "mode": "scan_only",
+    "assistantSites": 8,
+    "catalogSites": 90,
+    "actualMutationsExecuted": 0,
+    "mutationKillRate": null,
+    "reason": "Only prompt/catalog string content changed; no changed control-flow mutation sites. Scan of existing code is not a mutation test or a kill-rate result."
+  }
+}

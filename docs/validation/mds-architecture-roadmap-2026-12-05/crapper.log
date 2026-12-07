@@ -1,0 +1,32 @@
+CRAP Report
+===========
+Languages: java
+
+Function                       Namespace                                                         CC    Cov%     CRAP
+--------------------------------------------------------------------------------------------------------------------
+summarizeRelated               quick.start.boot.mdsassistant.MdsCapabilityCatalog                 7   N/A       N/A
+summarizeDetailWithSection     quick.start.boot.mdsassistant.MdsCapabilityCatalog                 4   N/A       N/A
+detailIdent                    quick.start.boot.mdsassistant.MdsCapabilityCatalog                 3   N/A       N/A
+summarizeDeployment            quick.start.boot.mdsassistant.MdsCapabilityCatalog                 3   N/A       N/A
+validateDomainIdent            quick.start.boot.mdsassistant.MdsCapabilityCatalog                 3   N/A       N/A
+domainType                     quick.start.boot.mdsassistant.MdsCapabilityCatalog                 2   N/A       N/A
+Wrote D:\code\ai\agent-platform\.metrics\crap.edn
+parameter                      quick.start.boot.mdsassistant.MdsCapabilityCatalog                 2   N/A       N/A
+businessQuery                  quick.start.boot.mdsassistant.MdsAssistant                         1   N/A       N/A
+businessQuery                  quick.start.boot.mdsassistant.MdsAssistant                         1   N/A       N/A
+createBusinessQuery            quick.start.boot.mdsassistant.MdsAssistant                         1   N/A       N/A
+main                           quick.start.boot.mdsassistant.MdsAssistant                         1   N/A       N/A
+mdsCapabilityAssembly          quick.start.boot.mdsassistant.MdsAssistant                         1   N/A       N/A
+mdsClient                      quick.start.boot.mdsassistant.MdsAssistant                         1   N/A       N/A
+mdsPlanner                     quick.start.boot.mdsassistant.MdsAssistant                         1   N/A       N/A
+mdsQueries                     quick.start.boot.mdsassistant.MdsAssistant                         1   N/A       N/A
+assemble                       quick.start.boot.mdsassistant.MdsCapabilityCatalog                 1   N/A       N/A
+versionedCapability            quick.start.boot.mdsassistant.MdsCapabilityCatalog                 1   N/A       N/A
+exposedExecutor                quick.start.boot.mdsassistant.MdsCapabilityCatalog.Assembly        1   N/A       N/A
+metadata                       quick.start.boot.mdsassistant.MdsCapabilityCatalog.Assembly        1   N/A       N/A
+plannerExecutor                quick.start.boot.mdsassistant.MdsCapabilityCatalog.Assembly        1   N/A       N/A
+capabilityIds                  quick.start.boot.mdsassistant.MdsCapabilityCatalog.Metadata        1   N/A       N/A
+descriptions                   quick.start.boot.mdsassistant.MdsCapabilityCatalog.Metadata        1   N/A       N/A
+meta                           quick.start.boot.mdsassistant.MdsCapabilityCatalog.Metadata        1   N/A       N/A
+scopeSummary                   quick.start.boot.mdsassistant.MdsCapabilityCatalog.Metadata        1   N/A       N/A
+id                             quick.start.boot.mdsassistant.MdsCapabilityCatalog.Registration    1   N/A       N/A

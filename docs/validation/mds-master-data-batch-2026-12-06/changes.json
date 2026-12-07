@@ -1,0 +1,32 @@
+{
+  "before": {
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "d3c79ed9fdf3d6a7937fedfea1189d44970b6fdbc8b2f5361be3d04cbfd60421",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java": "5340158491c72927b9b237edb6404f7161029c85c9a20ff0370f20d1141bfe2b",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java": "97e21be7d3b1f1cccf0a677bb62241c68b203e453fe22f2b07b36ab72d0d8659",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "f7190f0d6b41f0a945b6a6c3b513bd26e8328126df35f2c8438a84c1582b1d9d",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "98d3d34c91bf86b0b6e4af8b4edabcd64b11354f3ade2b437090bbc08a45cb35",
+    "docs/todo.md": "27ee3ed4df4d15e37453fe29e5edb1ab6adaf75604ef18bab3a9a1db69a66719",
+    "docs/mds-assistant-capability-guide.md": "396a75093695febe0ae342f9dd4a9d486c8690f6231b80cd00366d30ab83bc75",
+    "docs/mds-service-capability-inventory-2026-12-03.md": "604edeed66fc0a310d79b78b80d7d8bb9559488c7c2aaf5fa39902c25a70e17a",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "c4d1619eeff6eab55625f06b2bec12ac5089f4b67dba87bb23f4c6edff79f9a4",
+    "docs/scenarios/06-readonly-business-query.md": "19c47a8d77a8019805b8ee96e79f34cbe9c5c009c4cec21788d7cc5a30ba0e8d",
+    "docs/mds-assistant-capability-expansion-design-2026-12-02.md": "0acbad46477907f2ea4319c7e5a8daf5751312b464ca69cd642a8ec5e1484ade",
+    "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md": "234315f238f487c1b3c3ad1d244b29b7b898291749f9d9c2abc659eb8b52e911"
+  },
+  "after": {
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "53657037aaaea6eb5b5d13efe7865fb9d2db67f37000a63164b95d84e8d84669",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java": "cbde2e0f2572b894e1d63e08377b50cd156baefa45b9e501eb4e827e59cba9dc",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java": null,
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "c6b2fe6f707a823c67ed75000f25e0cafe6deda62d5983a4df3d5d051a342f88",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "a847392208cddb82ef47105ac3421a5899fd616d98b248ec03c73520a189fcac",
+    "docs/todo.md": "7a3fa92ff2033705a2931539112b02413c6987f4867284aba16ed6a90f71b06b",
+    "docs/mds-assistant-capability-guide.md": "f421cfcb28f086f355a9ecbe610fb8b73f8d923d9f555b87dcc488092aa3ebfc",
+    "docs/mds-service-capability-inventory-2026-12-03.md": "9172bfe38793d4077e6d31e7e81967dc0f10c4855990c0e4f30b74ae2f06073e",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "f05c88918c07f7cc641f9dd40848ae97793012a1f37bb1d776e5cbe3fc9852d2",
+    "docs/scenarios/06-readonly-business-query.md": "fe1a129f82cf11041a3a696dca4ac61e61db8e81ee98c584cd06eb5920019781",
+    "docs/mds-assistant-capability-expansion-design-2026-12-02.md": "6995357128f2698f0b559a91330f987aed57b3b827c7a7c90647647bfd6c318c",
+    "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md": "bbf6c6caf669f530ed0766c3658cd18393376e7e82425014ee9f195f39489d32",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java": "4a96d0aeb6473940c2a8c0d9f12aa90d9a8c9b18cd4fb0b544bfbf31ca87579b",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMasterDataBatchTest.java": "fb8235cfd6a26ce0640b3e56023fb9afade3b683f1db5bb9f93aebf08c3923d0"
+  }
+}

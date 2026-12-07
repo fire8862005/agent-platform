@@ -1,0 +1,11 @@
+exitCode=0
+[encoding_guard][ok] docs/todo.md
+[encoding_guard][ok] docs/scenarios/README.md
+[encoding_guard][ok] docs/mds-service-capability-inventory-2026-12-03.md
+[encoding_guard][ok] docs/validation/framework-mds-roadmap-2026-12-06/action-log.json
+[encoding_guard][ok] docs/validation/framework-mds-roadmap-2026-12-06/checks.json
+[encoding_guard][skip] docs/validation/framework-mds-roadmap-2026-12-06/diff-check.log: non-text file
+[encoding_guard][skip] docs/validation/framework-mds-roadmap-2026-12-06/encoding.log: non-text file
+[encoding_guard][ok] docs/validation/framework-mds-roadmap-2026-12-06/links.json
+[encoding_guard][ok] docs/validation/framework-mds-roadmap-2026-12-06/README.md
+[encoding_guard][summary] inspected=7 skipped=2 missing=0 recursive=False preset=custom

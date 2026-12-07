@@ -1,0 +1,62 @@
+--- before/docs/todo.md
++++ after/docs/todo.md
+@@ -51,7 +51,7 @@
+ - [x] **第二批 Route → Step 代码与离线契约。** 新增 `route.step.overview`；完整标识去重最多 50 个、最多 2 次读取，共享默认 20 秒预算，保留操作顺序和三类关联状态。新增 44/44 通过；不新增公共框架机制、不扩大 MCP 或授权，见[本轮验证](validation/mds-route-step-2026-12-06/README.md)。
+ - [ ] **第二批真实数据联调（独立项）。** 使用已有权限身份核对 LRCP 与实际 Plan / Spec、Route 与 Step、CPO 及其 LRCP / EDC、Route 历史的成功读取；本轮未调用真实模型或 MDS，不以离线测试代替权限与数据验证。
+ - [x] **第二批 CPO → LRCP / EDC 代码与离线契约。** 新增 `cpo.lrcp.edc.overview`，只读操作实际配置的逻辑配方、Plan 和 Spec；按类型＋规范标识去重最多 10 个子对象 / 11 次读取，共享 20 秒预算。新增 52/52 通过，修复已复现的 CPO 畸形响应被降为空的问题；复用公开投影，不展开子对象引用或新增公共框架 API，见[本轮验证](validation/mds-cpo-config-2026-12-06/README.md)。
+-- [x] **第三批首项：Route 有界操作历史。** 新增 `route.history`，固定第一页、服务端 pageSize=20，校验对象归属并仅投影审计摘要字段；新增 79/79 行为测试。未读取快照、操作者或历史主键，不扩 MCP。
++- [x] **第三批首项：Route 有界操作历史。** 新增 `route.history`，固定第一页、服务端 pageSize=20，校验对象归属并仅投影审计摘要字段；新增 79/79 历史行为测试及 9/9 摘要行为测试；完整 MDS 回归 398 项中 391 通过、7 条件跳过、0 失败/错误，前端 7/7，已导出 26 项目录 fixture。`summarizeRelated` CRAP 从 56 降至 7，历史读取类方法 CRAP 均低于 10。未读取快照、操作者或历史主键，不扩 MCP；详见[本轮离线验证](validation/mds-history-2026-12-06/README.md)。
+ - [ ] **第三批继续：历史差异与变更影响面。** HistoryDiff 当前仅凭 historyId 读取，未核实服务端是否校验历史项属于已授权 Route，因此不注册通用历史差异能力。先查清所有权校验、字段权限和返回边界，再评估差异；CN 影响面组合另按 class/ident 白名单核实扩展上限，不递归遍历所有关联。
+ - [ ] **后续业务域覆盖。** 按工艺/产品、设备/配方/EDC、厂务组织、物料/耐用品、基础代码逐域维护“已有、候选、受阻/不适合及原因”；每批优先定向详情和有明确关联的固定组合。列表/搜索先满足服务端分页与权限约束；权限管理、写入和无界全局不因扩覆盖而自动开放。
+ - [ ] **每批完成条件分层记录。** 代码开发以能力契约、适配/投影及结构、授权、范围、预算和失败无副作用的确定性测试为准；真实身份与数据联调单独记录已验证范围及环境阻断，未验证不冒称成功。模型 fixture / 样本按变更维护，真实模型准确率与调优按专门效果任务运行，不作为后续代码开发的依赖。旧 28/32、39/39 和其他分数只代表各自版本；Web 能力扩展不自动扩 MCP 暴露集。
+@@ -156,7 +156,7 @@
+ 
+ | 顺序 | 工作与入口 | 依赖 | 完成证据 |
+ | --- | --- | --- | --- |
+-| 1 | 固定现行架构基线：[结构化提案与查询边界](#结构化提案与查询边界) | 已完成的代码边界独立复审 | 严格六字段协议、全局关闭、默认拒绝授权；旧语义路径与兼容适配删除。20 项目录的复审证据保留，新增 2 项按本轮回归和评测独立记录 |
++| 1 | 固定现行架构基线：[结构化提案与查询边界](#结构化提案与查询边界) | 已完成的代码边界独立复审 | 严格六字段协议、全局关闭、默认拒绝授权；旧语义路径与兼容适配删除。20 项目录的复审证据保留；现行 26 项按各批离线回归、fixture 与独立联调状态记录，旧模型分数不外推 |
+ | 2A（历史 20 项目录） | 真实模型语义验收：[结构化提案与查询边界](#结构化提案与查询边界) | 当前应用 Prompt/Schema/完整目录 fixture 与 32 项冻结评测集 | 80% 逐项通过率参考线；`qwen3:8b` 实测 28/32（87.5%），六字段结构 32/32。保留四项语义失败；硬性执行/协议边界独立由代码与权限测试验证，不用模型分数替代，也不要求穷尽自然语言 |
+ | 2B | 新协议真实身份/数据权限联调及[会话闭环](#mds-对话持久化与审计闭环) | 可信测试身份、当前 MDS ACL、独立测试会话/数据库 | 本轮 39/39 验证 Web 能力与 MDS 数据 ACL 分层、失败历史不变、多身份隔离、清空与重启恢复；B 的实际拒绝按当前 ACL 验证。原始 38/40 与首次超时中断记录保留。 |
+ | 3（已完成） | 收口 2B 开发验证 | 既有真实身份、当前 ACL 与独立测试库 | 本轮实机 39/39；按当前 ACL 拒绝、失败不写历史；清空 A 前后 B 的两个会话及 C 会话 ID/历史一致；重启恢复与清空后重启均通过。[新旧报告分别留存](validation/mds-development-2026-12-06/README.md)。 |
+--- before/docs/scenarios/06-readonly-business-query.md
++++ after/docs/scenarios/06-readonly-business-query.md
+@@ -123,14 +123,14 @@
+ 
+ ## 5. 本地验收与参考源码
+ 
+-先运行本轮固定组合的离线接入测试；使用确定性结构化提案和受控 HTTP 下游，无需配置或等待真实模型、OIDC / MDS 服务。测试从受限目录和 Planner 两个入口检查成功、缺失、拒绝、范围及预算；模拟凭据只用于测试，生产入口仍须执行身份与能力授权。
++先运行固定组合与 Route 有界历史的离线接入测试；使用确定性结构化提案和受控 HTTP 下游，无需配置或等待真实模型、OIDC / MDS 服务。测试从受限目录和 Planner 两个入口检查成功、缺失、拒绝、范围及预算；模拟凭据只用于测试，生产入口仍须执行身份与能力授权。
+ 
+ ~~~powershell
+ . ./scripts/use-jdk25.ps1
+-mvn -o -B -ntp -pl samples/mds-assistant -am '-Dtest=MdsLrcpEdcOverviewTest,MdsRouteStepOverviewTest,MdsCpoConfiguredOverviewTest' '-Dsurefire.failIfNoSpecifiedTests=false' '-Djava.io.tmpdir=target/junit-tmp' test
++mvn -o -B -ntp -pl samples/mds-assistant -am '-Dtest=MdsLrcpEdcOverviewTest,MdsRouteStepOverviewTest,MdsCpoConfiguredOverviewTest,MdsRouteHistoryTest,MdsRelatedSummaryTest' '-Dsurefire.failIfNoSpecifiedTests=false' '-Djava.io.tmpdir=target/junit-tmp' test
+ ~~~
+ 
+-代码入口：[LRCP / EDC 离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java)、[Route / Step 离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java)、[CPO 配置离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverviewTest.java)。以下命令用于扩大回归范围：
++代码入口：[LRCP / EDC 离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java)、[Route / Step 离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java)、[CPO 配置离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverviewTest.java)、[Route 历史离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteHistoryTest.java)、[关联摘要行为测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRelatedSummaryTest.java)。Route 历史固定读取服务端第一页、最多 20 条，只投影时间、事务、状态和差异标记；历史差异查询因对象归属校验未核实暂不开放，详见[本轮验证](../validation/mds-history-2026-12-06/README.md)。以下命令用于扩大回归范围：
+ 
+ ~~~powershell
+ . .\scripts\use-jdk25.ps1
+--- before/docs/mds-assistant-capability-expansion-design-2026-12-02.md
++++ after/docs/mds-assistant-capability-expansion-design-2026-12-02.md
+@@ -6,7 +6,7 @@
+ >
+ > **源码核实基线**：文中涉及的 MDS 后端接口路径、精确权限码（`MPERM_OP_ID`）、请求参数、响应字段与版本/命名空间/视图语义均核对自外部本地仓 `D:\work\fa\code\mes\xindao\mycim-mds`；助手侧扩展点核对自本仓库 `samples/mds-assistant` 与 `agent-platform-core`。本文包含初始设计与后续实施审核记录；第 1～24 节中的“当前”指当时的设计或实现，第 24 节仅为旧协议验证，不描述现行架构。
+ 
+-> **现行入口（2026-12-06）**：当前目录为 **22 项（14 单项、7 固定组合、1 横向查询）**，含新增 Route / Machine Recipe 定向详情；MDS 六字段协议、严格转换、默认拒绝授权和关闭全局的边界见[结构化提案设计](capability-routing-architecture-design-2026-12-03.md)与[能力指南](mds-assistant-capability-guide.md)。框架现已提供托管转换器和领域约束注入，本文旧“零侵入核心”约定不再作为后续约束。原始源码盘点和旧协议结果保留，不将旧模型结果用于新协议质量验收；后续状态只在 [TODO](todo.md#结构化提案与查询边界) 跟踪。
++> **现行入口（2026-12-06）**：当前目录为 **26 项（15 单项、10 固定组合、1 横向查询）**，含 Route / Machine Recipe 定向详情、LRCP → EDC、Route → Step、CPO → LRCP / EDC 和 Route 有界操作历史；最近一次[完整离线验证](validation/mds-history-2026-12-06/README.md)与真实联调状态分别记录；MDS 六字段协议、严格转换、默认拒绝授权和关闭全局的边界见[结构化提案设计](capability-routing-architecture-design-2026-12-03.md)与[能力指南](mds-assistant-capability-guide.md)。框架现已提供托管转换器和领域约束注入，本文旧“零侵入核心”约定不再作为后续约束。原始源码盘点和旧协议结果保留，不将旧模型结果用于新协议质量验收；后续状态只在 [TODO](todo.md#结构化提案与查询边界) 跟踪。
+ 
+ ---
+ 
+--- before/docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md
++++ after/docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md
+@@ -4,7 +4,7 @@
+ 
+ ## 当前基线与执行顺序
+ 
+-当前业务目录为 22 项（含新增 Route / Machine Recipe 详情），Stage 0 仍只暴露下列两项定向工具，全局查询关闭。新增 Web 能力不自动进入 MCP；本轮代码、模型与权限证据见[第一批验证](validation/mds-route-recipe-2026-12-06/README.md)，不代表本清单已重新完成实机联调。MCP 客户端直接提供工具参数，执行工具专属 Schema/领域校验；Web 内部 Planner 才输出六字段提案。不得为统一入口给 MCP 添加自然语言解析或旧协议适配。
++当前业务目录为 26 项（含新增单项、固定组合与 Route 有界操作历史），Stage 0 仍只暴露下列两项定向工具，全局查询关闭。新增 Web 能力不自动进入 MCP；现行目录的[离线回归与 fixture](validation/mds-history-2026-12-06/README.md)和[第一批历史模型、权限证据](validation/mds-route-recipe-2026-12-06/README.md)分别留存，不代表本清单已重新完成实机联调。MCP 客户端直接提供工具参数，执行工具专属 Schema/领域校验；Web 内部 Planner 才输出六字段提案。不得为统一入口给 MCP 添加自然语言解析或旧协议适配。
+ 
+ 1. 按开发使用需求核对可信 issuer、audience、scope 和每用户短期凭据；验证 L-04/L-05 过期竞态及凭据/下游调用计数，拒绝共享管理员回退。
+ 2. 用当前构建重验 L-01～L-13：冻结暴露范围，缺对象、未知参数、类型/领域格式非法时在凭据与下游调用前拒绝；核验权限与数据 ACL、组合 fail-closed、超时和脱敏。下表本机通过项均保留为 2026-12-04 的历史证据，不能据此跳过受本次共享执行边界变化影响的复验。

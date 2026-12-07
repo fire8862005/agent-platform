@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: quick.start.boot.mdsassistant.MdsLrcpEdcOverviewTest
+-------------------------------------------------------------------------------
+Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.984 s -- in quick.start.boot.mdsassistant.MdsLrcpEdcOverviewTest

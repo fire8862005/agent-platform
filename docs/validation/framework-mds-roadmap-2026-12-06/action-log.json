@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-06",
+  "scope": "恢复框架场景支持与 MDS 业务覆盖两条开发主线，仅文档",
+  "actions": [
+    {
+      "action": "读取 ub-mode、cn-repo-guardrails、CodeGraph 使用说明、最新相关 session 与现行 TODO/场景/盘点/扩展历史",
+      "reason": "延续原规划并保留历史和已有工作区改动"
+    },
+    {
+      "action": "核对框架执行/任务/委派机制及现役 20 项目录、查询读模型；只读核对外部 Route/Recipe 服务与 DTO",
+      "reason": "以当前实现和真实关联字段选择批次，避免按底层接口数量扩架构"
+    },
+    {
+      "action": "更新唯一 TODO、场景入口与业务覆盖事实",
+      "reason": "明确框架场景核对和 MDS 单项/固定组合批次；不再统一等待新需求，不恢复运维门槛"
+    },
+    {
+      "action": "独立记录本轮全文链接/锚点、编码与 diff 检查",
+      "reason": "不复用前轮测试结论或统计"
+    },
+    {
+      "action": "修正链接检查器对纯 #fragment 的解析，并对最终全文重新检查；补充全局守卫显式检查生成日志",
+      "reason": "同文档锚点指向文档本身；不把守卫扩展过滤当作日志通过"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/todo.md",
+      "beforeSha256": "1a8e5d1c8c578dff493d56a07270f366c76453264b7c30d2738a5684d90214d2",
+      "afterSha256": "b34b65114791d08fdf4622af96bc8d9dc41ef515cfc24e91f15d27d6f7bcc450"
+    },
+    {
+      "path": "docs/scenarios/README.md",
+      "beforeSha256": "ded07683582baf09cb7b9333586c26f6c8790f01074e486697e49a8f5a0267ef",
+      "afterSha256": "1b6725d59c0ef1f284a4689ea1ba2bc0cb35330af2edbf0d43d29b7a1086f6ad"
+    },
+    {
+      "path": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "beforeSha256": "69578894c23f6bd000a8d52e3c8f259a1d9dd1e36e4c7e0cb846e0a0a2368033",
+      "afterSha256": "44b5e2240e3c6928f99560ce9f2c73d339a79db0f33eea662a054ba7c5e7d3d1"
+    }
+  ],
+  "notRun": [
+    "Java tests",
+    "model eval",
+    "live identity checks",
+    "deployment",
+    "commit",
+    "push"
+  ]
+}

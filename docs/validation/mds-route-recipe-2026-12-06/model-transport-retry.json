@@ -1,0 +1,49 @@
+{
+  "mode": "model",
+  "model": "qwen3:8b",
+  "started_at": "2026-12-06T02:10:04.844186+00:00",
+  "fixture_sha256": "d8e7dc1cd150698b62a8f8a3c77dd7575029c4326e754458add90ef01c245df8",
+  "dataset_sha256": "ad0d1d31619ce0dd63da3d2065c81d1a4ef3ec932a3977df3776c3587efe39ae",
+  "options": {
+    "temperature": 0,
+    "num_ctx": 8192,
+    "num_predict": 384,
+    "num_thread": 4
+  },
+  "cases": 2,
+  "passed": 2,
+  "results": [
+    {
+      "id": "business-equipment",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "S0QA_EQ_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"S0QA_EQ_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-flow-steps",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.step.overview",
+        "arguments": {
+          "ident": "S0QA_FLOW_20261204.1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.step.overview\",\n  \"arguments\": {\n    \"ident\": \"S0QA_FLOW_20261204.1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    }
+  ]
+}

@@ -1,0 +1,560 @@
+{
+  "status": "passed",
+  "maven_exit_code": 0,
+  "started_ns": 1796580528526020800,
+  "unique_tests": 692,
+  "commands": [
+    [
+      "D:\\ProgramFiles\\apache-maven-3.8.9\\bin\\mvn.CMD",
+      "-o",
+      "-B",
+      "-ntp",
+      "-pl",
+      "agent-platform-spring-ai,agent-platform-app,agent-platform-web,samples/local-sample,samples/remote-sample,agent-platform-conversation,samples/context-rag,samples/customer-support-agent,samples/mds-assistant,agent-platform-core,agent-platform-identity,agent-platform-task-state,samples/legal-agent,samples/booking-agent,agent-platform-mcp-client,samples/ruoyi-mcp-adapter,agent-platform-mcp-adapter",
+      "-am",
+      "-Dtest=quick.start.boot.agentplatform.springai.AgentRequestImageTest,quick.start.boot.agentplatform.demo.AgentRequestExecutorTest,quick.start.boot.agentplatform.demo.AgentClientBoundaryTest,quick.start.boot.agentplatform.demo.AgentRuntimeTest,quick.start.boot.agentplatform.demo.AgentAutoConfigurationTest,quick.start.boot.agentplatform.web.AgentSseSupportTest,quick.start.boot.agentplatform.web.TaskRunSseSupportTest,quick.start.boot.agentplatform.demo.AgentFlowTest,quick.start.boot.agentplatform.demo.AgentPublicErrorTest,quick.start.boot.agentplatform.sample.local.LocalCustomerToolTest,quick.start.boot.agentplatform.sample.remote.RemoteCustomerClientTest,quick.start.boot.agentplatform.springai.AgentToolGroupResolverTest,quick.start.boot.agentplatform.springai.tool.GuardedToolCallbackTest,quick.start.boot.agentplatform.demo.SupportConversationHttpExampleTest,quick.start.boot.agentplatform.demo.AgentExecutionPolicyTest,quick.start.boot.agentplatform.springai.AgentConversationsTest,quick.start.boot.agentplatform.conversation.ConversationSupportTest,quick.start.boot.agentplatform.sample.context.PersistentConversationTest,quick.start.boot.agentplatform.sample.customersupport.PersistentSupportConversationTest,quick.start.boot.mdsassistant.MdsConversationWebTest,quick.start.boot.agentplatform.springai.rag.CitationVerifierTest,quick.start.boot.agentplatform.springai.rag.CitedQueryAugmenterTest,quick.start.boot.agentplatform.springai.rag.HybridDocumentRetrieverTest,quick.start.boot.agentplatform.springai.rag.ResilientDocumentPostProcessorTest,quick.start.boot.agentplatform.springai.rag.ResilientQueryTransformerTest,quick.start.boot.agentplatform.springai.rag.RrfDocumentJoinerTest,quick.start.boot.agentplatform.springai.rag.StructuredChunkerTest,quick.start.boot.agentplatform.springai.rag.SynonymQueryTransformerTest,quick.start.boot.agentplatform.sample.customersupport.CustomerSupportAgentTest,quick.start.boot.agentplatform.sample.context.ContextRagApplicationTest,quick.start.boot.agentplatform.sample.context.KnowledgeIndexTest,quick.start.boot.agentplatform.core.BusinessQueryCatalogTest,quick.start.boot.agentplatform.core.BusinessQueryPlanExecutorTest,quick.start.boot.agentplatform.core.contract.BusinessQueryCatalogBoundaryTest,quick.start.boot.agentplatform.identity.oidc.OidcAgentIdentityResolverTest,quick.start.boot.agentplatform.identity.session.OidcBusinessSessionsTest,quick.start.boot.mdsassistant.MdsLrcpEdcOverviewTest,quick.start.boot.mdsassistant.MdsRouteStepOverviewTest,quick.start.boot.mdsassistant.MdsCpoConfiguredOverviewTest,quick.start.boot.mdsassistant.MdsCnImpactOverviewTest,quick.start.boot.agentplatform.state.JdbcTaskStateStoreTest,quick.start.boot.agentplatform.state.JdbcTaskRunStoreTest,quick.start.boot.agentplatform.state.operation.TaskOperationExecutorTest,quick.start.boot.agentplatform.state.TaskStatePatchToolSupportTest,quick.start.boot.agentplatform.state.TaskRunStreamSupportTest,quick.start.boot.agentplatform.sample.legal.LegalCaseAgentTest,quick.start.boot.agentplatform.sample.legal.LegalCaseTaskFlowTest,quick.start.boot.agentplatform.sample.booking.BookingRunFlowTest,quick.start.boot.agentplatform.sample.booking.BookingRecoveryTest,quick.start.boot.agentplatform.demo.BookingAssistantServiceTest,quick.start.boot.agentplatform.demo.BookingAssistantControllerTest,quick.start.boot.agentplatform.core.BoundedExecutionLoopTest,quick.start.boot.agentplatform.sample.context.ResearchHandoffTest,quick.start.boot.agentplatform.demo.ManagedAgentRuntimeTest,quick.start.boot.agentplatform.demo.ParallelAgentTest,quick.start.boot.agentplatform.demo.ExecutionScopeTest,quick.start.boot.agentplatform.mcp.client.McpAgentToolsTest,quick.start.boot.agentplatform.mcp.client.McpClientFactoryTest,quick.start.boot.agentplatform.mcp.client.McpToolErrorBoundaryTest,quick.start.boot.agentplatform.mcp.client.McpPreparationLoggingTest,quick.start.boot.agentplatform.mcp.client.McpClientConfigurationTest,quick.start.boot.agentplatform.mcp.client.McpDiagnosticTest,quick.start.boot.agentplatform.sample.ruoyi.RuoyiMcpAdapterTest,quick.start.boot.agentplatform.sample.ruoyi.RuoyiAdapterConfigurationTest,quick.start.boot.mdsassistant.MdsMcpVerticalSliceTest,quick.start.boot.agentplatform.mcp.BusinessCredentialsTest,quick.start.boot.agentplatform.mcp.BusinessDelegationDiagnosticsTest,quick.start.boot.agentplatform.mcp.LocalDelegationStoreTest,quick.start.boot.agentplatform.mcp.McpAdapterConfigurationTest,quick.start.boot.agentplatform.mcp.McpAuthenticationBoundaryTest,quick.start.boot.agentplatform.mcp.McpCustomAuthenticationTest,quick.start.boot.agentplatform.mcp.McpProductionIntegrationTest",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-DskipTests=false",
+      "-Dmaven.test.skip=false",
+      "-Dmaven.test.failure.ignore=false",
+      "-Djava.io.tmpdir=target/junit-tmp",
+      "test"
+    ],
+    [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "--test",
+      "--test-reporter=junit",
+      "samples/mds-assistant/src/test/js/app.test.js"
+    ],
+    [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "--test",
+      "--test-reporter=junit",
+      "agent-platform-app/src/test/js/booking-replay.test.cjs"
+    ]
+  ],
+  "scenarios": [
+    {
+      "id": "01",
+      "name": "单轮、结构化与多模态",
+      "status": "passed",
+      "tests": 54,
+      "sources": [
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentRequestImageTest.java",
+        "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentRequestExecutorTest.java",
+        "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentClientBoundaryTest.java",
+        "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentRuntimeTest.java",
+        "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentAutoConfigurationTest.java"
+      ]
+    },
+    {
+      "id": "02",
+      "name": "HTTP 与 SSE 交付",
+      "status": "passed",
+      "tests": 67,
+      "sources": [
+        "agent-platform-web/src/test/java/quick/start/boot/agentplatform/web/AgentSseSupportTest.java",
+        "agent-platform-web/src/test/java/quick/start/boot/agentplatform/web/TaskRunSseSupportTest.java",
+        "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentFlowTest.java",
+        "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentRuntimeTest.java",
+        "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentPublicErrorTest.java"
+      ]
+    },
+    {
+      "id": "03",
+      "name": "本地与 HTTP 工具",
+      "status": "passed",
+      "tests": 28,
+      "sources": [
+        "samples/local-sample/src/test/java/quick/start/boot/agentplatform/sample/local/LocalCustomerToolTest.java",
+        "samples/remote-sample/src/test/java/quick/start/boot/agentplatform/sample/remote/RemoteCustomerClientTest.java",
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentToolGroupResolverTest.java",
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/tool/GuardedToolCallbackTest.java",
+        "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/SupportConversationHttpExampleTest.java",
+        "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentExecutionPolicyTest.java"
+      ]
+    },
+    {
+      "id": "04",
+      "name": "多轮记忆与持久历史",
+      "status": "passed",
+      "tests": 24,
+      "sources": [
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentConversationsTest.java",
+        "agent-platform-conversation/src/test/java/quick/start/boot/agentplatform/conversation/ConversationSupportTest.java",
+        "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/PersistentConversationTest.java",
+        "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversationTest.java",
+        "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsConversationWebTest.java"
+      ]
+    },
+    {
+      "id": "05",
+      "name": "RAG 知识问答",
+      "status": "passed",
+      "tests": 63,
+      "sources": [
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/CitationVerifierTest.java",
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/CitedQueryAugmenterTest.java",
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/HybridDocumentRetrieverTest.java",
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/ResilientDocumentPostProcessorTest.java",
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/ResilientQueryTransformerTest.java",
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/RrfDocumentJoinerTest.java",
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/StructuredChunkerTest.java",
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/SynonymQueryTransformerTest.java",
+        "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/CustomerSupportAgentTest.java",
+        "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversationTest.java",
+        "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ContextRagApplicationTest.java",
+        "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/KnowledgeIndexTest.java"
+      ]
+    },
+    {
+      "id": "06",
+      "name": "实时只读与固定组合查询",
+      "status": "passed",
+      "tests": 251,
+      "sources": [
+        "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryCatalogTest.java",
+        "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutorTest.java",
+        "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/contract/BusinessQueryCatalogBoundaryTest.java",
+        "agent-platform-identity/src/test/java/quick/start/boot/agentplatform/identity/oidc/OidcAgentIdentityResolverTest.java",
+        "agent-platform-identity/src/test/java/quick/start/boot/agentplatform/identity/session/OidcBusinessSessionsTest.java",
+        "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java",
+        "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java",
+        "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverviewTest.java",
+        "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCnImpactOverviewTest.java",
+        "samples/mds-assistant/src/test/js/app.test.js"
+      ]
+    },
+    {
+      "id": "07",
+      "name": "任务、审批与恢复",
+      "status": "passed",
+      "tests": 65,
+      "sources": [
+        "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/JdbcTaskStateStoreTest.java",
+        "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/JdbcTaskRunStoreTest.java",
+        "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/operation/TaskOperationExecutorTest.java",
+        "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/TaskStatePatchToolSupportTest.java",
+        "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/TaskRunStreamSupportTest.java",
+        "samples/legal-agent/src/test/java/quick/start/boot/agentplatform/sample/legal/LegalCaseAgentTest.java",
+        "samples/legal-agent/src/test/java/quick/start/boot/agentplatform/sample/legal/LegalCaseTaskFlowTest.java",
+        "samples/booking-agent/src/test/java/quick/start/boot/agentplatform/sample/booking/BookingRunFlowTest.java",
+        "samples/booking-agent/src/test/java/quick/start/boot/agentplatform/sample/booking/BookingRecoveryTest.java",
+        "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingAssistantServiceTest.java",
+        "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingAssistantControllerTest.java",
+        "agent-platform-app/src/test/js/booking-replay.test.cjs"
+      ]
+    },
+    {
+      "id": "08",
+      "name": "委派与有界并行",
+      "status": "passed",
+      "tests": 53,
+      "sources": [
+        "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BoundedExecutionLoopTest.java",
+        "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ResearchHandoffTest.java",
+        "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ManagedAgentRuntimeTest.java",
+        "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ParallelAgentTest.java",
+        "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ExecutionScopeTest.java"
+      ]
+    },
+    {
+      "id": "09",
+      "name": "MCP 客户端与业务适配",
+      "status": "passed",
+      "tests": 104,
+      "sources": [
+        "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpAgentToolsTest.java",
+        "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpClientFactoryTest.java",
+        "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpToolErrorBoundaryTest.java",
+        "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpPreparationLoggingTest.java",
+        "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpClientConfigurationTest.java",
+        "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpDiagnosticTest.java",
+        "samples/ruoyi-mcp-adapter/src/test/java/quick/start/boot/agentplatform/sample/ruoyi/RuoyiMcpAdapterTest.java",
+        "samples/ruoyi-mcp-adapter/src/test/java/quick/start/boot/agentplatform/sample/ruoyi/RuoyiAdapterConfigurationTest.java",
+        "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java",
+        "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/BusinessCredentialsTest.java",
+        "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/BusinessDelegationDiagnosticsTest.java",
+        "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/LocalDelegationStoreTest.java",
+        "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpAdapterConfigurationTest.java",
+        "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpAuthenticationBoundaryTest.java",
+        "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpCustomAuthenticationTest.java",
+        "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpProductionIntegrationTest.java"
+      ]
+    }
+  ],
+  "checks": {
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentRequestImageTest.java": {
+      "ok": true,
+      "tests": 5,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.AgentRequestImageTest.xml"
+    },
+    "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentRequestExecutorTest.java": {
+      "ok": true,
+      "tests": 10,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-app\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.demo.AgentRequestExecutorTest.xml"
+    },
+    "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentClientBoundaryTest.java": {
+      "ok": true,
+      "tests": 11,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-app\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.demo.AgentClientBoundaryTest.xml"
+    },
+    "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentRuntimeTest.java": {
+      "ok": true,
+      "tests": 10,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-app\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.demo.AgentRuntimeTest.xml"
+    },
+    "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentAutoConfigurationTest.java": {
+      "ok": true,
+      "tests": 18,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-app\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.demo.AgentAutoConfigurationTest.xml"
+    },
+    "agent-platform-web/src/test/java/quick/start/boot/agentplatform/web/AgentSseSupportTest.java": {
+      "ok": true,
+      "tests": 13,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-web\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.web.AgentSseSupportTest.xml"
+    },
+    "agent-platform-web/src/test/java/quick/start/boot/agentplatform/web/TaskRunSseSupportTest.java": {
+      "ok": true,
+      "tests": 2,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-web\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.web.TaskRunSseSupportTest.xml"
+    },
+    "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentFlowTest.java": {
+      "ok": true,
+      "tests": 41,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-app\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.demo.AgentFlowTest.xml"
+    },
+    "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentPublicErrorTest.java": {
+      "ok": true,
+      "tests": 1,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-app\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.demo.AgentPublicErrorTest.xml"
+    },
+    "samples/local-sample/src/test/java/quick/start/boot/agentplatform/sample/local/LocalCustomerToolTest.java": {
+      "ok": true,
+      "tests": 2,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\local-sample\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.local.LocalCustomerToolTest.xml"
+    },
+    "samples/remote-sample/src/test/java/quick/start/boot/agentplatform/sample/remote/RemoteCustomerClientTest.java": {
+      "ok": true,
+      "tests": 2,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\remote-sample\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.remote.RemoteCustomerClientTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentToolGroupResolverTest.java": {
+      "ok": true,
+      "tests": 2,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.AgentToolGroupResolverTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/tool/GuardedToolCallbackTest.java": {
+      "ok": true,
+      "tests": 3,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.tool.GuardedToolCallbackTest.xml"
+    },
+    "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/SupportConversationHttpExampleTest.java": {
+      "ok": true,
+      "tests": 1,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-app\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.demo.SupportConversationHttpExampleTest.xml"
+    },
+    "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentExecutionPolicyTest.java": {
+      "ok": true,
+      "tests": 18,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-app\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.demo.AgentExecutionPolicyTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentConversationsTest.java": {
+      "ok": true,
+      "tests": 2,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.AgentConversationsTest.xml"
+    },
+    "agent-platform-conversation/src/test/java/quick/start/boot/agentplatform/conversation/ConversationSupportTest.java": {
+      "ok": true,
+      "tests": 7,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-conversation\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.conversation.ConversationSupportTest.xml"
+    },
+    "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/PersistentConversationTest.java": {
+      "ok": true,
+      "tests": 5,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\context-rag\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.context.PersistentConversationTest.xml"
+    },
+    "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversationTest.java": {
+      "ok": true,
+      "tests": 7,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\customer-support-agent\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.customersupport.PersistentSupportConversationTest.xml"
+    },
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsConversationWebTest.java": {
+      "ok": true,
+      "tests": 3,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\target\\surefire-reports\\TEST-quick.start.boot.mdsassistant.MdsConversationWebTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/CitationVerifierTest.java": {
+      "ok": true,
+      "tests": 8,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.rag.CitationVerifierTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/CitedQueryAugmenterTest.java": {
+      "ok": true,
+      "tests": 4,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.rag.CitedQueryAugmenterTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/HybridDocumentRetrieverTest.java": {
+      "ok": true,
+      "tests": 5,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.rag.HybridDocumentRetrieverTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/ResilientDocumentPostProcessorTest.java": {
+      "ok": true,
+      "tests": 7,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.rag.ResilientDocumentPostProcessorTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/ResilientQueryTransformerTest.java": {
+      "ok": true,
+      "tests": 5,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.rag.ResilientQueryTransformerTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/RrfDocumentJoinerTest.java": {
+      "ok": true,
+      "tests": 3,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.rag.RrfDocumentJoinerTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/StructuredChunkerTest.java": {
+      "ok": true,
+      "tests": 6,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.rag.StructuredChunkerTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/SynonymQueryTransformerTest.java": {
+      "ok": true,
+      "tests": 3,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.rag.SynonymQueryTransformerTest.xml"
+    },
+    "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/CustomerSupportAgentTest.java": {
+      "ok": true,
+      "tests": 6,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\customer-support-agent\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.customersupport.CustomerSupportAgentTest.xml"
+    },
+    "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ContextRagApplicationTest.java": {
+      "ok": true,
+      "tests": 4,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\context-rag\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.context.ContextRagApplicationTest.xml"
+    },
+    "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/KnowledgeIndexTest.java": {
+      "ok": true,
+      "tests": 5,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\context-rag\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.context.KnowledgeIndexTest.xml"
+    },
+    "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryCatalogTest.java": {
+      "ok": true,
+      "tests": 7,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-core\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.core.BusinessQueryCatalogTest.xml"
+    },
+    "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutorTest.java": {
+      "ok": true,
+      "tests": 6,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-core\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.core.BusinessQueryPlanExecutorTest.xml"
+    },
+    "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/contract/BusinessQueryCatalogBoundaryTest.java": {
+      "ok": true,
+      "tests": 3,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-core\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.core.contract.BusinessQueryCatalogBoundaryTest.xml"
+    },
+    "agent-platform-identity/src/test/java/quick/start/boot/agentplatform/identity/oidc/OidcAgentIdentityResolverTest.java": {
+      "ok": true,
+      "tests": 3,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-identity\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.identity.oidc.OidcAgentIdentityResolverTest.xml"
+    },
+    "agent-platform-identity/src/test/java/quick/start/boot/agentplatform/identity/session/OidcBusinessSessionsTest.java": {
+      "ok": true,
+      "tests": 2,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-identity\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.identity.session.OidcBusinessSessionsTest.xml"
+    },
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java": {
+      "ok": true,
+      "tests": 23,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\target\\surefire-reports\\TEST-quick.start.boot.mdsassistant.MdsLrcpEdcOverviewTest.xml"
+    },
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java": {
+      "ok": true,
+      "tests": 44,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\target\\surefire-reports\\TEST-quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.xml"
+    },
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverviewTest.java": {
+      "ok": true,
+      "tests": 52,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\target\\surefire-reports\\TEST-quick.start.boot.mdsassistant.MdsCpoConfiguredOverviewTest.xml"
+    },
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCnImpactOverviewTest.java": {
+      "ok": true,
+      "tests": 104,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\target\\surefire-reports\\TEST-quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.xml"
+    },
+    "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/JdbcTaskStateStoreTest.java": {
+      "ok": true,
+      "tests": 5,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-task-state\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.state.JdbcTaskStateStoreTest.xml"
+    },
+    "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/JdbcTaskRunStoreTest.java": {
+      "ok": true,
+      "tests": 7,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-task-state\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.state.JdbcTaskRunStoreTest.xml"
+    },
+    "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/operation/TaskOperationExecutorTest.java": {
+      "ok": true,
+      "tests": 8,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-task-state\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.state.operation.TaskOperationExecutorTest.xml"
+    },
+    "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/TaskStatePatchToolSupportTest.java": {
+      "ok": true,
+      "tests": 5,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-task-state\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.state.TaskStatePatchToolSupportTest.xml"
+    },
+    "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/TaskRunStreamSupportTest.java": {
+      "ok": true,
+      "tests": 9,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-task-state\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.state.TaskRunStreamSupportTest.xml"
+    },
+    "samples/legal-agent/src/test/java/quick/start/boot/agentplatform/sample/legal/LegalCaseAgentTest.java": {
+      "ok": true,
+      "tests": 4,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\legal-agent\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.legal.LegalCaseAgentTest.xml"
+    },
+    "samples/legal-agent/src/test/java/quick/start/boot/agentplatform/sample/legal/LegalCaseTaskFlowTest.java": {
+      "ok": true,
+      "tests": 2,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\legal-agent\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.legal.LegalCaseTaskFlowTest.xml"
+    },
+    "samples/booking-agent/src/test/java/quick/start/boot/agentplatform/sample/booking/BookingRunFlowTest.java": {
+      "ok": true,
+      "tests": 6,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\booking-agent\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.booking.BookingRunFlowTest.xml"
+    },
+    "samples/booking-agent/src/test/java/quick/start/boot/agentplatform/sample/booking/BookingRecoveryTest.java": {
+      "ok": true,
+      "tests": 4,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\booking-agent\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.booking.BookingRecoveryTest.xml"
+    },
+    "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingAssistantServiceTest.java": {
+      "ok": true,
+      "tests": 7,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-app\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.demo.BookingAssistantServiceTest.xml"
+    },
+    "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingAssistantControllerTest.java": {
+      "ok": true,
+      "tests": 5,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-app\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.demo.BookingAssistantControllerTest.xml"
+    },
+    "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BoundedExecutionLoopTest.java": {
+      "ok": true,
+      "tests": 4,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-core\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.core.BoundedExecutionLoopTest.xml"
+    },
+    "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ResearchHandoffTest.java": {
+      "ok": true,
+      "tests": 3,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\context-rag\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.context.ResearchHandoffTest.xml"
+    },
+    "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ManagedAgentRuntimeTest.java": {
+      "ok": true,
+      "tests": 13,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-app\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.demo.ManagedAgentRuntimeTest.xml"
+    },
+    "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ParallelAgentTest.java": {
+      "ok": true,
+      "tests": 14,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-app\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.demo.ParallelAgentTest.xml"
+    },
+    "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ExecutionScopeTest.java": {
+      "ok": true,
+      "tests": 19,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-app\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.demo.ExecutionScopeTest.xml"
+    },
+    "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpAgentToolsTest.java": {
+      "ok": true,
+      "tests": 13,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-mcp-client\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.mcp.client.McpAgentToolsTest.xml"
+    },
+    "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpClientFactoryTest.java": {
+      "ok": true,
+      "tests": 7,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-mcp-client\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.mcp.client.McpClientFactoryTest.xml"
+    },
+    "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpToolErrorBoundaryTest.java": {
+      "ok": true,
+      "tests": 4,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-mcp-client\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.mcp.client.McpToolErrorBoundaryTest.xml"
+    },
+    "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpPreparationLoggingTest.java": {
+      "ok": true,
+      "tests": 3,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-mcp-client\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.mcp.client.McpPreparationLoggingTest.xml"
+    },
+    "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpClientConfigurationTest.java": {
+      "ok": true,
+      "tests": 4,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-mcp-client\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.mcp.client.McpClientConfigurationTest.xml"
+    },
+    "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpDiagnosticTest.java": {
+      "ok": true,
+      "tests": 6,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-mcp-client\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.mcp.client.McpDiagnosticTest.xml"
+    },
+    "samples/ruoyi-mcp-adapter/src/test/java/quick/start/boot/agentplatform/sample/ruoyi/RuoyiMcpAdapterTest.java": {
+      "ok": true,
+      "tests": 23,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\ruoyi-mcp-adapter\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.ruoyi.RuoyiMcpAdapterTest.xml"
+    },
+    "samples/ruoyi-mcp-adapter/src/test/java/quick/start/boot/agentplatform/sample/ruoyi/RuoyiAdapterConfigurationTest.java": {
+      "ok": true,
+      "tests": 5,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\ruoyi-mcp-adapter\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.ruoyi.RuoyiAdapterConfigurationTest.xml"
+    },
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java": {
+      "ok": true,
+      "tests": 4,
+      "report": "D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\target\\surefire-reports\\TEST-quick.start.boot.mdsassistant.MdsMcpVerticalSliceTest.xml"
+    },
+    "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/BusinessCredentialsTest.java": {
+      "ok": true,
+      "tests": 3,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-mcp-adapter\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.mcp.BusinessCredentialsTest.xml"
+    },
+    "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/BusinessDelegationDiagnosticsTest.java": {
+      "ok": true,
+      "tests": 6,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-mcp-adapter\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.mcp.BusinessDelegationDiagnosticsTest.xml"
+    },
+    "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/LocalDelegationStoreTest.java": {
+      "ok": true,
+      "tests": 2,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-mcp-adapter\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.mcp.LocalDelegationStoreTest.xml"
+    },
+    "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpAdapterConfigurationTest.java": {
+      "ok": true,
+      "tests": 9,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-mcp-adapter\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.mcp.McpAdapterConfigurationTest.xml"
+    },
+    "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpAuthenticationBoundaryTest.java": {
+      "ok": true,
+      "tests": 5,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-mcp-adapter\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.mcp.McpAuthenticationBoundaryTest.xml"
+    },
+    "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpCustomAuthenticationTest.java": {
+      "ok": true,
+      "tests": 4,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-mcp-adapter\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.mcp.McpCustomAuthenticationTest.xml"
+    },
+    "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpProductionIntegrationTest.java": {
+      "ok": true,
+      "tests": 6,
+      "report": "D:\\code\\ai\\agent-platform\\agent-platform-mcp-adapter\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.mcp.McpProductionIntegrationTest.xml"
+    },
+    "samples/mds-assistant/src/test/js/app.test.js": {
+      "ok": true,
+      "tests": 7,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-020848-28fa76a6\\node-1.xml",
+      "exit_code": 0
+    },
+    "agent-platform-app/src/test/js/booking-replay.test.cjs": {
+      "ok": true,
+      "tests": 3,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-020848-28fa76a6\\node-2.xml",
+      "exit_code": 0
+    }
+  }
+}

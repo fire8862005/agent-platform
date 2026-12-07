@@ -1,0 +1,48 @@
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.JdbcSchemaSupport.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsBusinessQuery.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsBusinessQuery.Notice.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsBusinessQuery.PermissionDenied.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCnImpactOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCnImpactReport.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.Reference.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsFabDetail.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsJsonProtocol.edn
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcSchemaSupport.java:37 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcSchemaSupport.java:65 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcSchemaSupport.java:73 != -> ==
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcSchemaSupport.java:74 && -> ||
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcSchemaSupport.java:74 == -> !=
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcSchemaSupport.java:74 || -> &&
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcSchemaSupport.java:74 == -> !=
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcSchemaSupport.java:75 || -> &&
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcSchemaSupport.java:76 true -> false
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsKnowledgeConfiguration.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsKnowledgeQa.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsLrcpEdcOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsLrcpEdcOverview.Reference.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsMasterData.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsMasterData.Definition.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsMasterData.Identity.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsObjectType.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsProposalProtocol.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueries.edn
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcSchemaSupport.java:79 false -> true
+Function           Namespace                                        Killed  Survived  Uncovered  Sites   Score
+--------------------------------------------------------------------------------------------------------------
+metadataIdentifier quick.start.boot.mdsassistant.JdbcSchemaSupport       0         0          0      0    n/a
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.edn
+requireIdentifier  quick.start.boot.mdsassistant.JdbcSchemaSupport       0         0          0      1    n/a
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.IdentifierTarget.edn
+alreadyExists      quick.start.boot.mdsassistant.JdbcSchemaSupport       8         0          0      8 100.0%
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.ObjectTarget.edn
+ensureColumn       quick.start.boot.mdsassistant.JdbcSchemaSupport       1         0          0     10 100.0%
+ensureIndex        quick.start.boot.mdsassistant.JdbcSchemaSupport       1         0          0     12 100.0%
+--------------------------------------------------------------------------------------------------------------
+Total                                                                   10         0          0     31  100.0%
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.RelatedTarget.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.Shape.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteHistory.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteStepOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteStepOverview.Joined.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/scripts.verify-scenarios.edn

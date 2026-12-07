@@ -1,0 +1,49 @@
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCnImpactOverview.edn
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java:37 == -> !=
+SURVIVED  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java:82 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java:82 && -> ||
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java:155 true -> false
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java:168 true -> false
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java:169 + -> -
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java:169 + -> -
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java:169 1 -> 0
+Function      Namespace                                                        Killed  Survived  Uncovered  Sites   Score
+-------------------------------------------------------------------------------------------------------------------------
+capability    quick.start.boot.mdsassistant.MdsQueryContract                        0         0          0      0    n/a
+id            quick.start.boot.mdsassistant.MdsQueryContract                        0         0          0      0    n/a
+identifier    quick.start.boot.mdsassistant.MdsQueryContract                        0         0          0      0    n/a
+kind          quick.start.boot.mdsassistant.MdsQueryContract.Shape                  0         0          0      0    n/a
+object        quick.start.boot.mdsassistant.MdsQueryContract                        0         0          0      0    n/a
+parameters    quick.start.boot.mdsassistant.MdsQueryContract.ObjectTarget           0         0          0      0    n/a
+parameters    quick.start.boot.mdsassistant.MdsQueryContract.IdentifierTarget       0         0          0      0    n/a
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCnImpactReport.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.Reference.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsFabDetail.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsLrcpEdcOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsLrcpEdcOverview.Reference.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsMasterData.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsMasterData.Definition.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueries.edn
+related       quick.start.boot.mdsassistant.MdsQueryContract                        0         0          0      0    n/a
+relatedTarget quick.start.boot.mdsassistant.MdsQueryContract                        0         0          0      0    n/a
+shape         quick.start.boot.mdsassistant.MdsQueryContract                        0         0          0      0    n/a
+summarizer    quick.start.boot.mdsassistant.MdsQueryContract                        0         0          0      0    n/a
+validate      quick.start.boot.mdsassistant.MdsQueryContract                        0         0          0      0    n/a
+validate      quick.start.boot.mdsassistant.MdsQueryContract.ObjectTarget           0         0          0      0    n/a
+validate      quick.start.boot.mdsassistant.MdsQueryContract.IdentifierTarget       0         0          0      0    n/a
+validate      quick.start.boot.mdsassistant.MdsQueryContract.RelatedTarget          0         0          0      0    n/a
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.IdentifierTarget.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.ObjectTarget.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.RelatedTarget.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.Shape.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteHistory.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteStepOverview.edn
+detailIdent   quick.start.boot.mdsassistant.MdsQueryContract                        1         1          0      2  50.0%
+parameter     quick.start.boot.mdsassistant.MdsQueryContract                        4         0          0      4 100.0%
+parameters    quick.start.boot.mdsassistant.MdsQueryContract.RelatedTarget          1         0          0      1 100.0%
+targeted      quick.start.boot.mdsassistant.MdsQueryContract                        1         0          0      1 100.0%
+-------------------------------------------------------------------------------------------------------------------------
+Total                                                                               7         1          0      8   87.5%
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteStepOverview.Joined.edn

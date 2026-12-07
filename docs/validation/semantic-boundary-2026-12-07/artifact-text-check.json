@@ -1,0 +1,27 @@
+[
+  {
+    "path": "docs/validation/semantic-boundary-2026-12-07/crapper.log",
+    "utf8": "passed",
+    "bom": false
+  },
+  {
+    "path": "docs/validation/semantic-boundary-2026-12-07/dryer.log",
+    "utf8": "passed",
+    "bom": false
+  },
+  {
+    "path": "docs/validation/semantic-boundary-2026-12-07/encoding.log",
+    "utf8": "passed",
+    "bom": false
+  },
+  {
+    "path": "docs/validation/semantic-boundary-2026-12-07/mutator.log",
+    "utf8": "passed",
+    "bom": false
+  },
+  {
+    "path": "docs/validation/semantic-boundary-2026-12-07/source-change.patch",
+    "utf8": "passed",
+    "bom": false
+  }
+]

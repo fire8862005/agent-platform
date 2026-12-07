@@ -1,0 +1,8 @@
+Wrote D:\code\ai\agent-platform\.metrics\crap.edn
+CRAP Report
+===========
+Languages: python
+
+Function                       Namespace                             CC    Cov%     CRAP
+----------------------------------------------------------------------------------------
+run                            scripts.verify-format-guards           2   0.0%      6.0

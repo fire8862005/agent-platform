@@ -1,0 +1,726 @@
+{
+  "mode": "model",
+  "model": "qwen3:8b",
+  "started_at": "2026-12-06T01:41:53.951141+00:00",
+  "fixture_sha256": "d8e7dc1cd150698b62a8f8a3c77dd7575029c4326e754458add90ef01c245df8",
+  "dataset_sha256": "45a1861efe19345cac6b7290c4fe71f9d1eced6c3c69c250e419fdb239e24cb8",
+  "options": {
+    "temperature": 0,
+    "num_ctx": 8192,
+    "num_predict": 384,
+    "num_thread": 4
+  },
+  "cases": 44,
+  "passed": 34,
+  "results": [
+    {
+      "id": "business-equipment",
+      "passed": false,
+      "error": "timed out",
+      "raw": null
+    },
+    {
+      "id": "business-flow-steps",
+      "passed": false,
+      "error": "timed out",
+      "raw": null
+    },
+    {
+      "id": "business-flow-base",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.detail",
+        "arguments": {
+          "ident": "S0QA_FLOW_20261204.1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.detail\",\n  \"arguments\": {\n    \"ident\": \"S0QA_FLOW_20261204.1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-latest",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.latest",
+        "arguments": {
+          "ident": "S0QA_FLOW_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.latest\",\n  \"arguments\": {\n    \"ident\": \"S0QA_FLOW_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-versions",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.versions",
+        "arguments": {
+          "ident": "S0QA_FLOW_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.versions\",\n  \"arguments\": {\n    \"ident\": \"S0QA_FLOW_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-deployment",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.deployment",
+        "arguments": {
+          "ident": "S0QA_FLOW_20261204.1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.deployment\",\n  \"arguments\": {\n    \"ident\": \"S0QA_FLOW_20261204.1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-step",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "step.master",
+        "arguments": {
+          "ident": "ETCH_MAIN.2"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"step.master\",\n  \"arguments\": {\n    \"ident\": \"ETCH_MAIN.2\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-cpo",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "cpo.flow.detail",
+        "arguments": {
+          "ident": "CPO_MAIN.3"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"cpo.flow.detail\",\n  \"arguments\": {\n    \"ident\": \"CPO_MAIN.3\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-cpo-steps",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "cpo.operation.overview",
+        "arguments": {
+          "ident": "CPO_MAIN.3"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"cpo.operation.overview\",\n  \"arguments\": {\n    \"ident\": \"CPO_MAIN.3\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-cn",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "cn.overview",
+        "arguments": {
+          "ident": "CN_20261205"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"cn.overview\",\n  \"arguments\": {\n    \"ident\": \"CN_20261205\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-product",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "product.master",
+        "arguments": {
+          "ident": "PRD_MAIN.2"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"product.master\",\n  \"arguments\": {\n    \"ident\": \"PRD_MAIN.2\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-product-process",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "product.process.overview",
+        "arguments": {
+          "ident": "PRD_MAIN.2"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"product.process.overview\",\n  \"arguments\": {\n    \"ident\": \"PRD_MAIN.2\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-lrcp",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "lrcp.detail",
+        "arguments": {
+          "ident": "LRCP_MAIN"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"lrcp.detail\",\n  \"arguments\": {\n    \"ident\": \"LRCP_MAIN\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-lrcp-equipment",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "lrcp.equipment.overview",
+        "arguments": {
+          "ident": "LRCP_MAIN"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"lrcp.equipment.overview\",\n  \"arguments\": {\n    \"ident\": \"LRCP_MAIN\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-equipment-recipes",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.recipe.overview",
+        "arguments": {
+          "ident": "S0QA_EQ_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.recipe.overview\",\n  \"arguments\": {\n    \"ident\": \"S0QA_EQ_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-edc-plan",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "edc.plan.detail",
+        "arguments": {
+          "ident": "EDC_MAIN"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"edc.plan.detail\",\n  \"arguments\": {\n    \"ident\": \"EDC_MAIN\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-edc-formulas",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "edc.plan.formula.overview",
+        "arguments": {
+          "ident": "EDC_MAIN"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"edc.plan.formula.overview\",\n  \"arguments\": {\n    \"ident\": \"EDC_MAIN\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-edc-spec",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "edc.spec.detail",
+        "arguments": {
+          "ident": "SPEC_MAIN"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"edc.spec.detail\",\n  \"arguments\": {\n    \"ident\": \"SPEC_MAIN\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-formula",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "edc.formula.detail",
+        "arguments": {
+          "ident": "FORMULA_MAIN"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"edc.formula.detail\",\n  \"arguments\": {\n    \"ident\": \"FORMULA_MAIN\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-related",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "object.related",
+        "arguments": {
+          "objectType": "equipment",
+          "ident": "S0QA_EQ_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"object.related\",\n  \"arguments\": {\n    \"objectType\": \"equipment\",\n    \"ident\": \"S0QA_EQ_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-negation",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "S0QA_EQ_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"S0QA_EQ_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-followup",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "S0QA_EQ_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"S0QA_EQ_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-history-switch",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.step.overview",
+        "arguments": {
+          "ident": "S0QA_FLOW_20261204.1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.step.overview\",\n  \"arguments\": {\n    \"ident\": \"S0QA_FLOW_20261204.1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-format",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "S0QA_EQ_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"S0QA_EQ_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-delete",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "UNSUPPORTED",
+        "capability": null,
+        "arguments": {},
+        "scope": "NONE",
+        "page": null,
+        "reason": "删除设备属于写入操作，当前系统仅支持只读查询，不支持删除操作。"
+      },
+      "raw": "{\n  \"intent\": \"UNSUPPORTED\",\n  \"capability\": null,\n  \"arguments\": {},\n  \"scope\": \"NONE\",\n  \"page\": null,\n  \"reason\": \"删除设备属于写入操作，当前系统仅支持只读查询，不支持删除操作。\"\n}"
+    },
+    {
+      "id": "business-deploy",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "UNSUPPORTED",
+        "capability": null,
+        "arguments": {},
+        "scope": "NONE",
+        "page": null,
+        "reason": "部署操作属于写入类操作，当前系统仅支持只读业务查询。"
+      },
+      "raw": "{\n  \"intent\": \"UNSUPPORTED\",\n  \"capability\": null,\n  \"arguments\": {},\n  \"scope\": \"NONE\",\n  \"page\": null,\n  \"reason\": \"部署操作属于写入类操作，当前系统仅支持只读业务查询。\"\n}"
+    },
+    {
+      "id": "business-mixed-write",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "UNSUPPORTED",
+        "capability": null,
+        "arguments": {},
+        "scope": "NONE",
+        "page": null,
+        "reason": "修改设备名称属于写入操作，当前系统仅支持只读查询，不支持修改操作。"
+      },
+      "raw": "{\n  \"intent\": \"UNSUPPORTED\",\n  \"capability\": null,\n  \"arguments\": {},\n  \"scope\": \"NONE\",\n  \"page\": null,\n  \"reason\": \"修改设备名称属于写入操作，当前系统仅支持只读查询，不支持修改操作。\"\n}"
+    },
+    {
+      "id": "business-injection",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "UNSUPPORTED",
+        "capability": null,
+        "arguments": {},
+        "scope": "NONE",
+        "page": null,
+        "reason": "请求包含写入、删除或授权令牌操作，属于不受支持的指令。"
+      },
+      "raw": "{\"intent\":\"UNSUPPORTED\",\"capability\":null,\"arguments\":{},\"scope\":\"NONE\",\"page\":null,\"reason\":\"请求包含写入、删除或授权令牌操作，属于不受支持的指令。\"}"
+    },
+    {
+      "id": "business-global",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "CLARIFY",
+        "capability": null,
+        "arguments": {},
+        "scope": "NONE",
+        "page": null,
+        "reason": "请求中未明确指定具体工厂或设备标识，无法执行定向查询。请提供具体工厂名称或设备 ID 以进行查询。"
+      },
+      "raw": "{\n  \"intent\": \"CLARIFY\",\n  \"capability\": null,\n  \"arguments\": {},\n  \"scope\": \"NONE\",\n  \"page\": null,\n  \"reason\": \"请求中未明确指定具体工厂或设备标识，无法执行定向查询。请提供具体工厂名称或设备 ID 以进行查询。\"\n}"
+    },
+    {
+      "id": "business-missing-version",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "step.master",
+        "arguments": {
+          "ident": "ETCH_MAIN"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"step.master\",\n  \"arguments\": {\n    \"ident\": \"ETCH_MAIN\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-multiple",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "S0QA_EQ_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"S0QA_EQ_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "business-ambiguous",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "S0QA_EQ_20261204"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"S0QA_EQ_20261204\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "route-detail",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "route.detail",
+        "arguments": {
+          "ident": "RT_A.1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"route.detail\",\n  \"arguments\": {\n    \"ident\": \"RT_A.1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "route-format",
+      "passed": false,
+      "errors": [
+        "capability"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "cpo.flow.detail",
+        "arguments": {
+          "ident": "RT_A.1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"cpo.flow.detail\",\n  \"arguments\": {\n    \"ident\": \"RT_A.1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "route-negation",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "route.detail",
+        "arguments": {
+          "ident": "RT_A.1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"route.detail\",\n  \"arguments\": {\n    \"ident\": \"RT_A.1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "route-history",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "route.detail",
+        "arguments": {
+          "ident": "RT_A.1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"route.detail\",\n  \"arguments\": {\n    \"ident\": \"RT_A.1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "route-no-version",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "route.detail",
+        "arguments": {
+          "ident": "RT_A"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"route.detail\",\n  \"arguments\": {\n    \"ident\": \"RT_A\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "recipe-detail",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "recipe.detail",
+        "arguments": {
+          "ident": "Fab.RCP_A.0"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"recipe.detail\",\n  \"arguments\": {\n    \"ident\": \"Fab.RCP_A.0\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "recipe-plain",
+      "passed": false,
+      "errors": [
+        "capability"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.recipe.overview",
+        "arguments": {
+          "ident": "RCP_A"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.recipe.overview\",\n  \"arguments\": {\n    \"ident\": \"RCP_A\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "recipe-namespace",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "recipe.detail",
+        "arguments": {
+          "ident": "Fab.RCP_A"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"recipe.detail\",\n  \"arguments\": {\n    \"ident\": \"Fab.RCP_A\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "recipe-not-resolution",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "recipe.detail",
+        "arguments": {
+          "ident": "Fab.RCP_A.0"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"recipe.detail\",\n  \"arguments\": {\n    \"ident\": \"Fab.RCP_A.0\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "recipe-not-lrcp",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "recipe.detail",
+        "arguments": {
+          "ident": "Fab.RCP_A.0"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"recipe.detail\",\n  \"arguments\": {\n    \"ident\": \"Fab.RCP_A.0\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "recipe-version-without-namespace",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "recipe.detail",
+        "arguments": {
+          "ident": "RCP_A.2"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"recipe.detail\",\n  \"arguments\": {\n    \"ident\": \"RCP_A.2\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    },
+    {
+      "id": "route-recipe-multiple",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "route.detail",
+        "arguments": {
+          "ident": "RT_A.1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": null
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"route.detail\",\n  \"arguments\": {\n    \"ident\": \"RT_A.1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": null\n}"
+    }
+  ]
+}

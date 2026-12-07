@@ -1,0 +1,63 @@
+[
+  {
+    "action": "read-baseline-and-contracts",
+    "reason": "按路线成组接入十类主数据；读取源码、DTO、权限 SQL，保留既有脏工作区基线。",
+    "files": {
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "d3c79ed9fdf3d6a7937fedfea1189d44970b6fdbc8b2f5361be3d04cbfd60421",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java": "5340158491c72927b9b237edb6404f7161029c85c9a20ff0370f20d1141bfe2b",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java": "97e21be7d3b1f1cccf0a677bb62241c68b203e453fe22f2b07b36ab72d0d8659",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "f7190f0d6b41f0a945b6a6c3b513bd26e8328126df35f2c8438a84c1582b1d9d",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "98d3d34c91bf86b0b6e4af8b4edabcd64b11354f3ade2b437090bbc08a45cb35",
+      "docs/todo.md": "27ee3ed4df4d15e37453fe29e5edb1ab6adaf75604ef18bab3a9a1db69a66719",
+      "docs/mds-assistant-capability-guide.md": "396a75093695febe0ae342f9dd4a9d486c8690f6231b80cd00366d30ab83bc75",
+      "docs/mds-service-capability-inventory-2026-12-03.md": "604edeed66fc0a310d79b78b80d7d8bb9559488c7c2aaf5fa39902c25a70e17a",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "c4d1619eeff6eab55625f06b2bec12ac5089f4b67dba87bb23f4c6edff79f9a4",
+      "docs/scenarios/06-readonly-business-query.md": "19c47a8d77a8019805b8ee96e79f34cbe9c5c009c4cec21788d7cc5a30ba0e8d",
+      "docs/mds-assistant-capability-expansion-design-2026-12-02.md": "0acbad46477907f2ea4319c7e5a8daf5751312b464ca69cd642a8ec5e1484ade",
+      "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md": "234315f238f487c1b3c3ad1d244b29b7b898291749f9d9c2abc659eb8b52e911"
+    }
+  },
+  {
+    "action": "write-behavior-tests",
+    "reason": "先通过真实目录与模拟 HTTP 验证十类身份、权限、投影和失败边界；生产代码尚未修改。"
+  },
+  {
+    "action": "red-and-implementation",
+    "reason": "520 项测试可编译且全部因能力未注册失败。新增业务侧字段契约，统一注册与严格投影，Fab 复用同一路径；新增十类无版本对象，均不加入关联白名单。"
+  },
+  {
+    "action": "subtract-obsolete-fab-wrapper",
+    "reason": "共享契约直接绑定目录后，旧 Fab 专属读取类和 MdsQueries 转发方法已无调用；保存原文件后删除这条重复入口，避免保留死代码。",
+    "files": {
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "d3c79ed9fdf3d6a7937fedfea1189d44970b6fdbc8b2f5361be3d04cbfd60421",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java": "5340158491c72927b9b237edb6404f7161029c85c9a20ff0370f20d1141bfe2b",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java": "97e21be7d3b1f1cccf0a677bb62241c68b203e453fe22f2b07b36ab72d0d8659",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "f7190f0d6b41f0a945b6a6c3b513bd26e8328126df35f2c8438a84c1582b1d9d",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "98d3d34c91bf86b0b6e4af8b4edabcd64b11354f3ade2b437090bbc08a45cb35",
+      "docs/todo.md": "27ee3ed4df4d15e37453fe29e5edb1ab6adaf75604ef18bab3a9a1db69a66719",
+      "docs/mds-assistant-capability-guide.md": "396a75093695febe0ae342f9dd4a9d486c8690f6231b80cd00366d30ab83bc75",
+      "docs/mds-service-capability-inventory-2026-12-03.md": "604edeed66fc0a310d79b78b80d7d8bb9559488c7c2aaf5fa39902c25a70e17a",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "c4d1619eeff6eab55625f06b2bec12ac5089f4b67dba87bb23f4c6edff79f9a4",
+      "docs/scenarios/06-readonly-business-query.md": "19c47a8d77a8019805b8ee96e79f34cbe9c5c009c4cec21788d7cc5a30ba0e8d",
+      "docs/mds-assistant-capability-expansion-design-2026-12-02.md": "0acbad46477907f2ea4319c7e5a8daf5751312b464ca69cd642a8ec5e1484ade",
+      "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md": "234315f238f487c1b3c3ad1d244b29b7b898291749f9d9c2abc659eb8b52e911"
+    }
+  },
+  {
+    "action": "sync-roadmap-and-guides",
+    "reason": "将逐个能力交付改为按查询形态组织批次；同步 38 项目录、26 项单项查询、十类契约矩阵及独立联调边界，修正接入指南仍把慢速模型评测列作开发前置条件的旧描述。"
+  },
+  {
+    "action": "mutation-scope-correction",
+    "reason": "首次六个条件变异检出五个；typeOf 对既有能力的回落分支未被仅含新能力与 Fab 的隔离测试覆盖。将已有业务查询和指标行为套件纳入隔离执行，共 601 项，保留首轮结果与审计，不添加实现镜像测试。"
+  },
+  {
+    "action": "verify-final-result",
+    "reason": "完整最终 MDS 回归 1084 项中 1077 通过、7 条件跳过；前端 7/7，fixture 显式导出成功。新增共享实现行/分支覆盖均100%、CRAP 最大4；六个条件变异全部检出且七次最终运行均编译并启动601项测试。清理闲置常量后又完成601/601定向复验。",
+    "remaining": "未运行真实模型或真实MDS；本次不提交依赖此前未提交实现的片段，也不推送或清理仍在使用的现有worktree。"
+  },
+  {
+    "action": "encoding-links-and-workspace-audit",
+    "reason": "全局encoding_guard显式传入55个本轮路径，检查40个文本，15个日志/patch按扩展跳过；另对全部55个文件严格UTF-8解码通过。178个本轮文档相对文件链接均存在。核对git status、差异路径和空staged清单，仅读取现有两个worktree信息，不清理仍在使用的工作区。"
+  }
+]

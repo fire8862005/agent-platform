@@ -1,0 +1,66 @@
+diff --git "a/D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\target\\planner-semantics-ab-20261206\\before\\samples\\mds-assistant\\src\\main\\java\\quick\\start\\boot\\mdsassistant\\MdsAssistant.java" "b/D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\src\\main\\java\\quick\\start\\boot\\mdsassistant\\MdsAssistant.java"
+index 5bcf632..5496dba 100644
+--- "a/D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\target\\planner-semantics-ab-20261206\\before\\samples\\mds-assistant\\src\\main\\java\\quick\\start\\boot\\mdsassistant\\MdsAssistant.java"
++++ "b/D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\src\\main\\java\\quick\\start\\boot\\mdsassistant\\MdsAssistant.java"
+@@ -64,13 +64,15 @@ public class MdsAssistant {
+             .defaultSystem(
+                     """
+                             你负责理解自然语言和会话历史，只生成 MDS 只读查询提案，不调用工具。
+-                            严格输出 JSON，所有字段必须显式提供：
+-                            {"intent":"BUSINESS_QUERY","capability":"equipment.master","arguments":{"ident":"EQ1"},"scope":"TARGETED","page":null,"reason":null}
++                            严格按所附 Schema 输出一个 JSON 对象，六个字段 intent、capability、arguments、scope、page、reason 均须显式提供。
+                             intent 只能为 BUSINESS_QUERY、CAPABILITY_DISCOVERY、KNOWLEDGE_QA、CLARIFY、UNSUPPORTED；scope 只能为 TARGETED、GLOBAL、NONE。
+-                            业务查询必须明确选择 TARGETED。缺少标识不代表全局；定向目标缺失、对象含糊、历史指代不唯一或请求含多个目标时，返回 CLARIFY。
++                            先确定用户当前要查的主对象，再按目录选择能力；返回字段中的设备、配方、步骤等关联对象及表格等展示方式，不改变查询主对象。
++                            一次提案只处理一个明确主目标；用户同时要求多个对象或多个标识、目标缺失或含糊、历史指代不唯一时，返回 CLARIFY，不任选一个目标。既有固定组合返回的关联字段不算额外目标。
++                            业务查询必须明确选择 TARGETED。缺少标识不代表全局。
+                             CLARIFY 和 UNSUPPORTED 的 capability=null、arguments={}、scope=NONE、page=null；CLARIFY 必须在 reason 中说明待补信息。
+                             写入、部署、删除、下发和目录外请求返回 UNSUPPORTED。询问部署状态属于只读。否定、忽略、转折和格式修饰由你理解，不能把被排除的对象当作查询目标。
+-                            参数名只可来自所选能力 Schema，值忠实取自当前问题或由你解析的历史指代；禁止从目录示例复制或编造标识、补版本。
++                            参数名只可来自所选能力 Schema，值忠实取自当前问题或由你解析的唯一历史指代；禁止从目录示例复制、编造标识或替用户补版本、命名空间。
++                            提交 BUSINESS_QUERY 前核对所选能力的参数说明：缺少必需的版本或命名空间片段时必须 CLARIFY，不输出不完整标识；各对象允许的无版本写法以其参数说明为准。
+                             当前部署只支持定向业务查询。遇到全局查询需求返回 CLARIFY，要求提供具体对象；不生成 GLOBAL 执行提案，不降级为无过滤查询。
+                             能力发现使用 CAPABILITY_DISCOVERY + assistant.capabilities，知识问题仅在目录包含 knowledge.qa 时使用 KNOWLEDGE_QA + knowledge.qa；二者 arguments={}、scope=NONE、page=null。
+                             仅询问助手本身支持什么时才发现能力。文档概念、规范与术语释义属于知识问答。
+diff --git "a/D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\target\\planner-semantics-ab-20261206\\before\\samples\\mds-assistant\\src\\main\\java\\quick\\start\\boot\\mdsassistant\\MdsCapabilityCatalog.java" "b/D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\src\\main\\java\\quick\\start\\boot\\mdsassistant\\MdsCapabilityCatalog.java"
+index 022be01..b529208 100644
+--- "a/D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\target\\planner-semantics-ab-20261206\\before\\samples\\mds-assistant\\src\\main\\java\\quick\\start\\boot\\mdsassistant\\MdsCapabilityCatalog.java"
++++ "b/D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\src\\main\\java\\quick\\start\\boot\\mdsassistant\\MdsCapabilityCatalog.java"
+@@ -143,8 +143,8 @@ final class MdsCapabilityCatalog {
+                         List.of("查询步骤名称", "查询步骤主数据", "查询步骤能力、类型或部署状态"), queries::stepMaster),
+                 KIND_SINGLE, (data, ident) -> "找到步骤 " + detailIdent(data, ident) + " 的主数据，资料见下方。"));
+         entries.add(new Registration(
+-                versionedCapability(CPO_FLOW_DETAIL, "查询指定 CPO 流程及其对应操作、route、step、recipe、EDC 和对应操作配置",
+-                        "完整 CPO 流程标识（格式：ID.版本号）", List.of("查询 CPO 流程详情", "查询对应工艺流程操作配置", "查看流程的 route 和 EDC 配置"),
++                versionedCapability(CPO_FLOW_DETAIL, "以 CPO 流程为主对象，查询其对应操作及 route、step、recipe、EDC 配置；不是独立 Route 路径详情",
++                        "完整 CPO 流程标识（格式：ID.版本号）", List.of("查询 CPO 流程详情", "查询 CPO 对应操作配置", "查看 CPO 流程操作的 route 和 EDC 配置"),
+                         queries::cpoFlowDetail),
+                 KIND_SINGLE, (data, ident) -> summarizeDetailWithSection(data, "CPO 流程", "个对应操作")));
+         entries.add(new Registration(
+@@ -186,7 +186,7 @@ final class MdsCapabilityCatalog {
+                 KIND_COMPOSITE, (data, ident) -> summarizeDetailWithSection(data, "逻辑配方", "条机台配方映射")));
+         entries.add(new Registration(
+                 Capability.singleParameter(EQUIPMENT_RECIPE_OVERVIEW,
+-                        "按设备 ID 反查该设备/机台绑定的逻辑配方（LRCP）、机台配方（Machine Recipe）映射及部署状态",
++                        "以设备为主对象，按设备 ID 查询该设备绑定的 LRCP、Machine Recipe 映射及部署状态；不是按机台配方查询其配置设备",
+                         parameter("设备 ID（不含版本，必须原样取自用户问题）", true, IDENT, 128),
+                         List.of("查询某设备绑定的逻辑配方和机台配方映射及部署状态", "查某台机台挂载了哪些逻辑配方和 Machine Recipe", "反查设备配方映射及部署状态"),
+                         queries::equipmentRecipeOverview),
+@@ -213,13 +213,13 @@ final class MdsCapabilityCatalog {
+                         List.of("查询 EDC 计划的量测项和计算公式", "关联查看 EDC Plan 与 Formula 表达式"), queries::edcPlanFormulaOverview),
+                 KIND_COMPOSITE, (data, ident) -> "EDC 计划 " + detailIdent(data, ident) + " 的量测项与计算公式关联见下方。"));
+         entries.add(new Registration(
+-                versionedCapability(ROUTE_DETAIL, "查询指定 Route 路径版本详情、操作与默认配方/EDC 引用（不展开关联对象详情）",
+-                        "完整 Route 标识（格式：ID.版本号）", List.of("查询 Route 路径详情", "查看路径操作与默认配置"),
++                versionedCapability(ROUTE_DETAIL, "以 Route 路径为主对象，查询该路径版本详情、操作与默认配方/EDC 引用；不是 CPO 流程，不展开步骤主数据等关联详情",
++                        "完整 Route 标识（格式：ID.版本号；版本必填，缺版本须澄清，不能补写）", List.of("查询 Route 路径详情", "查看路径操作与默认配置"),
+                         queries::routeDetail),
+                 KIND_SINGLE, (data, ident) -> summarizeDetailWithSection(data, "路径", "个操作")));
+         entries.add(new Registration(
+-                Capability.singleParameter(RECIPE_DETAIL, "查询指定机台配方（Machine Recipe）详情及配置的设备 ID（不含配方文件或逻辑配方映射）",
+-                        parameter("Machine Recipe 标识；保留用户给出的命名空间与版本，如 Fab.RCP.0；RCP.版本号缺少命名空间需澄清",
++                Capability.singleParameter(RECIPE_DETAIL, "以机台配方（Machine Recipe）为主对象，查询该配方详情及其配置的设备 ID；按配方查设备，不是按设备反查配方，不含配方文件或逻辑配方映射",
++                        parameter("Machine Recipe 标识，原样保留：配方ID、命名空间.配方ID、命名空间.配方ID.版本号；配方ID.数字版本缺命名空间须澄清，不能补写",
+                                 true, RELATED_IDENT, 386),
+                         List.of("查询机台配方详情", "查看 Machine Recipe 配置的设备"), queries::recipeDetail),
+                 KIND_SINGLE, (data, ident) -> summarizeDetailWithSection(data, "机台配方", "台配置设备")));

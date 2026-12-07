@@ -1,0 +1,10 @@
+{
+  "tests": 480,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 8,
+  "passed": 472,
+  "modules": 9,
+  "buildSuccess": true,
+  "formatValidation": true
+}

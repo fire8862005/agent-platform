@@ -1,0 +1,3 @@
+Scan: 2 mutation sites in samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsKnowledgeConfiguration.java
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsKnowledgeConfiguration.java:70 == -> !=  [defn/resolveEmbeddingModelName]
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsKnowledgeConfiguration.java:70 || -> &&  [defn/resolveEmbeddingModelName]

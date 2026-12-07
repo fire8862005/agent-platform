@@ -1,0 +1,62 @@
+[
+  {
+    "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java",
+    "beforeSha256": "f53f047f1e037f6d61499af311e14abf10ef989d4019f61d85d22c3c5eabd514",
+    "afterSha256": "fe84a0b59c699afac24ec31ab550dfde6bd928f3812b2f0fe59b580bb0815565",
+    "added": false
+  },
+  {
+    "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java",
+    "beforeSha256": "7786d66d0320df62f9b2f43c988f9e12a5fc1dc950bf4a8ff31e68c22430f170",
+    "afterSha256": "a5224637171f42c6526d8269d95e244d77c25f77fda705ebabb82b48c53fc9da",
+    "added": false
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryContractCompatibilityTest.java",
+    "beforeSha256": "714be60191bc4b10ca3dec074a2886b3e82d56f93ba3cf88dfaac7f3a22f659b",
+    "afterSha256": "b1208257268cd54c04b37fdf10dac147a9dc8ae043d717f10319c2e2c5e1b5c9",
+    "added": false
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCodeDetailsBatchTest.java",
+    "beforeSha256": null,
+    "afterSha256": "c0e8f573cfa1ea637ec66cbbfe95b16b9c8698bf85c846c2c7e05328a3c56020",
+    "added": true
+  },
+  {
+    "path": "docs/todo.md",
+    "beforeSha256": "e1b0f23209507ce55ef301edb303f93acf07abd87cb2d97361a965d724b5980f",
+    "afterSha256": "ea2b28661717a3d86e60cbf64f6895eade4b41ef55010f12db2291d703f3fbe4",
+    "added": false
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryContractTest.java",
+    "beforeSha256": "e2672562b3a06821da82d5d2cd0bd0ee13879143e163bd14c1aa34366536eaf6",
+    "afterSha256": "a3bab1adf17954e69d61ae1bebf320c0bdadfc66dbc99ca7fdaf3c3f1a6fcf51",
+    "added": false
+  },
+  {
+    "path": "docs/mds-assistant-capability-guide.md",
+    "beforeSha256": "1b8a36257585690620b3c053f712789ada14d24f4877387c50d0a7f3a04ef728",
+    "afterSha256": "33b9c92b0689e5daa90a05034087fdb0124fb95000836e2db1b6788d9bcef66d",
+    "added": false
+  },
+  {
+    "path": "docs/mds-service-capability-inventory-2026-12-03.md",
+    "beforeSha256": "9172bfe38793d4077e6d31e7e81967dc0f10c4855990c0e4f30b74ae2f06073e",
+    "afterSha256": "4841779c9421dc68fa70230c63da52d0345182c23b1419217b3bb3b35869b3b3",
+    "added": false
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java",
+    "beforeSha256": "c6b2fe6f707a823c67ed75000f25e0cafe6deda62d5983a4df3d5d051a342f88",
+    "afterSha256": "9ac8d148ed563bdcecdd1b57ece618d978aeb96cd88c1961881eee15501e77b5",
+    "added": false
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java",
+    "beforeSha256": "a847392208cddb82ef47105ac3421a5899fd616d98b248ec03c73520a189fcac",
+    "afterSha256": "6e0245219096bf821471b55f4826569bac6310d8a4931bd0e282ecb733127b9f",
+    "added": false
+  }
+]

@@ -1,0 +1,7 @@
+[encoding_guard][ok] docs/todo.md
+[encoding_guard][ok] docs/mds-assistant-capability-guide.md
+[encoding_guard][ok] docs/mds-service-capability-inventory-2026-12-03.md
+[encoding_guard][ok] docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md
+[encoding_guard][ok] docs/validation/mds-architecture-roadmap-2026-12-05/README.md
+[encoding_guard][ok] docs/validation/mds-architecture-roadmap-2026-12-05/roadmap-sync-checks.json
+[encoding_guard][summary] inspected=6 skipped=0 missing=0 recursive=False preset=custom

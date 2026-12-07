@@ -1,0 +1,82 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/D:/ProgramFiles/apache-maven-3.8.9/lib/jansi-2.4.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/D:/ProgramFiles/apache-maven-3.8.9/lib/guava-25.1-android.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] quick-start-boot-parent                                            [pom]
+[INFO] quick-start-boot-core                                              [jar]
+[INFO] quick-start-boot-spring-ai                                         [jar]
+[INFO] quick-start-boot-agent-task-state                                  [jar]
+[INFO] quick-start-boot-web                                               [jar]
+[INFO] quick-start-boot-tool-local-sample                                 [jar]
+[INFO] quick-start-boot-tool-remote-sample                                [jar]
+[INFO] quick-start-boot-agent-mcp-client                                  [jar]
+[INFO] quick-start-boot-agent-booking-sample                              [jar]
+[INFO] quick-start-boot-demo-app                                          [jar]
+[INFO] 
+[INFO] -------------------< org.dw:quick-start-boot-parent >-------------------
+[INFO] Building quick-start-boot-parent 0.2.0-SNAPSHOT                   [1/10]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-parent ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --------------------< org.dw:quick-start-boot-core >--------------------
+[INFO] Building quick-start-boot-core 0.2.0-SNAPSHOT                     [2/10]
+[INFO]   from agent-platform-core\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-core ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-core ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\main\resources
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-core ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-core ---
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for quick-start-boot-parent 0.2.0-SNAPSHOT:
+[INFO] 
+[INFO] quick-start-boot-parent ............................ SUCCESS [  0.229 s]
+[INFO] quick-start-boot-core .............................. FAILURE [  0.501 s]
+[INFO] quick-start-boot-spring-ai ......................... SKIPPED
+[INFO] quick-start-boot-agent-task-state .................. SKIPPED
+[INFO] quick-start-boot-web ............................... SKIPPED
+[INFO] quick-start-boot-tool-local-sample ................. SKIPPED
+[INFO] quick-start-boot-tool-remote-sample ................ SKIPPED
+[INFO] quick-start-boot-agent-mcp-client .................. SKIPPED
+[INFO] quick-start-boot-agent-booking-sample .............. SKIPPED
+[INFO] quick-start-boot-demo-app .......................... SKIPPED
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.081 s
+[INFO] Finished at: 2026-12-07T02:05:00+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project quick-start-boot-core: No tests matching pattern "AgentRuntimeTest" were executed! (Set -Dsurefire.failIfNoSpecifiedTests=false to ignore this error.) -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :quick-start-boot-core

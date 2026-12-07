@@ -1,0 +1,10 @@
+git diff --check: exit 0
+warning: in the working copy of 'docs/mds-assistant-capability-guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/mds-service-capability-inventory-2026-12-03.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/scenarios/06-readonly-business-query.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/todo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'samples/mds-assistant/src/main/resources/static/app.js', LF will be replaced by CRLF the next time Git touches it
+
+13 scoped files: supplemental trailing-whitespace check
+
+violations: 0

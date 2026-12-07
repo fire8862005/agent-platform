@@ -1,0 +1,23 @@
+[encoding_guard][skip] samples/mds-assistant/src/main/resources/static/app.js: non-text file
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java
+[encoding_guard][ok] docs/capability-routing-architecture-design-2026-12-03.md
+[encoding_guard][ok] docs/architecture.md
+[encoding_guard][ok] docs/api-quickstart.md
+[encoding_guard][ok] docs/todo.md
+[encoding_guard][ok] docs/mds-assistant-capability-expansion-design-2026-12-02.md
+[encoding_guard][ok] docs/mds-service-capability-inventory-2026-12-03.md
+[encoding_guard][ok] README.md
+[encoding_guard][ok] docs/capability-routing-architecture-review-2026-12-03.md
+[encoding_guard][ok] docs/validation/mds-architecture-roadmap-2026-12-05/action-log.json
+[encoding_guard][ok] docs/validation/mds-architecture-roadmap-2026-12-05/checks.json
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/diff-check.log: non-text file
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/eval-format.log: non-text file
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/maven.log: non-text file
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/mutator-scan.log: non-text file
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/protocol.log: non-text file
+[encoding_guard][ok] docs/validation/mds-architecture-roadmap-2026-12-05/README.md
+[encoding_guard][summary] inspected=13 skipped=9 missing=0 recursive=False preset=custom

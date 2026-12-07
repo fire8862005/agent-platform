@@ -1,0 +1,26 @@
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCnImpactOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCnImpactReport.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.Reference.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsFabDetail.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsLrcpEdcOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsLrcpEdcOverview.Reference.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueries.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteHistory.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteStepOverview.edn
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java:30 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java:30 || -> &&
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java:30 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java:35 || -> &&
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java:36 delete !
+Function        Namespace                                   Killed  Survived  Uncovered  Sites   Score
+------------------------------------------------------------------------------------------------------
+invalid         quick.start.boot.mdsassistant.MdsFabDetail       0         0          0      0    n/a
+parse           quick.start.boot.mdsassistant.MdsFabDetail       0         0          0      0    n/a
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteStepOverview.Joined.edn
+project         quick.start.boot.mdsassistant.MdsFabDetail       0         0          0      0    n/a
+read            quick.start.boot.mdsassistant.MdsFabDetail       0         0          0      0    n/a
+requireIdentity quick.start.boot.mdsassistant.MdsFabDetail       3         0          0      3 100.0%
+text            quick.start.boot.mdsassistant.MdsFabDetail       2         0          0      2 100.0%
+------------------------------------------------------------------------------------------------------
+Total                                                            5         0          0      5  100.0%

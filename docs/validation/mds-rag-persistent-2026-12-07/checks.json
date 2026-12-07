@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-07",
+  "scope": "MDS persistent RAG development scenario and shared framework validation",
+  "source": {
+    "fileName": "MESSDD OOOX_[Fab & Equipment Modelling]_V2.4.docx",
+    "sha256": "10490e948cd5d2a040bd6469130e7537b2cd9e44202da98a51838a946248cbc4",
+    "bytes": 4495927,
+    "storedInGit": false
+  },
+  "database": {
+    "versions": [
+      "mes-sdd-v2.4-20261207"
+    ],
+    "activeVersions": [
+      "mes-sdd-v2.4-20261207"
+    ],
+    "chunks": 926,
+    "profiles": [
+      "qwen3-embedding:0.6b:1024"
+    ]
+  },
+  "postgres": {
+    "image": "pgvector/pgvector:0.8.1-pg17",
+    "port": 55433,
+    "volume": "agent-platform-mds-rag_knowledge-data",
+    "testDatabase": "mds_knowledge_test",
+    "businessKnowledgeDatabase": "mds_knowledge"
+  },
+  "regression": {
+    "scenario05": {
+      "tests": 92,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 17
+    },
+    "pgAndMdsFocused": {
+      "tests": 36,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "realPgSuites": 2,
+      "realPgTests": 7,
+      "deterministicEmbeddings": true
+    },
+    "mutation": {
+      "executed": 2,
+      "killed": 2,
+      "survived": 0,
+      "scope": "MdsKnowledgeConfiguration; tool discovers no operators in new bootstrap method"
+    },
+    "crap": {
+      "max": 4,
+      "newBootstrapInstructionCoveragePercent": 100
+    },
+    "dryer": {
+      "threshold": 0.8,
+      "candidates": 0
+    },
+    "runnerTests": {
+      "tests": 26,
+      "passed": true
+    }
+  },
+  "format": {
+    "changedJavaFiles": "passed",
+    "fullModule": "Blocked by pre-existing formatting differences in 18 unrelated files; left unchanged",
+    "unrelatedFiles": [
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsDetailProjections.java",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverview.java",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsRouteHistory.java",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsRouteStepOverview.java",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MicrometerMdsQueryMetrics.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCnImpactOverviewTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverviewTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsFabDetailTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsObjectDetailsTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRelatedSummaryTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteHistoryTest.java",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java"
+    ]
+  },
+  "limitations": [
+    "No business golden question-set quality score",
+    "Existing DOCX parser indexes text and tables, not images/flowchart semantics"
+  ],
+  "committed": false,
+  "pushed": false,
+  "runtime": {
+    "selectedChatModel": "qwen3:1.7b",
+    "embeddingModel": "qwen3-embedding:0.6b",
+    "threadOverride": 4,
+    "ollamaEndpoint": "http://127.0.0.1:11434",
+    "webEndpoint": "http://127.0.0.1:8095",
+    "managementHealth": "UP",
+    "diagnosticProxyStopped": true,
+    "defaultStartWithoutDocx": true,
+    "modelSmoke": {
+      "model": "qwen3:1.7b",
+      "httpStatus": 200,
+      "elapsedMs": 6175,
+      "passed": true,
+      "done": true,
+      "error": null,
+      "scope": "Direct model availability only; not MDS RAG acceptance"
+    },
+    "liveRagAcceptance": "not-passed",
+    "remaining": [
+      "Cold full-catalogue planner exceeds 90-second deadline",
+      "Warm 1.7B proposal rejected by existing semantic protocol validation",
+      "Successful grounded answer and its after-restart history have not been demonstrated",
+      "Live no-evidence refusal not yet accepted"
+    ]
+  },
+  "diagnostics": {
+    "cpuOnly": true,
+    "hostPhysicalCores": 8,
+    "hostMemoryGiB": 32,
+    "oomEventsObserved": 0,
+    "legacyFourThreadCold": {
+      "elapsedMs": 134816,
+      "promptTokens": 4203,
+      "promptEvalMs": 118592,
+      "evalMs": 8966
+    },
+    "legacyFourThreadWarm": {
+      "elapsedMs": 9965,
+      "semanticProtocolAccepted": false
+    },
+    "automaticThreads": 2,
+    "eightThreadComparison": "still exceeded 90 seconds; reverted to four threads",
+    "performanceRootCause": "Cold full-catalogue prefill dominates observed 1.7B request; no claim that RAM is insufficient or that hardware changes alone solve it"
+  }
+}

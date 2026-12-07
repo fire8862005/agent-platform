@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-06",
+  "scope": "Reprioritize framework scenarios and business onboarding; no model tuning",
+  "userDirection": "Accept LLM parsing errors for now; prioritize clear support from simple to complex agent scenarios and quick integration",
+  "files": [
+    {
+      "path": "docs/todo.md",
+      "sha256": "63dcede6e7fa8e2e795f65cab5edb573f7e9df1f9be7b9e5acd7ab283c9437c5",
+      "afterSha256": "82cd1247d12c4e846bed033ab998689112eb9015d4833993b9b096efb4d07197"
+    },
+    {
+      "path": "docs/scenarios/README.md",
+      "sha256": "1b6725d59c0ef1f284a4689ea1ba2bc0cb35330af2edbf0d43d29b7a1086f6ad",
+      "afterSha256": "c5ff08cc3e0471a73867de6f3594311778057a6c1167fb2cf5ca6c2528d8d831"
+    },
+    {
+      "path": "docs/api-quickstart.md",
+      "sha256": "5e359b893ddfb10a86c98408800c41679034b0871af97bf0aedf65f6d760639b",
+      "afterSha256": "8b4d61222e1fc9f9016eacc1240d75998ef80f240dca8d947274b8f1f0e3f207"
+    }
+  ],
+  "actions": [
+    {
+      "action": "read current TODO, scenario index, quickstart and latest relevant roadmap/experiment evidence",
+      "reason": "preserve existing work and identify where model gates block architectural progress"
+    },
+    {
+      "action": "inspect existing deterministic onboarding example through CodeGraph",
+      "reason": "base onboarding advice on real APIs and provider-free test wiring"
+    },
+    {
+      "action": "update only TODO, scenario selection and quickstart verification guidance",
+      "reason": "separate deterministic contract acceptance, live integration evidence and optional model quality; retain historical failed experiment and code rollback"
+    },
+    {
+      "action": "run existing documented offline onboarding smoke with JDK 25 and Maven offline",
+      "reason": "verify framework integration without spending time on real-model inference",
+      "result": {
+        "test": "SupportConversationHttpExampleTest",
+        "passed": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "testSeconds": 6.196,
+        "mavenSeconds": 32.804,
+        "modelRequests": 0
+      }
+    },
+    {
+      "action": "run global encoding_guard with explicit inspection, full-document local link/anchor checks and git diff --check",
+      "reason": "verify only the current document changes and new evidence; no Java production change or model tuning",
+      "result": {
+        "encodingExitCode": 0,
+        "encodingFailures": 0,
+        "checkedLocalLinksAndAnchors": 121,
+        "brokenLinks": 0,
+        "diffCheckExitCode": 0
+      }
+    },
+    {
+      "action": "read back revised development priorities and separated acceptance states",
+      "reason": "confirm model accuracy no longer blocks framework/API development while live-read gaps and historical failed experiments remain visible"
+    }
+  ],
+  "notChanged": [
+    "production code",
+    "prompt/schema/model configuration",
+    "authorization and timeouts",
+    "historical model reports"
+  ],
+  "gitActions": []
+}

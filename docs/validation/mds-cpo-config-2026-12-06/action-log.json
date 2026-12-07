@@ -1,0 +1,47 @@
+[
+  {
+    "action": "inspect",
+    "reason": "延续唯一TODO和Route→Step已完成基线，按ub-mode继续CPO→逻辑配方/EDC。只读核对外部CpoFlowOperationDTO三类InProcess关联、Endpoint及服务当前视图；不运行真实模型或真实MDS，不变更权限。"
+  },
+  {
+    "action": "scope",
+    "reason": "能力cpo.lrcp.edc.overview：父CPO完整流程版本，子LRCP/EDC Plan/Spec仅按真实引用规范化后按类型+查询标识去重；最多10子对象/11业务读取、共享20秒预算，保留完整操作、缺失提示与50行展示上限。不展开Route/Step/LRCP内部引用或Formula，不扩MCP或公共框架API。",
+    "baselineSha256": {
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "5badb41baf53c5620c932bcbc1efcffa6c0604e8f285920935898d2bb081d9d5",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "1ff0cea201eaf44b92e21e5c662846fbc480da3ecf54d89e8697a45c503e4fc0",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsDetailProjections.java": "602de792fdf0a9556d65df8a56a0b67c43f66cbf3b2440e6951a32533072809e",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverview.java": "8a5420ec6d5ce04ec115b0d32a999e559833a1ae8a7197cebfd50b863a2cbbd6",
+      "samples/mds-assistant/src/main/resources/static/app.js": "0cb86f66d2a6d555f67517bb603647cfbea99b3c47df754393e2122ab0f26527",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "faa5b7babc20880ef6a2e911f878fb2737639b62823c18a1527e3333d0bbcc9f",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "07cd5893b5290af86021f9a0f02bf3c9e895d9157cd94fcd8a87e4d3a3ef61d2",
+      "docs/todo.md": "ef827b608eb39d5efa04d1bc035c74815fe83fa5d19dce44dd71a6837996e0db",
+      "docs/scenarios/06-readonly-business-query.md": "d0e46c79ad34f1ef5efe1269370edf2286c7d95fff98a878b83af340bdaa260c",
+      "docs/mds-assistant-capability-guide.md": "dc8cff84f74a2b2b6af0a64bcf035ee85f13f2891c7fbda5eff2bffb8d6f7963",
+      "docs/mds-service-capability-inventory-2026-12-03.md": "99679a51011989eee705f4fc5f25a82597dba8e180bd99630056bc694b65ba99"
+    }
+  },
+  {
+    "action": "test-red",
+    "reason": "49项新增测试可编译，因能力未注册全部失败（35断言失败、14执行错误），保留red.log。注册脚本目录锚点不符时停止：MdsQueries入口已落盘，目录/前端/计数未写；读回后只续写未完成部分，不覆盖已有改动。"
+  },
+  {
+    "action": "boundary-red",
+    "reason": "最小能力接通后49项中38通过、11失败，0错误：复现CPO无父标识却含操作、畸形操作表及非字符串配置被静默降为空。只在既有读取入口复用detailItems和optionalReference严格解析；额外补三个父返回体非对象分支，当前52项待验证。"
+  },
+  {
+    "action": "green-and-refactor",
+    "reason": "52/52通过后再重构：dryer检出CPO/LRCP组合的子详情追加与计数/缺失展示重复（1.00/0.92）。把共用纯投影放到现有MdsDetailProjections，删除重复实现，业务关联读取与范围仍在各自计划，不增加公共框架抽象。"
+  },
+  {
+    "action": "regression-and-quality",
+    "reason": "最终产品代码完整回归310项：303通过、7条件跳过、0失败/错误，相关依赖模块全部成功；前端7/7。新类52/52，JaCoCo新增类指令/分支100%，方法CRAP最大5。五个源码文件dryer无>=0.8候选；整文件crapper仍因未改summarizeRelated CRAP56退出2，旧欠账单列。扫描10点仅执行5个选定变异，均KILLED，其余未执行。"
+  },
+  {
+    "action": "fixture-and-documentation",
+    "reason": "显式导出1/1，无真实模型请求；目录25项，fixture SHA256为450444c0a3f75b1282f2861c45d0c6ab879fcc735a26e1c32f33c9126978ba9f。按本轮基线核对11份已有文件差异及新增实现；四份现行文档和本轮README区分离线代码完成、真实联调待办及旧质量欠账。终端一次嵌套Python引号失败只读无写入，改用execFile和UTF8参数核对，未重跑构建。"
+  },
+  {
+    "action": "delivery-check",
+    "reason": "完成13个任务文件与本轮证据的差异、UTF8及本地链接检查。基线11个SHA256未漂移，补充新文件尾空白检查0问题；交付脚本首轮产出自身索引后复核123处链接/锚点0失败，36文件严格UTF8解码通过。最终对生成的checks/links/patch再纳入全局encoding_guard，保留工具实际扫描与跳过范围。git索引为空，既有工作区改动保留；不暂存、提交、推送或部署。"
+  }
+]

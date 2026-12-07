@@ -1,0 +1,74 @@
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsTurnContext.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryAuthorizationTest.java
+[encoding_guard][ok] docs/capability-routing-architecture-design-2026-12-03.md
+[encoding_guard][ok] docs/capability-routing-architecture-review-2026-12-03.md
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/action-log.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/audit-runs.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/audit-runs.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/AuthorizationContractRunner.java
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-capabilityBoundary.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-cardinality.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-domainValidation.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-forms.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-framework.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-scope.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-scopeHttp.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-stateMatrix.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-syntax.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-types.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/BoundaryRoutingAudit.java
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/build-summary.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/codegraph.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/coordinated.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/crapper.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/dismissedTargets.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/domainConfig.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/dryer.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/ExtendedRoutingAudit.java
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/first-replay-summary.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/first-replay.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/globalControls.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/grammar.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/historyCatalog.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/historyRanking.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/keywordTargets.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/literalIds.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/malformedMultiplicity.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/malformedTargets.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/maven-before-final-grammar.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/maven-first.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/maven-second.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/maven-tests-pass-format-fail.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/maven.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/MdsBusinessQuery.patch: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/MdsTurnContext.patch: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/modifiers.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-baseline.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-cross-capability-global.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-drop-current-unresolved.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-drop-history-unresolved.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-drop-unresolved-bindings.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-erase-target-roles.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-skip-global-authorization.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-skip-ident-authorization.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-summary.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutations-invalid-attempt.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutations.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/r3-source-comparison.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/README.md
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/run-audit.ps1: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/run-mutations.mjs: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/scopeBoundaryHttp.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/scopeForms.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/scopeHttpForms.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/second-replay-summary.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/source-verification.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/summary.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/SystematicRoutingAudit.java
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/test-boundary-red.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/test-implementation.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/test-red.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/versionedModifiers.json
+[encoding_guard][summary] inspected=45 skipped=28 missing=0 recursive=False preset=custom

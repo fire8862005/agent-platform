@@ -1,0 +1,770 @@
+{
+  "command": "mvn -o -pl samples/mds-assistant -am -Djacoco.append=false org.jacoco:jacoco-maven-plugin:0.8.14:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.14:report",
+  "jdk": "25.0.4.1",
+  "exitCode": 0,
+  "build": "SUCCESS",
+  "modules": [
+    {
+      "module": "agent-platform-core",
+      "suites": 7,
+      "tests": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-identity",
+      "suites": 2,
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "suites": 25,
+      "tests": 140,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-task-state",
+      "suites": 12,
+      "tests": 64,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-knowledge-pgvector",
+      "suites": 2,
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    {
+      "module": "agent-platform-web",
+      "suites": 3,
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-mcp-adapter",
+      "suites": 7,
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "suites": 26,
+      "tests": 191,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 7
+    }
+  ],
+  "earlierFailure": {
+    "test": "MdsMcpToolAdapterTest.compositeToolMapsRealDownstreamDeadlineTimeoutToDeadlineExceeded",
+    "expected": "DEADLINE_EXCEEDED",
+    "actual": "INTERNAL_ERROR",
+    "cause": "not established",
+    "retained": true,
+    "subsequentNonInstrumentedFullRun": "passed",
+    "subsequentFreshInstrumentedFullRun": "passed",
+    "rootCauseResolved": false
+  },
+  "suites": [
+    {
+      "module": "agent-platform-core",
+      "name": "quick.start.boot.agentplatform.core.AgentQueryResultTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-core",
+      "name": "quick.start.boot.agentplatform.core.BoundedExecutionLoopTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-core",
+      "name": "quick.start.boot.agentplatform.core.BusinessQueryCatalogTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-core",
+      "name": "quick.start.boot.agentplatform.core.BusinessQueryPlanExecutorTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-core",
+      "name": "quick.start.boot.agentplatform.core.CapabilityRouterTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-core",
+      "name": "quick.start.boot.agentplatform.core.contract.BusinessQueryCatalogBoundaryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-core",
+      "name": "quick.start.boot.agentplatform.core.StructuredDigestsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-identity",
+      "name": "quick.start.boot.agentplatform.identity.oidc.OidcAgentIdentityResolverTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-identity",
+      "name": "quick.start.boot.agentplatform.identity.session.OidcBusinessSessionsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.AgentConversationsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.AgentExecutionMetricsTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.AgentExecutionTerminalTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.AgentRequestContextTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.AgentRequestImageTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.AgentStreamExecutionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.AgentToolGroupResolverTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.context.AgentContextSupportTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisorTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.context.RecentTurnsContextOverflowReducerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimatorTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.ContextDebugLoggingTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.DiagnosticLoggingTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.ExecutionResourceContractTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.rag.CitationVerifierTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.rag.CitedQueryAugmenterTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.rag.HybridDocumentRetrieverTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.rag.ResilientDocumentPostProcessorTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.rag.ResilientQueryTransformerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.rag.RrfDocumentJoinerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.rag.StructuredChunkerTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.rag.SynonymQueryTransformerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.RequestContextBoundaryTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.RetrievalEvidenceQueryAugmenterTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-spring-ai",
+      "name": "quick.start.boot.agentplatform.springai.tool.GuardedToolCallbackTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-task-state",
+      "name": "quick.start.boot.agentplatform.state.JdbcTaskRunStoreTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-task-state",
+      "name": "quick.start.boot.agentplatform.state.JdbcTaskStateStoreTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-task-state",
+      "name": "quick.start.boot.agentplatform.state.operation.TaskOperationExecutorTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-task-state",
+      "name": "quick.start.boot.agentplatform.state.TaskAgentSupportRequestTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-task-state",
+      "name": "quick.start.boot.agentplatform.state.TaskAgentSupportTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-task-state",
+      "name": "quick.start.boot.agentplatform.state.TaskRunStreamSupportTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-task-state",
+      "name": "quick.start.boot.agentplatform.state.TaskStateAdvisorTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-task-state",
+      "name": "quick.start.boot.agentplatform.state.TaskStatePatchCoordinatorTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-task-state",
+      "name": "quick.start.boot.agentplatform.state.TaskStatePatchExecutorTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-task-state",
+      "name": "quick.start.boot.agentplatform.state.TaskStatePatchLoggingTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-task-state",
+      "name": "quick.start.boot.agentplatform.state.TaskStatePatchProposalValidatorTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-task-state",
+      "name": "quick.start.boot.agentplatform.state.TaskStatePatchToolSupportTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-knowledge-pgvector",
+      "name": "quick.start.boot.agentplatform.knowledge.pgvector.KnowledgeReleaseRepositoryContractTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-knowledge-pgvector",
+      "name": "quick.start.boot.agentplatform.knowledge.pgvector.PgVectorKnowledgeRepositoryPgTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    {
+      "module": "agent-platform-web",
+      "name": "quick.start.boot.agentplatform.web.AgentSseAutoConfigurationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-web",
+      "name": "quick.start.boot.agentplatform.web.AgentSseSupportTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-web",
+      "name": "quick.start.boot.agentplatform.web.TaskRunSseSupportTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-mcp-adapter",
+      "name": "quick.start.boot.agentplatform.mcp.BusinessCredentialsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-mcp-adapter",
+      "name": "quick.start.boot.agentplatform.mcp.BusinessDelegationDiagnosticsTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-mcp-adapter",
+      "name": "quick.start.boot.agentplatform.mcp.LocalDelegationStoreTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-mcp-adapter",
+      "name": "quick.start.boot.agentplatform.mcp.McpAdapterConfigurationTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-mcp-adapter",
+      "name": "quick.start.boot.agentplatform.mcp.McpAuthenticationBoundaryTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-mcp-adapter",
+      "name": "quick.start.boot.agentplatform.mcp.McpCustomAuthenticationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "agent-platform-mcp-adapter",
+      "name": "quick.start.boot.agentplatform.mcp.McpProductionIntegrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.DocxBlockParserTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.JdbcMdsConversationStoreMySqlTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.JdbcMdsConversationStoreTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MaxKeyTokenResponseTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsBusinessQueryTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsConversationWebTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsKnowledgeBaselineTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsKnowledgeConfigurationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsKnowledgeQaTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsKnowledgeWebTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsMcpToolAdapterTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsMcpVerticalSliceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsObjectDetailsTest",
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsPlannerContextTest",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsPlannerFixtureExportTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsPlannerRoutingTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsPlannerSafetyTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsProposalBoundaryTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsQueriesTest",
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsQueryAuditStoreTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsQueryAuthorizationTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsQueryMetricsTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsSessionsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsWebAuthorizationTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.MdsWebSecurityTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "samples/mds-assistant",
+      "name": "quick.start.boot.mdsassistant.PgMdsKnowledgeStoreTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4
+    }
+  ],
+  "afterRestore": {
+    "command": "mvn -o -pl samples/mds-assistant -am test",
+    "exitCode": 0,
+    "build": "SUCCESS",
+    "mds": {
+      "tests": 191,
+      "passed": 184,
+      "skipped": 7,
+      "failures": 0,
+      "errors": 0
+    },
+    "log": "logs/regression-after-restore.log",
+    "finishedAt": "2026-12-06T11:37:38+08:00"
+  }
+}

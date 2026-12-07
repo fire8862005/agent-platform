@@ -1,0 +1,13 @@
+{
+  "cwd": "D:\\code\\ai\\agent-platform",
+  "expected_suite_size": 896,
+  "compile_exit": 0,
+  "test_exit": 0,
+  "source_sha256": {
+    "MdsQueryContract.java": "4460ddf4075918104a26c588d9d052efddb7cc45eb14ce368b527d19103b0a34",
+    "MdsCapabilityCatalog.java": "e24a28693daee35fffa6b04fe143b2109e04374117371e5ba459dc6a4bfaeb60",
+    "MdsObjectType.java": "7443e5e477c4fc4956ac8f3522605ad892c3e02b6ad6eab52f004316aeacf99f",
+    "MdsMasterData.java": "7786d66d0320df62f9b2f43c988f9e12a5fc1dc950bf4a8ff31e68c22430f170"
+  },
+  "output": "\nTest run finished after 6441 ms\n[        48 containers found      ]\n[         0 containers skipped    ]\n[        48 containers started    ]\n[         0 containers aborted    ]\n[        48 containers successful ]\n[         0 containers failed     ]\n[       896 tests found           ]\n[         0 tests skipped         ]\n[       896 tests started         ]\n[         0 tests aborted         ]\n[       896 tests successful      ]\n[         0 tests failed          ]\n\nMockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3\nWARNING: A Java agent has been loaded dynamically (D:\\m2\\net\\bytebuddy\\byte-buddy-agent\\1.18.15\\byte-buddy-agent-1.18.15.jar)\nWARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning\nWARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information\nWARNING: Dynamic loading of agents will be disallowed by default in a future release\nOpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended\n"
+}

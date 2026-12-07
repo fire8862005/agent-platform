@@ -1,0 +1,561 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/D:/ProgramFiles/apache-maven-3.8.9/lib/jansi-2.4.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/D:/ProgramFiles/apache-maven-3.8.9/lib/guava-25.1-android.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] quick-start-boot-parent                                            [pom]
+[INFO] quick-start-boot-core                                              [jar]
+[INFO] quick-start-boot-identity                                          [jar]
+[INFO] quick-start-boot-spring-ai                                         [jar]
+[INFO] quick-start-boot-agent-task-state                                  [jar]
+[INFO] quick-start-boot-agent-knowledge-pgvector                          [jar]
+[INFO] quick-start-boot-web                                               [jar]
+[INFO] quick-start-boot-mcp-adapter                                       [jar]
+[INFO] mds-assistant                                                      [jar]
+[INFO] 
+[INFO] -------------------< org.dw:quick-start-boot-parent >-------------------
+[INFO] Building quick-start-boot-parent 0.2.0-SNAPSHOT                    [1/9]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-parent ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --------------------< org.dw:quick-start-boot-core >--------------------
+[INFO] Building quick-start-boot-core 0.2.0-SNAPSHOT                      [2/9]
+[INFO]   from agent-platform-core\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-core ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-core ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\main\resources
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-core ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-core ---
+[INFO] 
+[INFO] ------------------< org.dw:quick-start-boot-identity >------------------
+[INFO] Building quick-start-boot-identity 0.2.0-SNAPSHOT                  [3/9]
+[INFO]   from agent-platform-identity\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-identity ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-identity ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-identity\src\main\resources
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-identity\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-identity ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-identity ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-identity\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-identity ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-identity ---
+[INFO] 
+[INFO] -----------------< org.dw:quick-start-boot-spring-ai >------------------
+[INFO] Building quick-start-boot-spring-ai 0.2.0-SNAPSHOT                 [4/9]
+[INFO]   from agent-platform-spring-ai\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-spring-ai ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-spring-ai ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-spring-ai ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-spring-ai ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-spring-ai ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-spring-ai ---
+[INFO] 
+[INFO] --------------< org.dw:quick-start-boot-agent-task-state >--------------
+[INFO] Building quick-start-boot-agent-task-state 0.2.0-SNAPSHOT          [5/9]
+[INFO]   from agent-platform-task-state\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-agent-task-state ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-agent-task-state ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-agent-task-state ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-agent-task-state ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-task-state\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-agent-task-state ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-agent-task-state ---
+[INFO] 
+[INFO] ----------< org.dw:quick-start-boot-agent-knowledge-pgvector >----------
+[INFO] Building quick-start-boot-agent-knowledge-pgvector 0.2.0-SNAPSHOT  [6/9]
+[INFO]   from agent-platform-knowledge-pgvector\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-knowledge-pgvector\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] 
+[INFO] --------------------< org.dw:quick-start-boot-web >---------------------
+[INFO] Building quick-start-boot-web 0.2.0-SNAPSHOT                       [7/9]
+[INFO]   from agent-platform-web\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-web ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-web ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-web ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-web ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-web\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-web ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-web ---
+[INFO] 
+[INFO] ----------------< org.dw:quick-start-boot-mcp-adapter >-----------------
+[INFO] Building quick-start-boot-mcp-adapter 0.2.0-SNAPSHOT               [8/9]
+[INFO]   from agent-platform-mcp-adapter\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-mcp-adapter ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-mcp-adapter ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-mcp-adapter\src\main\resources
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-mcp-adapter\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-mcp-adapter ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-mcp-adapter ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-mcp-adapter\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-mcp-adapter ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-mcp-adapter ---
+[INFO] 
+[INFO] ------------------------< org.dw:mds-assistant >------------------------
+[INFO] Building mds-assistant 0.2.0-SNAPSHOT                              [9/9]
+[INFO]   from samples\mds-assistant\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ mds-assistant ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ mds-assistant ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 5 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ mds-assistant ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ mds-assistant ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\samples\mds-assistant\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ mds-assistant ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 25 source files with javac [debug parameters release 25] to target\test-classes
+[INFO] /D:/code/ai/agent-platform/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /D:/code/ai/agent-platform/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ mds-assistant ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running quick.start.boot.mdsassistant.MdsPlannerContextTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (D:\m2\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+16:14:00.851 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+16:14:00.890 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+16:14:01.006 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 已完成回答：耗时 155ms，调用工具 0 次，使用检索来源 0 个。
+16:14:01.243 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+16:14:01.245 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+16:14:01.264 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 已完成回答：耗时 20ms，调用工具 0 次，使用检索来源 0 个。
+16:14:01.481 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+16:14:01.483 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+16:14:01.498 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 已完成回答：耗时 16ms，调用工具 0 次，使用检索来源 0 个。
+16:14:01.700 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+16:14:01.702 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+16:14:01.714 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 已完成回答：耗时 14ms，调用工具 0 次，使用检索来源 0 个。
+16:14:01.892 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+16:14:01.893 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+16:14:01.911 [boundedElastic-2] WARN quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行未完成：执行失败（ValueInstantiationException），耗时 18ms。
+16:14:02.093 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+16:14:02.094 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+16:14:02.103 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 已完成回答：耗时 10ms，调用工具 0 次，使用检索来源 0 个。
+16:14:02.272 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+16:14:02.273 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+16:14:02.282 [boundedElastic-2] WARN quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行未完成：执行失败（AgentOutputConversionException），耗时 10ms。
+16:14:02.462 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+16:14:02.462 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+16:14:02.473 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 已完成回答：耗时 11ms，调用工具 0 次，使用检索来源 0 个。
+16:14:02.630 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+16:14:02.631 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+16:14:02.644 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 已完成回答：耗时 14ms，调用工具 0 次，使用检索来源 0 个。
+16:14:02.836 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+16:14:02.837 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+16:14:02.849 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 已完成回答：耗时 13ms，调用工具 0 次，使用检索来源 0 个。
+16:14:03.102 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+16:14:03.103 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+16:14:03.115 [boundedElastic-2] WARN quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行未完成：执行失败（AgentOutputConversionException），耗时 13ms。
+16:14:03.261 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+16:14:03.262 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+16:14:03.270 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 已完成回答：耗时 9ms，调用工具 0 次，使用检索来源 0 个。
+16:14:03.431 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+16:14:03.433 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+16:14:03.439 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 已完成回答：耗时 7ms，调用工具 0 次，使用检索来源 0 个。
+16:14:03.674 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+16:14:03.676 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+16:14:03.688 [boundedElastic-1] WARN quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行未完成：执行失败（DatabindException），耗时 13ms。
+16:14:03.875 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+16:14:03.876 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+16:14:03.883 [boundedElastic-2] WARN quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行未完成：执行失败（IllegalStateException），耗时 7ms。
+[ERROR] Tests run: 15, Failures: 9, Errors: 0, Skipped: 0, Time elapsed: 5.053 s <<< FAILURE! -- in quick.start.boot.mdsassistant.MdsPlannerContextTest
+[ERROR] quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(String)[1] -- Time elapsed: 2.147 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  java.lang.AssertionError: authorization must not run
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.lambda$rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects$2(MdsPlannerContextTest.java:103)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.lambda$run$0(MdsBusinessQuery.java:90)
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.executeScoped(BusinessQueryCatalog.java:84)
+	...(146 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(MdsPlannerContextTest.java:104)
+
+[ERROR] quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(String)[2] -- Time elapsed: 0.205 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  quick.start.boot.mdsassistant.MdsBusinessQuery$Notice: 当前可查 MDS 的最新版流程、流程详情与步骤总览、历史版本、部署状态、CPO 流程与操作步骤总览、设备主数据与列表、步骤主数据、产品主数据与默认流程总览、逻辑配方与机台配方映射及部署状态、EDC 计划/规格/公式及关联、变更单（CN）内容及 10 类建模对象关联影响面。
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateProposal(MdsBusinessQuery.java:111)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.run(MdsBusinessQuery.java:76)
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.lambda$rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects$0(MdsPlannerContextTest.java:100)
+	...(143 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(MdsPlannerContextTest.java:104)
+
+[ERROR] quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(String)[3] -- Time elapsed: 0.228 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  java.lang.AssertionError: authorization must not run
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.lambda$rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects$2(MdsPlannerContextTest.java:103)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.lambda$run$0(MdsBusinessQuery.java:90)
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.executeScoped(BusinessQueryCatalog.java:84)
+	...(146 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(MdsPlannerContextTest.java:104)
+
+[ERROR] quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(String)[4] -- Time elapsed: 0.212 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  java.lang.AssertionError: authorization must not run
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.lambda$rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects$2(MdsPlannerContextTest.java:103)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.lambda$run$0(MdsBusinessQuery.java:90)
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.executeScoped(BusinessQueryCatalog.java:84)
+	...(146 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(MdsPlannerContextTest.java:104)
+
+[ERROR] quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(String)[6] -- Time elapsed: 0.184 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  java.lang.AssertionError: authorization must not run
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.lambda$rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects$2(MdsPlannerContextTest.java:103)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.lambda$run$0(MdsBusinessQuery.java:90)
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.executeScoped(BusinessQueryCatalog.java:84)
+	...(146 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(MdsPlannerContextTest.java:104)
+
+[ERROR] quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(String)[8] -- Time elapsed: 0.188 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  quick.start.boot.mdsassistant.MdsBusinessQuery$Notice: 业务查询必须显式声明定向范围，定向查询不得携带全局分页。
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.invalid(MdsBusinessQuery.java:198)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateScope(MdsBusinessQuery.java:163)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.run(MdsBusinessQuery.java:85)
+	...(144 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(MdsPlannerContextTest.java:104)
+
+[ERROR] quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(String)[9] -- Time elapsed: 0.169 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  quick.start.boot.mdsassistant.MdsBusinessQuery$Notice: 业务查询必须显式声明定向范围，定向查询不得携带全局分页。
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.invalid(MdsBusinessQuery.java:198)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateScope(MdsBusinessQuery.java:163)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.run(MdsBusinessQuery.java:85)
+	...(144 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(MdsPlannerContextTest.java:104)
+
+[ERROR] quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(String)[10] -- Time elapsed: 0.204 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  quick.start.boot.mdsassistant.MdsBusinessQuery$Notice: 业务查询必须显式声明定向范围，定向查询不得携带全局分页。
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.invalid(MdsBusinessQuery.java:198)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateScope(MdsBusinessQuery.java:163)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.run(MdsBusinessQuery.java:85)
+	...(144 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(MdsPlannerContextTest.java:104)
+
+[ERROR] quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(String)[12] -- Time elapsed: 0.152 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  java.lang.AssertionError: authorization must not run
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.lambda$rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects$2(MdsPlannerContextTest.java:103)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.lambda$run$0(MdsBusinessQuery.java:90)
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.executeScoped(BusinessQueryCatalog.java:84)
+	...(146 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects(MdsPlannerContextTest.java:104)
+
+[INFO] Running quick.start.boot.mdsassistant.MdsQueriesTest
+[ERROR] Tests run: 27, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.153 s <<< FAILURE! -- in quick.start.boot.mdsassistant.MdsQueriesTest
+[ERROR] quick.start.boot.mdsassistant.MdsQueriesTest.blankFlowTargetsAreRejectedBeforeHttp -- Time elapsed: 0.063 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalArgumentException
+but was:
+  java.lang.NullPointerException
+	at java.base/java.util.Objects.requireNonNull(Objects.java:220)
+	at java.base/java.util.ImmutableCollections$MapN.<init>(ImmutableCollections.java:1437)
+	at java.base/java.util.Map.of(Map.java:1384)
+	...(89 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsQueriesTest.blankFlowTargetsAreRejectedBeforeHttp(MdsQueriesTest.java:31)
+
+[INFO] Running quick.start.boot.mdsassistant.MdsQueryAuthorizationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in quick.start.boot.mdsassistant.MdsQueryAuthorizationTest
+[INFO] Running quick.start.boot.mdsassistant.MdsWebAuthorizationTest
+16:14:06.461 [boundedElastic-2] WARN quick.start.boot.mdsassistant.MdsWeb -- MDS business query failed: executionId=6dbba61a-9775-47b2-bd8a-47228a68fc36, type=IllegalStateException
+16:14:06.493 [boundedElastic-2] WARN quick.start.boot.mdsassistant.MdsWeb -- MDS query metric recording failed: requestId=9446bb55-3c04-4244-84fd-9e2299113ba2, type=IllegalStateException
+16:14:06.503 [main] WARN quick.start.boot.mdsassistant.MdsWeb -- MDS business-session revocation failed during logout; continuing sign-out (IllegalStateException)
+[ERROR] Tests run: 12, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.427 s <<< FAILURE! -- in quick.start.boot.mdsassistant.MdsWebAuthorizationTest
+[ERROR] quick.start.boot.mdsassistant.MdsWebAuthorizationTest.capabilityPermissionDenialKeepsTheTargetInAuditAndMetrics -- Time elapsed: 0.339 s <<< FAILURE!
+Argument(s) are different! Wanted:
+mdsQueryAuditStore.append(
+    <custom argument matcher>
+);
+-> at quick.start.boot.mdsassistant.MdsWebAuthorizationTest.capabilityPermissionDenialKeepsTheTargetInAuditAndMetrics(MdsWebAuthorizationTest.java:111)
+Actual invocations have different arguments:
+mdsQueryAuditStore.append(
+    MdsQueryAudit[requestId=925e2237-e8a9-4d6d-a709-c028ee8aed3d, actor=null, occurredAt=2026-12-05T08:14:06.384350900Z, intent=null, capability=null, outcome=DENIED, source=null, resultCount=null, durationMs=5, errorCode=BUSINESS_PERMISSION_DENIED]
+);
+-> at quick.start.boot.mdsassistant.MdsWeb.recordAudit(MdsWeb.java:289)
+
+	at quick.start.boot.mdsassistant.MdsWebAuthorizationTest.capabilityPermissionDenialKeepsTheTargetInAuditAndMetrics(MdsWebAuthorizationTest.java:111)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects:104 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  quick.start.boot.mdsassistant.MdsBusinessQuery$Notice: 业务查询必须显式声明定向范围，定向查询不得携带全局分页。
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.invalid(MdsBusinessQuery.java:198)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateScope(MdsBusinessQuery.java:163)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.run(MdsBusinessQuery.java:85)
+	...(144 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects:104 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  java.lang.AssertionError: authorization must not run
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.lambda$rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects$2(MdsPlannerContextTest.java:103)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.lambda$run$0(MdsBusinessQuery.java:90)
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.executeScoped(BusinessQueryCatalog.java:84)
+	...(146 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects:104 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  java.lang.AssertionError: authorization must not run
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.lambda$rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects$2(MdsPlannerContextTest.java:103)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.lambda$run$0(MdsBusinessQuery.java:90)
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.executeScoped(BusinessQueryCatalog.java:84)
+	...(146 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects:104 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  quick.start.boot.mdsassistant.MdsBusinessQuery$Notice: 当前可查 MDS 的最新版流程、流程详情与步骤总览、历史版本、部署状态、CPO 流程与操作步骤总览、设备主数据与列表、步骤主数据、产品主数据与默认流程总览、逻辑配方与机台配方映射及部署状态、EDC 计划/规格/公式及关联、变更单（CN）内容及 10 类建模对象关联影响面。
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateProposal(MdsBusinessQuery.java:111)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.run(MdsBusinessQuery.java:76)
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.lambda$rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects$0(MdsPlannerContextTest.java:100)
+	...(143 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects:104 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  java.lang.AssertionError: authorization must not run
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.lambda$rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects$2(MdsPlannerContextTest.java:103)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.lambda$run$0(MdsBusinessQuery.java:90)
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.executeScoped(BusinessQueryCatalog.java:84)
+	...(146 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects:104 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  java.lang.AssertionError: authorization must not run
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.lambda$rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects$2(MdsPlannerContextTest.java:103)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.lambda$run$0(MdsBusinessQuery.java:90)
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.executeScoped(BusinessQueryCatalog.java:84)
+	...(146 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects:104 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  java.lang.AssertionError: authorization must not run
+	at quick.start.boot.mdsassistant.MdsPlannerContextTest.lambda$rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects$2(MdsPlannerContextTest.java:103)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.lambda$run$0(MdsBusinessQuery.java:90)
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.executeScoped(BusinessQueryCatalog.java:84)
+	...(146 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects:104 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  quick.start.boot.mdsassistant.MdsBusinessQuery$Notice: 业务查询必须显式声明定向范围，定向查询不得携带全局分页。
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.invalid(MdsBusinessQuery.java:198)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateScope(MdsBusinessQuery.java:163)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.run(MdsBusinessQuery.java:85)
+	...(144 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsPlannerContextTest.rejectsMalformedRawProtocolBeforeAnyBusinessSideEffects:104 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.springai.AgentExecutionException
+but was:
+  quick.start.boot.mdsassistant.MdsBusinessQuery$Notice: 业务查询必须显式声明定向范围，定向查询不得携带全局分页。
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.invalid(MdsBusinessQuery.java:198)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateScope(MdsBusinessQuery.java:163)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.run(MdsBusinessQuery.java:85)
+	...(144 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsQueriesTest.blankFlowTargetsAreRejectedBeforeHttp:31 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalArgumentException
+but was:
+  java.lang.NullPointerException
+	at java.base/java.util.Objects.requireNonNull(Objects.java:220)
+	at java.base/java.util.ImmutableCollections$MapN.<init>(ImmutableCollections.java:1437)
+	at java.base/java.util.Map.of(Map.java:1384)
+	...(89 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsWebAuthorizationTest.capabilityPermissionDenialKeepsTheTargetInAuditAndMetrics:111 
+Argument(s) are different! Wanted:
+mdsQueryAuditStore.append(
+    <custom argument matcher>
+);
+-> at quick.start.boot.mdsassistant.MdsWebAuthorizationTest.capabilityPermissionDenialKeepsTheTargetInAuditAndMetrics(MdsWebAuthorizationTest.java:111)
+Actual invocations have different arguments:
+mdsQueryAuditStore.append(
+    MdsQueryAudit[requestId=925e2237-e8a9-4d6d-a709-c028ee8aed3d, actor=null, occurredAt=2026-12-05T08:14:06.384350900Z, intent=null, capability=null, outcome=DENIED, source=null, resultCount=null, durationMs=5, errorCode=BUSINESS_PERMISSION_DENIED]
+);
+-> at quick.start.boot.mdsassistant.MdsWeb.recordAudit(MdsWeb.java:289)
+
+[INFO] 
+[ERROR] Tests run: 60, Failures: 11, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for quick-start-boot-parent 0.2.0-SNAPSHOT:
+[INFO] 
+[INFO] quick-start-boot-parent ............................ SUCCESS [  0.228 s]
+[INFO] quick-start-boot-core .............................. SUCCESS [  0.511 s]
+[INFO] quick-start-boot-identity .......................... SUCCESS [  0.071 s]
+[INFO] quick-start-boot-spring-ai ......................... SUCCESS [  0.195 s]
+[INFO] quick-start-boot-agent-task-state .................. SUCCESS [  0.066 s]
+[INFO] quick-start-boot-agent-knowledge-pgvector .......... SUCCESS [  0.075 s]
+[INFO] quick-start-boot-web ............................... SUCCESS [  0.059 s]
+[INFO] quick-start-boot-mcp-adapter ....................... SUCCESS [  0.081 s]
+[INFO] mds-assistant ...................................... FAILURE [ 15.645 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  17.339 s
+[INFO] Finished at: 2026-12-05T16:14:06+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project mds-assistant: There are test failures.
+[ERROR] 
+[ERROR] See D:\code\ai\agent-platform\samples\mds-assistant\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :mds-assistant

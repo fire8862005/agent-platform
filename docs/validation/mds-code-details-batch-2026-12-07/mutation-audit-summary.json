@@ -1,0 +1,107 @@
+{
+  "records": 14,
+  "baselines": 2,
+  "killed": 12,
+  "compileFailures": 0,
+  "testsPerRun": 1241,
+  "runs": [
+    {
+      "file": "mutation-audit/0d1d274ce37c4f03ab203bf526d56ec7.json",
+      "compileExit": 0,
+      "testExit": 1,
+      "started": 1241,
+      "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-95a43979-1de2-427b-a728-2e70fc7c6d1f\\worker-0"
+    },
+    {
+      "file": "mutation-audit/2bc5ccf99b0c4828ba1f63a51c800a56.json",
+      "compileExit": 0,
+      "testExit": 1,
+      "started": 1241,
+      "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-95a43979-1de2-427b-a728-2e70fc7c6d1f\\worker-1"
+    },
+    {
+      "file": "mutation-audit/3870e5e43deb435c82ce307c4b0d23be.json",
+      "compileExit": 0,
+      "testExit": 1,
+      "started": 1241,
+      "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-95a43979-1de2-427b-a728-2e70fc7c6d1f\\worker-1"
+    },
+    {
+      "file": "mutation-audit/52662bae672944b5878b56d7229b5a04.json",
+      "compileExit": 0,
+      "testExit": 1,
+      "started": 1241,
+      "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-95a43979-1de2-427b-a728-2e70fc7c6d1f\\worker-0"
+    },
+    {
+      "file": "mutation-audit/621408bca44d4bdc9b67b7474e2a617f.json",
+      "compileExit": 0,
+      "testExit": 1,
+      "started": 1241,
+      "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-95a43979-1de2-427b-a728-2e70fc7c6d1f\\worker-1"
+    },
+    {
+      "file": "mutation-audit/72d5fa59f8d340778475c3eb1f9347eb.json",
+      "compileExit": 0,
+      "testExit": 1,
+      "started": 1241,
+      "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-95a43979-1de2-427b-a728-2e70fc7c6d1f\\worker-0"
+    },
+    {
+      "file": "mutation-audit/a003ee9f03e04bc99734975320c38f25.json",
+      "compileExit": 0,
+      "testExit": 1,
+      "started": 1241,
+      "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-95a43979-1de2-427b-a728-2e70fc7c6d1f\\worker-0"
+    },
+    {
+      "file": "mutation-audit/a1ceeee13f024940bc5f641c5d76f0d4.json",
+      "compileExit": 0,
+      "testExit": 0,
+      "started": 1241,
+      "cwd": "D:\\code\\ai\\agent-platform"
+    },
+    {
+      "file": "mutation-audit/aeda013d67b04625bfc4e20d1992069a.json",
+      "compileExit": 0,
+      "testExit": 1,
+      "started": 1241,
+      "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-54b65ce5-3094-4789-a0fa-83684596a615\\worker-0"
+    },
+    {
+      "file": "mutation-audit/bcf5993cf0074d3795e27d49929c0434.json",
+      "compileExit": 0,
+      "testExit": 0,
+      "started": 1241,
+      "cwd": "D:\\code\\ai\\agent-platform"
+    },
+    {
+      "file": "mutation-audit/c970151b28f94d24bcbe9ff90d6c105b.json",
+      "compileExit": 0,
+      "testExit": 1,
+      "started": 1241,
+      "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-95a43979-1de2-427b-a728-2e70fc7c6d1f\\worker-1"
+    },
+    {
+      "file": "mutation-audit/d193c3be4bce4a64b603da9d1244e32c.json",
+      "compileExit": 0,
+      "testExit": 1,
+      "started": 1241,
+      "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-95a43979-1de2-427b-a728-2e70fc7c6d1f\\worker-0"
+    },
+    {
+      "file": "mutation-audit/e25301e7328f456582ffa6fd310a660f.json",
+      "compileExit": 0,
+      "testExit": 1,
+      "started": 1241,
+      "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-95a43979-1de2-427b-a728-2e70fc7c6d1f\\worker-1"
+    },
+    {
+      "file": "mutation-audit/eedc651146b64547b871c119d228d2ef.json",
+      "compileExit": 0,
+      "testExit": 1,
+      "started": 1241,
+      "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-95a43979-1de2-427b-a728-2e70fc7c6d1f\\worker-0"
+    }
+  ]
+}

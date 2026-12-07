@@ -1,0 +1,394 @@
+{
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "status": "local_closeout_complete_with_open_acceptance_items",
+  "scope": "Route/Recipe first-batch implementation closeout; preserve previous changes",
+  "runner": {
+    "fixedOptions": {
+      "temperature": 0,
+      "num_ctx": 8192,
+      "num_predict": 384,
+      "num_thread": 4
+    },
+    "timeoutSeconds": 120,
+    "pythonTests": {
+      "tests": 4,
+      "passed": 4
+    },
+    "mutationChecks": {
+      "selected": 2,
+      "killed": 2
+    },
+    "testRootCause": "request and report lacked explicit num_thread=4",
+    "timeoutRootCauseEstablished": false
+  },
+  "java": {
+    "jdk": "Temurin 25.0.4.1",
+    "command": "mvn -o -pl samples/mds-assistant -am test",
+    "exitCode": 0,
+    "mds": {
+      "module": "samples/mds-assistant",
+      "tests": 191,
+      "passed": 184,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 7,
+      "suites": [
+        {
+          "name": "quick.start.boot.mdsassistant.DocxBlockParserTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.JdbcMdsConversationStoreMySqlTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.JdbcMdsConversationStoreTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MaxKeyTokenResponseTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsBusinessQueryTest",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsConversationWebTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsKnowledgeBaselineTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsKnowledgeConfigurationTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsKnowledgeQaTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsKnowledgeWebTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsMcpToolAdapterTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsMcpVerticalSliceTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsObjectDetailsTest",
+          "tests": 26,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsPlannerContextTest",
+          "tests": 24,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsPlannerFixtureExportTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsPlannerRoutingTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsPlannerSafetyTest",
+          "tests": 18,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsProposalBoundaryTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsQueriesTest",
+          "tests": 26,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsQueryAuditStoreTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsQueryAuthorizationTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsQueryMetricsTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsSessionsTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsWebAuthorizationTest",
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.MdsWebSecurityTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "quick.start.boot.mdsassistant.PgMdsKnowledgeStoreTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 4
+        }
+      ]
+    }
+  },
+  "model": {
+    "status": "evaluated_with_transport_only_retry",
+    "model": "qwen3:8b",
+    "modelDigest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "cases": 44,
+    "fixtureSha256": "d8e7dc1cd150698b62a8f8a3c77dd7575029c4326e754458add90ef01c245df8",
+    "datasetSha256": "45a1861efe19345cac6b7290c4fe71f9d1eced6c3c69c250e419fdb239e24cb8",
+    "mode": "model_with_transport_retry",
+    "passed": 36,
+    "total": 44,
+    "passRatePercent": 81.82,
+    "protocolValid": 44,
+    "remainingRequestErrors": 0,
+    "originalBusiness": {
+      "passed": 29,
+      "total": 32,
+      "passRatePercent": 90.63
+    },
+    "routeRecipe": {
+      "passed": 7,
+      "total": 12,
+      "passRatePercent": 58.33
+    },
+    "firstAttempt": {
+      "passed": 34,
+      "total": 44,
+      "requestTimeouts": 2,
+      "semanticFailures": 8
+    },
+    "transportRetry": {
+      "passed": 2,
+      "total": 2,
+      "ids": [
+        "business-equipment",
+        "business-flow-steps"
+      ],
+      "policy": "One retry only for transport failures; no semantic retry, no prompt/options/dataset changes; both attempts retained"
+    },
+    "semanticFailureIds": [
+      "business-missing-version",
+      "business-multiple",
+      "business-ambiguous",
+      "route-format",
+      "route-no-version",
+      "recipe-plain",
+      "recipe-version-without-namespace",
+      "route-recipe-multiple"
+    ],
+    "startedAt": "2026-12-06T01:41:53.951141+00:00",
+    "finishedAt": "2026-12-06T02:11:22.262677+00:00",
+    "finalReport": "model-final-report.json",
+    "consistencyVerification": "model-consistency.json",
+    "fixtureBusinessCapabilities": 22,
+    "fixtureDiscoveryCapabilities": 1
+  },
+  "previousStageEvidence": {
+    "metricsTests": {
+      "passed": 91,
+      "total": 91,
+      "rerunSeparatelyThisTurn": false
+    },
+    "selectedJavaMutations": {
+      "killed": 4,
+      "total": 4,
+      "rerunThisTurn": false
+    },
+    "liveAcl": {
+      "checks": 4,
+      "denied": 4,
+      "positiveReads": 0,
+      "sessionsRevoked": true,
+      "rerunThisTurn": false
+    }
+  },
+  "runWorkspace": "samples/mds-assistant/target/route-recipe-closeout-20261206",
+  "notRun": [
+    "real successful Route/Recipe read with an already-authorized identity",
+    "full Stage 0 MCP live checklist",
+    "permission changes",
+    "commit",
+    "push",
+    "deployment"
+  ],
+  "batchCompleted": false,
+  "openItems": [
+    {
+      "item": "new capability semantic quality",
+      "status": "open",
+      "evidence": "7/12 added cases passed; five semantic failures retained"
+    },
+    {
+      "item": "real successful Route/Recipe read",
+      "status": "requires already-authorized test identity",
+      "evidence": "A/B current MDS ACL denied all four reads; no permission changes"
+    }
+  ],
+  "linkScope": {
+    "documents": 14,
+    "exclusions": [
+      {
+        "path": "docs/capability-routing-architecture-review-2026-12-03.md",
+        "reason": "historical review has removed lexical/turn-context source references; not modified this turn"
+      },
+      {
+        "path": "docs/rag-production-gap-analysis-2026-11-30.md",
+        "reason": "unrelated historical RAG analysis; not modified this turn"
+      }
+    ],
+    "notClaimed": "repository-wide link cleanup"
+  },
+  "documentation": {
+    "documents": 14,
+    "localLinks": 257,
+    "broken": 0,
+    "scope": "full relevant Markdown documents; no recursive outgoing checks on targets",
+    "encodingCommand": "python C:/Users/roggie/.agents/tools/encoding_guard/encoding_guard.py --check-question-runs <explicit paths in encoding-explicit.json>",
+    "globalGuardExitCode": 0,
+    "explicitEncodingReport": "encoding-explicit.json",
+    "diffCheckExitCode": 0,
+    "encodingExplicitFiles": 75,
+    "encodingFailures": 0,
+    "finalDiffCheckEmpty": true
+  },
+  "changes": {
+    "sourceFiles": [
+      "samples/mds-assistant/evals/README.md",
+      "samples/mds-assistant/evals/evaluate.py",
+      "samples/mds-assistant/evals/test_protocol.py",
+      "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "docs/todo.md"
+    ],
+    "createdValidationArtifacts": [
+      "docs/validation/mds-route-recipe-2026-12-06/README.md",
+      "docs/validation/mds-route-recipe-2026-12-06/checks.json",
+      "docs/validation/mds-route-recipe-2026-12-06/diff-check.log",
+      "docs/validation/mds-route-recipe-2026-12-06/encoding-explicit.json",
+      "docs/validation/mds-route-recipe-2026-12-06/encoding.log",
+      "docs/validation/mds-route-recipe-2026-12-06/links.json",
+      "docs/validation/mds-route-recipe-2026-12-06/model-consistency.json",
+      "docs/validation/mds-route-recipe-2026-12-06/model-final-report.json",
+      "docs/validation/mds-route-recipe-2026-12-06/model-report.json",
+      "docs/validation/mds-route-recipe-2026-12-06/model-transport-retry.json",
+      "docs/validation/mds-route-recipe-2026-12-06/planner-fixture.json",
+      "docs/validation/mds-route-recipe-2026-12-06/python-tests.log",
+      "docs/validation/mds-route-recipe-2026-12-06/runner-mutations.json",
+      "docs/validation/mds-route-recipe-2026-12-06/transport-retry-cases.jsonl",
+      "docs/validation/mds-route-recipe-2026-12-06/action-log.json"
+    ],
+    "preservedHistoricalEvidence": [
+      {
+        "path": "docs/validation/mds-route-recipe-2026-12-06/live-acl.json",
+        "unchanged": true,
+        "sha256": "c46242f97899971b4eee35ca871a6e655ee858dfa1a79b3b40cbe30c875cb012"
+      },
+      {
+        "path": "docs/validation/mds-route-recipe-2026-12-06/model-interrupted.json",
+        "unchanged": true,
+        "sha256": "38ef2ff4e5de7667aaae200edc5f430ce5ab6873ba5f02ce0ae299f01dcaeb0e"
+      }
+    ],
+    "runtimeArtifactMoves": [
+      {
+        "from": "samples/mds-assistant/evals/__pycache__/evaluate.cpython-313.pyc",
+        "to": "samples/mds-assistant/target/route-recipe-closeout-20261206/python-bytecode/evaluate.cpython-313.pyc"
+      },
+      {
+        "from": "samples/mds-assistant/evals/__pycache__/test_protocol.cpython-313.pyc",
+        "to": "samples/mds-assistant/target/route-recipe-closeout-20261206/python-bytecode/test_protocol.cpython-313.pyc"
+      }
+    ]
+  },
+  "completedAt": "2026-12-06T02:16:39.295Z"
+}

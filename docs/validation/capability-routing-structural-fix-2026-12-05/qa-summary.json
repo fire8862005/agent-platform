@@ -1,0 +1,20 @@
+{
+  "utf8Files": 73,
+  "nulFree": true,
+  "encodingGuard": {
+    "exit": 0,
+    "scope": "2 production + 1 test + 2 architecture documents + repair archive"
+  },
+  "localLinks": {
+    "documents": 3,
+    "missing": []
+  },
+  "gitDiffCheck": {
+    "exit": 0
+  },
+  "cachedFiles": 0,
+  "sourceStable": true,
+  "realModelCalls": 0,
+  "realMdsHttpCalls": 0,
+  "realBrokerCalls": 0
+}

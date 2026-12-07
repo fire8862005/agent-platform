@@ -1,0 +1,104 @@
+[
+  {
+    "log": "target/pg-convergence-2026-12-07/cli-booking-run-start.log",
+    "buildSuccess": true,
+    "result": {
+      "runStatus": "WAITING_FOR_INPUT",
+      "bookingStatus": "NOT_STARTED",
+      "eventCursor": 2,
+      "eventTypes": [
+        "TASK_CREATED",
+        "INPUT_REQUESTED"
+      ]
+    },
+    "daemonThreadWarning": false
+  },
+  {
+    "log": "target/pg-convergence-2026-12-07/cli-booking-run-answer.log",
+    "buildSuccess": true,
+    "result": {
+      "runStatus": "WAITING_FOR_APPROVAL",
+      "bookingStatus": "QUOTED",
+      "eventCursor": 4,
+      "eventTypes": [
+        "TASK_CREATED",
+        "INPUT_REQUESTED",
+        "INPUT_RECEIVED",
+        "APPROVAL_REQUESTED"
+      ]
+    },
+    "daemonThreadWarning": false
+  },
+  {
+    "log": "target/pg-convergence-2026-12-07/cli-booking-run-approve.log",
+    "buildSuccess": true,
+    "result": {
+      "runStatus": "COMPLETED",
+      "bookingStatus": "BOOKED",
+      "eventCursor": 6,
+      "eventTypes": [
+        "TASK_CREATED",
+        "INPUT_REQUESTED",
+        "INPUT_RECEIVED",
+        "APPROVAL_REQUESTED",
+        "APPROVAL_GRANTED",
+        "BOOKING_COMPLETED"
+      ]
+    },
+    "daemonThreadWarning": true
+  },
+  {
+    "log": "target/pg-convergence-2026-12-07/cli-booking-run-all.log",
+    "buildSuccess": true,
+    "result": {
+      "runStatus": "COMPLETED",
+      "bookingStatus": "BOOKED",
+      "eventCursor": 6,
+      "eventTypes": [
+        "TASK_CREATED",
+        "INPUT_REQUESTED",
+        "INPUT_RECEIVED",
+        "APPROVAL_REQUESTED",
+        "APPROVAL_GRANTED",
+        "BOOKING_COMPLETED"
+      ]
+    },
+    "daemonThreadWarning": false
+  },
+  {
+    "log": "target/pg-convergence-2026-12-07/cli-final-booking.log",
+    "buildSuccess": true,
+    "result": {
+      "storage": "postgresql",
+      "phase": "SUCCEEDED",
+      "version": 4
+    },
+    "daemonThreadWarning": false
+  },
+  {
+    "log": "target/pg-convergence-2026-12-07/cli-final-booking-run.log",
+    "buildSuccess": true,
+    "result": {
+      "runStatus": "COMPLETED",
+      "bookingStatus": "BOOKED",
+      "eventCursor": 6,
+      "eventTypes": [
+        "TASK_CREATED",
+        "INPUT_REQUESTED",
+        "INPUT_RECEIVED",
+        "APPROVAL_REQUESTED",
+        "APPROVAL_GRANTED",
+        "BOOKING_COMPLETED"
+      ]
+    },
+    "daemonThreadWarning": false
+  },
+  {
+    "log": "target/pg-convergence-2026-12-07/cli-final-support.log",
+    "buildSuccess": true,
+    "result": {
+      "persistedTurns": 2
+    },
+    "daemonThreadWarning": false
+  }
+]

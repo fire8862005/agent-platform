@@ -1,0 +1,179 @@
+{
+  "date": "2026-12-05",
+  "description": "This follow-up only; prior unrelated working-tree changes excluded. Logs are retained snapshots; final source includes the tested processFlows deduplication.",
+  "encoding_guard_files": 43,
+  "files": [
+    {
+      "path": "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java",
+      "sha256": "53fa314765f01782f10adc51c5d760163f769c22b0f9277a88d143bc518b30c9"
+    },
+    {
+      "path": "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/CapabilityPromptRenderer.java",
+      "sha256": "14f6803fcf708a81ac29b77e53203cf2da3972fe49dd79682241c44bd3423e35"
+    },
+    {
+      "path": "agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentClient.java",
+      "sha256": "6a137cdb6db0c0fcf49424a1a2b06e82b6c2df4b18e493053744cf6c8ef703e6"
+    },
+    {
+      "path": "docs/capability-routing-architecture-design-2026-12-03.md",
+      "sha256": "504eb8a11d4e71d21c83d0a25b87e5040b728471314e741ddba23b98d27af3e0"
+    },
+    {
+      "path": "docs/capability-routing-architecture-review-2026-12-03.md",
+      "sha256": "0b3ca844dafbbbfefffa2641b79b94cd4962bafacff1b74cac71f0c74e4a58ee"
+    },
+    {
+      "path": "docs/identity-and-query-result.md",
+      "sha256": "ae7f0854973d115f48b3f7457e4e2a662a2bb185677bd87ec16fbe3b170760b2"
+    },
+    {
+      "path": "docs/mds-assistant-capability-guide.md",
+      "sha256": "273ce85f4ea8de317661f9d470221369638af8dde8a86da94e18cd6ddd98756e"
+    },
+    {
+      "path": "docs/validation/mds-gemini-boundary-2026-12-05/README.md",
+      "sha256": "24d00e1536ffeaa276e07a5851318e8429679497bc5e07c4e73c6705e58c586a"
+    },
+    {
+      "path": "docs/validation/mds-gemini-boundary-2026-12-05/action-log.json",
+      "sha256": "b1c591ed72143c31d7caa3fcd0d0765b2d4e5de1b09b78c67c311027aae5b786"
+    },
+    {
+      "path": "docs/validation/mds-gemini-boundary-2026-12-05/crapper.log",
+      "sha256": "1bf46c1ac0003e2a50498a58a3c31f4f57b861255c1653bbc3ac18eb1310b737"
+    },
+    {
+      "path": "docs/validation/mds-gemini-boundary-2026-12-05/domain-red.log",
+      "sha256": "d0b05d9caf974ef5407bc3377bfea4a53798ba9f854a82215b133ea279977dec"
+    },
+    {
+      "path": "docs/validation/mds-gemini-boundary-2026-12-05/dryer.log",
+      "sha256": "10e74f2b226a2caefc7c531effeb618cd8d3d0fe8ef884f94f1ac2bff7d8168d"
+    },
+    {
+      "path": "docs/validation/mds-gemini-boundary-2026-12-05/eval-dataset.log",
+      "sha256": "daaeaac417aebf827e03518d4a45556d1125e4332cee25865b1172c261a5a2a4"
+    },
+    {
+      "path": "docs/validation/mds-gemini-boundary-2026-12-05/eval-protocol.log",
+      "sha256": "76e2a774080456784342a29fa6016b20375c4b3130500fe02af4a28ee318018a"
+    },
+    {
+      "path": "docs/validation/mds-gemini-boundary-2026-12-05/final.log",
+      "sha256": "359ba4d879ecae7b07089eecb8eb7509295bf5aa83a20a4ee9e20bf0fe184224"
+    },
+    {
+      "path": "docs/validation/mds-gemini-boundary-2026-12-05/fixture-export.log",
+      "sha256": "5de65c6eab26ec2e2616456ed688d498f6c80ff3fd38d4e7d3de52025e990bdc"
+    },
+    {
+      "path": "docs/validation/mds-gemini-boundary-2026-12-05/frontend.log",
+      "sha256": "54ee5fe0fb55f3f11e6eb5e18796c926e416dc8a447975bfbad2e980fbca98f8"
+    },
+    {
+      "path": "docs/validation/mds-gemini-boundary-2026-12-05/mutator-run.log",
+      "sha256": "d146c2aabe9b1a1b9b3dca313babe4550ee30e7ae06b2dc806a337fad74eae27"
+    },
+    {
+      "path": "docs/validation/mds-gemini-boundary-2026-12-05/mutator-scan.log",
+      "sha256": "95cbeb3bd7978a344ea4ccaa72b71949273a6cd07b264647bc9efd1c47a648c9"
+    },
+    {
+      "path": "docs/validation/mds-gemini-boundary-2026-12-05/query-dedup.log",
+      "sha256": "478f9c81b0cd87a641df21fad6b9a11286f582551673acddfbef56ab1b897a96"
+    },
+    {
+      "path": "docs/validation/mds-gemini-boundary-2026-12-05/red.log",
+      "sha256": "fa6ac806a675abfdc18739f979a15aa142c1bc322feec9a7d5614827ca9d7933"
+    },
+    {
+      "path": "docs/validation/mds-gemini-boundary-2026-12-05/test-summary.json",
+      "sha256": "66e0415ddde621850ea17e324ca5e48b97805f07bb0ba543871b527bbb295129"
+    },
+    {
+      "path": "samples/mds-assistant/evals/README.md",
+      "sha256": "da300f116f27a1e1f3cd3dcbd8e46c003619324285c7c4f177c43bb7bce1b33a"
+    },
+    {
+      "path": "samples/mds-assistant/evals/evaluate.py",
+      "sha256": "393d241ff9c14871b3db7282e150d9c4b1166ef66680049fe183840325363817"
+    },
+    {
+      "path": "samples/mds-assistant/evals/test_protocol.py",
+      "sha256": "de057c39552d687fac4b479135b273a3ee5685b5c8e223678cf508bec9546470"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+      "sha256": "d371bbccfca82a59258e047dbd8ed4246fb995b8471f26ffb880b9969bf88060"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java",
+      "sha256": "8d9a8e652a89d9293bdea324a83446464b033497c33c0b1883b83ee101f2903b"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+      "sha256": "8fd07e7df552e7dee6554319f9beb216372497211b8926ecbc62281da12b19eb"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsProposalProtocol.java",
+      "sha256": "404f7550ee2fcf1530fea97119847d6f3e21fe6aa7d0009dcdd32f14457d82a7"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java",
+      "sha256": "e2b8730b131f91590f6e17e7d76138062e137eb8ff19952c59746a392dc3d489"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsWeb.java",
+      "sha256": "7a9d5c92c99aa5512fe58b0f38d7beff2bb68ccbcfcc7f1c1702015678bc1bf0"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/resources/mds-proposal-schema.json",
+      "sha256": "679169c4d6a0f253a4cb48ba45c3758d09190aac6c9f920ecd5caa257b116cf6"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/resources/static/index.html",
+      "sha256": "a4434b2ae4d7f54f9f1be3b8c5156396540bb01e275a7a7ccd7d226935926388"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java",
+      "sha256": "2ecd59d86aadb16bb738434e29bcd8f7f3b4b018a6e4742262636402fa72b715"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java",
+      "sha256": "dbe13355db20f3dc4d7837c6147b312238bcac750e52d6085bcd202278311040"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerContextTest.java",
+      "sha256": "3fd94f9c0fc120f9c85a4beceab77e29487bf290c0191184949a0a6f00722145"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerFixtureExportTest.java",
+      "sha256": "8d4b32026f4b653687f221afc0c4268a5f775259d93f6d23e35be0fe34ccff1b"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerSafetyTest.java",
+      "sha256": "0d099a061ff9c3600977abc298893cdca886f0f54c5555013c1d85c7f60e39e5"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueriesTest.java",
+      "sha256": "9c7e68b9f45b042475e0ba0e092acbf747d6c0c81a81acd5b513f55e0d271ea0"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryAuthorizationTest.java",
+      "sha256": "d21e9cdd19aff0760f9bd2637612c19efe893d5f4c5b887a6aa42b32fce30765"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java",
+      "sha256": "185cad9ec735ad842e2e6f55101985496fd072603215e59eb6d455d37be44666"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsWebAuthorizationTest.java",
+      "sha256": "f1c5ef232c5b672c16bb5852218d92cd34af4c26919e59da64101f26a7a3ea6a"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/resources/mds-proposal-invalid.json",
+      "sha256": "5f6b30ae74e33cf10d6ae718db240e7d63d4b03036aa1a58923ad302cca1d6f3"
+    }
+  ]
+}

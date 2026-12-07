@@ -1,0 +1,18 @@
+[
+  {
+    "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+    "sha256": "c9737fb570d3eb1831142803fa8871bf7b944132316d2676d01a9fc53c2ed9a9"
+  },
+  {
+    "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+    "sha256": "eea9033557681c3694ceb96af0c8cb2bec412929f304aab4eb90216541b831e4"
+  },
+  {
+    "path": "samples/mds-assistant/evals/README.md",
+    "sha256": "8f329c679097383ec5edf7f5f19ffb48dcfe272b8be82b64c7917c92946ed06d"
+  },
+  {
+    "path": "docs/todo.md",
+    "sha256": "06d7c27321f54267e2b3d160a2e7ed8f45cc76da09d4a12217e8e227cdef0d27"
+  }
+]

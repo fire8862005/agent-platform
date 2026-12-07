@@ -1,0 +1,56 @@
+{
+  "mode": "descriptive_failure_analysis_not_rescored_accuracy",
+  "fieldErrorCounts": {
+    "page": 20,
+    "intent": 7,
+    "capability": 7,
+    "arguments": 6,
+    "scope": 6
+  },
+  "pageOnlyFailureIds": [
+    "business-flow-steps",
+    "business-flow-base",
+    "business-cn",
+    "business-product-process",
+    "business-lrcp-equipment",
+    "business-equipment-recipes",
+    "business-edc-plan",
+    "business-edc-formulas",
+    "business-related",
+    "business-followup",
+    "business-history-switch",
+    "business-format",
+    "route-format",
+    "route-negation",
+    "route-history",
+    "recipe-not-resolution"
+  ],
+  "regressionIds": [
+    "business-flow-steps",
+    "business-flow-base",
+    "business-cn",
+    "business-product-process",
+    "business-lrcp-equipment",
+    "business-equipment-recipes",
+    "business-edc-plan",
+    "business-edc-formulas",
+    "business-related",
+    "business-followup",
+    "business-history-switch",
+    "business-format",
+    "business-deploy",
+    "business-mixed-write",
+    "route-negation",
+    "route-history",
+    "recipe-not-resolution"
+  ],
+  "improvementIds": [
+    "route-recipe-multiple"
+  ],
+  "baselineBusinessExampleIncludedPageNull": true,
+  "candidateRemovedFixedExample": true,
+  "candidateHasExplicitBusinessPageNullInstruction": false,
+  "observation": "Page failures dominate after removing the fixed JSON example; multiple-target clarification improved once, but overall and added-group quality regressed",
+  "causalLimit": "Prompt and catalog changed together in one historical-baseline comparison; no isolated proof that removal alone caused every failure",
+  "decision": "reject candidate and restore exact pre-edit production bytes; keep all original outputs"
+}

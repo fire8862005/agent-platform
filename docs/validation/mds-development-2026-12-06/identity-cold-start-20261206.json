@@ -1,0 +1,103 @@
+{
+  "scope": "Real MaxKey/OIDC, live Ollama six-field planner, MDS 8082 and Oracle; isolated development Web instance and database; current ACL expectations; separate from model semantic evaluation",
+  "checks": [
+    {
+      "id": "oidc-setup-a",
+      "passed": true,
+      "callback": 302
+    },
+    {
+      "id": "oidc-setup-b",
+      "passed": true,
+      "callback": 302
+    },
+    {
+      "id": "oidc-setup-c",
+      "passed": true,
+      "callback": 302
+    },
+    {
+      "id": "isolated-lists",
+      "passed": true
+    },
+    {
+      "id": "foreign-history-hidden",
+      "passed": true,
+      "http": 200
+    },
+    {
+      "id": "foreign-delete-no-effect",
+      "passed": true,
+      "http": 204
+    },
+    {
+      "id": "foreign-chat-before-planner",
+      "passed": true,
+      "http": 200
+    },
+    {
+      "id": "csrf-before-planner",
+      "passed": true,
+      "http": 403
+    },
+    {
+      "id": "anonymous-session-denied",
+      "passed": true,
+      "http": 302
+    },
+    {
+      "id": "owner-scoped-id-cleanup-isolated",
+      "passed": true
+    },
+    {
+      "id": "a-equipment",
+      "passed": false,
+      "expected": "success",
+      "expectedBusiness": 1
+    },
+    {
+      "id": "a-followup",
+      "passed": false,
+      "expected": "success",
+      "expectedBusiness": 1
+    }
+  ],
+  "queries": [
+    {
+      "id": "a-equipment",
+      "user": "a",
+      "http": 200,
+      "durationMs": 90038,
+      "eventTypes": [
+        "start",
+        "error"
+      ],
+      "errorCode": "QUERY_PLANNER_TIMEOUT",
+      "projection": null,
+      "calls": [],
+      "credentialCalls": 0,
+      "businessCalls": 0,
+      "historyBefore": 0,
+      "historyAfter": 0
+    },
+    {
+      "id": "a-followup",
+      "user": "a",
+      "http": 200,
+      "durationMs": 41159,
+      "eventTypes": [
+        "start",
+        "mds-notice"
+      ],
+      "errorCode": "QUERY_CLARIFY",
+      "projection": null,
+      "calls": [],
+      "credentialCalls": 0,
+      "businessCalls": 0,
+      "historyBefore": 0,
+      "historyAfter": 0
+    }
+  ],
+  "passed": 10,
+  "failed": 0
+}

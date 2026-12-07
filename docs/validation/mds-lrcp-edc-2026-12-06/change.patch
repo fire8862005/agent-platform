@@ -1,0 +1,755 @@
+--- before/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java
++++ after/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java
+@@ -282,6 +282,11 @@
+         return executeComposite(lrcpEquipmentOverviewPlan(ref), Map.of("ident", ref.rawIdent()), token);
+     }
+ 
++    AgentQueryResult<MdsDetailProjections.DetailOverview> lrcpEdcOverview(String token, String ident) {
++        var ref = MdsObjectType.LRCP.resolve(ident, recipeVersionControl);
++        return executeComposite(MdsLrcpEdcOverview.plan(this, ref), Map.of("ident", ref.rawIdent()), token);
++    }
++
+     AgentQueryResult<MdsDetailProjections.DetailOverview> equipmentRecipeOverview(String token, String ident) {
+         var ref = MdsObjectType.EQUIPMENT.resolve(ident, recipeVersionControl);
+         return executeComposite(equipmentRecipeOverviewPlan(ref), Map.of("ident", ref.rawIdent()), token);
+@@ -451,16 +456,14 @@
+ 
+     Optional<LogicalRecipeReadModel> fetchLogicalRecipeReadModel(MdsObjectType.ResolvedObjectRef ref, String token) {
+         return getObjectInfo(ref, token).map(body -> {
+-            var defaultNode = body.path("defaultSetList");
+-            var defaultSets = defaultNode.isArray() ? StreamSupport.stream(defaultNode.spliterator(), false)
++            var defaultSets = detailItems(body, "defaultSetList").stream()
+                 .map(row -> new LogicalRecipeDefaultSet(nullableInt(row, "seqNo"), field(row, "rcpIdent"),
+                         field(row, "edcPlanIdent"), field(row, "edcSpecIdent"), field(row, "description")))
+-                .toList() : List.<LogicalRecipeDefaultSet>of();
+-            var specialNode = body.path("specialSetList");
+-            var specialSets = specialNode.isArray() ? StreamSupport.stream(specialNode.spliterator(), false)
++                .toList();
++            var specialSets = detailItems(body, "specialSetList").stream()
+                 .map(row -> new LogicalRecipeSpecialSet(nullableInt(row, "seqNo"), field(row, "eqpIdent"),
+                         field(row, "rcpIdent"), field(row, "edcSpecIdent")))
+-                .toList() : List.<LogicalRecipeSpecialSet>of();
++                .toList();
+             return new LogicalRecipeReadModel(field(body, "ident"), field(body, "lrcpId"), field(body, "version"),
+                     field(body, "description"), field(body, "resolutionType"), field(body, "chamberFlowMode"),
+                     field(body, "processTime"), nullableBoolean(body, "multipleChamberSupport"),
+@@ -485,12 +488,11 @@
+ 
+     Optional<EdcPlanReadModel> fetchEdcPlanReadModel(MdsObjectType.ResolvedObjectRef ref, String token) {
+         return getObjectInfo(ref, token).map(body -> {
+-            var itemsNode = body.path("dataItemList");
+-            var items = itemsNode.isArray() ? StreamSupport.stream(itemsNode.spliterator(), false)
++            var items = detailItems(body, "dataItemList").stream()
+                 .map(row -> new EdcPlanItem(nullableInt(row, "seqNo"), field(row, "edcItemName"),
+                         field(row, "itemType"), field(row, "measureType"), field(row, "dataType"), field(row, "unit"),
+                         field(row, "formulaIdent"), field(row, "calcExpression"), field(row, "edcMode")))
+-                .toList() : List.<EdcPlanItem>of();
++                .toList();
+             return new EdcPlanReadModel(field(body, "ident"), field(body, "edcPlanId"), field(body, "edcType"),
+                     field(body, "collectionUseType"), field(body, "preEdcPlanIdent"), field(body, "fabIdent"),
+                     field(body, "departmentIdent"), field(body, "curSetupState"), field(body, "changedNoticeIdent"),
+@@ -500,14 +502,13 @@
+ 
+     Optional<EdcSpecReadModel> fetchEdcSpecReadModel(MdsObjectType.ResolvedObjectRef ref, String token) {
+         return getObjectInfo(ref, token).map(body -> {
+-            var itemsNode = body.path("specItemList");
+-            var items = itemsNode.isArray() ? StreamSupport.stream(itemsNode.spliterator(), false)
++            var items = detailItems(body, "specItemList").stream()
+                 .map(row -> new EdcSpecItem(nullableInt(row, "seqNo"), field(row, "edcItemName"), field(row, "chartId"),
+                         nullableDouble(row, "targetValue"), nullableDouble(row, "specLowerLimit"),
+                         nullableDouble(row, "specUpperLimit"), nullableDouble(row, "controlLowerLimit"),
+                         nullableDouble(row, "controlUpperLimit"), nullableDouble(row, "screenLowerLimit"),
+                         nullableDouble(row, "screenUpperLimit")))
+-                .toList() : List.<EdcSpecItem>of();
++                .toList();
+             return new EdcSpecReadModel(field(body, "ident"), field(body, "edcSpecId"),
+                     field(body, "collectionUseType"), field(body, "ocapFlowId"), field(body, "curSetupState"),
+                     field(body, "changedNoticeIdent"), items);
+--- before/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java
++++ after/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java
+@@ -56,6 +56,8 @@
+     static final String LRCP_DETAIL = "lrcp.detail";
+ 
+     static final String LRCP_EQUIPMENT_OVERVIEW = "lrcp.equipment.overview";
++
++    static final String LRCP_EDC_OVERVIEW = "lrcp.edc.overview";
+ 
+     static final String EQUIPMENT_RECIPE_OVERVIEW = "equipment.recipe.overview";
+ 
+@@ -97,6 +99,7 @@
+             Map.entry(MdsCapabilityCatalog.PRODUCT_PROCESS_OVERVIEW, MdsObjectType.PRODUCT),
+             Map.entry(MdsCapabilityCatalog.LRCP_DETAIL, MdsObjectType.LRCP),
+             Map.entry(MdsCapabilityCatalog.LRCP_EQUIPMENT_OVERVIEW, MdsObjectType.LRCP),
++            Map.entry(LRCP_EDC_OVERVIEW, MdsObjectType.LRCP),
+             Map.entry(MdsCapabilityCatalog.EDC_PLAN_DETAIL, MdsObjectType.EDC_PLAN),
+             Map.entry(MdsCapabilityCatalog.EDC_PLAN_FORMULA_OVERVIEW, MdsObjectType.EDC_PLAN),
+             Map.entry(MdsCapabilityCatalog.EDC_SPEC_DETAIL, MdsObjectType.EDC_SPEC),
+@@ -180,6 +183,12 @@
+                         parameter("LRCP 标识（保持用户原话，不擅自补 .0）", true, LRCP_IDENT, 141),
+                         List.of("查询逻辑配方详情", "查看 LRCP 默认设置和特殊机台设置及关联 EDC"), queries::lrcpDetail),
+                 KIND_SINGLE, (data, ident) -> "找到逻辑配方 " + detailIdent(data, ident) + " 的详情与配方设置，见下方。"));
++        entries.add(new Registration(
++                Capability.singleParameter(LRCP_EDC_OVERVIEW,
++                        "组合查询指定逻辑配方实际关联的 EDC Plan 量测项和 EDC Spec 规格上下限；不继续展开公式或其他对象",
++                        parameter("LRCP 标识（保持用户原话，不擅自补 .0）", true, LRCP_IDENT, 141),
++                        List.of("查看逻辑配方关联 EDC 计划及规格明细", "查询 LRCP 的量测项和规格上下限"), queries::lrcpEdcOverview),
++                KIND_COMPOSITE, (data, ident) -> "逻辑配方 " + detailIdent(data, ident) + " 的 EDC 计划与规格关联见下方。"));
+         entries.add(new Registration(Capability.singleParameter(LRCP_EQUIPMENT_OVERVIEW, "按逻辑配方（LRCP）查询机台配方映射及部署状态",
+                 parameter("LRCP 标识（保持用户原话，不擅自补 .0）", true, LRCP_IDENT, 141),
+                 List.of("查询某逻辑配方在各机台的配方映射与部署状态", "查 LRCP 关联的机台与 Machine Recipe"), queries::lrcpEquipmentOverview),
+--- before/samples/mds-assistant/src/main/resources/static/app.js
++++ after/samples/mds-assistant/src/main/resources/static/app.js
+@@ -13,6 +13,7 @@
+     "product.master": "产品主数据",
+     "product.process.overview": "产品与默认流程总览",
+     "lrcp.detail": "逻辑配方详情",
++    "lrcp.edc.overview": "逻辑配方 EDC 计划与规格关联",
+     "lrcp.equipment.overview": "逻辑配方机台映射与部署状态",
+     "equipment.recipe.overview": "设备配方映射与部署状态",
+     "edc.plan.detail": "EDC 计划详情",
+--- before/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java
++++ after/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java
+@@ -47,7 +47,7 @@
+         var reply = business.run("有什么组合能力可以查询的", this::credential, List.of(), null, allowedCapability -> {
+         });
+ 
+-        assertThat(reply.data().total()).isEqualTo(22);
++        assertThat(reply.data().total()).isEqualTo(23);
+         var combined = reply.data()
+             .rows()
+             .stream()
+@@ -282,7 +282,7 @@
+     @Test
+     void businessQueryRuntimeHoldsNoRawCatalogOrHandlerAndExcludesAssistantCapabilitiesFromCatalog() {
+         var metadata = MdsCapabilityCatalog.assemble(queries).metadata();
+-        assertThat(metadata.descriptions()).hasSize(22);
++        assertThat(metadata.descriptions()).hasSize(23);
+         assertThat(metadata.capabilityIds()).doesNotContain("equipment.list");
+         assertThat(metadata.descriptions())
+             .extracting(quick.start.boot.agentplatform.core.BusinessQueryCatalog.CapabilityDescription::id)
+--- before/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java
++++ after/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java
+@@ -155,7 +155,7 @@
+             .stream()
+             .map(BusinessQueryCatalog.CapabilityDescription::id)
+             .collect(Collectors.toUnmodifiableSet());
+-        assertThat(capabilityIds).hasSize(22).isEqualTo(descriptionIds);
++        assertThat(capabilityIds).hasSize(23).isEqualTo(descriptionIds);
+         assertThatThrownBy(() -> capabilityIds.add("forged.capability"))
+             .isInstanceOf(UnsupportedOperationException.class);
+ 
+--- before/docs/todo.md
++++ after/docs/todo.md
+@@ -37,17 +37,19 @@
+ | 多 Agent 协作、MCP 跨系统接入 | 受控委派、有界并行、MCP 身份与工具 scope | 子任务预算继承、失败传播、凭据隔离；跨进程持久化编排与 provider 切换另行证明需求 |
+ 
+ - [ ] **先核对接入路径。** 按上述复杂度逐类核对现有公共 API / 样例 / 测试：最小依赖、启动与调用入口、业务方必须实现的接口/配置、成功及失败结果、无需真实模型的验证命令、当前不支持的行为。已有指南保留一个权威入口，补实际缺项，不另造统一 DSL 或重写现有机制。
+-- [ ] **用下一批业务验证复用。** 将 MDS 固定组合等具体能力映射到场景，记录“已有机制直接接入、需补公共机制、明确不支持及原因”；模型自然语言选错但提案合法时单独记效果问题，不能把语义正确当作框架保证。
++- [ ] **用下一批业务验证复用。** 将 MDS 固定组合等具体能力映射到场景，记录“已有机制直接接入、需补公共机制、明确不支持及原因”；模型自然语言选错但提案合法时单独记效果问题，不能把语义正确当作框架保证。 本轮已用 LRCP → EDC 验证场景 06：直接复用既有框架，无新增公共机制；其余场景继续逐类核对，未将全部 9 类标记为本轮完成。
+ - [ ] 对核实的框架缺口先补失败行为测试，再做最小公共实现和样例接入；MDS 专属字段、权限码、状态含义与查询组合留在业务层。没有缺口则增加业务接入，不另建公共抽象。日常验证使用确定性模型/受控下游，真实模型效果和真实业务联调分别按需运行，不用模拟结果冒充实机证据。
+ 
+ ### MDS 单项与固定组合扩展
+ 
+-当前 22 项是已实现基线（14 单项、7 固定组合、1 横向查询），外部 513 个只读交易组合是候选来源。按照[现行覆盖与候选域](mds-service-capability-inventory-2026-12-03.md#mds-coverage-20261206)持续推进，不等待用户重新提供完整需求清单。源码契约可自行核对；只有资料许可、真实身份/数据或业务规则无法从现有证据确定时，才记录该项缺少的输入，继续其他已明确项。
++当前 23 项是已实现基线（14 单项、8 固定组合、1 横向查询），外部 513 个只读交易组合是候选来源。按照[现行覆盖与候选域](mds-service-capability-inventory-2026-12-03.md#mds-coverage-20261206)持续推进，不等待用户重新提供完整需求清单。源码契约可自行核对；只有资料许可、真实身份/数据或业务规则无法从现有证据确定时，才记录该项缺少的输入，继续其他已明确项。
+ 
+ - [x] **第一批代码与契约回归：Route / Machine Recipe 详情。** `route.detail` / `recipe.detail` 已复用现有 Schema、领域校验、授权和延迟凭据机制接入；新增行为测试 26/26，完整 MDS 回归 184 通过、7 条件跳过、0 失败，runner 测试 4/4。不自动展开关联或扩大 MCP 暴露集，代码与回归证据见[第一批验证](validation/mds-route-recipe-2026-12-06/README.md)。
+ - [ ] **第一批真实成功读取（独立联调项）。** A/B 四次底层读取均被当前 MDS ACL 拒绝，临时会话已回收；待具备既有权限的身份验证两类对象真实成功读取，不扩权。未完成时不能宣称两类对象已通过真实数据联调，但不阻塞第二批代码与契约开发。
+ - [ ] **模型解析效果优化（按需，当前暂停）。** 扩展基线为 36/44、新增 7/12；Prompt / 目录候选 20/44、新增 5/12 已精确回撤，失败输出与[对照证据](validation/mds-planner-semantics-ab-2026-12-06/README.md)保留。`page=null`、对象区分及澄清质量留作效果任务；不继续默认启动慢速模型评测，不用准确率阈值阻塞框架接入和业务契约开发。历史实验的冻结门槛与拒绝结论不变。
+-- [ ] **第二批：延伸固定组合。** 优先 LRCP → EDC Plan / Spec，随后评估 Route → Step 及 CPO → 配方 / EDC。只使用父查询实际返回的标识；每个组合先确定结果语义、去重、最大关联数/调用数/时间预算、父缺失与子步骤失败行为，再实现，不允许模型生成任意执行图。公式展开复用既有 Plan → Formula 链路并计入总预算。
++- [x] **第二批首项代码与离线契约：LRCP → EDC Plan / Spec。** 新增 `lrcp.edc.overview`，复用固定执行器、目录、授权和公开投影；类型＋标识去重，最多 10 个子对象 / 11 次下游调用，共享默认 20 秒整单预算，超限或非法关联在首个子查询前拒绝。父缺失返回空，精确子对象缺失明确提示，权限、畸形响应与超时整单失败。新增 23/23，完整 MDS 207 通过、7 条件跳过、0 失败；接入指南已改为真实代码及离线命令，见[本轮验证](validation/mds-lrcp-edc-2026-12-06/README.md)。
++- [ ] **第二批真实数据联调（独立项）。** 使用已有权限身份核对 LRCP 与实际 Plan / Spec 读取；本轮未调用真实模型或 MDS，不以离线测试代替权限与数据验证。
++- [ ] **第二批后续固定组合。** 评估 Route → Step，随后 CPO → 配方 / EDC。继续限定真实关联键、结果语义、去重、最大关联数/调用数/时间预算和缺失/失败行为，不允许模型生成任意执行图。需要展开公式时复用 Plan → Formula 并重新核定整单预算。
+ - [ ] **第三批：历史、差异与变更影响面。** 选择已有对象域，逐项核实历史记录、对象比较、历史差异的请求 DTO、字段权限和有界返回；CN 影响面组合核对 class/ident 的白名单映射和扩展上限，不递归遍历所有关联。不同对象契约不一致时分别适配，不以通用原始交易透传代替业务能力。
+ - [ ] **后续业务域覆盖。** 按工艺/产品、设备/配方/EDC、厂务组织、物料/耐用品、基础代码逐域维护“已有、候选、受阻/不适合及原因”；每批优先定向详情和有明确关联的固定组合。列表/搜索先满足服务端分页与权限约束；权限管理、写入和无界全局不因扩覆盖而自动开放。
+ - [ ] **每批完成条件分层记录。** 代码开发以能力契约、适配/投影及结构、授权、范围、预算和失败无副作用的确定性测试为准；真实身份与数据联调单独记录已验证范围及环境阻断，未验证不冒称成功。模型 fixture / 样本按变更维护，真实模型准确率与调优按专门效果任务运行，不作为后续代码开发的依赖。旧 28/32、39/39 和其他分数只代表各自版本；Web 能力扩展不自动扩 MCP 暴露集。
+@@ -156,7 +158,7 @@
+ | 2A（历史 20 项目录） | 真实模型语义验收：[结构化提案与查询边界](#结构化提案与查询边界) | 当前应用 Prompt/Schema/完整目录 fixture 与 32 项冻结评测集 | 80% 逐项通过率参考线；`qwen3:8b` 实测 28/32（87.5%），六字段结构 32/32。保留四项语义失败；硬性执行/协议边界独立由代码与权限测试验证，不用模型分数替代，也不要求穷尽自然语言 |
+ | 2B | 新协议真实身份/数据权限联调及[会话闭环](#mds-对话持久化与审计闭环) | 可信测试身份、当前 MDS ACL、独立测试会话/数据库 | 本轮 39/39 验证 Web 能力与 MDS 数据 ACL 分层、失败历史不变、多身份隔离、清空与重启恢复；B 的实际拒绝按当前 ACL 验证。原始 38/40 与首次超时中断记录保留。 |
+ | 3（已完成） | 收口 2B 开发验证 | 既有真实身份、当前 ACL 与独立测试库 | 本轮实机 39/39；按当前 ACL 拒绝、失败不写历史；清空 A 前后 B 的两个会话及 C 会话 ID/历史一致；重启恢复与清空后重启均通过。[新旧报告分别留存](validation/mds-development-2026-12-06/README.md)。 |
+-| 4A（当前） | [框架场景核对](#框架按场景复杂度推进)与[MDS 第一批单项](#mds-单项与固定组合扩展)共同推进 | 现有 9 类场景、22 项目录与 Route / Recipe 源码契约 | 单项代码与回归已完成；当前先核对各类场景的最小接入、业务扩展点和确定性测试，并推进下一批固定组合。真实成功读取待独立联调；36/44 基线和已回撤的 20/44 候选作为效果记录，不阻塞后续代码开发 |
++| 4A（当前） | [框架场景核对](#框架按场景复杂度推进)与[MDS 第一批单项](#mds-单项与固定组合扩展)共同推进 | 现有 9 类场景、23 项目录与 Route / Recipe 源码契约 | 单项代码与回归已完成；当前先核对各类场景的最小接入、业务扩展点和确定性测试，并推进下一批固定组合。真实成功读取待独立联调；36/44 基线和已回撤的 20/44 候选作为效果记录，不阻塞后续代码开发 |
+ | 4B | MDS 第二批固定组合 | 所需原子查询、真实关联键、组合语义与整单预算明确 | 组合成功/缺失/权限拒绝/超限的确定性用例与清晰接入样例；框架缺口随实际调用验证。真实数据联调与模型效果另记，不等待调参后再开发 |
+ | 4C | MDS 历史、差异及其他业务域分批覆盖 | 每个操作/对象的 DTO、权限、分页或有界返回契约 | 持续更新业务域覆盖与受阻原因，逐项交付；不把候选数量当作完成率或自动暴露依据 |
+ 
+--- before/docs/scenarios/06-readonly-business-query.md
++++ after/docs/scenarios/06-readonly-business-query.md
+@@ -56,83 +56,50 @@
+ });
+ ~~~
+ 
+-### 步骤 2：声明跨接口固定组合计划（见 [MdsQueries.java](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java#L210-L238)）
++### 步骤 2：声明固定步骤与业务边界
+ 
+-跨接口组合查询使用 `BusinessQueryPlanExecutor<C>` 在服务端固定步骤、依赖与结果组装器（以下为 `MdsQueries.flowStepOverviewPlan()` 与 `assembleFlowStepOverview(...)` 的真实代码）：
++框架的 [BusinessQueryPlanExecutor](../../agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutor.java) 顺序执行应用声明的步骤，传递已声明依赖与同一凭据，检查整单 deadline。业务负责关联标识、去重、调用数上限、缺失和异常语义。模型只选择白名单能力与参数。
++
++本轮 [MdsLrcpEdcOverview](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverview.java) 的真实计划声明节选如下；完整实现中的 `references`、`read`、`assemble` 分别负责关联集校验、复用原子查询及公开投影：
+ 
+ ~~~java
+-import java.util.List;
+-import java.util.Set;
+-import java.util.stream.Collectors;
+-import quick.start.boot.agentplatform.core.AgentQueryResult;
+-import quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor;
+-
+-private BusinessQueryPlanExecutor.Plan<String, FlowStepOverview> flowStepOverviewPlan() {
+-    return new BusinessQueryPlanExecutor.Plan<>(
+-            MdsCapabilityCatalog.FLOW_STEP_OVERVIEW,
+-            List.of(
+-                    new BusinessQueryPlanExecutor.Step<>("flow", Set.of(),
+-                            context -> flowDetail(context.credential(), context.arguments().get("ident"))),
+-                    new BusinessQueryPlanExecutor.Step<>("steps", Set.of("flow"), context -> {
+-                        var flow = onlyRow(context.dependency("flow"), FlowDetail.class);
+-                        return stepMaster(context.credential(), stepIdents(flow));
+-                    })),
+-            this::assembleFlowStepOverview);
+-}
+-
+-private AgentQueryResult<FlowStepOverview> assembleFlowStepOverview(
+-        BusinessQueryPlanExecutor.ResultContext context) {
+-    var detailResult = context.dependency("flow");
+-    if (detailResult.total() == 0) {
+-        return new AgentQueryResult<>(0, List.of(), FLOW_STEP_SOURCE, context.planId(), "matrix");
++static Plan<String, DetailOverview> plan(MdsQueries queries, MdsObjectType.ResolvedObjectRef ref) {
++        return new Plan<>(CAPABILITY, List.of(new Step<>("lrcp", Set.of(), context -> {
++            var parent = queries.fetchLogicalRecipeReadModel(ref, context.credential());
++            return internal(parent.stream().toList());
++        }), new Step<>("edc", Set.of("lrcp"), context -> {
++            var parent = context.dependency("lrcp");
++            if (parent.total() == 0) return internal(List.of());
++            var lrcp = MdsQueries.onlyRow(parent, MdsQueries.LogicalRecipeReadModel.class);
++            var references = references(lrcp);
++            var objects = references.stream().map(reference -> read(queries, context.credential(), reference)).toList();
++            return internal(objects);
++        })), MdsLrcpEdcOverview::assemble);
+     }
+-    var detail = onlyRow(detailResult, FlowDetail.class);
+-    var stepResult = context.dependency("steps");
+-    var stepsByIdent = stepResult.rows()
+-        .stream()
+-        .map(StepMaster.class::cast)
+-        .collect(Collectors.toUnmodifiableMap(StepMaster::ident, step -> step, (first, second) -> first));
+-    var rows = detail.operations()
+-        .stream()
+-        .map(operation -> overview(detail.ident(), operation, stepsByIdent.get(operation.stepId())))
+-        .toList();
+-    return new AgentQueryResult<>(detail.operationCount(), rows, FLOW_STEP_SOURCE, context.planId(), "matrix");
+-}
+ ~~~
+ 
+-### 步骤 3：注册白名单查询能力目录（见 [MdsCapabilityCatalog.java](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java#L32-L66)）
++[MdsQueries.lrcpEdcOverview](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java) 通过已有 `executeComposite` 执行该计划，绑定一个默认 20 秒整单预算。关联按“对象类型＋标识”去重，上限 10 个；超过时在首次子查询前拒绝，最多 11 次下游调用。默认设置提供 Plan / Spec，特殊机台设置只提供 Spec；不推断 Plan，也不继续读取 Formula、前置 Plan 或其他引用。保留 LRCP 原始设置；子对象缺失记为明确提示，权限、畸形响应、对象不匹配及超时均使整单失败。每个子表最多展示 50 行，保留真实总数和截断提示。
+ 
+-`BusinessQueryCatalog` 集中登记能力 ID、参数正则、路由提示和 handler，并通过 `catalog.plannerDescription()` 自动生成供模型使用的文本目录：
++### 步骤 3：向唯一目录注册一个业务能力
++
++[MdsCapabilityCatalog](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java) 用同一 `Registration` 派生参数 Schema、说明、handler 和结果摘要。本轮注册代码为：
+ 
+ ~~~java
+-import quick.start.boot.agentplatform.core.BusinessQueryCatalog;
+-import quick.start.boot.agentplatform.core.BusinessQueryCatalog.Capability;
+-
+-// MdsCapabilityCatalog.create(MdsQueries queries) 中的真实注册方式：
+-capabilities.add(Capability.singleParameter(
+-        MdsCapabilityCatalog.LATEST_FLOW,
+-        "查询或统计最新版流程，可限定流程 ID",
+-        parameter("流程 ID，可省略", false, IDENT),
+-        List.of("查询最新版流程", "统计当前最新版流程数量"),
+-        queries::flows));
+-
+-capabilities.add(versionedCapability(
+-        MdsCapabilityCatalog.FLOW_STEP_OVERVIEW,
+-        "查询指定流程的操作、步骤名称、能力、类型和部署状态",
+-        "完整流程标识（含版本），例如 B08DDFOXDWOXB.0",
+-        List.of("查询流程有哪些步骤", "查询每个步骤的能力、类型或部署状态"),
+-        queries::flowStepOverview));
+-
+-var catalog = new BusinessQueryCatalog<>(capabilities);
+-var rendered = new CapabilityPromptRenderer().renderFull(catalog.descriptions(), tokenEstimator, maxTokens);
+-String instructions = rendered.promptText();
++entries.add(new Registration(
++                Capability.singleParameter(LRCP_EDC_OVERVIEW,
++                        "组合查询指定逻辑配方实际关联的 EDC Plan 量测项和 EDC Spec 规格上下限；不继续展开公式或其他对象",
++                        parameter("LRCP 标识（保持用户原话，不擅自补 .0）", true, LRCP_IDENT, 141),
++                        List.of("查看逻辑配方关联 EDC 计划及规格明细", "查询 LRCP 的量测项和规格上下限"), queries::lrcpEdcOverview),
++                KIND_COMPOSITE, (data, ident) -> "逻辑配方 " + detailIdent(data, ident) + " 的 EDC 计划与规格关联见下方。"));
+ ~~~
+ 
+-### 步骤 4：Planner 结构化提案 → 服务端校验并执行（见 [MdsAssistant.java](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java#L50-L98) 与 [MdsBusinessQuery.java](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java#L61-L130)）
++应用还将该能力映射到 `MdsObjectType.LRCP`，在签发凭据前验证版本规则。启动装配通过 `Assembly.metadata()` 提供不含 handler 的只读视图，通过 `plannerExecutor()` / `exposedExecutor(scope)` 派生受限执行器；业务代码无需维护第二份工具目录。新增业务能力不自动增加 MCP 暴露项，也不自动授予任何账号权限。
+ 
+-1. 在 `MdsAssistant.mdsPlanner(...)` 中配置 `AgentDefinition("mds-query-planner", ...)`，使用 `OllamaChatOptions.builder().disableThinking().format("json").numCtx(contextWindow).numPredict(384)` 与 `ContextBudgetAdvisor`。
+-2. 在 `MdsAssistant.businessQuery(...)` 中用 `NoOpTemplateRenderer` 与 `AgentPreparationResult.builder().user(input).build()` 装配能力目录与最近历史，调用 `planner.entity(request, MdsBusinessQuery.Proposal.class)` 取得结构化提案。
+-3. 在 `MdsBusinessQuery.run(...)` 中验证结构化提案、显式 scope、参数 Schema 和账号能力授权；通过 `PlannerBusinessQueryExecutor` 复核本次目录白名单后才兑换凭据并执行。自然语言理解和历史指代由模型负责，代码不匹配原文或补对象参数；全局查询当前关闭。协议和配置见[提案设计](../capability-routing-architecture-design-2026-12-03.md)。
++### 步骤 4：按入口需要接入 Planner 和 HTTP
++
++[MdsAssistant](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java) 负责模型调用与严格结构化提案转换；[MdsBusinessQuery](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java) 验证提案与显式 scope，交由 `PlannerBusinessQueryExecutor` 校验本次目录、参数和领域规则，再执行账号能力授权、兑换当前用户凭据和查询。自然语言理解与历史指代由模型负责，程序不匹配关键词或补对象参数。提案协议见[设计说明](../capability-routing-architecture-design-2026-12-03.md)。
++
++接入新业务只需实现三处：受认证身份到下游凭据的兑换、具有明确参数与权限的单项读取、业务目录注册；确有多步意图时再声明固定组合计划。HTTP/SSE 复用现有 Web 接线。先完成下一节的离线验证，再按需验证真实模型和真实数据权限。
+ 
+ ## 3. 安全与边界清单
+ 
+@@ -141,12 +108,21 @@
+ 
+ ## 4. 当前代码能力边界与不足
+ 
+-- **缺少框架级查询目录观察回调**：`BusinessQueryCatalog.execute` 尚未内置框架级的观察/指标扩展接口，审计与 Micrometer 指标目前只在 `samples/mds-assistant`（`MdsWeb.recordAudit`）中手工接线（见 [docs/todo.md](../todo.md)）。
++- **缺少框架级查询目录观察回调**：`BusinessQueryCatalog` 尚未内置框架级的观察/指标扩展接口，审计与 Micrometer 指标目前只在 `samples/mds-assistant`（`MdsWeb.recordAudit`）中手工接线（见 [docs/todo.md](../todo.md)）。
+ - **租约机制绑定 Servlet `HttpSession`**：`OidcBusinessSessions` 依赖 `jakarta.servlet.http.HttpSession` 与 `WebUtils.getSessionMutex`，无法直接用于纯无状态 WebFlux 或非 Servlet 网关。
+ - **下游撤销失败无持久化重试**：登出时若下游会话撤销失败，`MdsWeb.revokeAndInvalidate` 会记录告警并继续失效本地会话，但框架不提供持久化撤销重试队列。
+ - **不支持通用 NL2SQL**：仓库刻意暂缓 NL2SQL，只提供白名单能力目录模式。
+ 
+ ## 5. 本地验收与参考源码
++
++先运行本轮固定组合的离线接入测试；使用确定性结构化提案和受控 HTTP 下游，无需配置或等待真实模型、OIDC / MDS 服务。测试从受限目录和 Planner 两个入口检查成功、缺失、拒绝、范围及预算；模拟凭据只用于测试，生产入口仍须执行身份与能力授权。
++
++~~~powershell
++. ./scripts/use-jdk25.ps1
++mvn -o -B -ntp -pl samples/mds-assistant -am '-Dtest=MdsLrcpEdcOverviewTest' '-Dsurefire.failIfNoSpecifiedTests=false' '-Djava.io.tmpdir=target/junit-tmp' test
++~~~
++
++代码入口：[离线接入与失败行为测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java)。以下命令用于扩大回归范围：
+ 
+ ~~~powershell
+ . .\scripts\use-jdk25.ps1
+--- before/docs/mds-assistant-capability-guide.md
++++ after/docs/mds-assistant-capability-guide.md
+@@ -1,6 +1,14 @@
+ # MDS 助手能力扩展
+ 
+-新增 MDS 业务能力时，按唯一业务定义、MDS 适配、投影和行为测试逐层接入。底层 513 个只读 class-transaction 组合是源码适配候选规模，不应自动注册为 Planner 能力或 MCP tool；当前 `MdsCapabilityCatalog` 注册 22 项业务能力（14 项单服务/单业务查询、7 项固定组合、1 项横向通用查询），不代表这些能力均已部署或均应公开为 MCP 工具。内部 Planner 生成结构化提案与 MCP 客户端选择工具是两种调用方式；服务器端都必须验证同一业务白名单和认证后的 MDS 用户授权。可选文档问答由独立条件接线提供，使用下述可信身份和知识发布约束。
++新增 MDS 业务能力时，按唯一业务定义、MDS 适配、投影和行为测试逐层接入。底层 513 个只读 class-transaction 组合是源码适配候选规模，不应自动注册为 Planner 能力或 MCP tool；当前 `MdsCapabilityCatalog` 注册 23 项业务能力（14 项单服务/单业务查询、8 项固定组合、1 项横向通用查询），不代表这些能力均已部署或均应公开为 MCP 工具。内部 Planner 生成结构化提案与 MCP 客户端选择工具是两种调用方式；服务器端都必须验证同一业务白名单和认证后的 MDS 用户授权。可选文档问答由独立条件接线提供，使用下述可信身份和知识发布约束。
++
++## LRCP 关联 EDC 的固定组合
++
++`lrcp.edc.overview` 接受一个 LRCP 标识，复用现有版本规则、参数 Schema、领域校验、账号授权和延迟凭据。它只展开默认设置的 `edcPlanIdent` / `edcSpecIdent` 及特殊机台设置的 `edcSpecIdent`；不根据名字猜测关系。父权限码为 `Logical_Recipe_Search`，子查询使用 `EDC_Plan_Search` / `EDC_Specifications_Search`，全部为当前视图。
++
++按“对象类型＋标识”去重，最多 10 个子对象 / 11 次下游调用，共享既有默认 20 秒整单预算（`MDS_COMPOSITE_TIMEOUT`）。超限或非法关联在首个子查询前拒绝；父缺失返回空，精确子对象缺失保留引用并提示；权限拒绝、其他业务错误、畸形响应、对象不匹配和超时均整单失败。复用 Plan 量测项与 Spec 规格上下限公开投影，每个子表展示上限 50 行并保留真实总数。公式、前置 Plan 和更深关系不展开。
++
++完整接入步骤和无需真实模型的测试命令见[场景 06](scenarios/06-readonly-business-query.md#5-本地验收与参考源码)；[本轮验证](validation/mds-lrcp-edc-2026-12-06/README.md)区分离线契约、真实权限联调和模型效果。MCP 仍只暴露既有两项，账号授权配置没有改变。
+ 
+ > **执行边界与 Stage 0 MCP 状态**：C1 双侧封装（`BusinessQueryCatalog` 移除公开 `capabilities()`/`Capability.handler()` 与目录全量 `execute`，改由启动装配派生 `PlannerBusinessQueryExecutor` / `ScopedBusinessQueryExecutor`；`MdsCapabilityCatalog.Metadata` 仅向 `MdsBusinessQuery` 注入不含 handler 的只读视图，并将 `assistant.capabilities` 移出业务查询目录）及 `BusinessQueryPlanExecutor` / `MdsDeadlineHttpRequestFactory` 组合整单 deadline 传递已落盘并通过单元、API 边界与本地仿真端到端测试。Stage 0 MCP 垂直切片（`MdsMcpToolAdapter` + `MdsMcpConfiguration`）默认关闭（`mds.mcp.enabled=false`），开启时默认仅暴露 `equipment.master` 与 `flow.step.overview`，并执行 `HTTP 认证 → tool ID 暴露 scope → 参数 Schema/未知字段/strip → 装配注入领域格式校验 → 授权与延迟凭据 → handler`。MCP 每用户凭据、权限与跨入口行为按开发需求实机验证，状态以 TODO 为准。
+ > **实现复核闭环与开发验证**：Stage 0 的工具输入 schema、scope 检查、未知异常公开脱敏（`INTERNAL_ERROR` + 低敏诊断日志）、`assembler` 后 deadline 校验及 `string` 参数类型硬约束均已落地并通过本地测试；本阶段输出契约为稳定 JSON 文本投影（不预建 `outputSchema`/`structuredContent`），deadline 承诺范围为步骤/组装校验与单次 HTTP 剩余请求超时（非抢占式硬实时取消）。现行代码边界见[Gemini 独立复审](capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205)，目标环境步骤见[Stage 0 实机清单](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#当前基线与执行顺序)；历史实现审核不替代当前协议下的开发验证。
+--- before/docs/mds-service-capability-inventory-2026-12-03.md
++++ after/docs/mds-service-capability-inventory-2026-12-03.md
+@@ -2,7 +2,7 @@
+ 
+ > **状态**：基于当前本地源码工作区的只读盘点，供 `mds-assistant` 扩展和 MCP 服务架构复核；不是生产实例已启用接口清单，也不是上线验收。源码来自 `D:\work\fa\code\mes\xindao\mycim-mds` 与本仓库 `samples/mds-assistant`。盘点时外部仓 HEAD 为 `5b912e5a1ae995a0b0af2bb136b65d8f4ebd2b9b`，且工作区有未提交/未跟踪改动；本文计数对应当时实际检查的工作区，不应解释为干净 HEAD 的统计或生产部署清单。部署版本及运行时开关仍需联调确认。
+ 
+-> **2026-12-06 现行边界说明**：本文前四节的计数与助手状态为 2026-12-03 盘点快照，外部 MDS 统计未在本轮重扫；第五节后续规划已按现行架构同步。现役助手为 **22 项（14 单项、7 固定组合、1 横向查询）**，本轮新增 Route / Machine Recipe 定向详情，自然语言理解交给 LLM，旧词法路由撤销，全局执行关闭。当前接入以[结构化提案设计](capability-routing-architecture-design-2026-12-03.md)与[能力指南](mds-assistant-capability-guide.md)为准，推进状态见 [TODO](todo.md#结构化提案与查询边界)；下文“当前助手 21 项”仅指盘点日。
++> **2026-12-06 现行边界说明**：本文前四节的计数与助手状态为 2026-12-03 盘点快照，外部 MDS 统计未在本轮重扫；第五节后续规划已按现行架构同步。现役助手为 **23 项（14 单项、8 固定组合、1 横向查询）**，已新增 Route / Machine Recipe 定向详情及 LRCP → EDC 固定组合，自然语言理解交给 LLM，旧词法路由撤销，全局执行关闭。当前接入以[结构化提案设计](capability-routing-architecture-design-2026-12-03.md)与[能力指南](mds-assistant-capability-guide.md)为准，推进状态见 [TODO](todo.md#结构化提案与查询边界)；下文“当前助手 21 项”仅指盘点日。
+ 
+ ## 1. 结论
+ 
+@@ -139,18 +139,18 @@
+ 
+ ### 2026-12-06 现行覆盖与候选域
+ 
+-下表依据现役 22 项注册目录区分业务覆盖；候选不是已注册能力，也不代表实机已经可用。2026-12-03 的 513 个交易组合未重扫。后续任务和完成状态统一在 [TODO 两条主线](todo.md#mds-单项与固定组合扩展)维护。
++下表依据现役 23 项注册目录区分业务覆盖；候选不是已注册能力，也不代表实机已经可用。2026-12-03 的 513 个交易组合未重扫。后续任务和完成状态统一在 [TODO 两条主线](todo.md#mds-单项与固定组合扩展)维护。
+ 
+ | 业务域 | 已有覆盖 | 优先核实的缺口或候选 |
+ | --- | --- | --- |
+ | 工艺流程、Route、Step、CPO | 流程最新/详情/版本/部署状态、Step 主数据、流程步骤组合、CPO 详情与步骤组合、Route 详情（9 项） | Route 步骤组合；CPO 已返回的配方 / EDC 引用可作为组合候选 |
+ | Product | 主数据与默认流程步骤组合（2 项） | 同对象历史 / 比较；产品其他关联域逐项核实，不能从默认流程推导任意下游 |
+-| Equipment、LRCP、Machine Recipe | 设备主数据、LRCP 详情、LRCP / 设备两种配方映射组合、Machine Recipe 详情（5 项） |LRCP 默认 / 特殊配置实际返回的 EDC Plan / Spec 关联，特殊配置不能臆造缺少的 Plan |
+-| EDC | Plan / Spec / Formula 单项、Plan → Formula 组合（4 项） | 作为 LRCP / CPO 固定组合的原子查询；Spec 与 Plan 关系必须由实际 DTO 证明，不能按名称猜配 |
++| Equipment、LRCP、Machine Recipe | 设备主数据、LRCP 详情、LRCP / 设备两种配方映射组合、Machine Recipe 详情、LRCP → EDC Plan / Spec 固定组合（6 项） | 继续依据实际 DTO 扩展；特殊配置只含 Spec，不能臆造 Plan |
++| EDC | Plan / Spec / Formula 单项、Plan → Formula 组合（4 项） | 已作为 LRCP 固定组合的原子查询，CPO 后续核对；Spec 与 Plan 关系由实际 DTO 证明，不能按名称猜配 |
+ | CN 与横向关联 | CN 概览与 10 类对象关联报告（2 项） | 有界变更影响面、已有对象的历史与差异；按返回 class/ident 白名单映射，不递归扩散 |
+ | 厂务组织、物料 / 耐用品、基础代码等其他域 | 当前 22 项目录没有相应专属能力 | 从源码定义筛选定向只读业务意图，逐域核实 DTO / 权限 / 投影；列表先验证分页，写操作和权限管理不自动开放 |
+ 
+-本轮定向核对外部源码：RouteQueryService（process/service/route）与 RecipeQueryService（eqp/service/rcp）均以 QueryParam 注册 GET_OBJECT_INFO；RouteDTO 含 operationList，RouteOperationDTO 含 stepIdent 及默认配方 / EDC 引用；RecipeDTO 含命名空间、版本与设备列表。两项详情已接入目录并有投影与边界测试；真实 A/B 读取均按当前 ACL 被拒绝，尚无真实成功读取证据，详见[本轮记录](validation/mds-route-recipe-2026-12-06/README.md)。本仓 MdsQueries 的 LogicalRecipeDefaultSet / LogicalRecipeSpecialSet 提供 EDC 关联字段，EdcPlanItem 提供 formulaIdent；组合只沿这些已返回的标识查询。
++本轮定向核对外部源码：RouteQueryService（process/service/route）与 RecipeQueryService（eqp/service/rcp）均以 QueryParam 注册 GET_OBJECT_INFO；RouteDTO 含 operationList，RouteOperationDTO 含 stepIdent 及默认配方 / EDC 引用；RecipeDTO 含命名空间、版本与设备列表。两项详情已接入目录并有投影与边界测试；真实 A/B 读取均按当前 ACL 被拒绝，尚无真实成功读取证据，详见[本轮记录](validation/mds-route-recipe-2026-12-06/README.md)。本仓 MdsQueries 的 LogicalRecipeDefaultSet / LogicalRecipeSpecialSet 提供 EDC 关联字段，EdcPlanItem 提供 formulaIdent；组合只沿这些已返回的标识查询。LRCP → EDC 固定组合已实现，按类型和标识去重、最多 10 个关联对象 / 11 次调用，复用默认 20 秒整单预算，代码与离线结果见[本轮记录](validation/mds-lrcp-edc-2026-12-06/README.md)；真实成功读取另行联调。
+ 
+ ## 6. MCP 服务验收矩阵
+ 
+--- before/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverview.java
++++ after/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverview.java
+@@ -0,0 +1,106 @@
++package quick.start.boot.mdsassistant;
++
++import java.util.ArrayList;
++import java.util.LinkedHashSet;
++import java.util.List;
++import java.util.Set;
++import quick.start.boot.agentplatform.core.AgentQueryResult;
++import quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.Plan;
++import quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.Step;
++import quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.ResultContext;
++import static quick.start.boot.mdsassistant.MdsDetailProjections.*;
++
++/** LRCP 固定关联读取；所有业务范围和展示规则留在样例层。 */
++final class MdsLrcpEdcOverview {
++    static final int MAX_REFERENCES = 10;
++    private static final String SOURCE = MdsQueries.LRCP_SOURCE + " + " + MdsQueries.EDC_PLAN_SOURCE
++            + " + " + MdsQueries.EDC_SPEC_SOURCE;
++    private static final String CAPABILITY = MdsCapabilityCatalog.LRCP_EDC_OVERVIEW;
++
++    private MdsLrcpEdcOverview() { }
++
++    static Plan<String, DetailOverview> plan(MdsQueries queries, MdsObjectType.ResolvedObjectRef ref) {
++        return new Plan<>(CAPABILITY, List.of(new Step<>("lrcp", Set.of(), context -> {
++            var parent = queries.fetchLogicalRecipeReadModel(ref, context.credential());
++            return internal(parent.stream().toList());
++        }), new Step<>("edc", Set.of("lrcp"), context -> {
++            var parent = context.dependency("lrcp");
++            if (parent.total() == 0) return internal(List.of());
++            var lrcp = MdsQueries.onlyRow(parent, MdsQueries.LogicalRecipeReadModel.class);
++            var references = references(lrcp);
++            var objects = references.stream().map(reference -> read(queries, context.credential(), reference)).toList();
++            return internal(objects);
++        })), MdsLrcpEdcOverview::assemble);
++    }
++
++    private static AgentQueryResult<?> internal(List<?> rows) {
++        return new AgentQueryResult<>(rows.size(), rows, SOURCE, CAPABILITY, "internal");
++    }
++
++    private static List<Reference> references(MdsQueries.LogicalRecipeReadModel lrcp) {
++        var references = new LinkedHashSet<Reference>();
++        lrcp.defaultSets().forEach(setting -> add(references, MdsObjectType.EDC_PLAN, setting.edcPlanIdent()));
++        lrcp.defaultSets().forEach(setting -> add(references, MdsObjectType.EDC_SPEC, setting.edcSpecIdent()));
++        lrcp.specialSets().forEach(setting -> add(references, MdsObjectType.EDC_SPEC, setting.edcSpecIdent()));
++        if (references.size() > MAX_REFERENCES) {
++            throw new IllegalStateException("MDS LRCP EDC references exceed limit " + MAX_REFERENCES);
++        }
++        // 先验证完整关联集，避免读完部分对象后才发现后续关联非法。
++        references.forEach(Reference::validate);
++        return List.copyOf(references);
++    }
++
++    private static void add(Set<Reference> references, MdsObjectType type, String ident) {
++        if (!ident.isBlank()) references.add(new Reference(type, ident.strip()));
++    }
++
++    private static EdcObject read(MdsQueries queries, String token, Reference reference) {
++        var result = reference.type() == MdsObjectType.EDC_PLAN
++                ? queries.edcPlanDetail(token, reference.ident()) : queries.edcSpecDetail(token, reference.ident());
++        var detail = result.total() == 0 ? null : MdsQueries.onlyRow(result, DetailOverview.class);
++        return new EdcObject(reference, detail);
++    }
++
++    private static AgentQueryResult<DetailOverview> assemble(ResultContext context) {
++        var parent = context.dependency("lrcp");
++        if (parent.total() == 0) return MdsQueries.emptyDetail(SOURCE, CAPABILITY);
++        var lrcp = MdsQueries.onlyRow(parent, MdsQueries.LogicalRecipeReadModel.class);
++        var base = projectLogicalRecipeDetail(lrcp, DEFAULT_SECTION_DISPLAY_LIMIT);
++        var objects = context.dependency("edc").rows().stream().map(EdcObject.class::cast).toList();
++        var fields = new ArrayList<>(base.fields());
++        fields.add(new Field("EDC 关联对象总数", String.valueOf(objects.size())));
++        fields.add(new Field("未找到关联对象数", String.valueOf(objects.stream().filter(item -> item.detail() == null).count())));
++        var sections = new ArrayList<>(base.sections());
++        var notices = new ArrayList<>(base.notices());
++        objects.forEach(item -> append(item, sections, notices));
++        return MdsQueries.singleDetail(new DetailOverview(base.ident(), fields, sections, notices), SOURCE, CAPABILITY);
++    }
++
++    private static void append(EdcObject object, List<DetailSection> sections, List<String> notices) {
++        String label = object.reference().label();
++        if (object.detail() == null) {
++            notices.add("未找到关联对象 " + label + "；保留 LRCP 原始引用，不推断关联数据。");
++            return;
++        }
++        var detail = object.detail();
++        sections.add(buildSection(label + " · 主数据", detail.fields(), DEFAULT_SECTION_DISPLAY_LIMIT,
++                List.of(new Column("字段", "label"), new Column("值", "value")),
++                field -> row("label", field.label(), "value", field.value()), "未返回主数据字段。"));
++        detail.sections().forEach(section -> sections.add(new DetailSection(label + " · " + section.title(),
++                section.totalCount(), section.columns(), section.rows(), section.emptyText(), section.truncationNote())));
++    }
++
++    private record Reference(MdsObjectType type, String ident) {
++        void validate() {
++            try {
++                type.resolve(ident, false);
++            }
++            catch (MdsObjectType.InvalidIdentException error) {
++                throw new IllegalStateException("MDS returned an invalid EDC reference", error);
++            }
++        }
++        String label() { return (type == MdsObjectType.EDC_PLAN ? "EDC Plan " : "EDC Spec ") + ident; }
++    }
++
++    private record EdcObject(Reference reference, DetailOverview detail) { }
++}
+--- before/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java
++++ after/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java
+@@ -0,0 +1,276 @@
++package quick.start.boot.mdsassistant;
++
++import java.time.Clock;
++import java.time.Duration;
++import java.time.Instant;
++import java.time.ZoneId;
++import java.time.ZoneOffset;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.concurrent.atomic.AtomicInteger;
++import java.util.concurrent.atomic.AtomicReference;
++import java.util.stream.IntStream;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.CsvSource;
++import org.junit.jupiter.params.provider.ValueSource;
++import org.springframework.http.MediaType;
++import org.springframework.test.web.client.MockRestServiceServer;
++import org.springframework.test.web.client.ResponseCreator;
++import org.springframework.web.client.RestClient;
++import quick.start.boot.agentplatform.core.AgentQueryResult;
++import quick.start.boot.agentplatform.core.BusinessQueryCatalog;
++import quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor;
++import tools.jackson.databind.ObjectMapper;
++import static org.assertj.core.api.Assertions.*;
++import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
++import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
++
++class MdsLrcpEdcOverviewTest {
++    private static final String CAPABILITY = "lrcp.edc.overview";
++    private final RestClient.Builder http = RestClient.builder().baseUrl("http://mds.test");
++    private final MockRestServiceServer server = MockRestServiceServer.bindTo(http).build();
++    private final AtomicInteger issued = new AtomicInteger();
++    private final ObjectMapper json = new ObjectMapper();
++
++    @Test
++    void followsOnlyReturnedTypedReferencesOnceAndPreservesSettingsAndBoundedPublicDetails() {
++        var settings = IntStream.range(0, 51).mapToObj(i -> Map.of("seqNo", i, "edcPlanIdent", "SHARED",
++                "edcSpecIdent", "SHARED", "secret", "hidden")).toList();
++        parent(Map.of("ident", "LRCP", "defaultSetList", settings, "specialSetList",
++                List.of(Map.of("eqpIdent", "EQ", "edcSpecIdent", "SPECIAL", "edcPlanIdent", "DO_NOT_FOLLOW"))));
++        var items = IntStream.range(0, 51).mapToObj(i -> Map.of("seqNo", i, "edcItemName", "ITEM" + i,
++                "formulaIdent", "DO_NOT_FOLLOW", "secret", "hidden")).toList();
++        object("EQ12", "EDC_Plan_Search", "SHARED", Map.of("ident", "SHARED", "dataItemList", items,
++                "preEdcPlanIdent", "DO_NOT_FOLLOW", "fileLocation", "/private"));
++        object("EQ13", "EDC_Specifications_Search", "SHARED", Map.of("ident", "SHARED", "specItemList",
++                List.of(Map.of("edcItemName", "TEMPERATURE", "targetValue", 10, "specLowerLimit", 5,
++                        "specUpperLimit", 15, "secret", "hidden"))));
++        object("EQ13", "EDC_Specifications_Search", "SPECIAL", Map.of("ident", "SPECIAL"));
++        var data = execute();
++        assertThat(data.total()).isOne();
++        assertThat(data.capability()).isEqualTo(CAPABILITY);
++        assertThat(data.source()).contains("/api/EQ10/", "/api/EQ12/", "/api/EQ13/");
++        assertThat(data.displayMode()).isEqualTo("detail");
++        var detail = detail(data);
++        assertThat(detail.fields()).contains(new MdsDetailProjections.Field("EDC 关联对象总数", "3"),
++                new MdsDetailProjections.Field("未找到关联对象数", "0"));
++        assertThat(detail.sections().getFirst().totalCount()).isEqualTo(51);
++        assertThat(detail.sections().getFirst().rows()).hasSize(50);
++        assertThat(detail.sections()).anySatisfy(section -> {
++            assertThat(section.title()).contains("EDC Plan SHARED", "量测数据项");
++            assertThat(section.totalCount()).isEqualTo(51);
++            assertThat(section.rows()).hasSize(50);
++            assertThat(section.truncationNote()).contains("51");
++        }).anySatisfy(section -> {
++            assertThat(section.title()).contains("EDC Spec SHARED", "规格上下限");
++            assertThat(section.rows().getFirst()).containsEntry("specLowerLimit", 5.0)
++                .containsEntry("specUpperLimit", 15.0).containsEntry("targetValue", 10.0);
++        });
++        assertThat(json.writeValueAsString(data)).doesNotContain("hidden", "/private", "fileLocation");
++        assertThat(issued).hasValue(1);
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @CsvSource({"false,LRCP.0,LRCP", "true,LRCP.2,LRCP.2"})
++    void preservesLrcpVersionRulesAndDoesNotInventUnconfiguredReferences(boolean versioned, String input,
++            String returned) {
++        expect("EQ10", "Logical_Recipe_Search", input, response(Map.of("ident", returned)));
++        var result = execute(new MdsQueries(http.build(), versioned), input);
++        assertThat(detail(result).ident()).isEqualTo(returned);
++        assertThat(detail(result).fields()).contains(new MdsDetailProjections.Field("EDC 关联对象总数", "0"));
++        assertThat(detail(result).sections()).hasSize(2);
++        server.verify();
++    }
++
++    @Test
++    void missingParentStopsBeforeAnyChildCall() {
++        expect("EQ10", "Logical_Recipe_Search", "LRCP.0", missing("Logical Recipe", "LRCP.0"));
++        assertThat(execute().rows()).isEmpty();
++        server.verify();
++    }
++
++    @Test
++    void exactMissingChildrenAreReportedWithoutLosingParentOrInventingData() {
++        parent(Map.of("ident", "LRCP", "defaultSetList", List.of(Map.of("edcPlanIdent", "PLAN",
++                "edcSpecIdent", "SPEC"))));
++        expect("EQ12", "EDC_Plan_Search", "PLAN", missing("EDC Plan", "PLAN"));
++        expect("EQ13", "EDC_Specifications_Search", "SPEC", missing("EDC Specifications", "SPEC"));
++        var result = detail(execute());
++        assertThat(result.fields()).contains(new MdsDetailProjections.Field("未找到关联对象数", "2"));
++        assertThat(result.notices()).anyMatch(note -> note.contains("EDC Plan PLAN") && note.contains("未找到"))
++            .anyMatch(note -> note.contains("EDC Spec SPEC") && note.contains("未找到"));
++        server.verify();
++    }
++
++    @Test
++    void exactlyTenTypedReferencesAreAllowedButDuplicatesAndBlankReferencesDoNotConsumeCalls() {
++        var settings = IntStream.range(0, 5).mapToObj(i -> Map.of("edcPlanIdent", "X" + i,
++                "edcSpecIdent", "X" + i)).toList();
++        parent(Map.of("ident", "LRCP", "defaultSetList", settings, "specialSetList",
++                List.of(Map.of("edcSpecIdent", "X0"), Map.of("edcSpecIdent", "  "))));
++        for (int i = 0; i < 5; i++) object("EQ12", "EDC_Plan_Search", "X" + i, Map.of("ident", "X" + i));
++        for (int i = 0; i < 5; i++) object("EQ13", "EDC_Specifications_Search", "X" + i, Map.of("ident", "X" + i));
++        assertThat(detail(execute()).fields()).contains(new MdsDetailProjections.Field("EDC 关联对象总数", "10"));
++        server.verify();
++    }
++
++    @Test
++    void elevenReferencesRejectBeforeAnyChildReadInsteadOfReturningASilentSubset() {
++        parent(Map.of("ident", "LRCP", "defaultSetList", IntStream.range(0, 11)
++                .mapToObj(i -> Map.of("edcPlanIdent", "P" + i)).toList()));
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class).hasMessageContaining("10");
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings = {"bad.ident", "http://other", "../escape"})
++    void validatesAllReferencesBeforeFirstChildRead(String badIdent) {
++        parent(Map.of("ident", "LRCP", "defaultSetList", List.of(Map.of("edcPlanIdent", "VALID")),
++                "specialSetList", List.of(Map.of("edcSpecIdent", badIdent))));
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings = {"defaultSetList", "specialSetList"})
++    void malformedSettingsCannotSilentlyHideReferences(String collection) {
++        parent(Map.of("ident", "LRCP", collection, "invalid"));
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings = {"{\"code\":403}", "{\"code\":400,\"message\":\"other error\"}",
++            "{\"code\":0,\"body\":{\"ident\":\"OTHER\"}}", "{\"code\":0,\"body\":{}}"})
++    void deniedErroneousOrMismatchedChildFailsTheWholeQueryAndStopsLaterReads(String response) {
++        parent(Map.of("ident", "LRCP", "defaultSetList", List.of(Map.of("edcPlanIdent", "PLAN",
++                "edcSpecIdent", "SPEC"))));
++        expect("EQ12", "EDC_Plan_Search", "PLAN", withSuccess(response, MediaType.APPLICATION_JSON));
++        assertThatThrownBy(this::execute).isInstanceOfAny(MdsQueries.QueryDenied.class, IllegalStateException.class);
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @CsvSource({"EQ12,EDC_Plan_Search,edcPlanIdent,dataItemList", "EQ13,EDC_Specifications_Search,edcSpecIdent,specItemList"})
++    void malformedEdcItemsCannotBecomeSuccessfulEmptySections(String classId, String permission, String refKey,
++            String collection) {
++        for (Object shape : List.of("invalid", List.of(7))) {
++            server.reset();
++            parent(Map.of("ident", "LRCP", "defaultSetList", List.of(Map.of(refKey, "CHILD"))));
++            object(classId, permission, "CHILD", Map.of("ident", "CHILD", collection, shape));
++            assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++            server.verify();
++        }
++    }
++
++    @Test
++    void plannerUsesTheSameFixedPlanAfterAuthorization() {
++        parent(Map.of("ident", "LRCP", "specialSetList", List.of(Map.of("edcSpecIdent", "SPEC"))));
++        object("EQ13", "EDC_Specifications_Search", "SPEC", Map.of("ident", "SPEC"));
++        var business = new MdsBusinessQuery(new MdsQueries(http.build()),
++                (catalog, message, history) -> ProposalFixtures.targeted(CAPABILITY, Map.of("ident", "LRCP")));
++        var authorized = new AtomicInteger();
++        var reply = business.run("input", this::credential, List.of(), null, id -> {
++            assertThat(id).isEqualTo(CAPABILITY);
++            assertThat(issued).hasValue(0);
++            authorized.incrementAndGet();
++        });
++        assertThat(reply.data().capability()).isEqualTo(CAPABILITY);
++        assertThat(reply.answer()).contains("LRCP", "EDC");
++        assertThat(authorized).hasValue(1);
++        assertThat(issued).hasValue(1);
++        server.verify();
++    }
++
++    @Test
++    void globalScopeRejectsBeforeAuthorizationOrCredentialAcquisition() {
++        var business = new MdsBusinessQuery(new MdsQueries(http.build()),
++                (catalog, message, history) -> ProposalFixtures.global(CAPABILITY, new MdsBusinessQuery.Page(0, 20)));
++        assertThatThrownBy(() -> business.run("input", this::credential, List.of(), null,
++                id -> fail("authorization must not run"))).isInstanceOf(MdsBusinessQuery.Notice.class)
++            .satisfies(error -> assertThat(((MdsBusinessQuery.Notice) error).code()).isEqualTo("QUERY_SCOPE_DENIED"));
++        assertThat(issued).hasValue(0);
++        server.verify();
++    }
++
++    @Test
++    void sharesOneDeadlineAcrossChildReadsWithoutResettingTheBudget() {
++        var now = new AtomicReference<>(Instant.EPOCH);
++        var clock = new Clock() {
++            public Instant instant() { return now.get(); }
++            public ZoneId getZone() { return ZoneOffset.UTC; }
++            public Clock withZone(ZoneId zone) { return this; }
++        };
++        parent(Map.of("ident", "LRCP", "defaultSetList", List.of(Map.of("edcPlanIdent", "PLAN",
++                "edcSpecIdent", "SPEC"))));
++        var ok = response(Map.of("ident", "PLAN"));
++        expect("EQ12", "EDC_Plan_Search", "PLAN", request -> {
++            now.set(Instant.EPOCH.plusSeconds(21));
++            return ok.createResponse(request);
++        });
++        assertThatThrownBy(() -> execute(new MdsQueries(http.build(), false, Duration.ofSeconds(20), clock), "LRCP"))
++            .isInstanceOf(BusinessQueryPlanExecutor.PlanDeadlineExceededException.class);
++        server.verify();
++    }
++
++    @Test
++    void rejectsInvalidUnknownOrUnexposedArgumentsBeforeIssuingCredentials() {
++        var assembly = MdsCapabilityCatalog.assemble(new MdsQueries(http.build()));
++        var executor = assembly.exposedExecutor(Set.of(CAPABILITY));
++        for (var arguments : List.of(Map.<String,String>of(), Map.of("ident", "LRCP", "url", "other"),
++                Map.of("ident", "LRCP.2"))) {
++            assertThatThrownBy(() -> executor.execute(new BusinessQueryCatalog.Plan(CAPABILITY, arguments),
++                    this::credential)).isInstanceOfAny(BusinessQueryCatalog.InvalidPlan.class,
++                            MdsObjectType.InvalidIdentException.class);
++        }
++        assertThatThrownBy(() -> assembly.exposedExecutor(Set.of("lrcp.detail")).execute(
++                new BusinessQueryCatalog.Plan(CAPABILITY, Map.of("ident", "LRCP")), this::credential))
++            .isInstanceOf(RuntimeException.class);
++        assertThat(issued).hasValue(0);
++        assertThat(MdsCapabilityCatalog.STAGE_0_MCP_CAPABILITY_IDS).containsExactlyInAnyOrder(
++                "equipment.master", "flow.step.overview");
++        server.verify();
++    }
++
++    @Test
++    void plannerAuthorizationRejectsBeforeCredentialAndDownstreamAccess() {
++        var business = new MdsBusinessQuery(new MdsQueries(http.build()),
++                (catalog, message, history) -> ProposalFixtures.targeted(CAPABILITY, Map.of("ident", "LRCP")));
++        assertThatThrownBy(() -> business.run("input", this::credential, List.of(), null,
++                id -> { throw new MdsQueries.QueryDenied(); }))
++            .isInstanceOf(MdsBusinessQuery.PermissionDenied.class);
++        assertThat(issued).hasValue(0);
++        server.verify();
++    }
++
++    private AgentQueryResult<?> execute() { return execute(new MdsQueries(http.build()), "LRCP"); }
++    private AgentQueryResult<?> execute(MdsQueries queries, String ident) {
++        return MdsCapabilityCatalog.assemble(queries).exposedExecutor(Set.of(CAPABILITY)).execute(
++                new BusinessQueryCatalog.Plan(CAPABILITY, Map.of("ident", ident)), this::credential);
++    }
++    private static MdsDetailProjections.DetailOverview detail(AgentQueryResult<?> result) {
++        return (MdsDetailProjections.DetailOverview) result.rows().getFirst();
++    }
++    private String credential() { issued.incrementAndGet(); return "user-token"; }
++    private void parent(Map<String, ?> body) { object("EQ10", "Logical_Recipe_Search", "LRCP.0", body); }
++    private void object(String classId, String permission, String ident, Map<String, ?> body) {
++        expect(classId, permission, ident, response(body));
++    }
++    private ResponseCreator response(Map<String, ?> body) {
++        return withSuccess(json.writeValueAsString(Map.of("code", 0, "body", body)), MediaType.APPLICATION_JSON);
++    }
++    private ResponseCreator missing(String type, String ident) {
++        return withSuccess(json.writeValueAsString(Map.of("code", 400, "message",
++                type + " [" + ident + "] does not exist")), MediaType.APPLICATION_JSON);
++    }
++    private void expect(String classId, String permission, String ident, ResponseCreator response) {
++        server.expect(requestTo("http://mds.test/api/" + classId + "/SvcGetObjectInfo"))
++            .andExpect(header("Authorization", "Bearer user-token"))
++            .andExpect(header("MPERM_OP_ID", permission))
++            .andExpect(content().json(json.writeValueAsString(Map.of("ident", ident, "productionDataFlag", false))))
++            .andRespond(response);
++    }
++}

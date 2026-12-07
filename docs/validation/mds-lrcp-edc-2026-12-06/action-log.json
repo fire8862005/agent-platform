@@ -1,0 +1,58 @@
+[
+  {
+    "action": "inspect",
+    "reason": "延续已授权的框架与业务接入主线，读取相关现役 TODO、验证记录、框架和 MDS 契约；保留既有未提交修改。"
+  },
+  {
+    "action": "scope",
+    "reason": "复用固定执行计划；实现 lrcp.edc.overview 和离线接入行为测试，修正文档中过时的组合接线。真实模型和外部 ACL 不变。",
+    "baselineSha256": {
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "5a7a1ac19206d95a90c7a0176c0fb19a1746592f117439145e67196e3823fe43",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "eea9033557681c3694ceb96af0c8cb2bec412929f304aab4eb90216541b831e4",
+      "samples/mds-assistant/src/main/resources/static/app.js": "612625ca162a23ffaf0b3e69d30b497a7d0213c0e4e633042ca4da31f4ffb323",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "371379180d0f46882d40eb486670667484c7f356251ad2dcf09d358c3e44a016",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "6b8fe48177399d5f749209c6aaefe357baf366c15d539065ccd2e037d602354b",
+      "docs/todo.md": "82cd1247d12c4e846bed033ab998689112eb9015d4833993b9b096efb4d07197",
+      "docs/scenarios/06-readonly-business-query.md": "55b2a9f049461581a8a4f5db0df302250ae533460524df1274bce81eb3592ff5",
+      "docs/mds-assistant-capability-guide.md": "830b2d81a8b8d41af770171a3122a89618a91d50aa0e64040a02cd051bee2b3c",
+      "docs/mds-service-capability-inventory-2026-12-03.md": "3017b8d567824558d95c6498ffd6a2ac38825723769485a5a31d6e67f7d7c4d5"
+    }
+  },
+  {
+    "action": "test-red",
+    "reason": "先修正新测试夹具的 Java 字符串转义和异常构造；可编译后 19 项行为测试因能力未注册失败，符合预期。",
+    "log": "../../../target/mds-lrcp-edc-2026-12-06/red-behavior.log"
+  },
+  {
+    "action": "implement",
+    "reason": "新增业务本地固定计划与目录接线；上限10个去重关联、预校验完整关联集、复用整单20秒预算与详情投影；收紧 LRCP 子表畸形输入检查。"
+  },
+  {
+    "action": "test-green-and-reproduce",
+    "reason": "初始19项通过后补充Planner与畸形EDC子表测试；23项中的2项失败，复现原子读取将畸形子表当成空表。"
+  },
+  {
+    "action": "fix-boundary",
+    "reason": "Plan / Spec 解析复用 detailItems；同步业务目录23项及前端名称。未新增框架抽象、未扩MCP或账号授权。"
+  },
+  {
+    "action": "documentation",
+    "reason": "场景06删除过时调用和类型，改为当前实际计划/目录节选，加入离线命令及业务扩展点；指南和盘点同步23项。"
+  },
+  {
+    "action": "regression",
+    "reason": "运行JDK25离线Maven全反应堆相关模块测试与JaCoCo；前端7项通过；dryer本轮三个Java源码文件无>=0.8重复候选。"
+  },
+  {
+    "action": "verify-complete",
+    "reason": "完整MDS214项中207通过7条件跳过；新组合23通过；前端7通过；fixture导出1通过。真实模型及MDS未调用。"
+  },
+  {
+    "action": "quality",
+    "reason": "dryer无>=0.8重复；实际执行3个关键分支变异全部被检出；新增/修改方法CRAP<=3，整文件仍因未改的summarizeRelated CRAP56返回2，按已知欠账记录。"
+  },
+  {
+    "action": "delivery",
+    "reason": "核对本轮与修改前工作区差异、检查100个本地链接/锚点、运行全局encoding_guard。其跳过的JS、日志及patch再用严格UTF-8逐文件检查。更新默认预算表述及唯一TODO。无提交、推送、部署或清理其他未提交工作。"
+  }
+]

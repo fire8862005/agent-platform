@@ -1,0 +1,170 @@
+{
+  "new_links": [
+    {
+      "source": "docs/mds-assistant-capability-guide.md",
+      "target": "../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java",
+      "exists": true
+    },
+    {
+      "source": "docs/mds-assistant-capability-guide.md",
+      "target": "validation/mds-contract-convergence-2026-12-07/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../validation/mds-contract-convergence-2026-12-07/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-contract-convergence-2026-12-07/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "catalog-before.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "red.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "green-compatibility.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "full-regression-converged.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "full-regression-converged.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "recipe-pin-before-refactor.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "full-regression-converged.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "full-regression-converged.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "frontend.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "fixture-export.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "planner-fixture.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "crapper-before-recipe.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "crapper-final.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "jacoco.xml",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "dryer-baseline.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "dryer-final.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "mutator-contract-verified.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "mutator-recipe.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "mutation-audit-summary.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "mutation-audit",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "ContractMutationTestRunner.java",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "run_behavior_tests.py",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "source-change.patch",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "changes.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "action-log.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "../../todo.md#mds-单项与固定组合扩展",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "encoding.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/mds-contract-convergence-2026-12-07/README.md",
+      "target": "links.json",
+      "exists": true
+    }
+  ],
+  "broken": []
+}

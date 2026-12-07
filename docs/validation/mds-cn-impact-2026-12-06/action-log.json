@@ -1,0 +1,76 @@
+[
+  {
+    "action": "scope-and-baseline",
+    "reason": "按用户授权推进一个 CN 有界影响面能力；复用既有固定计划执行器，不改外部 MDS、ACL、MCP 范围，不请求真实模型或真实 MDS，不暂存提交推送部署。保存 12 个本轮可能修改文件的工作区基线；已有其他未提交工作保留。",
+    "baselineSha256": {
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "6a2415579a9d508b8efe2b781a58017c6cce8a97876ebd6a2cad6d963f443b46",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "9db491f69609b43ae3df82b424e200b07ae0e5b9876b90da7575a89d77865566",
+      "samples/mds-assistant/src/main/resources/static/app.js": "40b6283dde2aefb1e62961c6b57d869e6eb1f99ec9001a8ed0db36faa283a2d6",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "4572e1694dc7edf07cbb5022033d045c7310c3a781e28d41006fa1f5bdff223f",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "b468fb326447c86ab2287d61aa6f74509eda33570d3abade58a3d8f13bba3114",
+      "docs/todo.md": "37ed5defb48cff69362df0a1496b8babc3cbe8238f1c991544c0859cf73e9a0d",
+      "docs/scenarios/06-readonly-business-query.md": "5d3496cb35eb1dd21ac563d27cf9615468a3acc8e071cac7f2ff35a2e34bfe04",
+      "docs/mds-assistant-capability-guide.md": "cc243d0003d971057f8612bf74d08cbaa92e010ac6d952d62e83a1aa2128b0f5",
+      "docs/mds-service-capability-inventory-2026-12-03.md": "ce2303905f24830ec9dda347626b8d8c3fadd2683e0e91ae8784123d741fe50a",
+      "docs/mds-assistant-capability-expansion-design-2026-12-02.md": "991d1212157783c97b25f1e83504a9a3025043a8903ccffae50614de282e7a1c",
+      "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md": "d936374bb1e1a516aa6eb2a350f17721a411e2c3bc4b68cef65acaab55cf0913",
+      "samples/mds-assistant/src/test/js/app.test.js": "9c5d1133d06a8e1917522d68460835b85b9f8ed1ddddad5697c7f110847efa02"
+    }
+  },
+  {
+    "action": "contract-review",
+    "reason": "CN 内容使用 MDS className；关联报告按各对象 Report 权限查询，并按当前/生产视图返回 Using/InUsed 两层树。接口均无分页；应用侧接受上限设为 50 条 CN 内容、10 个去重关联对象、12 次读取、200 条关联记录，共享 20 秒预算，不宣称服务端分页或传输硬上限。版本管控关闭时 CN 的 Machine Recipe 标识丢失命名空间，禁止猜 Default；所有引用在首个报告调用前校验，未知类型或身份不完整整单拒绝。",
+    "externalReadOnlyRoot": "D:/work/fa/code/mes/xindao/mycim-mds",
+    "contractSha256": {
+      "cn/src/main/java/com/fa/cim/mds/foundation/cn/service/ChangeNoticeContentsService.java": "de528577a0ded01f5659f596add84cf63c121a8915e4706c360000fa5515d5ee",
+      "cn/src/main/java/com/fa/cim/mds/foundation/cn/struct/infos/ChangeNoticeContentsDTO.java": "bf281f4e7158287f9ec34eb75bc79b8686bd3c50d181aed6febaf4ebee72a28c",
+      "commons/src/main/java/com/fa/cim/mds/foundation/commons/service/RelatedReportService.java": "e6509fa1592b8ceb11a7bfb9a65ab158c05b0252bea91eca0b6920dd96be6487",
+      "commons/src/main/java/com/fa/cim/mds/foundation/commons/struct/params/RelatedReportParam.java": "50fe28c34ab73cd1ac1935498d6f431917068545ce2dee5809ab6ca51e608087",
+      "commons/src/main/java/com/fa/cim/mds/foundation/commons/struct/infos/RelatedReportDTO.java": "fceeae35cf9a6ced50133a5e70699f4fb43409debefc4721ab52a7b01d3c25be",
+      "commons/src/main/java/com/fa/cim/mds/foundation/commons/struct/infos/RelatedReportChildrenDTO.java": "5af0c98bf5e12fea59b44ec45de9a6f4a3d1f101aa5eff2c54d7b4fa58a9e559",
+      "commons/src/main/java/com/fa/cim/mds/foundation/commons/enums/MDSClassEnum.java": "e676148c7da862ab835b1a47b8eb5d119ba547e6ff1b2c086901cf94c5174ac5",
+      "commons/src/main/java/com/fa/cim/mds/foundation/commons/utils/VersionUtils.java": "ceb3aaff0d831098b4ef4efa014a88d2a4f24102153ee043afe6174a6ba5472d"
+    }
+  },
+  {
+    "action": "tdd-red-and-minimal-implementation",
+    "reason": "新增 77 项行为测试可编译，红灯为 68 断言失败、9 执行错误，明确因 cn.impact.overview 尚未注册。随后新增 CN 计划及独立报告边界解析器，复用 MdsObjectType 白名单、权限、身份规则、固定执行器、整单 deadline 和投影；注册及前端标签、目录总数同步。"
+  },
+  {
+    "action": "root-identifier-type-red-and-fix",
+    "reason": "补充 27 项测试后 104 项中 103 通过、1 项真实失败：数字型 report.ident 在文本恰好等于请求数字标识时被既有 field() 宽松转换接受。CN 专属报告解析入口增加严格字符串验证，不改既有 object.related 行为；各白名单权限、可选字段、跨方向总预算及失败阶段用例一并覆盖。"
+  },
+  {
+    "action": "mutation-harness-overlay-fix",
+    "reason": "首轮 mutator 26 KILLED 仅耗时 8 秒，与每次真实编译/测试时长不符，主动判为无效证据并保留 invalid 日志。检查工具源码确认 worker 不包含 target 下的相对 runner 路径；改绝对 runner 入口、从原仓读取固定 classpath/辅助文件，仅从 worker 读取待变异源码，并为每次实际编译与 104 项 JUnit 执行写独立审计。使用 mutate-all 重跑，不沿用首轮 KILLED。"
+  },
+  {
+    "action": "docs-and-frontend-contract",
+    "reason": "同步现行 27 项目录（15 单项、11 固定组合、1 横向查询），场景 06 离线命令及 CN 权限/身份/上限契约；保留历史目录模型分数，不将应用接受上限说成服务端分页。新增前端可见标签断言。"
+  },
+  {
+    "action": "remove-redundant-required-flag",
+    "reason": "真实变异 26 点中 25 检出、1 存活：CN owner 的 required=true 与随后非空期望值精确比较等价。删除冗余 required 分支，直接严格验证字符串和对象归属；保持已有 104 项行为不变，不以伪造测试掩盖等价变异。"
+  },
+  {
+    "action": "mutation-final-audited",
+    "reason": "精简后扫描 57 点，选定 28 点均由真实 104 项行为测试检出，29 点未执行。独立审计确认 29 次编译均成功，1 次基线通过、28 次变异失败，每次实际启动 104 项测试。初轮入口错误和前轮等价存活结果单独保留，不计入最终结果。"
+  },
+  {
+    "action": "full-regression-fixture-and-quality",
+    "reason": "完整 Maven reactor 成功，MDS 502 项中 495 通过、7 条件跳过、0 失败错误；显式 mock fixture 导出 1/1 通过，27 项业务能力＋独立能力发现；前端 7/7。两个新增生产类方法 CRAP 最大 8、指令覆盖 100%，4 相关生产文件无相似度 ≥0.8 候选。",
+    "fixtureSha256": "b8f17aae1d7e89a947e5c12efa41dd6c1c31484cb974143b5c444dec746fbe58"
+  },
+  {
+    "action": "mutation-diagnostic-encoding-fix",
+    "reason": "最终 encoding_guard 在 3 份变异失败诊断发现 U+FFFD。根因是 Java stdout 的 Windows 编码与 Python UTF-8 errors=replace 不一致；生产源码和文档编码正确。将既有审计原样保留在 target 的 before-utf8-audit，JUnit 明确以 UTF-8 PrintWriter 输出、进程 stdout/stderr 指定 UTF-8、Python 移除容错解码，完整重跑 28 变异后再归档。"
+  },
+  {
+    "action": "utf8-mutation-rerun-complete",
+    "reason": "固定进程 UTF-8 并取消容错解码后，完整重跑 28 个选定变异全部检出。29 份最终审计（基线 1＋变异 28）均编译成功、实际启动 104 项测试，严格 UTF-8 诊断无 U+FFFD；生产源码未变，无需重复已通过的完整回归。"
+  },
+  {
+    "action": "delivery-closeout",
+    "reason": "本轮 15 个源码/测试/文档文件和证据执行全局 encoding_guard（通过，工具不支持类型另做严格 UTF-8 解码）；191 个本地链接/锚点零失效；git diff --check 与本轮新增/修改行空白检查通过；8 个外部 MDS 契约 SHA-256 未变，staged 为空。最终 patch 仅含 12 个开始时基线文件＋3 个新增文件。未请求真实模型/MDS，未提交推送部署。"
+  }
+]

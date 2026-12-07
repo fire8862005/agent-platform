@@ -1,0 +1,12 @@
+{
+  "versions": [
+    "mes-sdd-v2.4-20261207"
+  ],
+  "activeVersions": [
+    "mes-sdd-v2.4-20261207"
+  ],
+  "chunks": 926,
+  "profiles": [
+    "qwen3-embedding:0.6b:1024"
+  ]
+}

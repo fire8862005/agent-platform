@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-05",
+  "java": "temurin-25.0.4.1",
+  "maven": {
+    "command": "mvn -B -ntp -o -pl samples/mds-assistant -am spring-javaformat:apply test spring-javaformat:validate",
+    "reactor_modules": 9,
+    "tests": 436,
+    "passed": 428,
+    "skipped": 8,
+    "failures": 0,
+    "errors": 0,
+    "format": "passed"
+  },
+  "frontend": {
+    "tests": 7,
+    "passed": 7
+  },
+  "mutation": {
+    "executed": 2,
+    "killed": 2,
+    "survived": 0,
+    "scope": "MdsBusinessQuery.validateScope missing-ident condition only"
+  },
+  "static_quality": {
+    "max_changed_method_cc": 9,
+    "coverage": null,
+    "crap": null,
+    "duplicate_threshold": 0.8,
+    "duplicate_candidates": 0
+  },
+  "language_evaluation": {
+    "dataset_cases": 32,
+    "dataset_validated": true,
+    "scorer_positive_cases": 32,
+    "scorer_corruption_detected": true,
+    "output_boundary_verified": true,
+    "model_evaluated": false,
+    "reason": "Default local Ollama service is unreachable; no configured override"
+  },
+  "limitations": [
+    "Global execution remains closed without a verified bounded server-side pagination contract.",
+    "MDS/MaxKey production authorization and external database acceptance are not established by local tests."
+  ],
+  "logs": [
+    "maven-final.log",
+    "test-red.log",
+    "filter-red.log",
+    "frontend.log",
+    "crapper.log",
+    "dryer.log",
+    "mutator-run.log",
+    "model-probe.json"
+  ],
+  "encoding": {
+    "command": "python %USERPROFILE%/.agents/tools/encoding_guard/encoding_guard.py --check-question-runs <42 task files>",
+    "inspected": 34,
+    "skipped_extensions": 8,
+    "errors": 0,
+    "explicit_utf8_bom_replacement_check": 42
+  }
+}

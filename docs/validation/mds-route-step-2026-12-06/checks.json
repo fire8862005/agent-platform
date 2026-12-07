@@ -1,0 +1,69 @@
+{
+  "new_tests": {
+    "tests": 44,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "mds_regression": {
+    "tests": 258,
+    "passed": 251,
+    "skipped": 7,
+    "failures": 0,
+    "errors": 0
+  },
+  "frontend_passed": 7,
+  "fixture_business_capability_count": 24,
+  "fixture_sha256": "4b3b3bc14e8eabdc70e331891b5790ea4f0e666355780d29cbc38545db379587",
+  "mutations_executed": 4,
+  "mutations_killed": 4,
+  "mutations": [
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsRouteStepOverview.java:38 delete !"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsRouteStepOverview.java:39 > -> >="
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsRouteStepOverview.java:65 != -> =="
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsRouteStepOverview.java:92 == -> !="
+    ]
+  ],
+  "links_checked": 116,
+  "link_failures": [],
+  "utf8_strict_file_count": 36,
+  "global_encoding_guard_log": "encoding.log",
+  "diff_check_log": "diff-check.log",
+  "changed_files": [
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+    "samples/mds-assistant/src/main/resources/static/app.js",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java",
+    "docs/todo.md",
+    "docs/scenarios/06-readonly-business-query.md",
+    "docs/mds-assistant-capability-guide.md",
+    "docs/mds-service-capability-inventory-2026-12-03.md",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsRouteStepOverview.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java"
+  ],
+  "source_sha256": {
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "5badb41baf53c5620c932bcbc1efcffa6c0604e8f285920935898d2bb081d9d5",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "1ff0cea201eaf44b92e21e5c662846fbc480da3ecf54d89e8697a45c503e4fc0",
+    "samples/mds-assistant/src/main/resources/static/app.js": "0cb86f66d2a6d555f67517bb603647cfbea99b3c47df754393e2122ab0f26527",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "faa5b7babc20880ef6a2e911f878fb2737639b62823c18a1527e3333d0bbcc9f",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "07cd5893b5290af86021f9a0f02bf3c9e895d9157cd94fcd8a87e4d3a3ef61d2",
+    "docs/todo.md": "ef827b608eb39d5efa04d1bc035c74815fe83fa5d19dce44dd71a6837996e0db",
+    "docs/scenarios/06-readonly-business-query.md": "d0e46c79ad34f1ef5efe1269370edf2286c7d95fff98a878b83af340bdaa260c",
+    "docs/mds-assistant-capability-guide.md": "dc8cff84f74a2b2b6af0a64bcf035ee85f13f2891c7fbda5eff2bffb8d6f7963",
+    "docs/mds-service-capability-inventory-2026-12-03.md": "99679a51011989eee705f4fc5f25a82597dba8e180bd99630056bc694b65ba99",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsRouteStepOverview.java": "bb11af6d54a0dc574abc3e5021b4dda2747deb8bef07d358189ab6bda5ebde8a",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java": "876c5efc0e418b168a07e6bfe1e16932a447936f53a63de1e61e98c8f6716aa8"
+  }
+}

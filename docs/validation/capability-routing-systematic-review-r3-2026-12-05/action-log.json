@@ -1,0 +1,118 @@
+{
+  "date": "2026-12-05",
+  "scope": "Two architecture documents and standalone R3 audit evidence only",
+  "actions": [
+    {
+      "step": 1,
+      "action": "读取 ub-mode、cn-repo-guardrails、codegraph，并检查最新两文档与工作区状态",
+      "reason": "延续用户授权的独立复核，保护既有 Gemini 实现和历史记录"
+    },
+    {
+      "step": 2,
+      "action": "CodeGraph MCP 失败后使用 CLI；新类缺索引，回退定向读取当前源码",
+      "reason": "不根据缺失/过期索引推断新实现，不重建索引"
+    },
+    {
+      "step": 3,
+      "action": "记录 HEAD 7f83c43 和 18 生产 + 2 现役测试的 SHA-256；两文档起始副本存独立 target",
+      "reason": "将结论绑定当前未提交工作区，并检测并发修改"
+    },
+    {
+      "step": 4,
+      "action": "JDK 25 离线执行 9 模块 Maven test 和 spring-javaformat:validate",
+      "reason": "独立确认 Gemini 回归声明，结果 471/463/8/0/0，RoutingTest 19/19"
+    },
+    {
+      "step": 5,
+      "action": "复制前轮两个独立审核驱动到 R3，新增隔离输出目录及复验脚本，重放 5464 条",
+      "reason": "不覆盖旧归档，确认已修复子集；原二十矩阵全部通过"
+    },
+    {
+      "step": 6,
+      "action": "定向读 MdsTurnContext、MdsBusinessQuery、对象域、路由器、候选选择和状态契约",
+      "reason": "按六条不变量查角色、合法性、查询范围、预算和授权的结构边界"
+    },
+    {
+      "step": 7,
+      "action": "建立六组新矩阵并进行首次编译与反例运行",
+      "reason": "复现关键词同名目标丢失、非法目标丢失、编码角色混淆和忽略旧目标误拒"
+    },
+    {
+      "step": 8,
+      "action": "为每组补充合法全局/唯一目标/真实多目标/真实同名字面 ID 配对对照",
+      "reason": "验证断言测试业务行为，排除恒拒绝或恒执行也能通过的弱测试"
+    },
+    {
+      "step": 9,
+      "action": "用真实 MdsQueries 和 MockRestServiceServer 加强范围反例并加入 HTTP 正负对照",
+      "reason": "确认返回两个流程及实际凭据/模拟 HTTP 次数，不以 mock handler 推测结果"
+    },
+    {
+      "step": 10,
+      "action": "增加显式 LEXICAL，与默认 AUTO 和 FULL 交叉；Maven 产物不变，仅独立编译审核驱动",
+      "reason": "确认问题不依赖单一路由模式，未调用真实模型"
+    },
+    {
+      "step": 11,
+      "action": "调整缺省/空过滤断言，接受准确补回目标或凭据前拒绝；去除 keywordTargets 重复前置类型对照",
+      "reason": "不把安全修复方式限定为拒绝，不夸大断言数量"
+    },
+    {
+      "step": 12,
+      "action": "使用缓存 Spring formatter 格式化 R3 驱动，并最终执行固定 26 组复验脚本",
+      "reason": "交付可编译可重放的最终证据；先前探索运行被最终报告替代"
+    },
+    {
+      "step": 13,
+      "action": "18 生产文件运行 crapper --no-coverage、dryer --threshold 0.8、mutator --scan",
+      "reason": "同口径检查复杂度、重复和变异点；仅扫描，不宣称覆盖率或变异达标；Node 环境变量入口错误已在执行前纠正"
+    },
+    {
+      "step": 14,
+      "action": "统计最终结果并逐条归根因；核验无 ERROR、20 文件无漂移",
+      "reason": "7201 条中 6016 通过/1185 失败；B-R7=720，B-R8=465；678 条有凭据副作用，507 条为零凭据误拒"
+    },
+    {
+      "step": 15,
+      "action": "更新两文档顶部、设计 §8.2，审核文档追加 R3 原因/证据/收口标准",
+      "reason": "保持 v9 与 Gemini 历史，区分业务代码边界和未做的真实模型验证"
+    },
+    {
+      "step": 16,
+      "action": "保存 26 JSON、最终执行日志、构建摘要、静态扫描、源码快照与 README",
+      "reason": "证据长期可查，重跑仅写 target，不覆盖旧审核归档；README 代码围栏生成问题及意外控制字符已在检查前修复"
+    },
+    {
+      "step": 17,
+      "action": "完成编码、NUL、JSON统计、文档链接、diff 和 Git 状态检查",
+      "reason": "38 文件通过 encoding_guard，7 扩展名跳过另用严格 UTF-8/NUL 检查；45 文件严格检查通过；本轮新链接有效、无暂存文件"
+    }
+  ],
+  "checks": {
+    "status": "passed",
+    "encodingGuard": {
+      "inspected": 38,
+      "skipped": 7,
+      "missing": 0,
+      "scope": "2 architecture Markdown documents and 43 R3 evidence files"
+    },
+    "strictUtf8AndNul": {
+      "files": 45,
+      "passed": true
+    },
+    "jsonParsing": true,
+    "newDocumentationRelativeLinks": true,
+    "totalsAndRootCauseArithmetic": true,
+    "sourceSha256": {
+      "files": 20,
+      "unchanged": true
+    },
+    "gitDiffCheck": "passed for task paths; existing LF/CRLF conversion notices only",
+    "gitStatusReviewed": true,
+    "stagedFiles": 0,
+    "productionEditsByReviewer": 0,
+    "liveModelCalls": 0,
+    "realMdsCalls": 0,
+    "realBrokerCalls": 0
+  }
+}

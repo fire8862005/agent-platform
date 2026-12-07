@@ -1,0 +1,834 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/D:/ProgramFiles/apache-maven-3.8.9/lib/jansi-2.4.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/D:/ProgramFiles/apache-maven-3.8.9/lib/guava-25.1-android.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] quick-start-boot-parent                                            [pom]
+[INFO] quick-start-boot-core                                              [jar]
+[INFO] quick-start-boot-identity                                          [jar]
+[INFO] quick-start-boot-spring-ai                                         [jar]
+[INFO] quick-start-boot-agent-conversation                                [jar]
+[INFO] quick-start-boot-agent-task-state                                  [jar]
+[INFO] quick-start-boot-agent-knowledge-pgvector                          [jar]
+[INFO] quick-start-boot-web                                               [jar]
+[INFO] quick-start-boot-tool-local-sample                                 [jar]
+[INFO] quick-start-boot-tool-remote-sample                                [jar]
+[INFO] quick-start-boot-agent-mcp-client                                  [jar]
+[INFO] quick-start-boot-agent-booking-sample                              [jar]
+[INFO] quick-start-boot-demo-app                                          [jar]
+[INFO] quick-start-boot-mcp-adapter                                       [jar]
+[INFO] mds-assistant                                                      [jar]
+[INFO] quick-start-boot-agent-ruoyi-mcp-adapter-sample                    [jar]
+[INFO] quick-start-boot-agent-context-rag-sample                          [jar]
+[INFO] quick-start-boot-agent-customer-support-sample                     [jar]
+[INFO] quick-start-boot-agent-legal-sample                                [jar]
+[INFO] 
+[INFO] -------------------< org.dw:quick-start-boot-parent >-------------------
+[INFO] Building quick-start-boot-parent 0.2.0-SNAPSHOT                   [1/19]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-parent ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --- spring-javaformat-maven-plugin:0.0.41:validate (format-check) @ quick-start-boot-parent ---
+[INFO] 
+[INFO] --------------------< org.dw:quick-start-boot-core >--------------------
+[INFO] Building quick-start-boot-core 0.2.0-SNAPSHOT                     [2/19]
+[INFO]   from agent-platform-core\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-core ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-core ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\main\resources
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-core ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running quick.start.boot.agentplatform.core.AgentQueryResultTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.115 s -- in quick.start.boot.agentplatform.core.AgentQueryResultTest
+[INFO] Running quick.start.boot.agentplatform.core.BoundedExecutionLoopTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in quick.start.boot.agentplatform.core.BoundedExecutionLoopTest
+[INFO] Running quick.start.boot.agentplatform.core.BusinessQueryCatalogTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.078 s -- in quick.start.boot.agentplatform.core.BusinessQueryCatalogTest
+[INFO] Running quick.start.boot.agentplatform.core.BusinessQueryPlanExecutorTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s -- in quick.start.boot.agentplatform.core.BusinessQueryPlanExecutorTest
+[INFO] Running quick.start.boot.agentplatform.core.contract.BusinessQueryCatalogBoundaryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in quick.start.boot.agentplatform.core.contract.BusinessQueryCatalogBoundaryTest
+[INFO] Running quick.start.boot.agentplatform.core.StructuredDigestsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in quick.start.boot.agentplatform.core.StructuredDigestsTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.5.1:jar (default-jar) @ quick-start-boot-core ---
+[INFO] 
+[INFO] --- spring-javaformat-maven-plugin:0.0.41:validate (format-check) @ quick-start-boot-core ---
+[INFO] 
+[INFO] ------------------< org.dw:quick-start-boot-identity >------------------
+[INFO] Building quick-start-boot-identity 0.2.0-SNAPSHOT                 [3/19]
+[INFO]   from agent-platform-identity\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-identity ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-identity ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-identity\src\main\resources
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-identity\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-identity ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-identity ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-identity\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-identity ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-identity ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running quick.start.boot.agentplatform.identity.oidc.OidcAgentIdentityResolverTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (D:\m2\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.011 s -- in quick.start.boot.agentplatform.identity.oidc.OidcAgentIdentityResolverTest
+[INFO] Running quick.start.boot.agentplatform.identity.session.OidcBusinessSessionsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.091 s -- in quick.start.boot.agentplatform.identity.session.OidcBusinessSessionsTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.5.1:jar (default-jar) @ quick-start-boot-identity ---
+[INFO] 
+[INFO] --- spring-javaformat-maven-plugin:0.0.41:validate (format-check) @ quick-start-boot-identity ---
+[INFO] 
+[INFO] -----------------< org.dw:quick-start-boot-spring-ai >------------------
+[INFO] Building quick-start-boot-spring-ai 0.2.0-SNAPSHOT                [4/19]
+[INFO]   from agent-platform-spring-ai\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-spring-ai ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-spring-ai ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-spring-ai ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-spring-ai ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-spring-ai ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-spring-ai ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running quick.start.boot.agentplatform.springai.AgentConversationsTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (D:\m2\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.086 s -- in quick.start.boot.agentplatform.springai.AgentConversationsTest
+[INFO] Running quick.start.boot.agentplatform.springai.AgentExecutionMetricsTest
+2026-12-07T15:15:49.365+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:49.370+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=1a7ca916-98d4-410b-8131-6dfdae3719c3 mode=sync rootExecutionId=1a7ca916-98d4-410b-8131-6dfdae3719c3 parentExecutionId=null depth=0
+2026-12-07T15:15:49.398+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=1a7ca916-98d4-410b-8131-6dfdae3719c3
+2026-12-07T15:15:49.399+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[]。
+2026-12-07T15:15:49.400+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=1a7ca916-98d4-410b-8131-6dfdae3719c3 status=SUCCEEDED durationMs=2 toolCount=0 tools=[]
+2026-12-07T15:15:49.450+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : Agent 已完成回答：耗时 89ms，调用工具 0 次，使用检索来源 0 个。
+2026-12-07T15:15:49.450+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=1a7ca916-98d4-410b-8131-6dfdae3719c3 outcome=succeeded durationMs=90 toolCount=0 retrievalSourceCount=0 rootExecutionId=1a7ca916-98d4-410b-8131-6dfdae3719c3 parentExecutionId=null depth=0
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.561 s -- in quick.start.boot.agentplatform.springai.AgentExecutionMetricsTest
+[INFO] Running quick.start.boot.agentplatform.springai.AgentExecutionTerminalTest
+2026-12-07T15:15:49.515+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:49.516+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=6231de16-82d4-4275-a1ba-6a38cb226c7e mode=sync rootExecutionId=6231de16-82d4-4275-a1ba-6a38cb226c7e parentExecutionId=null depth=0
+2026-12-07T15:15:49.518+08:00  WARN  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（IllegalStateException），耗时 3ms。
+2026-12-07T15:15:49.523+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=6231de16-82d4-4275-a1ba-6a38cb226c7e outcome=failed durationMs=3 toolCount=0 retrievalSourceCount=0 errorType=java.lang.IllegalStateException causeType=java.lang.IllegalStateException errorAt=BusinessService.lookup(BusinessService.java:42) rootExecutionId=6231de16-82d4-4275-a1ba-6a38cb226c7e parentExecutionId=null depth=0 diagnostics= [error type=java.lang.IllegalStateException at=BusinessService.lookup(BusinessService.java:42)]
+2026-12-07T15:15:49.523+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:49.524+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=ba14b30d-119d-4cfa-8f2d-3393ee2b4f89 mode=sync rootExecutionId=ba14b30d-119d-4cfa-8f2d-3393ee2b4f89 parentExecutionId=null depth=0
+2026-12-07T15:15:49.524+08:00  WARN  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（IllegalStateException），耗时 0ms。
+2026-12-07T15:15:49.524+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=ba14b30d-119d-4cfa-8f2d-3393ee2b4f89 outcome=failed durationMs=0 toolCount=0 retrievalSourceCount=0 errorType=java.lang.IllegalStateException causeType=java.lang.IllegalStateException errorAt=unknown rootExecutionId=ba14b30d-119d-4cfa-8f2d-3393ee2b4f89 parentExecutionId=null depth=0 diagnostics= [error type=java.lang.IllegalStateException]
+2026-12-07T15:15:49.541+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:49.541+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=0c614295-dd19-48bf-b181-f8999cde0426 mode=sync rootExecutionId=0c614295-dd19-48bf-b181-f8999cde0426 parentExecutionId=null depth=0
+2026-12-07T15:15:49.542+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 已完成回答：耗时 8ms，调用工具 0 次，使用检索来源 0 个。
+2026-12-07T15:15:49.542+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=0c614295-dd19-48bf-b181-f8999cde0426 outcome=succeeded durationMs=8 toolCount=0 retrievalSourceCount=0 rootExecutionId=0c614295-dd19-48bf-b181-f8999cde0426 parentExecutionId=null depth=0
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s -- in quick.start.boot.agentplatform.springai.AgentExecutionTerminalTest
+[INFO] Running quick.start.boot.agentplatform.springai.AgentRequestContextTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in quick.start.boot.agentplatform.springai.AgentRequestContextTest
+[INFO] Running quick.start.boot.agentplatform.springai.AgentRequestImageTest
+2026-12-07T15:15:49.663+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:49.663+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=1a60711c-1188-4325-bd9e-4c100abe5f6c mode=sync rootExecutionId=1a60711c-1188-4325-bd9e-4c100abe5f6c parentExecutionId=null depth=0
+2026-12-07T15:15:49.668+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=1a60711c-1188-4325-bd9e-4c100abe5f6c
+2026-12-07T15:15:49.668+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[]。
+2026-12-07T15:15:49.668+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=1a60711c-1188-4325-bd9e-4c100abe5f6c status=SUCCEEDED durationMs=0 toolCount=0 tools=[]
+2026-12-07T15:15:49.673+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : Agent 已完成回答：耗时 9ms，调用工具 0 次，使用检索来源 0 个。
+2026-12-07T15:15:49.673+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=1a60711c-1188-4325-bd9e-4c100abe5f6c outcome=succeeded durationMs=9 toolCount=0 retrievalSourceCount=0 rootExecutionId=1a60711c-1188-4325-bd9e-4c100abe5f6c parentExecutionId=null depth=0
+2026-12-07T15:15:49.675+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=stream。
+2026-12-07T15:15:49.675+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=cdde69f7-5a74-438c-9df1-7be722c08fb0 mode=stream rootExecutionId=cdde69f7-5a74-438c-9df1-7be722c08fb0 parentExecutionId=null depth=0
+2026-12-07T15:15:49.681+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=cdde69f7-5a74-438c-9df1-7be722c08fb0
+2026-12-07T15:15:49.682+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[]。
+2026-12-07T15:15:49.682+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=cdde69f7-5a74-438c-9df1-7be722c08fb0 status=SUCCEEDED durationMs=0 toolCount=0 tools=[]
+2026-12-07T15:15:49.721+08:00  INFO  --- [oundedElastic-3] q.s.b.a.springai.AgentExecution          : Agent 已完成回答：耗时 45ms，调用工具 0 次，使用检索来源 0 个。
+2026-12-07T15:15:49.721+08:00 DEBUG  --- [oundedElastic-3] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=cdde69f7-5a74-438c-9df1-7be722c08fb0 outcome=succeeded durationMs=45 toolCount=0 retrievalSourceCount=0 rootExecutionId=cdde69f7-5a74-438c-9df1-7be722c08fb0 parentExecutionId=null depth=0
+2026-12-07T15:15:49.722+08:00  INFO  --- [oundedElastic-3] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=stream。
+2026-12-07T15:15:49.722+08:00 DEBUG  --- [oundedElastic-3] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=98879ff4-207c-475f-8d7e-4627d4bec421 mode=stream rootExecutionId=98879ff4-207c-475f-8d7e-4627d4bec421 parentExecutionId=null depth=0
+2026-12-07T15:15:49.723+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=98879ff4-207c-475f-8d7e-4627d4bec421
+2026-12-07T15:15:49.723+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[]。
+2026-12-07T15:15:49.723+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=98879ff4-207c-475f-8d7e-4627d4bec421 status=SUCCEEDED durationMs=0 toolCount=0 tools=[]
+2026-12-07T15:15:49.725+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : Agent 已完成回答：耗时 3ms，调用工具 0 次，使用检索来源 0 个。
+2026-12-07T15:15:49.725+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=98879ff4-207c-475f-8d7e-4627d4bec421 outcome=succeeded durationMs=3 toolCount=0 retrievalSourceCount=0 rootExecutionId=98879ff4-207c-475f-8d7e-4627d4bec421 parentExecutionId=null depth=0
+2026-12-07T15:15:49.738+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:49.739+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=9c185915-3d25-4fae-858a-a5f02f81f08a mode=sync rootExecutionId=9c185915-3d25-4fae-858a-a5f02f81f08a parentExecutionId=null depth=0
+2026-12-07T15:15:49.739+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=9c185915-3d25-4fae-858a-a5f02f81f08a
+2026-12-07T15:15:49.740+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[]。
+2026-12-07T15:15:49.740+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=9c185915-3d25-4fae-858a-a5f02f81f08a status=SUCCEEDED durationMs=0 toolCount=0 tools=[]
+2026-12-07T15:15:49.741+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : Agent 已完成回答：耗时 2ms，调用工具 0 次，使用检索来源 0 个。
+2026-12-07T15:15:49.741+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=9c185915-3d25-4fae-858a-a5f02f81f08a outcome=succeeded durationMs=2 toolCount=0 retrievalSourceCount=0 rootExecutionId=9c185915-3d25-4fae-858a-a5f02f81f08a parentExecutionId=null depth=0
+2026-12-07T15:15:49.741+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:49.741+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=335c0d14-ea3a-4831-b6b5-05f58987760c mode=sync rootExecutionId=335c0d14-ea3a-4831-b6b5-05f58987760c parentExecutionId=null depth=0
+2026-12-07T15:15:49.741+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=335c0d14-ea3a-4831-b6b5-05f58987760c
+2026-12-07T15:15:49.742+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[]。
+2026-12-07T15:15:49.742+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=335c0d14-ea3a-4831-b6b5-05f58987760c status=SUCCEEDED durationMs=0 toolCount=0 tools=[]
+2026-12-07T15:15:49.742+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : Agent 已完成回答：耗时 1ms，调用工具 0 次，使用检索来源 0 个。
+2026-12-07T15:15:49.742+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=335c0d14-ea3a-4831-b6b5-05f58987760c outcome=succeeded durationMs=1 toolCount=0 retrievalSourceCount=0 rootExecutionId=335c0d14-ea3a-4831-b6b5-05f58987760c parentExecutionId=null depth=0
+2026-12-07T15:15:49.885+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:49.885+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=bcfbeaaf-589a-4f5e-b493-108bd9e16f90 mode=sync rootExecutionId=bcfbeaaf-589a-4f5e-b493-108bd9e16f90 parentExecutionId=null depth=0
+2026-12-07T15:15:49.886+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=bcfbeaaf-589a-4f5e-b493-108bd9e16f90
+2026-12-07T15:15:49.886+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[]。
+2026-12-07T15:15:49.886+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=bcfbeaaf-589a-4f5e-b493-108bd9e16f90 status=SUCCEEDED durationMs=0 toolCount=0 tools=[]
+2026-12-07T15:15:49.893+08:00  WARN  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（IllegalArgumentException），耗时 7ms。
+2026-12-07T15:15:49.894+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=bcfbeaaf-589a-4f5e-b493-108bd9e16f90 outcome=failed durationMs=7 toolCount=0 retrievalSourceCount=0 errorType=java.lang.IllegalArgumentException causeType=java.lang.IllegalArgumentException errorAt=quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimator.messageTokens(TextPromptTokenEstimator.java:36) rootExecutionId=bcfbeaaf-589a-4f5e-b493-108bd9e16f90 parentExecutionId=null depth=0 diagnostics= [error type=java.lang.IllegalArgumentException at=quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimator.messageTokens(TextPromptTokenEstimator.java:36) at=quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimator.applyAsLong(TextPromptTokenEstimator.java:29) at=quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimator.applyAsLong(TextPromptTokenEstimator.java:14) at=quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.estimate(ContextBudgetAdvisor.java:185) at=quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.validate(ContextBudgetAdvisor.java:93) at=quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.adviseCall(ContextBudgetAdvisor.java:80) framesTruncated]
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.337 s -- in quick.start.boot.agentplatform.springai.AgentRequestImageTest
+[INFO] Running quick.start.boot.agentplatform.springai.AgentStreamExecutionTest
+2026-12-07T15:15:49.915+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=stream。
+2026-12-07T15:15:49.915+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=98a0d6f8-cdf8-4000-a674-b846b28b8cbb mode=stream rootExecutionId=98a0d6f8-cdf8-4000-a674-b846b28b8cbb parentExecutionId=null depth=0
+2026-12-07T15:15:49.916+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=98a0d6f8-cdf8-4000-a674-b846b28b8cbb
+2026-12-07T15:15:49.919+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[update]。
+2026-12-07T15:15:49.919+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=98a0d6f8-cdf8-4000-a674-b846b28b8cbb status=SUCCEEDED durationMs=3 toolCount=1 tools=[update]
+2026-12-07T15:15:49.921+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.EvidenceToolCallback    : Agent 开始调用工具：update。
+2026-12-07T15:15:49.922+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.EvidenceToolCallback    : agent.tool.start executionId=98a0d6f8-cdf8-4000-a674-b846b28b8cbb toolCallId=b78721b9-7112-4793-997d-f36ac7039019 tool=update
+2026-12-07T15:15:49.934+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 已完成回答：耗时 18ms，调用工具 0 次，使用检索来源 0 个。
+2026-12-07T15:15:49.934+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=98a0d6f8-cdf8-4000-a674-b846b28b8cbb outcome=cancelled durationMs=18 toolCount=0 retrievalSourceCount=0 rootExecutionId=98a0d6f8-cdf8-4000-a674-b846b28b8cbb parentExecutionId=null depth=0
+2026-12-07T15:15:49.938+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.EvidenceToolCallback    : Agent 已收到工具结果：update 返回 成功，耗时 16ms。
+2026-12-07T15:15:49.939+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.EvidenceToolCallback    : agent.tool.end executionId=98a0d6f8-cdf8-4000-a674-b846b28b8cbb toolCallId=b78721b9-7112-4793-997d-f36ac7039019 tool=update status=SUCCEEDED durationMs=16
+2026-12-07T15:15:49.942+08:00  INFO  --- [oundedElastic-3] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=stream。
+2026-12-07T15:15:49.942+08:00 DEBUG  --- [oundedElastic-3] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=593682e3-91ef-4f43-b282-22673d71ce08 mode=stream rootExecutionId=593682e3-91ef-4f43-b282-22673d71ce08 parentExecutionId=null depth=0
+2026-12-07T15:15:49.943+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=593682e3-91ef-4f43-b282-22673d71ce08
+2026-12-07T15:15:49.943+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[]。
+2026-12-07T15:15:49.943+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=593682e3-91ef-4f43-b282-22673d71ce08 status=SUCCEEDED durationMs=0 toolCount=0 tools=[]
+2026-12-07T15:15:49.945+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : Agent 已完成回答：耗时 3ms，调用工具 0 次，使用检索来源 0 个。
+2026-12-07T15:15:49.946+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=593682e3-91ef-4f43-b282-22673d71ce08 outcome=succeeded durationMs=3 toolCount=0 retrievalSourceCount=0 rootExecutionId=593682e3-91ef-4f43-b282-22673d71ce08 parentExecutionId=null depth=0
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.060 s -- in quick.start.boot.agentplatform.springai.AgentStreamExecutionTest
+[INFO] Running quick.start.boot.agentplatform.springai.AgentToolGroupResolverTest
+2026-12-07T15:15:49.958+08:00 ERROR  --- [oundedElastic-2] reactor.core.publisher.Operators         : Operator called default onErrorDropped
+
+quick.start.boot.agentplatform.springai.AgentNotFoundException: agent not found: lookup; register an AgentDefinition bean, use MutableAgentRegistry, or provide an AgentRegistry implementation. ChatClient beans are not registered automatically.
+	at quick.start.boot.agentplatform.springai.AgentRuntime.lambda$resolve$1(AgentRuntime.java:120)
+	at java.base/java.util.Optional.orElseThrow(Optional.java:403)
+	at quick.start.boot.agentplatform.springai.AgentRuntime.lambda$resolve$0(AgentRuntime.java:120)
+	at reactor.core.publisher.MonoCallable.call(MonoCallable.java:69)
+	at reactor.core.publisher.FluxSubscribeOnCallable$CallableSubscribeOnSubscription.run(FluxSubscribeOnCallable.java:228)
+	at reactor.core.scheduler.SchedulerTask.call(SchedulerTask.java:72)
+	at reactor.core.scheduler.SchedulerTask.call(SchedulerTask.java:28)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in quick.start.boot.agentplatform.springai.AgentToolGroupResolverTest
+[INFO] Running quick.start.boot.agentplatform.springai.context.AgentContextSupportTest
+2026-12-07T15:15:50.017+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.start executionId=unmanaged sourceCount=1 retainedMessages=1 replacedSections=0
+2026-12-07T15:15:50.018+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.section.loaded executionId=unmanaged sectionId=case chars=15 omittable=false priority=0 durationMs=0
+2026-12-07T15:15:50.018+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.end executionId=unmanaged loadedSections=1 messageCount=2
+2026-12-07T15:15:50.020+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.start executionId=unmanaged estimatedInputTokens=23 inputLimit=80 reservedOutputTokens=10 safetyMarginTokens=10 removableSections=0
+2026-12-07T15:15:50.020+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.decision executionId=unmanaged accepted=true initialTokens=23 finalTokens=23 inputLimit=80 omittedSections=0 reducerInvoked=false
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in quick.start.boot.agentplatform.springai.context.AgentContextSupportTest
+[INFO] Running quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisorTest
+2026-12-07T15:15:50.077+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.start executionId=unmanaged sourceCount=3 retainedMessages=1 replacedSections=0
+2026-12-07T15:15:50.077+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.section.loaded executionId=unmanaged sectionId=required-state chars=9 omittable=false priority=0 durationMs=0
+2026-12-07T15:15:50.077+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.section.loaded executionId=unmanaged sectionId=low-priority-hint chars=12 omittable=true priority=1 durationMs=0
+2026-12-07T15:15:50.077+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.section.loaded executionId=unmanaged sectionId=high-priority-hint chars=13 omittable=true priority=2 durationMs=0
+2026-12-07T15:15:50.077+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.end executionId=unmanaged loadedSections=3 messageCount=4
+2026-12-07T15:15:50.082+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.start executionId=unmanaged estimatedInputTokens=42 inputLimit=40 reservedOutputTokens=10 safetyMarginTokens=10 removableSections=2
+2026-12-07T15:15:50.083+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.omit executionId=unmanaged sectionId=low-priority-hint priority=1 estimatedInputTokens=30
+2026-12-07T15:15:50.083+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.decision executionId=unmanaged accepted=true initialTokens=42 finalTokens=30 inputLimit=40 omittedSections=1 reducerInvoked=false
+2026-12-07T15:15:50.093+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.start executionId=unmanaged sourceCount=3 retainedMessages=1 replacedSections=0
+2026-12-07T15:15:50.093+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.section.loaded executionId=unmanaged sectionId=required-state chars=9 omittable=false priority=0 durationMs=0
+2026-12-07T15:15:50.093+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.section.loaded executionId=unmanaged sectionId=low-priority-hint chars=12 omittable=true priority=1 durationMs=0
+2026-12-07T15:15:50.094+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.section.loaded executionId=unmanaged sectionId=high-priority-hint chars=13 omittable=true priority=2 durationMs=0
+2026-12-07T15:15:50.094+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.end executionId=unmanaged loadedSections=3 messageCount=4
+2026-12-07T15:15:50.094+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.start executionId=unmanaged estimatedInputTokens=42 inputLimit=40 reservedOutputTokens=10 safetyMarginTokens=10 removableSections=2
+2026-12-07T15:15:50.095+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.omit executionId=unmanaged sectionId=low-priority-hint priority=1 estimatedInputTokens=30
+2026-12-07T15:15:50.095+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.decision executionId=unmanaged accepted=true initialTokens=42 finalTokens=30 inputLimit=40 omittedSections=1 reducerInvoked=false
+2026-12-07T15:15:50.109+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.start executionId=unmanaged sourceCount=1 retainedMessages=1 replacedSections=0
+2026-12-07T15:15:50.109+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.section.loaded executionId=unmanaged sectionId=recent-hint chars=13 omittable=true priority=1 durationMs=0
+2026-12-07T15:15:50.109+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.end executionId=unmanaged loadedSections=1 messageCount=2
+2026-12-07T15:15:50.109+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.start executionId=unmanaged estimatedInputTokens=21 inputLimit=40 reservedOutputTokens=10 safetyMarginTokens=10 removableSections=1
+2026-12-07T15:15:50.109+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.decision executionId=unmanaged accepted=true initialTokens=21 finalTokens=21 inputLimit=40 omittedSections=0 reducerInvoked=false
+2026-12-07T15:15:50.113+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.start executionId=unmanaged sourceCount=1 retainedMessages=1 replacedSections=0
+2026-12-07T15:15:50.113+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.section.loaded executionId=unmanaged sectionId=recent-hint chars=13 omittable=true priority=1 durationMs=0
+2026-12-07T15:15:50.113+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.end executionId=unmanaged loadedSections=1 messageCount=2
+2026-12-07T15:15:50.113+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.start executionId=unmanaged estimatedInputTokens=21 inputLimit=40 reservedOutputTokens=10 safetyMarginTokens=10 removableSections=1
+2026-12-07T15:15:50.113+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.decision executionId=unmanaged accepted=true initialTokens=21 finalTokens=21 inputLimit=40 omittedSections=0 reducerInvoked=false
+2026-12-07T15:15:50.122+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.start executionId=unmanaged sourceCount=2 retainedMessages=1 replacedSections=0
+2026-12-07T15:15:50.122+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.section.loaded executionId=unmanaged sectionId=required chars=4 omittable=false priority=0 durationMs=0
+2026-12-07T15:15:50.122+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.section.loaded executionId=unmanaged sectionId=optional chars=160 omittable=true priority=1 durationMs=0
+2026-12-07T15:15:50.122+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.end executionId=unmanaged loadedSections=2 messageCount=3
+2026-12-07T15:15:50.123+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.start executionId=unmanaged estimatedInputTokens=172 inputLimit=40 reservedOutputTokens=10 safetyMarginTokens=10 removableSections=1
+2026-12-07T15:15:50.123+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.omit executionId=unmanaged sectionId=optional priority=1 estimatedInputTokens=12
+2026-12-07T15:15:50.123+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.decision executionId=unmanaged accepted=true initialTokens=172 finalTokens=12 inputLimit=40 omittedSections=1 reducerInvoked=false
+2026-12-07T15:15:50.127+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.start executionId=unmanaged estimatedInputTokens=90 inputLimit=40 reservedOutputTokens=10 safetyMarginTokens=10 removableSections=0
+2026-12-07T15:15:50.133+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.start executionId=unmanaged estimatedInputTokens=8 inputLimit=40 reservedOutputTokens=10 safetyMarginTokens=10 removableSections=0
+2026-12-07T15:15:50.133+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.decision executionId=unmanaged accepted=true initialTokens=8 finalTokens=8 inputLimit=40 omittedSections=0 reducerInvoked=false
+2026-12-07T15:15:50.134+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.start executionId=unmanaged estimatedInputTokens=254 inputLimit=40 reservedOutputTokens=10 safetyMarginTokens=10 removableSections=0
+2026-12-07T15:15:50.134+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.reducer executionId=unmanaged estimatedInputTokens=14 inputLimit=40 accepted=true
+2026-12-07T15:15:50.134+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.decision executionId=unmanaged accepted=true initialTokens=254 finalTokens=14 inputLimit=40 omittedSections=0 reducerInvoked=true
+2026-12-07T15:15:50.138+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.start executionId=unmanaged estimatedInputTokens=8 inputLimit=40 reservedOutputTokens=10 safetyMarginTokens=10 removableSections=0
+2026-12-07T15:15:50.138+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.decision executionId=unmanaged accepted=true initialTokens=8 finalTokens=8 inputLimit=40 omittedSections=0 reducerInvoked=false
+2026-12-07T15:15:50.140+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.start executionId=unmanaged estimatedInputTokens=254 inputLimit=40 reservedOutputTokens=10 safetyMarginTokens=10 removableSections=0
+2026-12-07T15:15:50.140+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.reducer executionId=unmanaged estimatedInputTokens=14 inputLimit=40 accepted=true
+2026-12-07T15:15:50.141+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.decision executionId=unmanaged accepted=true initialTokens=254 finalTokens=14 inputLimit=40 omittedSections=0 reducerInvoked=true
+2026-12-07T15:15:50.145+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.start executionId=unmanaged sourceCount=1 retainedMessages=1 replacedSections=0
+2026-12-07T15:15:50.145+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.section.failed executionId=unmanaged sectionId=hint errorType=java.lang.IllegalArgumentException durationMs=0
+2026-12-07T15:15:50.148+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.invalid executionId=unmanaged reason=missing_max_tokens
+2026-12-07T15:15:50.149+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.invalid executionId=unmanaged reason=invalid_max_tokens maxTokens=0 reservedOutputTokens=10
+2026-12-07T15:15:50.150+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.invalid executionId=unmanaged reason=invalid_max_tokens maxTokens=11 reservedOutputTokens=10
+2026-12-07T15:15:50.156+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.start executionId=unmanaged estimatedInputTokens=90 inputLimit=40 reservedOutputTokens=10 safetyMarginTokens=10 removableSections=0
+2026-12-07T15:15:50.156+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.reducer executionId=unmanaged estimatedInputTokens=90 inputLimit=40 accepted=false
+2026-12-07T15:15:50.156+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.decision executionId=unmanaged accepted=false initialTokens=90 finalTokens=90 inputLimit=40 omittedSections=0 reducerInvoked=true
+2026-12-07T15:15:50.170+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.start executionId=unmanaged sourceCount=2 retainedMessages=1 replacedSections=0
+2026-12-07T15:15:50.171+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.section.loaded executionId=unmanaged sectionId=required-state chars=90 omittable=false priority=0 durationMs=0
+2026-12-07T15:15:50.171+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.section.loaded executionId=unmanaged sectionId=optional-hint chars=5 omittable=true priority=1 durationMs=0
+2026-12-07T15:15:50.171+08:00 DEBUG  --- [           main] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.end executionId=unmanaged loadedSections=2 messageCount=3
+2026-12-07T15:15:50.171+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.start executionId=unmanaged estimatedInputTokens=103 inputLimit=40 reservedOutputTokens=10 safetyMarginTokens=10 removableSections=1
+2026-12-07T15:15:50.171+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.omit executionId=unmanaged sectionId=optional-hint priority=1 estimatedInputTokens=98
+2026-12-07T15:15:50.171+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.decision executionId=unmanaged accepted=false initialTokens=103 finalTokens=98 inputLimit=40 omittedSections=1 reducerInvoked=false
+2026-12-07T15:15:50.176+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.start executionId=unmanaged sourceCount=2 retainedMessages=1 replacedSections=0
+2026-12-07T15:15:50.176+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.section.loaded executionId=unmanaged sectionId=required-state chars=90 omittable=false priority=0 durationMs=0
+2026-12-07T15:15:50.176+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.section.loaded executionId=unmanaged sectionId=optional-hint chars=5 omittable=true priority=1 durationMs=0
+2026-12-07T15:15:50.177+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.s.c.ContextAssemblyAdvisor       : agent.context.assembly.end executionId=unmanaged loadedSections=2 messageCount=3
+2026-12-07T15:15:50.177+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.start executionId=unmanaged estimatedInputTokens=103 inputLimit=40 reservedOutputTokens=10 safetyMarginTokens=10 removableSections=1
+2026-12-07T15:15:50.177+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.omit executionId=unmanaged sectionId=optional-hint priority=1 estimatedInputTokens=98
+2026-12-07T15:15:50.177+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.decision executionId=unmanaged accepted=false initialTokens=103 finalTokens=98 inputLimit=40 omittedSections=1 reducerInvoked=false
+2026-12-07T15:15:50.177+08:00 ERROR  --- [oundedElastic-2] o.s.ai.chat.model.MessageAggregator      : Aggregation Error
+
+java.lang.IllegalStateException: context budget exceeded: estimated=98, limit=40
+	at quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.recordDecision(ContextBudgetAdvisor.java:158)
+	at quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.validate(ContextBudgetAdvisor.java:110)
+	at quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.lambda$adviseStream$0(ContextBudgetAdvisor.java:85)
+	at reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:47)
+	at reactor.core.publisher.InternalFluxOperator.subscribe(InternalFluxOperator.java:67)
+	at reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:55)
+	at reactor.core.publisher.InternalFluxOperator.subscribe(InternalFluxOperator.java:67)
+	at reactor.core.publisher.FluxDeferContextual.subscribe(FluxDeferContextual.java:58)
+	at reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:55)
+	at reactor.core.publisher.FluxSubscribeOn$SubscribeOnSubscriber.run(FluxSubscribeOn.java:197)
+	at reactor.core.scheduler.WorkerTask.call(WorkerTask.java:90)
+	at reactor.core.scheduler.WorkerTask.call(WorkerTask.java:37)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+
+2026-12-07T15:15:50.178+08:00 ERROR  --- [oundedElastic-2] o.s.ai.chat.model.MessageAggregator      : Aggregation Error
+
+java.lang.IllegalStateException: context budget exceeded: estimated=98, limit=40
+	at quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.recordDecision(ContextBudgetAdvisor.java:158)
+	at quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.validate(ContextBudgetAdvisor.java:110)
+	at quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.lambda$adviseStream$0(ContextBudgetAdvisor.java:85)
+	at reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:47)
+	at reactor.core.publisher.InternalFluxOperator.subscribe(InternalFluxOperator.java:67)
+	at reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:55)
+	at reactor.core.publisher.InternalFluxOperator.subscribe(InternalFluxOperator.java:67)
+	at reactor.core.publisher.FluxDeferContextual.subscribe(FluxDeferContextual.java:58)
+	at reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:55)
+	at reactor.core.publisher.FluxSubscribeOn$SubscribeOnSubscriber.run(FluxSubscribeOn.java:197)
+	at reactor.core.scheduler.WorkerTask.call(WorkerTask.java:90)
+	at reactor.core.scheduler.WorkerTask.call(WorkerTask.java:37)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+
+2026-12-07T15:15:50.178+08:00 ERROR  --- [oundedElastic-2] o.s.ai.chat.model.MessageAggregator      : Aggregation Error
+
+java.lang.IllegalStateException: context budget exceeded: estimated=98, limit=40
+	at quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.recordDecision(ContextBudgetAdvisor.java:158)
+	at quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.validate(ContextBudgetAdvisor.java:110)
+	at quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.lambda$adviseStream$0(ContextBudgetAdvisor.java:85)
+	at reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:47)
+	at reactor.core.publisher.InternalFluxOperator.subscribe(InternalFluxOperator.java:67)
+	at reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:55)
+	at reactor.core.publisher.InternalFluxOperator.subscribe(InternalFluxOperator.java:67)
+	at reactor.core.publisher.FluxDeferContextual.subscribe(FluxDeferContextual.java:58)
+	at reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:55)
+	at reactor.core.publisher.FluxSubscribeOn$SubscribeOnSubscriber.run(FluxSubscribeOn.java:197)
+	at reactor.core.scheduler.WorkerTask.call(WorkerTask.java:90)
+	at reactor.core.scheduler.WorkerTask.call(WorkerTask.java:37)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+
+2026-12-07T15:15:50.178+08:00 ERROR  --- [oundedElastic-2] o.s.ai.chat.model.MessageAggregator      : Aggregation Error
+
+java.lang.IllegalStateException: context budget exceeded: estimated=98, limit=40
+	at quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.recordDecision(ContextBudgetAdvisor.java:158)
+	at quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.validate(ContextBudgetAdvisor.java:110)
+	at quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.lambda$adviseStream$0(ContextBudgetAdvisor.java:85)
+	at reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:47)
+	at reactor.core.publisher.InternalFluxOperator.subscribe(InternalFluxOperator.java:67)
+	at reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:55)
+	at reactor.core.publisher.InternalFluxOperator.subscribe(InternalFluxOperator.java:67)
+	at reactor.core.publisher.FluxDeferContextual.subscribe(FluxDeferContextual.java:58)
+	at reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:55)
+	at reactor.core.publisher.FluxSubscribeOn$SubscribeOnSubscriber.run(FluxSubscribeOn.java:197)
+	at reactor.core.scheduler.WorkerTask.call(WorkerTask.java:90)
+	at reactor.core.scheduler.WorkerTask.call(WorkerTask.java:37)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+
+2026-12-07T15:15:50.178+08:00 ERROR  --- [oundedElastic-2] o.s.ai.chat.model.MessageAggregator      : Aggregation Error
+
+java.lang.IllegalStateException: context budget exceeded: estimated=98, limit=40
+	at quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.recordDecision(ContextBudgetAdvisor.java:158)
+	at quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.validate(ContextBudgetAdvisor.java:110)
+	at quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor.lambda$adviseStream$0(ContextBudgetAdvisor.java:85)
+	at reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:47)
+	at reactor.core.publisher.InternalFluxOperator.subscribe(InternalFluxOperator.java:67)
+	at reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:55)
+	at reactor.core.publisher.InternalFluxOperator.subscribe(InternalFluxOperator.java:67)
+	at reactor.core.publisher.FluxDeferContextual.subscribe(FluxDeferContextual.java:58)
+	at reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:55)
+	at reactor.core.publisher.FluxSubscribeOn$SubscribeOnSubscriber.run(FluxSubscribeOn.java:197)
+	at reactor.core.scheduler.WorkerTask.call(WorkerTask.java:90)
+	at reactor.core.scheduler.WorkerTask.call(WorkerTask.java:37)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+
+2026-12-07T15:15:50.186+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.start executionId=unmanaged estimatedInputTokens=245 inputLimit=40 reservedOutputTokens=10 safetyMarginTokens=10 removableSections=0
+2026-12-07T15:15:50.187+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.reducer executionId=unmanaged estimatedInputTokens=15 inputLimit=40 accepted=true
+2026-12-07T15:15:50.187+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.decision executionId=unmanaged accepted=true initialTokens=245 finalTokens=15 inputLimit=40 omittedSections=0 reducerInvoked=true
+2026-12-07T15:15:50.191+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.start executionId=unmanaged estimatedInputTokens=245 inputLimit=40 reservedOutputTokens=10 safetyMarginTokens=10 removableSections=0
+2026-12-07T15:15:50.191+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.reducer executionId=unmanaged estimatedInputTokens=15 inputLimit=40 accepted=true
+2026-12-07T15:15:50.191+08:00 DEBUG  --- [           main] q.s.b.a.s.context.ContextBudgetAdvisor   : agent.context.budget.decision executionId=unmanaged accepted=true initialTokens=245 finalTokens=15 inputLimit=40 omittedSections=0 reducerInvoked=true
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.176 s -- in quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisorTest
+[INFO] Running quick.start.boot.agentplatform.springai.context.RecentTurnsContextOverflowReducerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in quick.start.boot.agentplatform.springai.context.RecentTurnsContextOverflowReducerTest
+[INFO] Running quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimatorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimatorTest
+[INFO] Running quick.start.boot.agentplatform.springai.ContextDebugLoggingTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.072 s -- in quick.start.boot.agentplatform.springai.ContextDebugLoggingTest
+[INFO] Running quick.start.boot.agentplatform.springai.DiagnosticLoggingTest
+2026-12-07T15:15:50.345+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=parent
+2026-12-07T15:15:50.346+08:00  INFO  --- [           main] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[delegate]。
+2026-12-07T15:15:50.346+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=parent status=SUCCEEDED durationMs=1 toolCount=1 tools=[delegate]
+2026-12-07T15:15:50.349+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:50.349+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=f7f1430d-4586-4085-b9f8-7cc8df04604f mode=sync rootExecutionId=f7f1430d-4586-4085-b9f8-7cc8df04604f parentExecutionId=null depth=0
+2026-12-07T15:15:50.349+08:00  WARN  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（ExecutionLimitException），耗时 0ms。
+2026-12-07T15:15:50.350+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=f7f1430d-4586-4085-b9f8-7cc8df04604f outcome=failed durationMs=0 toolCount=0 retrievalSourceCount=0 errorType=quick.start.boot.agentplatform.springai.ExecutionLimitException causeType=quick.start.boot.agentplatform.springai.ExecutionLimitException errorAt=quick.start.boot.agentplatform.springai.AgentRequestContext.checkChildBudget(AgentRequestContext.java:241) rootExecutionId=f7f1430d-4586-4085-b9f8-7cc8df04604f parentExecutionId=null depth=0 diagnostics= [error type=quick.start.boot.agentplatform.springai.ExecutionLimitException reason=DELEGATION_DEPTH_EXHAUSTED at=quick.start.boot.agentplatform.springai.AgentRequestContext.checkChildBudget(AgentRequestContext.java:241) at=quick.start.boot.agentplatform.springai.AgentRequestContext.callAgent(AgentRequestContext.java:209) at=quick.start.boot.agentplatform.springai.AgentRequestContext.callAgent(AgentRequestContext.java:203) at=quick.start.boot.agentplatform.springai.DiagnosticLoggingTest.lambda$childCallLimitsHaveDistinctReasons$1(DiagnosticLoggingTest.java:248) at=org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:66) at=org.assertj.core.api.AssertionsForClassTypes.catchThrowable(AssertionsForClassTypes.java:908) framesTruncated]
+2026-12-07T15:15:50.356+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=parent
+2026-12-07T15:15:50.357+08:00  INFO  --- [           main] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[delegate]。
+2026-12-07T15:15:50.357+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=parent status=SUCCEEDED durationMs=0 toolCount=1 tools=[delegate]
+2026-12-07T15:15:50.357+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:50.358+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=52ea8c92-4eef-4568-b197-54035e52b17d mode=sync rootExecutionId=52ea8c92-4eef-4568-b197-54035e52b17d parentExecutionId=null depth=0
+2026-12-07T15:15:50.358+08:00  WARN  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（ExecutionLimitException），耗时 0ms。
+2026-12-07T15:15:50.359+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=52ea8c92-4eef-4568-b197-54035e52b17d outcome=failed durationMs=0 toolCount=0 retrievalSourceCount=0 errorType=quick.start.boot.agentplatform.springai.ExecutionLimitException causeType=quick.start.boot.agentplatform.springai.ExecutionLimitException errorAt=quick.start.boot.agentplatform.springai.AgentRequestContext.checkChildBudget(AgentRequestContext.java:244) rootExecutionId=52ea8c92-4eef-4568-b197-54035e52b17d parentExecutionId=null depth=0 diagnostics= [error type=quick.start.boot.agentplatform.springai.ExecutionLimitException reason=CHILD_BUDGET_EXHAUSTED at=quick.start.boot.agentplatform.springai.AgentRequestContext.checkChildBudget(AgentRequestContext.java:244) at=quick.start.boot.agentplatform.springai.AgentRequestContext.callAgent(AgentRequestContext.java:209) at=quick.start.boot.agentplatform.springai.AgentRequestContext.callAgent(AgentRequestContext.java:203) at=quick.start.boot.agentplatform.springai.DiagnosticLoggingTest.lambda$childCallLimitsHaveDistinctReasons$1(DiagnosticLoggingTest.java:248) at=org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:66) at=org.assertj.core.api.AssertionsForClassTypes.catchThrowable(AssertionsForClassTypes.java:908) framesTruncated]
+2026-12-07T15:15:50.362+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:50.362+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=279c1521-252f-41a0-8a77-afa1a839a2dd mode=sync rootExecutionId=279c1521-252f-41a0-8a77-afa1a839a2dd parentExecutionId=null depth=0
+2026-12-07T15:15:50.362+08:00  WARN  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（IllegalArgumentException），耗时 0ms。
+2026-12-07T15:15:50.363+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=279c1521-252f-41a0-8a77-afa1a839a2dd outcome=failed durationMs=0 toolCount=0 retrievalSourceCount=0 errorType=java.lang.IllegalArgumentException causeType=java.lang.IllegalStateException errorAt=BusinessService.businessLookup(Business.java:42) rootExecutionId=279c1521-252f-41a0-8a77-afa1a839a2dd parentExecutionId=null depth=0 diagnostics= [error type=java.lang.IllegalArgumentException at=Application.invoke(App.java:10)] [error.cause type=java.lang.IllegalStateException at=BusinessService.businessLookup(Business.java:42)] [error.suppressed[0] type=java.lang.IllegalStateException at=BusinessService.releaseConnection(Business.java:42)]
+2026-12-07T15:15:50.371+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:50.371+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=4e0bb268-1d88-402d-a3a6-e8edb37b8902 mode=sync rootExecutionId=4e0bb268-1d88-402d-a3a6-e8edb37b8902 parentExecutionId=null depth=0
+2026-12-07T15:15:50.372+08:00  WARN  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（ExecutionLimitException），耗时 0ms。
+2026-12-07T15:15:50.372+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=4e0bb268-1d88-402d-a3a6-e8edb37b8902 outcome=failed durationMs=0 toolCount=0 retrievalSourceCount=0 errorType=quick.start.boot.agentplatform.springai.ExecutionLimitException causeType=quick.start.boot.agentplatform.springai.ExecutionLimitException errorAt=quick.start.boot.agentplatform.springai.AgentExecutionScope.beforeTool(AgentExecutionScope.java:84) rootExecutionId=4e0bb268-1d88-402d-a3a6-e8edb37b8902 parentExecutionId=null depth=0 diagnostics= [error type=quick.start.boot.agentplatform.springai.ExecutionLimitException reason=SCOPE_TOOL_BUDGET_EXHAUSTED at=quick.start.boot.agentplatform.springai.AgentExecutionScope.beforeTool(AgentExecutionScope.java:84) at=org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:66) at=org.assertj.core.api.AssertionsForClassTypes.catchThrowable(AssertionsForClassTypes.java:908) at=org.assertj.core.api.Assertions.catchThrowable(Assertions.java:1476) at=quick.start.boot.agentplatform.springai.DiagnosticLoggingTest.scopeLimitReasonsAreRecordedWithoutMessageParsing(DiagnosticLoggingTest.java:221) at=jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) framesTruncated]
+2026-12-07T15:15:50.376+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:50.376+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=f4d09688-f6b8-4016-b172-ca6f0363d660 mode=sync rootExecutionId=f4d09688-f6b8-4016-b172-ca6f0363d660 parentExecutionId=null depth=0
+2026-12-07T15:15:50.376+08:00  WARN  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（ExecutionLimitException），耗时 0ms。
+2026-12-07T15:15:50.376+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=f4d09688-f6b8-4016-b172-ca6f0363d660 outcome=failed durationMs=0 toolCount=0 retrievalSourceCount=0 errorType=quick.start.boot.agentplatform.springai.ExecutionLimitException causeType=quick.start.boot.agentplatform.springai.ExecutionLimitException errorAt=quick.start.boot.agentplatform.springai.AgentExecutionScope.beforeChild(AgentExecutionScope.java:94) rootExecutionId=f4d09688-f6b8-4016-b172-ca6f0363d660 parentExecutionId=null depth=0 diagnostics= [error type=quick.start.boot.agentplatform.springai.ExecutionLimitException reason=SCOPE_CHILD_BUDGET_EXHAUSTED at=quick.start.boot.agentplatform.springai.AgentExecutionScope.beforeChild(AgentExecutionScope.java:94) at=quick.start.boot.agentplatform.springai.DiagnosticLoggingTest.lambda$scopeLimitReasonsAreRecordedWithoutMessageParsing$0(DiagnosticLoggingTest.java:213) at=org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:66) at=org.assertj.core.api.AssertionsForClassTypes.catchThrowable(AssertionsForClassTypes.java:908) at=org.assertj.core.api.Assertions.catchThrowable(Assertions.java:1476) at=quick.start.boot.agentplatform.springai.DiagnosticLoggingTest.scopeLimitReasonsAreRecordedWithoutMessageParsing(DiagnosticLoggingTest.java:221) framesTruncated]
+2026-12-07T15:15:50.380+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:50.380+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=9df9192d-d40f-497e-8e53-452d2d1a4421 mode=sync rootExecutionId=9df9192d-d40f-497e-8e53-452d2d1a4421 parentExecutionId=null depth=0
+2026-12-07T15:15:50.381+08:00  WARN  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（ExecutionLimitException），耗时 0ms。
+2026-12-07T15:15:50.381+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=9df9192d-d40f-497e-8e53-452d2d1a4421 outcome=failed durationMs=0 toolCount=0 retrievalSourceCount=0 errorType=quick.start.boot.agentplatform.springai.ExecutionLimitException causeType=quick.start.boot.agentplatform.springai.ExecutionLimitException errorAt=quick.start.boot.agentplatform.springai.AgentExecutionScope.beforeChild(AgentExecutionScope.java:91) rootExecutionId=9df9192d-d40f-497e-8e53-452d2d1a4421 parentExecutionId=null depth=0 diagnostics= [error type=quick.start.boot.agentplatform.springai.ExecutionLimitException reason=SCOPE_DEPTH_EXHAUSTED at=quick.start.boot.agentplatform.springai.AgentExecutionScope.beforeChild(AgentExecutionScope.java:91) at=quick.start.boot.agentplatform.springai.DiagnosticLoggingTest.lambda$scopeLimitReasonsAreRecordedWithoutMessageParsing$1(DiagnosticLoggingTest.java:214) at=org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:66) at=org.assertj.core.api.AssertionsForClassTypes.catchThrowable(AssertionsForClassTypes.java:908) at=org.assertj.core.api.Assertions.catchThrowable(Assertions.java:1476) at=quick.start.boot.agentplatform.springai.DiagnosticLoggingTest.scopeLimitReasonsAreRecordedWithoutMessageParsing(DiagnosticLoggingTest.java:221) framesTruncated]
+2026-12-07T15:15:50.385+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:50.385+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=33c42528-4ff1-48ab-a47f-2b5433668d99 mode=sync rootExecutionId=33c42528-4ff1-48ab-a47f-2b5433668d99 parentExecutionId=null depth=0
+2026-12-07T15:15:50.385+08:00  WARN  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（ExecutionLimitException），耗时 0ms。
+2026-12-07T15:15:50.386+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=33c42528-4ff1-48ab-a47f-2b5433668d99 outcome=failed durationMs=0 toolCount=0 retrievalSourceCount=0 errorType=quick.start.boot.agentplatform.springai.ExecutionLimitException causeType=quick.start.boot.agentplatform.springai.ExecutionLimitException errorAt=quick.start.boot.agentplatform.springai.AgentExecutionScope.enter(AgentExecutionScope.java:70) rootExecutionId=33c42528-4ff1-48ab-a47f-2b5433668d99 parentExecutionId=null depth=0 diagnostics= [error type=quick.start.boot.agentplatform.springai.ExecutionLimitException reason=SCOPE_ROUND_BUDGET_EXHAUSTED at=quick.start.boot.agentplatform.springai.AgentExecutionScope.enter(AgentExecutionScope.java:70) at=org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:66) at=org.assertj.core.api.AssertionsForClassTypes.catchThrowable(AssertionsForClassTypes.java:908) at=org.assertj.core.api.Assertions.catchThrowable(Assertions.java:1476) at=quick.start.boot.agentplatform.springai.DiagnosticLoggingTest.scopeLimitReasonsAreRecordedWithoutMessageParsing(DiagnosticLoggingTest.java:221) at=jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) framesTruncated]
+2026-12-07T15:15:50.389+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:50.390+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=aace7505-3d83-4cf4-ab57-085c150ba214 mode=sync rootExecutionId=aace7505-3d83-4cf4-ab57-085c150ba214 parentExecutionId=null depth=0
+2026-12-07T15:15:50.390+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=stream。
+2026-12-07T15:15:50.390+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=04a8cf6a-69fd-481a-825f-dce84a285c72 mode=stream rootExecutionId=aace7505-3d83-4cf4-ab57-085c150ba214 parentExecutionId=aace7505-3d83-4cf4-ab57-085c150ba214 depth=1
+2026-12-07T15:15:50.390+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 已完成回答：耗时 0ms，调用工具 0 次，使用检索来源 0 个。
+2026-12-07T15:15:50.390+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=aace7505-3d83-4cf4-ab57-085c150ba214 outcome=succeeded durationMs=0 toolCount=0 retrievalSourceCount=0 rootExecutionId=aace7505-3d83-4cf4-ab57-085c150ba214 parentExecutionId=null depth=0
+2026-12-07T15:15:50.391+08:00  WARN  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（IllegalStateException），耗时 0ms。
+2026-12-07T15:15:50.391+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=04a8cf6a-69fd-481a-825f-dce84a285c72 outcome=failed durationMs=0 toolCount=0 retrievalSourceCount=0 errorType=java.lang.IllegalStateException causeType=java.lang.IllegalStateException errorAt=quick.start.boot.agentplatform.springai.DiagnosticLoggingTest.executionLogsAllowReconstructingDelegationWithoutBusinessMetadata(DiagnosticLoggingTest.java:32) rootExecutionId=aace7505-3d83-4cf4-ab57-085c150ba214 parentExecutionId=aace7505-3d83-4cf4-ab57-085c150ba214 depth=1 diagnostics= [error type=java.lang.IllegalStateException at=quick.start.boot.agentplatform.springai.DiagnosticLoggingTest.executionLogsAllowReconstructingDelegationWithoutBusinessMetadata(DiagnosticLoggingTest.java:32) at=jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) at=java.lang.reflect.Method.invoke(Method.java:565) at=org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:701) at=org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:502) at=org.junit.jupiter.engine.support.MethodReflectionUtils.invoke(MethodReflectionUtils.java:45) framesTruncated]
+2026-12-07T15:15:50.396+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:50.396+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=ac74aba3-1312-4d09-8eae-a01e11ab9359 mode=sync rootExecutionId=ac74aba3-1312-4d09-8eae-a01e11ab9359 parentExecutionId=null depth=0
+2026-12-07T15:15:50.396+08:00  WARN  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（IllegalArgumentException），耗时 0ms。
+2026-12-07T15:15:50.397+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=ac74aba3-1312-4d09-8eae-a01e11ab9359 outcome=failed durationMs=0 toolCount=0 retrievalSourceCount=0 errorType=java.lang.IllegalArgumentException causeType=java.lang.IllegalStateException errorAt=BusinessService.nestedCause(Business.java:42) rootExecutionId=ac74aba3-1312-4d09-8eae-a01e11ab9359 parentExecutionId=null depth=0 diagnostics= [error type=java.lang.IllegalArgumentException at=quick.start.boot.agentplatform.springai.DiagnosticLoggingTest.truncatedSuppressedGroupsAreDistinguishedFromGroupsThatFit(DiagnosticLoggingTest.java:186) at=jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) at=java.lang.reflect.Method.invoke(Method.java:565) at=org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:701) at=org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:502) at=org.junit.jupiter.engine.support.MethodReflectionUtils.invoke(MethodReflectionUtils.java:45) framesTruncated] [suppressed truncated] [error.cause type=java.lang.IllegalStateException at=BusinessService.nestedCause(Business.java:42)] [error.suppressed[0] type=java.lang.IllegalStateException at=BusinessService.release0(Business.java:42)] [error.suppressed[1] type=java.lang.IllegalStateException at=BusinessService.release1(Business.java:42)] [error.suppressed[2] type=java.lang.IllegalStateException at=BusinessService.release2(Business.java:42)] [error.suppressed[3] type=java.lang.IllegalStateException at=BusinessService.release3(Business.java:42)] [error.suppressed[4] type=java.lang.IllegalStateException at=BusinessService.release4(Business.java:42)] [error.suppressed[5] type=java.lang.IllegalStateException at=BusinessService.release5(Business.java:42)] [errors truncated]
+2026-12-07T15:15:50.402+08:00  WARN  --- [           main] q.s.b.a.springai.AgentLifecycleScope     : Agent 取消后的资源清理失败：IllegalStateException。
+2026-12-07T15:15:50.403+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentLifecycleScope     : agent.lifecycle.cancel.failed executionId=start-resource errorType=java.lang.IllegalStateException diagnostics= [error type=java.lang.IllegalStateException at=BusinessService.lateClose(Business.java:42)]
+2026-12-07T15:15:50.406+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:50.407+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=7fd18573-64ca-41fc-8344-f3e3f84afb64 mode=sync rootExecutionId=7fd18573-64ca-41fc-8344-f3e3f84afb64 parentExecutionId=null depth=0
+2026-12-07T15:15:50.407+08:00  WARN  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（ExecutionLimitException），耗时 0ms。
+2026-12-07T15:15:50.407+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=7fd18573-64ca-41fc-8344-f3e3f84afb64 outcome=failed durationMs=0 toolCount=0 retrievalSourceCount=0 errorType=quick.start.boot.agentplatform.springai.ExecutionLimitException causeType=quick.start.boot.agentplatform.springai.ExecutionLimitException errorAt=quick.start.boot.agentplatform.springai.AgentRequestContext.beforeTool(AgentRequestContext.java:181) rootExecutionId=7fd18573-64ca-41fc-8344-f3e3f84afb64 parentExecutionId=null depth=0 diagnostics= [error type=quick.start.boot.agentplatform.springai.ExecutionLimitException reason=TOOL_BUDGET_EXHAUSTED at=quick.start.boot.agentplatform.springai.AgentRequestContext.beforeTool(AgentRequestContext.java:181) at=org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:66) at=org.assertj.core.api.AssertionsForClassTypes.catchThrowable(AssertionsForClassTypes.java:908) at=org.assertj.core.api.Assertions.catchThrowable(Assertions.java:1476) at=quick.start.boot.agentplatform.springai.DiagnosticLoggingTest.toolBudgetFailureHasAnExplicitReasonInsteadOfDependingOnItsMessage(DiagnosticLoggingTest.java:119) at=jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) framesTruncated]
+2026-12-07T15:15:50.418+08:00  INFO  --- [imeout-thread-1] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:50.418+08:00 DEBUG  --- [imeout-thread-1] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=ab10bfd5-44b5-4775-a500-eb419e088e56 mode=sync rootExecutionId=ab10bfd5-44b5-4775-a500-eb419e088e56 parentExecutionId=null depth=0
+2026-12-07T15:15:50.419+08:00  WARN  --- [imeout-thread-1] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（quick.start.boot.agentplatform.springai.DiagnosticLoggingTest$3），耗时 1ms。
+2026-12-07T15:15:50.420+08:00 DEBUG  --- [imeout-thread-1] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=ab10bfd5-44b5-4775-a500-eb419e088e56 outcome=failed durationMs=1 toolCount=0 retrievalSourceCount=0 errorType=quick.start.boot.agentplatform.springai.DiagnosticLoggingTest$3 causeType=java.lang.IllegalStateException errorAt=BusinessService.secondFrame(Business.java:42) rootExecutionId=ab10bfd5-44b5-4775-a500-eb419e088e56 parentExecutionId=null depth=0 diagnostics= [error type=quick.start.boot.agentplatform.springai.DiagnosticLoggingTest$3 at=Application.frame0(App.java:0) at=Application.frame1(App.java:1) at=Application.frame2(App.java:2) at=Application.frame3(App.java:3) at=Application.frame4(App.java:4) at=Application.frame5(App.java:5) framesTruncated] [suppressed truncated] [error.cause type=java.lang.IllegalStateException at=BusinessService.firstFrame(Business.java:42)] [error.cause.cause type=java.lang.IllegalStateException at=BusinessService.secondFrame(Business.java:42)] [cycle/reference] [error.suppressed[0] type=java.lang.IllegalStateException at=BusinessService.suppressed0(Business.java:42)] [error.suppressed[1] type=java.lang.IllegalStateException at=BusinessService.suppressed1(Business.java:42)] [error.suppressed[2] type=java.lang.IllegalStateException at=BusinessService.suppressed2(Business.java:42)] [error.suppressed[3] type=java.lang.IllegalStateException at=BusinessService.suppressed3(Business.java:42)] [error.suppressed[4] type=java.lang.IllegalStateException at=BusinessService.suppressed4(Business.java:42)] [errors truncated]
+2026-12-07T15:15:50.427+08:00  WARN  --- [           main] q.s.b.a.springai.AgentLifecycleScope     : Agent 取消后的资源清理失败：IllegalStateException。
+2026-12-07T15:15:50.428+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentLifecycleScope     : agent.lifecycle.cancel.failed executionId=cancel-resource errorType=java.lang.IllegalStateException diagnostics= [error type=java.lang.IllegalStateException at=BusinessService.cancelAction(Business.java:42)] [error.suppressed[0] type=java.lang.IllegalStateException at=BusinessService.closeAction(Business.java:42)]
+2026-12-07T15:15:50.430+08:00  WARN  --- [           main] q.s.b.a.springai.AgentRequestContext     : Agent 准备阶段的资源清理失败：IllegalStateException。
+2026-12-07T15:15:50.430+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentRequestContext     : agent.preparation.cleanup.failed executionId=cancel-resource errorType=java.lang.IllegalStateException diagnostics= [error type=java.lang.IllegalStateException at=BusinessService.releaseResource(Business.java:42)]
+2026-12-07T15:15:50.433+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:50.433+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=37047e9d-c6d4-4469-bb64-f5a50d981341 mode=sync rootExecutionId=37047e9d-c6d4-4469-bb64-f5a50d981341 parentExecutionId=null depth=0
+2026-12-07T15:15:50.433+08:00  WARN  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（IllegalStateException），耗时 0ms。
+2026-12-07T15:15:50.433+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=37047e9d-c6d4-4469-bb64-f5a50d981341 outcome=failed durationMs=0 toolCount=0 retrievalSourceCount=0 errorType=java.lang.IllegalStateException causeType=java.lang.IllegalStateException errorAt=Service_forged.lookup__entry(xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx:10) rootExecutionId=37047e9d-c6d4-4469-bb64-f5a50d981341 parentExecutionId=null depth=0 diagnostics= [error type=java.lang.IllegalStateException at=Service_forged.lookup__entry(xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx:10)]
+2026-12-07T15:15:50.437+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:50.438+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=b64493cd-d754-49d4-9dab-d52657813d7c mode=sync rootExecutionId=b64493cd-d754-49d4-9dab-d52657813d7c parentExecutionId=null depth=0
+2026-12-07T15:15:50.438+08:00  WARN  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（IllegalStateException），耗时 0ms。
+2026-12-07T15:15:50.439+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=b64493cd-d754-49d4-9dab-d52657813d7c outcome=failed durationMs=0 toolCount=0 retrievalSourceCount=0 errorType=java.lang.IllegalStateException causeType=java.lang.IllegalStateException errorAt=BusinessService.lookup(Business.java:42) rootExecutionId=b64493cd-d754-49d4-9dab-d52657813d7c parentExecutionId=null depth=0 diagnostics= [error type=java.lang.IllegalStateException at=BusinessService.lookup(Business.java:42)] [error.suppressed[0] type=java.lang.IllegalStateException at=BusinessService.release0(Business.java:42)] [error.suppressed[1] type=java.lang.IllegalStateException at=BusinessService.release1(Business.java:42)] [error.suppressed[2] type=java.lang.IllegalStateException at=BusinessService.release2(Business.java:42)] [error.suppressed[3] type=java.lang.IllegalStateException at=BusinessService.release3(Business.java:42)] [error.suppressed[4] type=java.lang.IllegalStateException at=BusinessService.release4(Business.java:42)] [error.suppressed[5] type=java.lang.IllegalStateException at=BusinessService.release5(Business.java:42)] [error.suppressed[6] type=java.lang.IllegalStateException at=BusinessService.release6(Business.java:42)] [errors truncated]
+2026-12-07T15:15:50.441+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:50.441+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=fa4504e4-c2f3-45c3-8422-30cfa44772fa mode=sync rootExecutionId=fa4504e4-c2f3-45c3-8422-30cfa44772fa parentExecutionId=null depth=0
+2026-12-07T15:15:50.441+08:00  WARN  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（IllegalStateException），耗时 0ms。
+2026-12-07T15:15:50.442+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=fa4504e4-c2f3-45c3-8422-30cfa44772fa outcome=failed durationMs=0 toolCount=0 retrievalSourceCount=0 errorType=java.lang.IllegalStateException causeType=java.lang.IllegalArgumentException errorAt=Wrapper.invoke8(unknown:-1) rootExecutionId=fa4504e4-c2f3-45c3-8422-30cfa44772fa parentExecutionId=null depth=0 diagnostics= [error type=java.lang.IllegalStateException] [error.cause type=java.lang.IllegalArgumentException at=Wrapper.invoke11(unknown:-1)] [error.cause.cause type=java.lang.IllegalStateException] [error.cause.cause.cause type=java.lang.IllegalArgumentException at=Wrapper.invoke10(unknown:-1)] [error.cause.cause.cause.cause type=java.lang.IllegalStateException] [error.cause.cause.cause.cause.cause type=java.lang.IllegalArgumentException at=Wrapper.invoke9(unknown:-1)] [error.cause.cause.cause.cause.cause.cause type=java.lang.IllegalStateException] [error.cause.cause.cause.cause.cause.cause.cause type=java.lang.IllegalArgumentException at=Wrapper.invoke8(unknown:-1)] [errors truncated]
+2026-12-07T15:15:50.444+08:00  INFO  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:50.444+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=7055e2c7-fd98-4a8b-b7b8-f34e805fb7e8 mode=sync rootExecutionId=7055e2c7-fd98-4a8b-b7b8-f34e805fb7e8 parentExecutionId=null depth=0
+2026-12-07T15:15:50.444+08:00  WARN  --- [           main] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（IllegalStateException），耗时 0ms。
+2026-12-07T15:15:50.446+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=7055e2c7-fd98-4a8b-b7b8-f34e805fb7e8 outcome=failed durationMs=0 toolCount=0 retrievalSourceCount=0 errorType=java.lang.IllegalStateException causeType=java.lang.IllegalStateException errorAt=Layer7.frame0(Layer.java:0) rootExecutionId=7055e2c7-fd98-4a8b-b7b8-f34e805fb7e8 parentExecutionId=null depth=0 diagnostics= [error type=java.lang.IllegalStateException at=Layer0.frame0(Layer.java:0) at=Layer0.frame1(Layer.java:1) at=Layer0.frame2(Layer.java:2) at=Layer0.frame3(Layer.java:3) at=Layer0.frame4(Layer.java:4) at=Layer0.frame5(Layer.java:5)] [error.cause type=java.lang.IllegalStateException at=Layer1.frame0(Layer.java:0) at=Layer1.frame1(Layer.java:1) at=Layer1.frame2(Layer.java:2) at=Layer1.frame3(Layer.java:3) at=Layer1.frame4(Layer.java:4) at=Layer1.frame5(Layer.java:5)] [error.cause.cause type=java.lang.IllegalStateException at=Layer2.frame0(Layer.java:0) at=Layer2.frame1(Layer.java:1) at=Layer2.frame2(Layer.java:2) at=Layer2.frame3(Layer.java:3) at=Layer2.frame4(Layer.java:4) at=Layer2.frame5(Layer.java:5)] [error.cause.cause.cause type=java.lang.IllegalStateException at=Layer3.frame0(Layer.java:0) at=Layer3.frame1(Layer.java:1) at=Layer3.frame2(Layer.java:2) at=Layer3.frame3(Layer.java:3) at=Layer3.frame4(Layer.java:4) at=Layer3.frame5(Layer.java:5)] [error.cause.cause.cause.cause type=java.lang.IllegalStateException at=Layer4.frame0(Layer.java:0) at=Layer4.frame1(Layer.java:1) at=Layer4.frame2(Layer.java:2) at=Layer4.frame3(Layer.java:3) at=Layer4.frame4(Layer.java:4) at=Layer4.frame5(Layer.java:5)] [error.cause.cause.cause.cause.cause type=java.lang.IllegalStateException at=Layer5.frame0(Layer.java:0) at=Layer5.frame1(Layer.java:1) at=Layer5.frame2(Layer.java:2) at=Layer5.frame3(Layer.java:3) at=Layer5.frame4(Layer.java:4) at=Layer5.frame5(Layer.java:5)] [error.cause.cause.cause.cause.cause.cause type=java.lang.IllegalStateException at=Layer6.frame0(Layer.java:0) at=Layer6.frame1(Layer.java:1) at=Layer6.frame2(Layer.java:2) at=Layer6.frame3(Layer.java:3) at=Layer6.frame4(Layer.java:4) at=Layer6.frame5(Layer.java:5)] [error.cause.cause.cause.cause.cause.cause.cause type=java.lang.IllegalStateException at=Layer7.frame0(Layer.java:0) at=Layer7.frame1(Layer.java:1) at=Layer7.frame2(Layer.java:2) at=Layer7.frame3(Layer.java:3) at=Layer7.frame4(Layer.java:4) at=Layer7.frame5(Layer.java:5)] [errors truncated]
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.154 s -- in quick.start.boot.agentplatform.springai.DiagnosticLoggingTest
+[INFO] Running quick.start.boot.agentplatform.springai.ExecutionResourceContractTest
+2026-12-07T15:15:50.470+08:00  WARN  --- [           main] q.s.b.a.springai.AgentLifecycleScope     : Agent 取消后的资源清理失败：IllegalStateException。
+2026-12-07T15:15:50.471+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentLifecycleScope     : agent.lifecycle.cancel.failed executionId=resources errorType=java.lang.IllegalStateException diagnostics= [error type=java.lang.IllegalStateException at=quick.start.boot.agentplatform.springai.ExecutionResourceContractTest.cancellationKeepsTheCallbackFailureAndSuppressesCleanupFailure(ExecutionResourceContractTest.java:72) at=jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) at=java.lang.reflect.Method.invoke(Method.java:565) at=org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:701) at=org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:502) at=org.junit.jupiter.engine.support.MethodReflectionUtils.invoke(MethodReflectionUtils.java:45) framesTruncated] [error.suppressed[0] type=java.lang.IllegalArgumentException at=quick.start.boot.agentplatform.springai.ExecutionResourceContractTest.cancellationKeepsTheCallbackFailureAndSuppressesCleanupFailure(ExecutionResourceContractTest.java:73) at=jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) at=java.lang.reflect.Method.invoke(Method.java:565) at=org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:701) at=org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:502) at=org.junit.jupiter.engine.support.MethodReflectionUtils.invoke(MethodReflectionUtils.java:45) framesTruncated]
+2026-12-07T15:15:50.487+08:00  WARN  --- [           main] q.s.b.a.springai.AgentLifecycleScope     : Agent 取消后的资源清理失败：IllegalStateException。
+2026-12-07T15:15:50.487+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentLifecycleScope     : agent.lifecycle.cancel.failed executionId=resources errorType=java.lang.IllegalStateException diagnostics= [error type=java.lang.IllegalStateException at=quick.start.boot.agentplatform.springai.ExecutionResourceContractTest$4.close(ExecutionResourceContractTest.java:119) at=quick.start.boot.agentplatform.springai.AgentLifecycleScope.close(AgentLifecycleScope.java:116) at=quick.start.boot.agentplatform.springai.AgentLifecycleScope.cancel(AgentLifecycleScope.java:93) at=quick.start.boot.agentplatform.springai.ExecutionResourceContractTest.cancellationReportsCleanupOnlyFailureOnce(ExecutionResourceContractTest.java:123) at=jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) at=java.lang.reflect.Method.invoke(Method.java:565) framesTruncated]
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.051 s -- in quick.start.boot.agentplatform.springai.ExecutionResourceContractTest
+[INFO] Running quick.start.boot.agentplatform.springai.rag.CitationVerifierTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in quick.start.boot.agentplatform.springai.rag.CitationVerifierTest
+[INFO] Running quick.start.boot.agentplatform.springai.rag.CitedQueryAugmenterTest
+2026-12-07T15:15:50.533+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:50.534+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=69be454d-167f-4a30-add7-4744965108fe mode=sync rootExecutionId=69be454d-167f-4a30-add7-4744965108fe parentExecutionId=null depth=0
+2026-12-07T15:15:50.539+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.s.rag.CitedQueryAugmenter        : agent.rag.cited.recorded executionId=69be454d-167f-4a30-add7-4744965108fe documentCount=2
+2026-12-07T15:15:50.541+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : Agent 已完成回答：耗时 7ms，调用工具 0 次，使用检索来源 2 个。
+2026-12-07T15:15:50.541+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=69be454d-167f-4a30-add7-4744965108fe outcome=succeeded durationMs=7 toolCount=0 retrievalSourceCount=2 rootExecutionId=69be454d-167f-4a30-add7-4744965108fe parentExecutionId=null depth=0
+2026-12-07T15:15:50.548+08:00 DEBUG  --- [           main] q.s.b.a.s.rag.CitedQueryAugmenter        : agent.rag.cited.empty executionId=unmanaged allowEmptyContext=false
+2026-12-07T15:15:50.551+08:00 DEBUG  --- [           main] q.s.b.a.s.rag.CitedQueryAugmenter        : agent.rag.cited.empty executionId=unmanaged allowEmptyContext=false
+2026-12-07T15:15:50.551+08:00 DEBUG  --- [           main] q.s.b.a.s.rag.CitedQueryAugmenter        : agent.rag.cited.empty executionId=unmanaged allowEmptyContext=true
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in quick.start.boot.agentplatform.springai.rag.CitedQueryAugmenterTest
+[INFO] Running quick.start.boot.agentplatform.springai.rag.HybridDocumentRetrieverTest
+2026-12-07T15:15:50.566+08:00  WARN  --- [           main] q.s.b.a.s.rag.HybridDocumentRetriever    : agent.rag.hybrid.degraded executionId=unmanaged branch=a reason=error errorType=RuntimeException
+2026-12-07T15:15:50.568+08:00  WARN  --- [           main] q.s.b.a.s.rag.HybridDocumentRetriever    : agent.rag.hybrid.degraded executionId=unmanaged branch=a reason=error errorType=RuntimeException
+2026-12-07T15:15:50.574+08:00 DEBUG  --- [           main] q.s.b.a.s.rag.HybridDocumentRetriever    : agent.rag.hybrid.completed executionId=unmanaged branches=1 succeeded=0 degraded=1 resultCount=0 durationMs=5
+2026-12-07T15:15:50.584+08:00 DEBUG  --- [           main] q.s.b.a.s.rag.HybridDocumentRetriever    : agent.rag.hybrid.completed executionId=unmanaged branches=2 succeeded=2 degraded=0 resultCount=3 durationMs=4
+2026-12-07T15:15:50.589+08:00  WARN  --- [           main] q.s.b.a.s.rag.HybridDocumentRetriever    : agent.rag.hybrid.degraded executionId=unmanaged branch=b2 reason=error errorType=RejectedExecutionException
+2026-12-07T15:15:50.589+08:00 DEBUG  --- [           main] q.s.b.a.s.rag.HybridDocumentRetriever    : agent.rag.hybrid.completed executionId=unmanaged branches=2 succeeded=1 degraded=1 resultCount=1 durationMs=0
+2026-12-07T15:15:50.590+08:00  WARN  --- [           main] q.s.b.a.s.rag.HybridDocumentRetriever    : agent.rag.hybrid.degraded executionId=unmanaged branch=b1 reason=error errorType=RejectedExecutionException
+2026-12-07T15:15:50.591+08:00  WARN  --- [           main] q.s.b.a.s.rag.HybridDocumentRetriever    : agent.rag.hybrid.degraded executionId=unmanaged branch=b1 reason=error errorType=RejectedExecutionException
+2026-12-07T15:15:50.591+08:00 DEBUG  --- [           main] q.s.b.a.s.rag.HybridDocumentRetriever    : agent.rag.hybrid.completed executionId=unmanaged branches=1 succeeded=0 degraded=1 resultCount=0 durationMs=0
+2026-12-07T15:15:50.724+08:00  WARN  --- [           main] q.s.b.a.s.rag.HybridDocumentRetriever    : agent.rag.hybrid.degraded executionId=unmanaged branch=slow reason=timeout
+2026-12-07T15:15:50.724+08:00  WARN  --- [           main] q.s.b.a.s.rag.HybridDocumentRetriever    : agent.rag.hybrid.degraded executionId=unmanaged branch=broken reason=error errorType=RuntimeException
+2026-12-07T15:15:50.724+08:00 DEBUG  --- [           main] q.s.b.a.s.rag.HybridDocumentRetriever    : agent.rag.hybrid.completed executionId=unmanaged branches=3 succeeded=1 degraded=2 resultCount=1 durationMs=126
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.173 s -- in quick.start.boot.agentplatform.springai.rag.HybridDocumentRetrieverTest
+[INFO] Running quick.start.boot.agentplatform.springai.rag.ResilientDocumentPostProcessorTest
+2026-12-07T15:15:50.819+08:00  WARN  --- [           main] s.b.a.s.r.ResilientDocumentPostProcessor : agent.rag.postprocess.degraded executionId=unmanaged name=slow-rerank reason=timeout timeoutMs=80
+2026-12-07T15:15:50.820+08:00 DEBUG  --- [           main] s.b.a.s.r.ResilientDocumentPostProcessor : agent.rag.postprocess.completed executionId=unmanaged name=slow-rerank inputCount=3 outputCount=2 degraded=true durationMs=88
+2026-12-07T15:15:50.824+08:00  WARN  --- [           main] s.b.a.s.r.ResilientDocumentPostProcessor : agent.rag.postprocess.degraded executionId=unmanaged name=broken-rerank reason=error errorType=IllegalStateException
+2026-12-07T15:15:50.824+08:00 DEBUG  --- [           main] s.b.a.s.r.ResilientDocumentPostProcessor : agent.rag.postprocess.completed executionId=unmanaged name=broken-rerank inputCount=2 outputCount=1 degraded=true durationMs=0
+2026-12-07T15:15:50.827+08:00  WARN  --- [           main] s.b.a.s.r.ResilientDocumentPostProcessor : agent.rag.postprocess.degraded executionId=unmanaged name=post-processor reason=error errorType=RejectedExecutionException
+2026-12-07T15:15:50.828+08:00 DEBUG  --- [           main] s.b.a.s.r.ResilientDocumentPostProcessor : agent.rag.postprocess.completed executionId=unmanaged name=post-processor inputCount=2 outputCount=1 degraded=true durationMs=0
+2026-12-07T15:15:50.833+08:00 DEBUG  --- [           main] s.b.a.s.r.ResilientDocumentPostProcessor : agent.rag.postprocess.completed executionId=unmanaged name=post-processor inputCount=2 outputCount=0 degraded=false durationMs=0
+2026-12-07T15:15:50.925+08:00  WARN  --- [           main] s.b.a.s.r.ResilientDocumentPostProcessor : agent.rag.postprocess.degraded executionId=unmanaged name=post-processor reason=timeout timeoutMs=80
+2026-12-07T15:15:50.925+08:00 DEBUG  --- [           main] s.b.a.s.r.ResilientDocumentPostProcessor : agent.rag.postprocess.completed executionId=unmanaged name=post-processor inputCount=1 outputCount=1 degraded=true durationMs=91
+2026-12-07T15:15:50.928+08:00 DEBUG  --- [           main] s.b.a.s.r.ResilientDocumentPostProcessor : agent.rag.postprocess.completed executionId=unmanaged name=cross-encoder inputCount=4 outputCount=1 degraded=false durationMs=0
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.202 s -- in quick.start.boot.agentplatform.springai.rag.ResilientDocumentPostProcessorTest
+[INFO] Running quick.start.boot.agentplatform.springai.rag.ResilientQueryTransformerTest
+2026-12-07T15:15:50.935+08:00 DEBUG  --- [           main] q.s.b.a.s.rag.ResilientQueryTransformer  : agent.rag.query_transform.completed executionId=unmanaged name=compression degraded=false durationMs=0
+2026-12-07T15:15:50.943+08:00  WARN  --- [           main] q.s.b.a.s.rag.ResilientQueryTransformer  : agent.rag.query_transform.degraded executionId=unmanaged name=query-transformer reason=error errorType=RuntimeException
+2026-12-07T15:15:50.944+08:00 DEBUG  --- [           main] q.s.b.a.s.rag.ResilientQueryTransformer  : agent.rag.query_transform.completed executionId=unmanaged name=query-transformer degraded=true durationMs=1
+2026-12-07T15:15:50.945+08:00  WARN  --- [           main] q.s.b.a.s.rag.ResilientQueryTransformer  : agent.rag.query_transform.degraded executionId=unmanaged name=query-transformer reason=blank_result
+2026-12-07T15:15:50.945+08:00 DEBUG  --- [           main] q.s.b.a.s.rag.ResilientQueryTransformer  : agent.rag.query_transform.completed executionId=unmanaged name=query-transformer degraded=true durationMs=0
+2026-12-07T15:15:50.946+08:00  WARN  --- [           main] q.s.b.a.s.rag.ResilientQueryTransformer  : agent.rag.query_transform.degraded executionId=unmanaged name=query-transformer reason=error errorType=RuntimeException
+2026-12-07T15:15:50.946+08:00  WARN  --- [           main] q.s.b.a.s.rag.ResilientQueryTransformer  : agent.rag.query_transform.fallback_failed executionId=unmanaged name=query-transformer errorType=RuntimeException
+2026-12-07T15:15:50.946+08:00 DEBUG  --- [           main] q.s.b.a.s.rag.ResilientQueryTransformer  : agent.rag.query_transform.completed executionId=unmanaged name=query-transformer degraded=true durationMs=0
+2026-12-07T15:15:50.948+08:00  WARN  --- [           main] q.s.b.a.s.rag.ResilientQueryTransformer  : agent.rag.query_transform.degraded executionId=unmanaged name=query-transformer reason=error errorType=RejectedExecutionException
+2026-12-07T15:15:50.948+08:00 DEBUG  --- [           main] q.s.b.a.s.rag.ResilientQueryTransformer  : agent.rag.query_transform.completed executionId=unmanaged name=query-transformer degraded=true durationMs=0
+2026-12-07T15:15:51.018+08:00  WARN  --- [           main] q.s.b.a.s.rag.ResilientQueryTransformer  : agent.rag.query_transform.degraded executionId=unmanaged name=query-transformer reason=timeout timeoutMs=60
+2026-12-07T15:15:51.019+08:00 DEBUG  --- [           main] q.s.b.a.s.rag.ResilientQueryTransformer  : agent.rag.query_transform.completed executionId=unmanaged name=query-transformer degraded=true durationMs=66
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.091 s -- in quick.start.boot.agentplatform.springai.rag.ResilientQueryTransformerTest
+[INFO] Running quick.start.boot.agentplatform.springai.rag.RrfDocumentJoinerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in quick.start.boot.agentplatform.springai.rag.RrfDocumentJoinerTest
+[INFO] Running quick.start.boot.agentplatform.springai.rag.StructuredChunkerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.086 s -- in quick.start.boot.agentplatform.springai.rag.StructuredChunkerTest
+[INFO] Running quick.start.boot.agentplatform.springai.rag.SynonymQueryTransformerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in quick.start.boot.agentplatform.springai.rag.SynonymQueryTransformerTest
+[INFO] Running quick.start.boot.agentplatform.springai.RequestContextBoundaryTest
+2026-12-07T15:15:52.159+08:00  INFO  --- [           main] q.s.b.a.springai.EvidenceToolCallback    : Agent 开始调用工具：query。
+2026-12-07T15:15:52.159+08:00 DEBUG  --- [           main] q.s.b.a.springai.EvidenceToolCallback    : agent.tool.start executionId=boundary toolCallId=d1593454-4119-43fa-b49e-7a214364db80 tool=query
+2026-12-07T15:15:52.161+08:00  INFO  --- [           main] q.s.b.a.springai.EvidenceToolCallback    : Agent 已收到工具结果：query 返回 成功，耗时 1ms。
+2026-12-07T15:15:52.162+08:00 DEBUG  --- [           main] q.s.b.a.springai.EvidenceToolCallback    : agent.tool.end executionId=boundary toolCallId=d1593454-4119-43fa-b49e-7a214364db80 tool=query status=SUCCEEDED durationMs=1
+2026-12-07T15:15:52.172+08:00  WARN  --- [           main] q.s.b.a.springai.AgentRequestContext     : Agent 准备阶段的资源清理失败：IllegalStateException。
+2026-12-07T15:15:52.173+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentRequestContext     : agent.preparation.cleanup.failed executionId=boundary errorType=java.lang.IllegalStateException diagnostics= [error type=java.lang.IllegalStateException at=quick.start.boot.agentplatform.springai.RequestContextBoundaryTest.abortWithoutADistinctPrimaryNeverThrowsOrSelfSuppresses(RequestContextBoundaryTest.java:96) at=jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) at=java.lang.reflect.Method.invoke(Method.java:565) at=org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:701) at=org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:502) at=org.junit.jupiter.engine.support.MethodReflectionUtils.invoke(MethodReflectionUtils.java:45) framesTruncated]
+2026-12-07T15:15:52.175+08:00  WARN  --- [           main] q.s.b.a.springai.AgentRequestContext     : Agent 准备阶段的资源清理失败：IllegalStateException。
+2026-12-07T15:15:52.175+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentRequestContext     : agent.preparation.cleanup.failed executionId=boundary errorType=java.lang.IllegalStateException diagnostics= [error type=java.lang.IllegalStateException at=quick.start.boot.agentplatform.springai.RequestContextBoundaryTest.abortWithoutADistinctPrimaryNeverThrowsOrSelfSuppresses(RequestContextBoundaryTest.java:96) at=jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) at=java.lang.reflect.Method.invoke(Method.java:565) at=org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:701) at=org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:502) at=org.junit.jupiter.engine.support.MethodReflectionUtils.invoke(MethodReflectionUtils.java:45) framesTruncated]
+2026-12-07T15:15:52.218+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=boundary
+2026-12-07T15:15:52.218+08:00  WARN  --- [           main] q.s.b.a.springai.AgentRequestContext     : Agent 无法准备工具，执行将停止：IllegalArgumentException。
+2026-12-07T15:15:52.218+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=boundary status=FAILED durationMs=0 errorType=java.lang.IllegalArgumentException
+2026-12-07T15:15:52.218+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=boundary
+2026-12-07T15:15:52.218+08:00  WARN  --- [           main] q.s.b.a.springai.AgentRequestContext     : Agent 无法准备工具，执行将停止：IllegalArgumentException。
+2026-12-07T15:15:52.218+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=boundary status=FAILED durationMs=0 errorType=java.lang.IllegalArgumentException
+2026-12-07T15:15:52.219+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=boundary
+2026-12-07T15:15:52.219+08:00  WARN  --- [           main] q.s.b.a.springai.AgentRequestContext     : Agent 无法准备工具，执行将停止：IllegalArgumentException。
+2026-12-07T15:15:52.219+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=boundary status=FAILED durationMs=0 errorType=java.lang.IllegalArgumentException
+2026-12-07T15:15:52.220+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=boundary
+2026-12-07T15:15:52.220+08:00  INFO  --- [           main] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[]。
+2026-12-07T15:15:52.220+08:00 DEBUG  --- [           main] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=boundary status=SUCCEEDED durationMs=0 toolCount=0 tools=[]
+2026-12-07T15:15:52.223+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-07T15:15:52.223+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=59a442f4-039e-484d-9c75-d6a3764bf3c2 mode=sync rootExecutionId=59a442f4-039e-484d-9c75-d6a3764bf3c2 parentExecutionId=null depth=0
+2026-12-07T15:15:52.223+08:00  WARN  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : Agent 执行未完成：执行失败（IllegalStateException），耗时 0ms。
+2026-12-07T15:15:52.224+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=59a442f4-039e-484d-9c75-d6a3764bf3c2 outcome=failed durationMs=0 toolCount=0 retrievalSourceCount=0 errorType=java.lang.IllegalStateException causeType=java.lang.IllegalStateException errorAt=quick.start.boot.agentplatform.springai.RequestContextBoundaryTest.lambda$anInactiveExecutionStillPropagatesAnUnrelatedBusinessFailure$2(RequestContextBoundaryTest.java:129) rootExecutionId=59a442f4-039e-484d-9c75-d6a3764bf3c2 parentExecutionId=null depth=0 diagnostics= [error type=java.lang.IllegalStateException at=quick.start.boot.agentplatform.springai.RequestContextBoundaryTest.lambda$anInactiveExecutionStillPropagatesAnUnrelatedBusinessFailure$2(RequestContextBoundaryTest.java:129) at=quick.start.boot.agentplatform.springai.AgentRequestExecutor.lambda$managedCall$0(AgentRequestExecutor.java:154) at=quick.start.boot.agentplatform.springai.AgentRequestExecutor.invoke(AgentRequestExecutor.java:319) at=quick.start.boot.agentplatform.springai.AgentRequestExecutor.lambda$executionSource$0(AgentRequestExecutor.java:201) at=reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:47) at=reactor.core.publisher.InternalFluxOperator.subscribe(InternalFluxOperator.java:67) framesTruncated]
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.094 s -- in quick.start.boot.agentplatform.springai.RequestContextBoundaryTest
+[INFO] Running quick.start.boot.agentplatform.springai.RetrievalEvidenceQueryAugmenterTest
+2026-12-07T15:15:52.230+08:00 DEBUG  --- [           main] .s.b.a.s.RetrievalEvidenceQueryAugmenter : agent.rag.evidence.recorded executionId=rag-test documentCount=1 sourceCount=1
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in quick.start.boot.agentplatform.springai.RetrievalEvidenceQueryAugmenterTest
+[INFO] Running quick.start.boot.agentplatform.springai.tool.GuardedToolCallbackTest
+2026-12-07T15:15:52.237+08:00  INFO  --- [           main] o.springframework.ai.tool.ToolCallback   : By default the tool context is not used,  override the method 'call(String toolInput, ToolContext toolcontext)' to support the use of tool context.Review the ToolCallback implementation for lookup
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in quick.start.boot.agentplatform.springai.tool.GuardedToolCallbackTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 140, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.5.1:jar (default-jar) @ quick-start-boot-spring-ai ---
+[INFO] 
+[INFO] --- spring-javaformat-maven-plugin:0.0.41:validate (format-check) @ quick-start-boot-spring-ai ---
+[INFO] 
+[INFO] -------------< org.dw:quick-start-boot-agent-conversation >-------------
+[INFO] Building quick-start-boot-agent-conversation 0.2.0-SNAPSHOT       [5/19]
+[INFO]   from agent-platform-conversation\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-agent-conversation ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-agent-conversation ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-agent-conversation ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-agent-conversation ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-conversation\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-agent-conversation ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-agent-conversation ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running quick.start.boot.agentplatform.conversation.ConversationSupportTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (D:\m2\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+15:15:55.634 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+15:15:55.658 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+15:15:55.686 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 已完成回答：耗时 52ms，调用工具 0 次，使用检索来源 0 个。
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.712 s -- in quick.start.boot.agentplatform.conversation.ConversationSupportTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.5.1:jar (default-jar) @ quick-start-boot-agent-conversation ---
+[INFO] 
+[INFO] --- spring-javaformat-maven-plugin:0.0.41:validate (format-check) @ quick-start-boot-agent-conversation ---
+[INFO] 
+[INFO] --------------< org.dw:quick-start-boot-agent-task-state >--------------
+[INFO] Building quick-start-boot-agent-task-state 0.2.0-SNAPSHOT         [6/19]
+[INFO]   from agent-platform-task-state\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-agent-task-state ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-agent-task-state ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-agent-task-state ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-agent-task-state ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-task-state\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-agent-task-state ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-agent-task-state ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running quick.start.boot.agentplatform.state.JdbcTaskRunStoreTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.818 s -- in quick.start.boot.agentplatform.state.JdbcTaskRunStoreTest
+[INFO] Running quick.start.boot.agentplatform.state.JdbcTaskStateStoreTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.729 s -- in quick.start.boot.agentplatform.state.JdbcTaskStateStoreTest
+[INFO] Running quick.start.boot.agentplatform.state.operation.TaskOperationExecutorTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.284 s -- in quick.start.boot.agentplatform.state.operation.TaskOperationExecutorTest
+[INFO] Running quick.start.boot.agentplatform.state.TaskAgentSupportRequestTest
+15:16:07.836 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+15:16:07.868 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[]。
+15:16:07.904 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 已完成回答：耗时 71ms，调用工具 0 次，使用检索来源 0 个。
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.297 s -- in quick.start.boot.agentplatform.state.TaskAgentSupportRequestTest
+[INFO] Running quick.start.boot.agentplatform.state.TaskAgentSupportTest
+15:16:07.970 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+15:16:07.975 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[change]。
+15:16:07.981 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.EvidenceToolCallback -- Agent 开始调用工具：change。
+15:16:07.995 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.EvidenceToolCallback -- Agent 已收到工具结果：change 返回 成功，耗时 12ms。
+15:16:07.998 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 已完成回答：耗时 27ms，调用工具 1 次，使用检索来源 0 个。
+15:16:07.998 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=sync。
+15:16:07.999 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[change]。
+15:16:08.000 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.EvidenceToolCallback -- Agent 开始调用工具：change。
+15:16:08.000 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.EvidenceToolCallback -- Agent 已收到工具结果：change 返回 成功，耗时 0ms。
+15:16:08.002 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 已完成回答：耗时 3ms，调用工具 1 次，使用检索来源 0 个。
+15:16:08.008 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=stream。
+15:16:08.013 [boundedElastic-1] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[change]。
+15:16:08.041 [boundedElastic-5] INFO quick.start.boot.agentplatform.springai.EvidenceToolCallback -- Agent 开始调用工具：change。
+15:16:08.042 [boundedElastic-5] INFO quick.start.boot.agentplatform.springai.EvidenceToolCallback -- Agent 已收到工具结果：change 返回 成功，耗时 1ms。
+15:16:08.047 [boundedElastic-3] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 已完成回答：耗时 37ms，调用工具 1 次，使用检索来源 0 个。
+15:16:08.047 [boundedElastic-3] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 执行开始：模式=stream。
+15:16:08.047 [boundedElastic-4] INFO quick.start.boot.agentplatform.springai.AgentRequestContext -- Agent 已准备工具：[change]。
+15:16:08.050 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.EvidenceToolCallback -- Agent 开始调用工具：change。
+15:16:08.050 [boundedElastic-2] INFO quick.start.boot.agentplatform.springai.EvidenceToolCallback -- Agent 已收到工具结果：change 返回 成功，耗时 0ms。
+15:16:08.052 [boundedElastic-5] INFO quick.start.boot.agentplatform.springai.AgentExecution -- Agent 已完成回答：耗时 5ms，调用工具 1 次，使用检索来源 0 个。
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.176 s -- in quick.start.boot.agentplatform.state.TaskAgentSupportTest
+[INFO] Running quick.start.boot.agentplatform.state.TaskRunStreamSupportTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.157 s -- in quick.start.boot.agentplatform.state.TaskRunStreamSupportTest
+[INFO] Running quick.start.boot.agentplatform.state.TaskStateAdvisorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in quick.start.boot.agentplatform.state.TaskStateAdvisorTest
+[INFO] Running quick.start.boot.agentplatform.state.TaskStatePatchCoordinatorTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in quick.start.boot.agentplatform.state.TaskStatePatchCoordinatorTest
+[INFO] Running quick.start.boot.agentplatform.state.TaskStatePatchExecutorTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in quick.start.boot.agentplatform.state.TaskStatePatchExecutorTest
+[INFO] Running quick.start.boot.agentplatform.state.TaskStatePatchLoggingTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (D:\m2\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.907 s -- in quick.start.boot.agentplatform.state.TaskStatePatchLoggingTest
+[INFO] Running quick.start.boot.agentplatform.state.TaskStatePatchProposalValidatorTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.068 s -- in quick.start.boot.agentplatform.state.TaskStatePatchProposalValidatorTest
+[INFO] Running quick.start.boot.agentplatform.state.TaskStatePatchToolSupportTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in quick.start.boot.agentplatform.state.TaskStatePatchToolSupportTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 65, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.5.1:jar (default-jar) @ quick-start-boot-agent-task-state ---
+[INFO] Building jar: D:\code\ai\agent-platform\agent-platform-task-state\target\quick-start-boot-agent-task-state-0.2.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-javaformat-maven-plugin:0.0.41:validate (format-check) @ quick-start-boot-agent-task-state ---
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for quick-start-boot-parent 0.2.0-SNAPSHOT:
+[INFO] 
+[INFO] quick-start-boot-parent ............................ SUCCESS [  1.081 s]
+[INFO] quick-start-boot-core .............................. SUCCESS [  4.438 s]
+[INFO] quick-start-boot-identity .......................... SUCCESS [  2.013 s]
+[INFO] quick-start-boot-spring-ai ......................... SUCCESS [  6.532 s]
+[INFO] quick-start-boot-agent-conversation ................ SUCCESS [  2.727 s]
+[INFO] quick-start-boot-agent-task-state .................. FAILURE [ 14.037 s]
+[INFO] quick-start-boot-agent-knowledge-pgvector .......... SKIPPED
+[INFO] quick-start-boot-web ............................... SKIPPED
+[INFO] quick-start-boot-tool-local-sample ................. SKIPPED
+[INFO] quick-start-boot-tool-remote-sample ................ SKIPPED
+[INFO] quick-start-boot-agent-mcp-client .................. SKIPPED
+[INFO] quick-start-boot-agent-booking-sample .............. SKIPPED
+[INFO] quick-start-boot-demo-app .......................... SKIPPED
+[INFO] quick-start-boot-mcp-adapter ....................... SKIPPED
+[INFO] mds-assistant ...................................... SKIPPED
+[INFO] quick-start-boot-agent-ruoyi-mcp-adapter-sample .... SKIPPED
+[INFO] quick-start-boot-agent-context-rag-sample .......... SKIPPED
+[INFO] quick-start-boot-agent-customer-support-sample ..... SKIPPED
+[INFO] quick-start-boot-agent-legal-sample ................ SKIPPED
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  31.256 s
+[INFO] Finished at: 2026-12-07T15:16:09+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal io.spring.javaformat:spring-javaformat-maven-plugin:0.0.41:validate (format-check) on project quick-start-boot-agent-task-state: Formatting violations found in the following files:
+[ERROR]  * D:\code\ai\agent-platform\agent-platform-task-state\src\main\java\quick\start\boot\agentplatform\state\TaskStatePatchProposalValidator.java
+[ERROR]  * D:\code\ai\agent-platform\agent-platform-task-state\src\main\java\quick\start\boot\agentplatform\state\TaskStatePatchToolSupport.java
+[ERROR]  * D:\code\ai\agent-platform\agent-platform-task-state\src\test\java\quick\start\boot\agentplatform\state\TaskStatePatchProposalValidatorTest.java
+[ERROR] 
+[ERROR] Run `spring-javaformat:apply` to fix.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :quick-start-boot-agent-task-state

@@ -1,0 +1,945 @@
+--- before/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java
++++ after/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java
+@@ -192,6 +192,10 @@
+         return executeComposite(cnOverviewPlan(ref), Map.of("ident", ref.rawIdent()), token);
+     }
+ 
++    AgentQueryResult<MdsDetailProjections.DetailOverview> cnImpactOverview(String token, String ident) {
++        return executeComposite(MdsObjectType.CN, ident, token, ref -> MdsCnImpactOverview.plan(this, ref));
++    }
++
+     AgentQueryResult<MdsDetailProjections.DetailOverview> objectRelated(String token, String objectTypeKey,
+             String rawIdent) {
+         var type = MdsObjectType.requireRelatedType(objectTypeKey);
+--- before/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java
++++ after/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java
+@@ -45,6 +45,8 @@
+ 
+     static final String CN_OVERVIEW = "cn.overview";
+ 
++    static final String CN_IMPACT_OVERVIEW = "cn.impact.overview";
++
+     static final String OBJECT_RELATED = "object.related";
+ 
+     static final String ROUTE_DETAIL = "route.detail";
+@@ -99,6 +101,7 @@
+             Map.entry(MdsCapabilityCatalog.EQUIPMENT_MASTER, MdsObjectType.EQUIPMENT),
+             Map.entry(MdsCapabilityCatalog.EQUIPMENT_RECIPE_OVERVIEW, MdsObjectType.EQUIPMENT),
+             Map.entry(MdsCapabilityCatalog.CN_OVERVIEW, MdsObjectType.CN),
++            Map.entry(CN_IMPACT_OVERVIEW, MdsObjectType.CN),
+             Map.entry(ROUTE_DETAIL, MdsObjectType.ROUTE),
+             Map.entry(CPO_LRCP_EDC_OVERVIEW, MdsObjectType.PROCESS),
+             Map.entry(ROUTE_STEP_OVERVIEW, MdsObjectType.ROUTE),
+@@ -174,6 +177,11 @@
+                         parameter("变更单编号（不含版本，必须原样取自用户问题）", true, IDENT, 128),
+                         List.of("查询变更单内容", "查看 CN 单绑定了哪些对象和部署状态"), queries::changeNoticeOverview),
+                 KIND_COMPOSITE, (data, ident) -> summarizeDetailWithSection(data, "变更单", "个绑定对象")));
++        entries.add(new Registration(
++                Capability.singleParameter(CN_IMPACT_OVERVIEW, "查询指定变更单绑定对象的一层引用与被引用影响面，最多展开 10 个白名单对象",
++                        parameter("变更单编号（不含版本，必须原样取自用户问题）", true, IDENT, 128),
++                        List.of("分析 CN 绑定对象被谁引用", "查询变更单绑定对象的依赖和一层影响面"), queries::cnImpactOverview),
++                KIND_COMPOSITE, (data, ident) -> "变更单 " + detailIdent(data, ident) + " 的绑定对象一层影响面见下方。"));
+         entries.add(new Registration(new Capability<>(OBJECT_RELATED, "查询指定建模对象的上游依赖（Using）与被谁引用（InUsed）影响面", List
+             .of(new Parameter("objectType",
+                     "对象类型，严格按术语映射：product(产品)/process(流程)/route(路径)/step(步骤)/equipment(设备，不含配方)/lrcp(逻辑配方)/recipe(机台配方或Machine Recipe)/edc_plan(EDC计划)/edc_spec(EDC规格)/cn(变更单)",
+--- before/samples/mds-assistant/src/main/resources/static/app.js
++++ after/samples/mds-assistant/src/main/resources/static/app.js
+@@ -7,6 +7,7 @@
+     "step.master": "步骤主数据",
+     "flow.step.overview": "流程步骤总览",
+     "route.step.overview": "路径操作与步骤总览",
++    "cn.impact.overview": "变更单绑定对象影响面",
+     "route.history": "路径操作历史",
+     "cpo.flow.detail": "CPO 流程详情",
+     "cpo.lrcp.edc.overview": "CPO 逻辑配方与 EDC 配置详情",
+--- before/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java
++++ after/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java
+@@ -47,7 +47,7 @@
+         var reply = business.run("有什么组合能力可以查询的", this::credential, List.of(), null, allowedCapability -> {
+         });
+ 
+-        assertThat(reply.data().total()).isEqualTo(26);
++        assertThat(reply.data().total()).isEqualTo(27);
+         var combined = reply.data()
+             .rows()
+             .stream()
+@@ -282,7 +282,7 @@
+     @Test
+     void businessQueryRuntimeHoldsNoRawCatalogOrHandlerAndExcludesAssistantCapabilitiesFromCatalog() {
+         var metadata = MdsCapabilityCatalog.assemble(queries).metadata();
+-        assertThat(metadata.descriptions()).hasSize(26);
++        assertThat(metadata.descriptions()).hasSize(27);
+         assertThat(metadata.capabilityIds()).doesNotContain("equipment.list");
+         assertThat(metadata.descriptions())
+             .extracting(quick.start.boot.agentplatform.core.BusinessQueryCatalog.CapabilityDescription::id)
+--- before/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java
++++ after/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java
+@@ -155,7 +155,7 @@
+             .stream()
+             .map(BusinessQueryCatalog.CapabilityDescription::id)
+             .collect(Collectors.toUnmodifiableSet());
+-        assertThat(capabilityIds).hasSize(26).isEqualTo(descriptionIds);
++        assertThat(capabilityIds).hasSize(27).isEqualTo(descriptionIds);
+         assertThatThrownBy(() -> capabilityIds.add("forged.capability"))
+             .isInstanceOf(UnsupportedOperationException.class);
+ 
+--- before/docs/todo.md
++++ after/docs/todo.md
+@@ -7,8 +7,8 @@
+ | 方向 | 状态 | 当前实现与缺口 |
+ | --- | --- | --- |
+ | 框架场景支持 | 已有 9 类场景与样例，按复杂度持续补齐 | 以[场景总目录](scenarios/README.md)为支持基线；优先核对每类场景的最小依赖、业务接入点、离线样例和失败行为。复用现有机制，缺口由实际接入与确定性测试证明。 |
+-| MDS 业务覆盖 | 26 项已注册，单项、固定组合与 Route 历史已完成离线验证 | Route / Machine Recipe 详情、LRCP → EDC、[Route → Step](validation/mds-route-step-2026-12-06/README.md)已接入。真实成功读取待独立联调；Route 历史使用现有 Route_History 权限但未做真实数据联调；[CPO → LRCP / EDC](validation/mds-cpo-config-2026-12-06/README.md)已接入；[Route 最近操作历史](validation/mds-history-2026-12-06/README.md)固定读取服务端第一页、最多 20 条并省略快照与操作者字段；历史差异暂不开放，按历史ID读取缺少已核实的对象归属约束。 |
+-| MDS 结构化提案与查询边界 | 历史 2A/2B 与 22 项目录模型证据保留；现行 26 项做离线验证 | 已删除词法语义路径和旧协议适配；20 项目录时的严格协议与默认拒绝授权通过 [Gemini 六项复审](capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205)。旧 28/32 与 39/39 只代表各自版本；历史 22 项目录为 36/44（新增分组 7/12、协议 44/44），详见[第一批验证](validation/mds-route-recipe-2026-12-06/README.md)。随后 Prompt / 目录候选降至 20/44（新增 5/12），未过冻结门槛并已回撤，见[语义对照实验](validation/mds-planner-semantics-ab-2026-12-06/README.md)；全局执行继续关闭。 |
++| MDS 业务覆盖 | 27 项已注册，单项、固定组合、Route 历史与 CN 一层影响面已完成离线验证 | Route / Machine Recipe 详情、LRCP → EDC、[Route → Step](validation/mds-route-step-2026-12-06/README.md)已接入。真实成功读取待独立联调；Route 历史使用现有 Route_History 权限但未做真实数据联调；[CPO → LRCP / EDC](validation/mds-cpo-config-2026-12-06/README.md)已接入；[Route 最近操作历史](validation/mds-history-2026-12-06/README.md)固定读取服务端第一页、最多 20 条并省略快照与操作者字段；历史差异暂不开放，按历史ID读取缺少已核实的对象归属约束。 |
++| MDS 结构化提案与查询边界 | 历史 2A/2B 与 22 项目录模型证据保留；现行 27 项做离线验证 | 已删除词法语义路径和旧协议适配；20 项目录时的严格协议与默认拒绝授权通过 [Gemini 六项复审](capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205)。旧 28/32 与 39/39 只代表各自版本；历史 22 项目录为 36/44（新增分组 7/12、协议 44/44），详见[第一批验证](validation/mds-route-recipe-2026-12-06/README.md)。随后 Prompt / 目录候选降至 20/44（新增 5/12），未过冻结门槛并已回撤，见[语义对照实验](validation/mds-planner-semantics-ab-2026-12-06/README.md)；全局执行继续关闭。 |
+ | Stage 0 MCP 目标环境验收 | 按需开展开发联调 | 保持默认关闭，仅保留两项工具；按[实机清单](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md)验证当前边界、每用户凭据、过期竞态及跨入口一致性。MCP 联调不阻塞 Web 业务功能开发。 |
+ | MDS 对话持久化与调用审计 | 新协议多身份、清空与重启复验通过 | 本轮独立测试库实机 39/39 通过；B 的当前 MDS ACL 拒绝符合预期，清空 A 时 B 的两个会话及 C 的会话 ID/历史均保持一致。保留原始 38/40 与本轮首次超时的中断报告，证据见[开发验证记录](validation/mds-development-2026-12-06/README.md)。 |
+ | 可观测性和成本统计 | 框架机制及 MDS 业务聚合完成，成本规则待定义 | Agent 执行已有 Observation/Event 机制，并新增通用执行测量出口和 Micrometer 适配，覆盖耗时、结果状态、工具调用量及 provider 明确返回的 token。MDS 查询指标已按 capability、intent、受控 source_group 和 outcome 聚合；成本核算和预算告警尚未完成。 |
+@@ -37,22 +37,23 @@
+ | 多 Agent 协作、MCP 跨系统接入 | 受控委派、有界并行、MCP 身份与工具 scope | 子任务预算继承、失败传播、凭据隔离；跨进程持久化编排与 provider 切换另行证明需求 |
+ 
+ - [ ] **先核对接入路径。** 按上述复杂度逐类核对现有公共 API / 样例 / 测试：最小依赖、启动与调用入口、业务方必须实现的接口/配置、成功及失败结果、无需真实模型的验证命令、当前不支持的行为。已有指南保留一个权威入口，补实际缺项，不另造统一 DSL 或重写现有机制。
+-- [ ] **用下一批业务验证复用。** 将 MDS 固定组合等具体能力映射到场景，记录“已有机制直接接入、需补公共机制、明确不支持及原因”；模型自然语言选错但提案合法时单独记效果问题，不能把语义正确当作框架保证。 本轮已用 LRCP → EDC、Route → Step 与 CPO → LRCP / EDC 验证场景 06：直接复用既有框架，无新增公共机制；其余场景继续逐类核对，未将全部 9 类标记为本轮完成。
++- [ ] **用下一批业务验证复用。** 将 MDS 固定组合等具体能力映射到场景，记录“已有机制直接接入、需补公共机制、明确不支持及原因”；模型自然语言选错但提案合法时单独记效果问题，不能把语义正确当作框架保证。 本轮已用 LRCP → EDC、Route → Step、CPO → LRCP / EDC 与 CN 绑定对象影响面验证场景 06：直接复用既有框架，无新增公共机制；其余场景继续逐类核对，未将全部 9 类标记为本轮完成。
+ - [ ] 对核实的框架缺口先补失败行为测试，再做最小公共实现和样例接入；MDS 专属字段、权限码、状态含义与查询组合留在业务层。没有缺口则增加业务接入，不另建公共抽象。日常验证使用确定性模型/受控下游，真实模型效果和真实业务联调分别按需运行，不用模拟结果冒充实机证据。
+ 
+ ### MDS 单项与固定组合扩展
+ 
+-当前 26 项是已实现基线（15 单项、10 固定组合、1 横向查询），外部 513 个只读交易组合是候选来源。按照[现行覆盖与候选域](mds-service-capability-inventory-2026-12-03.md#mds-coverage-20261206)持续推进，不等待用户重新提供完整需求清单。源码契约可自行核对；只有资料许可、真实身份/数据或业务规则无法从现有证据确定时，才记录该项缺少的输入，继续其他已明确项。
++当前 27 项是已实现基线（15 单项、11 固定组合、1 横向查询），外部 513 个只读交易组合是候选来源。按照[现行覆盖与候选域](mds-service-capability-inventory-2026-12-03.md#mds-coverage-20261206)持续推进，不等待用户重新提供完整需求清单。源码契约可自行核对；只有资料许可、真实身份/数据或业务规则无法从现有证据确定时，才记录该项缺少的输入，继续其他已明确项。
+ 
+ - [x] **第一批代码与契约回归：Route / Machine Recipe 详情。** `route.detail` / `recipe.detail` 已复用现有 Schema、领域校验、授权和延迟凭据机制接入；新增行为测试 26/26，完整 MDS 回归 184 通过、7 条件跳过、0 失败，runner 测试 4/4。不自动展开关联或扩大 MCP 暴露集，代码与回归证据见[第一批验证](validation/mds-route-recipe-2026-12-06/README.md)。
+ - [ ] **第一批真实成功读取（独立联调项）。** A/B 四次底层读取均被当前 MDS ACL 拒绝，临时会话已回收；待具备既有权限的身份验证两类对象真实成功读取，不扩权。未完成时不能宣称两类对象已通过真实数据联调，但不阻塞第二批代码与契约开发。
+ - [ ] **模型解析效果优化（按需，当前暂停）。** 扩展基线为 36/44、新增 7/12；Prompt / 目录候选 20/44、新增 5/12 已精确回撤，失败输出与[对照证据](validation/mds-planner-semantics-ab-2026-12-06/README.md)保留。`page=null`、对象区分及澄清质量留作效果任务；不继续默认启动慢速模型评测，不用准确率阈值阻塞框架接入和业务契约开发。历史实验的冻结门槛与拒绝结论不变。
+ - [x] **第二批首项代码与离线契约：LRCP → EDC Plan / Spec。** 新增 `lrcp.edc.overview`，复用固定执行器、目录、授权和公开投影；类型＋标识去重，最多 10 个子对象 / 11 次下游调用，共享默认 20 秒整单预算，超限或非法关联在首个子查询前拒绝。父缺失返回空，精确子对象缺失明确提示，权限、畸形响应与超时整单失败。新增 23/23，完整 MDS 207 通过、7 条件跳过、0 失败；接入指南已改为真实代码及离线命令，见[本轮验证](validation/mds-lrcp-edc-2026-12-06/README.md)。
+ - [x] **第二批 Route → Step 代码与离线契约。** 新增 `route.step.overview`；完整标识去重最多 50 个、最多 2 次读取，共享默认 20 秒预算，保留操作顺序和三类关联状态。新增 44/44 通过；不新增公共框架机制、不扩大 MCP 或授权，见[本轮验证](validation/mds-route-step-2026-12-06/README.md)。
+-- [ ] **第二批真实数据联调（独立项）。** 使用已有权限身份核对 LRCP 与实际 Plan / Spec、Route 与 Step、CPO 及其 LRCP / EDC、Route 历史的成功读取；本轮未调用真实模型或 MDS，不以离线测试代替权限与数据验证。
++- [ ] **第二批真实数据联调（独立项）。** 使用已有权限身份核对 LRCP 与实际 Plan / Spec、Route 与 Step、CPO 及其 LRCP / EDC、Route 历史与 CN 绑定对象影响面的成功读取；本轮未调用真实模型或 MDS，不以离线测试代替权限与数据验证。
+ - [x] **第二批 CPO → LRCP / EDC 代码与离线契约。** 新增 `cpo.lrcp.edc.overview`，只读操作实际配置的逻辑配方、Plan 和 Spec；按类型＋规范标识去重最多 10 个子对象 / 11 次读取，共享 20 秒预算。新增 52/52 通过，修复已复现的 CPO 畸形响应被降为空的问题；复用公开投影，不展开子对象引用或新增公共框架 API，见[本轮验证](validation/mds-cpo-config-2026-12-06/README.md)。
+ - [x] **第三批首项：Route 有界操作历史。** 新增 `route.history`，固定第一页、服务端 pageSize=20，校验对象归属并仅投影审计摘要字段；新增 79/79 历史行为测试及 9/9 摘要行为测试；完整 MDS 回归 398 项中 391 通过、7 条件跳过、0 失败/错误，前端 7/7，已导出 26 项目录 fixture。`summarizeRelated` CRAP 从 56 降至 7，历史读取类方法 CRAP 均低于 10。未读取快照、操作者或历史主键，不扩 MCP；详见[本轮离线验证](validation/mds-history-2026-12-06/README.md)。
+-- [ ] **第三批继续：历史差异与变更影响面。** HistoryDiff 当前仅凭 historyId 读取，未核实服务端是否校验历史项属于已授权 Route，因此不注册通用历史差异能力。先查清所有权校验、字段权限和返回边界，再评估差异；CN 影响面组合另按 class/ident 白名单核实扩展上限，不递归遍历所有关联。
++- [x] **第三批 CN 绑定对象一层影响面代码与离线契约。** 新增 `cn.impact.overview`，只按 CN 内容返回的 MDS 类名与精确标识展开既有 10 类白名单对象；最多 50 条内容、10 个去重对象、12 次读取、200 条关联记录，共享默认 20 秒预算，所有引用先校验后调用。保留当前/生产视图与 Using/InUsed 方向，不递归、不猜 Recipe 命名空间；未知类型、非法身份、超限、拒绝或畸形报告整单失败。上限为应用侧接受边界，服务端未提供分页。新增 104/104，完整 MDS 回归 502 项中 495 通过、7 条件跳过、0 失败/错误；前端 7/7，已导出 27 项 fixture。新增方法 CRAP 最大 8；扫描 57 个变异点，选定 28 个全部检出，29 个未执行。详见[本轮验证](validation/mds-cn-impact-2026-12-06/README.md)。
++- [ ] **第三批继续：历史差异。** HistoryDiff 当前仅凭 historyId 读取，未核实服务端是否校验历史项属于已授权 Route，因此不注册通用历史差异能力。先查清所有权校验、字段权限和返回边界，再评估差异；后续影响面扩展仍须逐类核实身份、字段与范围，不递归遍历所有关联。
+ - [ ] **后续业务域覆盖。** 按工艺/产品、设备/配方/EDC、厂务组织、物料/耐用品、基础代码逐域维护“已有、候选、受阻/不适合及原因”；每批优先定向详情和有明确关联的固定组合。列表/搜索先满足服务端分页与权限约束；权限管理、写入和无界全局不因扩覆盖而自动开放。
+ - [ ] **每批完成条件分层记录。** 代码开发以能力契约、适配/投影及结构、授权、范围、预算和失败无副作用的确定性测试为准；真实身份与数据联调单独记录已验证范围及环境阻断，未验证不冒称成功。模型 fixture / 样本按变更维护，真实模型准确率与调优按专门效果任务运行，不作为后续代码开发的依赖。旧 28/32、39/39 和其他分数只代表各自版本；Web 能力扩展不自动扩 MCP 暴露集。
+ 
+@@ -156,11 +157,11 @@
+ 
+ | 顺序 | 工作与入口 | 依赖 | 完成证据 |
+ | --- | --- | --- | --- |
+-| 1 | 固定现行架构基线：[结构化提案与查询边界](#结构化提案与查询边界) | 已完成的代码边界独立复审 | 严格六字段协议、全局关闭、默认拒绝授权；旧语义路径与兼容适配删除。20 项目录的复审证据保留；现行 26 项按各批离线回归、fixture 与独立联调状态记录，旧模型分数不外推 |
++| 1 | 固定现行架构基线：[结构化提案与查询边界](#结构化提案与查询边界) | 已完成的代码边界独立复审 | 严格六字段协议、全局关闭、默认拒绝授权；旧语义路径与兼容适配删除。20 项目录的复审证据保留；现行 27 项按各批离线回归、fixture 与独立联调状态记录，旧模型分数不外推 |
+ | 2A（历史 20 项目录） | 真实模型语义验收：[结构化提案与查询边界](#结构化提案与查询边界) | 当前应用 Prompt/Schema/完整目录 fixture 与 32 项冻结评测集 | 80% 逐项通过率参考线；`qwen3:8b` 实测 28/32（87.5%），六字段结构 32/32。保留四项语义失败；硬性执行/协议边界独立由代码与权限测试验证，不用模型分数替代，也不要求穷尽自然语言 |
+ | 2B | 新协议真实身份/数据权限联调及[会话闭环](#mds-对话持久化与审计闭环) | 可信测试身份、当前 MDS ACL、独立测试会话/数据库 | 本轮 39/39 验证 Web 能力与 MDS 数据 ACL 分层、失败历史不变、多身份隔离、清空与重启恢复；B 的实际拒绝按当前 ACL 验证。原始 38/40 与首次超时中断记录保留。 |
+ | 3（已完成） | 收口 2B 开发验证 | 既有真实身份、当前 ACL 与独立测试库 | 本轮实机 39/39；按当前 ACL 拒绝、失败不写历史；清空 A 前后 B 的两个会话及 C 会话 ID/历史一致；重启恢复与清空后重启均通过。[新旧报告分别留存](validation/mds-development-2026-12-06/README.md)。 |
+-| 4A（当前） | [框架场景核对](#框架按场景复杂度推进)与[MDS 第一批单项](#mds-单项与固定组合扩展)共同推进 | 现有 9 类场景、26 项目录与 Route / Recipe 源码契约 | 单项代码与回归已完成；当前先核对各类场景的最小接入、业务扩展点和确定性测试，并推进下一批固定组合。真实成功读取待独立联调；36/44 基线和已回撤的 20/44 候选作为效果记录，不阻塞后续代码开发 |
++| 4A（当前） | [框架场景核对](#框架按场景复杂度推进)与[MDS 第一批单项](#mds-单项与固定组合扩展)共同推进 | 现有 9 类场景、27 项目录与各批已核对的 MDS 源码契约 | 单项代码与回归已完成；当前先核对各类场景的最小接入、业务扩展点和确定性测试，并推进下一批固定组合。真实成功读取待独立联调；36/44 基线和已回撤的 20/44 候选作为效果记录，不阻塞后续代码开发 |
+ | 4B | MDS 第二批固定组合 | 所需原子查询、真实关联键、组合语义与整单预算明确 | 组合成功/缺失/权限拒绝/超限的确定性用例与清晰接入样例；框架缺口随实际调用验证。真实数据联调与模型效果另记，不等待调参后再开发 |
+ | 4C | MDS 历史、差异及其他业务域分批覆盖 | 每个操作/对象的 DTO、权限、分页或有界返回契约 | 持续更新业务域覆盖与受阻原因，逐项交付；不把候选数量当作完成率或自动暴露依据 |
+ 
+--- before/docs/scenarios/06-readonly-business-query.md
++++ after/docs/scenarios/06-readonly-business-query.md
+@@ -127,10 +127,10 @@
+ 
+ ~~~powershell
+ . ./scripts/use-jdk25.ps1
+-mvn -o -B -ntp -pl samples/mds-assistant -am '-Dtest=MdsLrcpEdcOverviewTest,MdsRouteStepOverviewTest,MdsCpoConfiguredOverviewTest,MdsRouteHistoryTest,MdsRelatedSummaryTest' '-Dsurefire.failIfNoSpecifiedTests=false' '-Djava.io.tmpdir=target/junit-tmp' test
++mvn -o -B -ntp -pl samples/mds-assistant -am '-Dtest=MdsLrcpEdcOverviewTest,MdsRouteStepOverviewTest,MdsCpoConfiguredOverviewTest,MdsRouteHistoryTest,MdsRelatedSummaryTest,MdsCnImpactOverviewTest' '-Dsurefire.failIfNoSpecifiedTests=false' '-Djava.io.tmpdir=target/junit-tmp' test
+ ~~~
+ 
+-代码入口：[LRCP / EDC 离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java)、[Route / Step 离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java)、[CPO 配置离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverviewTest.java)、[Route 历史离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteHistoryTest.java)、[关联摘要行为测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRelatedSummaryTest.java)。Route 历史固定读取服务端第一页、最多 20 条，只投影时间、事务、状态和差异标记；历史差异查询因对象归属校验未核实暂不开放，详见[本轮验证](../validation/mds-history-2026-12-06/README.md)。以下命令用于扩大回归范围：
++代码入口：[LRCP / EDC 离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java)、[Route / Step 离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java)、[CPO 配置离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverviewTest.java)、[Route 历史离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteHistoryTest.java)、[关联摘要行为测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRelatedSummaryTest.java)。Route 历史固定读取服务端第一页、最多 20 条，只投影时间、事务、状态和差异标记；历史差异查询因对象归属校验未核实暂不开放，详见[本轮验证](../validation/mds-history-2026-12-06/README.md)。[CN 影响面离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCnImpactOverviewTest.java)覆盖 CN → 白名单对象关联报告的一层固定组合，使用应用侧接受上限与共享预算；服务端无分页、Recipe 命名空间不完整时拒绝，详见[本轮验证](../validation/mds-cn-impact-2026-12-06/README.md)。以下命令用于扩大回归范围：
+ 
+ ~~~powershell
+ . .\scripts\use-jdk25.ps1
+--- before/docs/mds-assistant-capability-guide.md
++++ after/docs/mds-assistant-capability-guide.md
+@@ -1,6 +1,16 @@
+ # MDS 助手能力扩展
+ 
+-新增 MDS 业务能力时，按唯一业务定义、MDS 适配、投影和行为测试逐层接入。底层 513 个只读 class-transaction 组合是源码适配候选规模，不应自动注册为 Planner 能力或 MCP tool；当前 `MdsCapabilityCatalog` 注册 26 项业务能力（15 项单服务/单业务查询、10 项固定组合、1 项横向通用查询），不代表这些能力均已部署或均应公开为 MCP 工具。内部 Planner 生成结构化提案与 MCP 客户端选择工具是两种调用方式；服务器端都必须验证同一业务白名单和认证后的 MDS 用户授权。可选文档问答由独立条件接线提供，使用下述可信身份和知识发布约束。
++新增 MDS 业务能力时，按唯一业务定义、MDS 适配、投影和行为测试逐层接入。底层 513 个只读 class-transaction 组合是源码适配候选规模，不应自动注册为 Planner 能力或 MCP tool；当前 `MdsCapabilityCatalog` 注册 27 项业务能力（15 项单服务/单业务查询、11 项固定组合、1 项横向通用查询），不代表这些能力均已部署或均应公开为 MCP 工具。内部 Planner 生成结构化提案与 MCP 客户端选择工具是两种调用方式；服务器端都必须验证同一业务白名单和认证后的 MDS 用户授权。可选文档问答由独立条件接线提供，使用下述可信身份和知识发布约束。
++
++## CN 绑定对象的一层影响面
++
++`cn.impact.overview` 接受不含版本的 CN 编号。先按 `Change_Notice_Search` 读取 CN 与绑定内容，再仅对既有 10 类关联白名单中的对象调用 `SvcRelatedObject`，各自使用对象专属 Report 权限。按“类型＋规范标识”去重，保持当前 / 生产视图及 Using / InUsed 方向；不继续查询返回的关联目标。
++
++最多接受 50 条 CN 内容、10 个去重对象、12 次业务读取和整单 200 条关联记录，共享默认 20 秒预算。全部内容和引用先校验，再读取首个子报告；每个方向最多展示 50 条，展示截断不影响真实计数。服务端接口没有分页参数，这些是应用侧接受上限，不保证服务端计算量或 HTTP 响应字节数。
++
++CN 内容必须属于请求变更单；MDS 类名由现有对象元数据映射，报告类分组也必须在白名单中。未知类型、非法身份、超限、权限拒绝、畸形报告和超时整单失败。关闭 Recipe 版本管控时，CN 返回的 Machine Recipe 标识丢失命名空间，因此拒绝展开；开启时仍要求完整的命名空间、名称和版本，不补 `Default`。空关联不证明对象存在。
++
++复用既有框架，不新增公共 API 或 MCP 工具。离线命令见[场景 06](scenarios/06-readonly-business-query.md#5-本地验收与参考源码)，契约、测试与真实联调边界见[CN 影响面验证](validation/mds-cn-impact-2026-12-06/README.md)。
+ 
+ ## CPO 关联逻辑配方 / EDC 的固定组合
+ 
+--- before/docs/mds-service-capability-inventory-2026-12-03.md
++++ after/docs/mds-service-capability-inventory-2026-12-03.md
+@@ -2,7 +2,7 @@
+ 
+ > **状态**：基于当前本地源码工作区的只读盘点，供 `mds-assistant` 扩展和 MCP 服务架构复核；不是生产实例已启用接口清单，也不是上线验收。源码来自 `D:\work\fa\code\mes\xindao\mycim-mds` 与本仓库 `samples/mds-assistant`。盘点时外部仓 HEAD 为 `5b912e5a1ae995a0b0af2bb136b65d8f4ebd2b9b`，且工作区有未提交/未跟踪改动；本文计数对应当时实际检查的工作区，不应解释为干净 HEAD 的统计或生产部署清单。部署版本及运行时开关仍需联调确认。
+ 
+-> **2026-12-06 现行边界说明**：本文前四节的计数与助手状态为 2026-12-03 盘点快照，外部 MDS 统计未在本轮重扫；第五节后续规划已按现行架构同步。现役助手为 **26 项（15 单项、10 固定组合、1 横向查询）**，在历史快照之后已接入 Route / Machine Recipe 定向详情、LRCP → EDC、Route → Step、CPO → LRCP / EDC 和 Route 有界操作历史；自然语言理解交给 LLM，旧词法路由撤销，全局执行关闭。当前接入以[结构化提案设计](capability-routing-architecture-design-2026-12-03.md)与[能力指南](mds-assistant-capability-guide.md)为准，推进状态见 [TODO](todo.md#结构化提案与查询边界)；下文“当前助手 21 项”仅指盘点日。
++> **2026-12-06 现行边界说明**：本文前四节的计数与助手状态为 2026-12-03 盘点快照，外部 MDS 统计未在本轮重扫；第五节后续规划已按现行架构同步。现役助手为 **27 项（15 单项、11 固定组合、1 横向查询）**，在历史快照之后已接入 Route / Machine Recipe 定向详情、LRCP → EDC、Route → Step、CPO → LRCP / EDC、Route 有界操作历史和 CN 绑定对象一层影响面；自然语言理解交给 LLM，旧词法路由撤销，全局执行关闭。当前接入以[结构化提案设计](capability-routing-architecture-design-2026-12-03.md)与[能力指南](mds-assistant-capability-guide.md)为准，推进状态见 [TODO](todo.md#结构化提案与查询边界)；下文“当前助手 21 项”仅指盘点日。
+ 
+ ## 1. 结论
+ 
+@@ -139,7 +139,7 @@
+ 
+ ### 2026-12-06 现行覆盖与候选域
+ 
+-下表依据现役 26 项注册目录区分业务覆盖；候选不是已注册能力，也不代表实机已经可用。2026-12-03 的 513 个交易组合未重扫。后续任务和完成状态统一在 [TODO 两条主线](todo.md#mds-单项与固定组合扩展)维护。
++下表依据现役 27 项注册目录区分业务覆盖；候选不是已注册能力，也不代表实机已经可用。2026-12-03 的 513 个交易组合未重扫。后续任务和完成状态统一在 [TODO 两条主线](todo.md#mds-单项与固定组合扩展)维护。
+ 
+ | 业务域 | 已有覆盖 | 优先核实的缺口或候选 |
+ | --- | --- | --- |
+@@ -147,8 +147,8 @@
+ | Product | 主数据与默认流程步骤组合（2 项） | 同对象历史 / 比较；产品其他关联域逐项核实，不能从默认流程推导任意下游 |
+ | Equipment、LRCP、Machine Recipe | 设备主数据、LRCP 详情、LRCP / 设备两种配方映射组合、Machine Recipe 详情、LRCP → EDC Plan / Spec 固定组合（6 项） | 继续依据实际 DTO 扩展；特殊配置只含 Spec，不能臆造 Plan |
+ | EDC | Plan / Spec / Formula 单项、Plan → Formula 组合（4 项） | 已作为 LRCP 与 CPO 固定组合的原子查询；Spec 与 Plan 关系由实际 DTO 证明，不能按名称猜配 |
+-| CN 与横向关联 | CN 概览与 10 类对象关联报告（2 项） | 有界变更影响面、已有对象的历史与差异；按返回 class/ident 白名单映射，不递归扩散 |
+-| 厂务组织、物料 / 耐用品、基础代码等其他域 | 当前 26 项目录没有相应专属能力 | 从源码定义筛选定向只读业务意图，逐域核实 DTO / 权限 / 投影；列表先验证分页，写操作和权限管理不自动开放 |
++| CN 与横向关联 | CN 概览、10 类对象关联报告与 CN 绑定对象一层影响面（3 项） | 有界影响面已接入，最多 10 个白名单对象 / 12 次读取 / 200 条记录；不猜 Recipe 命名空间，服务端无分页；已有对象历史与差异逐项核实 |
++| 厂务组织、物料 / 耐用品、基础代码等其他域 | 当前 27 项目录没有相应专属能力 | 从源码定义筛选定向只读业务意图，逐域核实 DTO / 权限 / 投影；列表先验证分页，写操作和权限管理不自动开放 |
+ 
+ Route 有界历史沿 ObjectHistoryListService 与 HistoryQueryParam 接入 GET_OBJECT_HISTORY；固定 pageNumber=1/pageSize=20，使用 Route_History 操作权限，按精确 refIdent 回包校验且只保留审计摘要字段。HistoryDiffQueryParam 仅含 historyId，HistoryDiffQueryService 按该 ID 查单记录；本轮未证实额外对象归属校验，因此未开放差异查询。
+ 
+--- before/docs/mds-assistant-capability-expansion-design-2026-12-02.md
++++ after/docs/mds-assistant-capability-expansion-design-2026-12-02.md
+@@ -6,7 +6,7 @@
+ >
+ > **源码核实基线**：文中涉及的 MDS 后端接口路径、精确权限码（`MPERM_OP_ID`）、请求参数、响应字段与版本/命名空间/视图语义均核对自外部本地仓 `D:\work\fa\code\mes\xindao\mycim-mds`；助手侧扩展点核对自本仓库 `samples/mds-assistant` 与 `agent-platform-core`。本文包含初始设计与后续实施审核记录；第 1～24 节中的“当前”指当时的设计或实现，第 24 节仅为旧协议验证，不描述现行架构。
+ 
+-> **现行入口（2026-12-06）**：当前目录为 **26 项（15 单项、10 固定组合、1 横向查询）**，含 Route / Machine Recipe 定向详情、LRCP → EDC、Route → Step、CPO → LRCP / EDC 和 Route 有界操作历史；最近一次[完整离线验证](validation/mds-history-2026-12-06/README.md)与真实联调状态分别记录；MDS 六字段协议、严格转换、默认拒绝授权和关闭全局的边界见[结构化提案设计](capability-routing-architecture-design-2026-12-03.md)与[能力指南](mds-assistant-capability-guide.md)。框架现已提供托管转换器和领域约束注入，本文旧“零侵入核心”约定不再作为后续约束。原始源码盘点和旧协议结果保留，不将旧模型结果用于新协议质量验收；后续状态只在 [TODO](todo.md#结构化提案与查询边界) 跟踪。
++> **现行入口（2026-12-06）**：当前目录为 **27 项（15 单项、11 固定组合、1 横向查询）**，含 Route / Machine Recipe 定向详情、LRCP → EDC、Route → Step、CPO → LRCP / EDC、Route 有界操作历史和 CN 绑定对象一层影响面；最近一次[完整离线验证](validation/mds-cn-impact-2026-12-06/README.md)与真实联调状态分别记录；MDS 六字段协议、严格转换、默认拒绝授权和关闭全局的边界见[结构化提案设计](capability-routing-architecture-design-2026-12-03.md)与[能力指南](mds-assistant-capability-guide.md)。框架现已提供托管转换器和领域约束注入，本文旧“零侵入核心”约定不再作为后续约束。原始源码盘点和旧协议结果保留，不将旧模型结果用于新协议质量验收；后续状态只在 [TODO](todo.md#结构化提案与查询边界) 跟踪。
+ 
+ ---
+ 
+--- before/docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md
++++ after/docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md
+@@ -4,7 +4,7 @@
+ 
+ ## 当前基线与执行顺序
+ 
+-当前业务目录为 26 项（含新增单项、固定组合与 Route 有界操作历史），Stage 0 仍只暴露下列两项定向工具，全局查询关闭。新增 Web 能力不自动进入 MCP；现行目录的[离线回归与 fixture](validation/mds-history-2026-12-06/README.md)和[第一批历史模型、权限证据](validation/mds-route-recipe-2026-12-06/README.md)分别留存，不代表本清单已重新完成实机联调。MCP 客户端直接提供工具参数，执行工具专属 Schema/领域校验；Web 内部 Planner 才输出六字段提案。不得为统一入口给 MCP 添加自然语言解析或旧协议适配。
++当前业务目录为 27 项（含新增单项、固定组合、Route 有界操作历史与 CN 绑定对象影响面），Stage 0 仍只暴露下列两项定向工具，全局查询关闭。新增 Web 能力不自动进入 MCP；现行目录的[离线回归与 fixture](validation/mds-cn-impact-2026-12-06/README.md)和[第一批历史模型、权限证据](validation/mds-route-recipe-2026-12-06/README.md)分别留存，不代表本清单已重新完成实机联调。MCP 客户端直接提供工具参数，执行工具专属 Schema/领域校验；Web 内部 Planner 才输出六字段提案。不得为统一入口给 MCP 添加自然语言解析或旧协议适配。
+ 
+ 1. 按开发使用需求核对可信 issuer、audience、scope 和每用户短期凭据；验证 L-04/L-05 过期竞态及凭据/下游调用计数，拒绝共享管理员回退。
+ 2. 用当前构建重验 L-01～L-13：冻结暴露范围，缺对象、未知参数、类型/领域格式非法时在凭据与下游调用前拒绝；核验权限与数据 ACL、组合 fail-closed、超时和脱敏。下表本机通过项均保留为 2026-12-04 的历史证据，不能据此跳过受本次共享执行边界变化影响的复验。
+--- before/samples/mds-assistant/src/test/js/app.test.js
++++ after/samples/mds-assistant/src/test/js/app.test.js
+@@ -62,6 +62,8 @@
+         "流程步骤总览 · P1.0");
+     assert.equal(app.resultSummary({ capability: "route.history", displayMode: "detail" }, [{ ident: "ROUTE.2" }], 1),
+         "路径操作历史 · ROUTE.2");
++    assert.equal(app.resultSummary({ capability: "cn.impact.overview", displayMode: "detail" }, [{ ident: "CN_1" }], 1),
++        "变更单绑定对象影响面 · CN_1");
+     assert.equal(app.resultSummary({ capability: "cn.overview", displayMode: "detail" }, [{ ident: "CN_1" }], 1),
+         "变更单总览 · CN_1");
+     assert.equal(app.resultSummary({ capability: "object.related", displayMode: "detail" }, [{ ident: "STEP.0" }], 1),
+--- before/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java
++++ after/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java
+@@ -0,0 +1,160 @@
++package quick.start.boot.mdsassistant;
++
++import java.util.ArrayList;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import quick.start.boot.agentplatform.core.AgentQueryResult;
++import quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.Plan;
++import quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.ResultContext;
++import quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.Step;
++import tools.jackson.databind.JsonNode;
++import static quick.start.boot.mdsassistant.MdsDetailProjections.*;
++
++/** CN 绑定对象的一层影响面；完整引用集先校验，再按对象 Report 权限读取。 */
++final class MdsCnImpactOverview {
++    static final int MAX_CONTENTS = 50;
++    static final int MAX_REFERENCES = 10;
++    static final int MAX_RECORDS = 200;
++    private static final String CAPABILITY = MdsCapabilityCatalog.CN_IMPACT_OVERVIEW;
++    private static final String SOURCE = MdsQueries.CN_INFO_SOURCE + " + " + MdsQueries.CN_CONTENTS_SOURCE
++            + " + /api/{classId}/SvcRelatedObject";
++
++    private MdsCnImpactOverview() { }
++
++    static Plan<String, DetailOverview> plan(MdsQueries queries, MdsObjectType.ResolvedObjectRef ref) {
++        return new Plan<>(CAPABILITY, List.of(new Step<>("cn", Set.of(), context ->
++                internal(queries.fetchChangeNoticeReadModel(ref, context.credential()).stream().toList())),
++                new Step<>("contents", Set.of("cn"), context -> context.dependency("cn").total() == 0
++                        ? internal(List.of()) : internal(contents(queries, ref, context.credential()))),
++                new Step<>("reports", Set.of("cn", "contents"), context ->
++                        internal(reports(queries, context.credential(), context.dependency("contents"))))),
++                MdsCnImpactOverview::assemble);
++    }
++
++    private static AgentQueryResult<?> internal(List<?> rows) {
++        return new AgentQueryResult<>(rows.size(), rows, SOURCE, CAPABILITY, "internal");
++    }
++
++    private static List<MdsQueries.ChangeNoticeContentRow> contents(MdsQueries queries,
++            MdsObjectType.ResolvedObjectRef ref, String token) {
++        var body = queries.query(MdsQueries.CN_CONTENTS_SOURCE, token,
++                Map.of("ident", ref.queryIdent(), "productionDataFlag", false),
++                Map.of("MPERM_OP_ID", ref.type().searchPermOpId()));
++        if (!body.isArray() || body.size() > MAX_CONTENTS) throw invalid();
++        var rows = new ArrayList<MdsQueries.ChangeNoticeContentRow>();
++        for (var row : body) rows.add(content(row, ref.queryIdent()));
++        return List.copyOf(rows);
++    }
++
++    private static MdsQueries.ChangeNoticeContentRow content(JsonNode row, String ident) {
++        var owner = row.path("changeNoticeId");
++        if (!row.isObject() || !owner.isString() || !ident.equals(owner.stringValue())) throw invalid();
++        return new MdsQueries.ChangeNoticeContentRow(ident, text(row, "className", true),
++                text(row, "objIdent", true).strip(), text(row, "description", false),
++                text(row, "objState", false), text(row, "objActiveState", false));
++    }
++
++    private static List<MdsObjectType.ResolvedObjectRef> references(List<MdsQueries.ChangeNoticeContentRow> rows,
++            boolean versioned) {
++        var refs = new LinkedHashMap<String, MdsObjectType.ResolvedObjectRef>();
++        for (var row : rows) {
++            var type = typeByName(row.className());
++            requireCompleteRecipeIdentity(type, row.objIdent(), versioned);
++            var ref = resolve(type, row.objIdent(), versioned);
++            refs.putIfAbsent(type.key() + ":" + ref.queryIdent(), ref);
++        }
++        if (refs.size() > MAX_REFERENCES) throw invalid();
++        return List.copyOf(refs.values());
++    }
++
++    private static MdsObjectType.ResolvedObjectRef resolve(MdsObjectType type, String ident, boolean versioned) {
++        try { return type.resolve(ident, versioned); }
++        catch (MdsObjectType.InvalidIdentException error) { throw invalid(); }
++    }
++
++    private static void requireCompleteRecipeIdentity(MdsObjectType type, String ident, boolean versioned) {
++        if (type == MdsObjectType.RECIPE) {
++            // CN 在关闭版本管控时丢弃 Recipe namespace，不可用 Default 猜测身份。
++            if (!versioned || !MdsObjectType.NAMESPACED_VERSIONED_FULL_PATTERN.matcher(ident).matches()) throw invalid();
++        }
++    }
++
++    private static MdsObjectType typeByName(String name) {
++        return MdsObjectType.RELATED_OBJECT_TYPES.stream().map(MdsObjectType::requireRelatedType)
++                .filter(type -> type.mdsClassName().equals(name)).findFirst().orElseThrow(MdsCnImpactOverview::invalid);
++    }
++
++    private static List<Report> reports(MdsQueries queries, String token, AgentQueryResult<?> contentResult) {
++        var contents = contentResult.rows().stream().map(MdsQueries.ChangeNoticeContentRow.class::cast).toList();
++        var references = references(contents, queries.recipeVersionControl());
++        var reports = new ArrayList<Report>();
++        int total = 0;
++        for (var ref : references) {
++            var entries = MdsCnImpactReport.parse(queries.relatedObject(ref, token), MAX_RECORDS - total);
++            total += entries.size();
++            reports.add(new Report(ref, entries));
++        }
++        return List.copyOf(reports);
++    }
++
++    private static AgentQueryResult<DetailOverview> assemble(ResultContext context) {
++        var parent = context.dependency("cn");
++        if (parent.total() == 0) return MdsQueries.emptyDetail(SOURCE, CAPABILITY);
++        var cn = MdsQueries.onlyRow(parent, MdsQueries.ChangeNoticeReadModel.class);
++        var contents = context.dependency("contents").rows().stream().map(MdsQueries.ChangeNoticeContentRow.class::cast).toList();
++        var reports = context.dependency("reports").rows().stream().map(Report.class::cast).toList();
++        return MdsQueries.singleDetail(project(cn, contents, reports), SOURCE, CAPABILITY);
++    }
++
++    private static DetailOverview project(MdsQueries.ChangeNoticeReadModel cn,
++            List<MdsQueries.ChangeNoticeContentRow> contents, List<Report> reports) {
++        var base = projectChangeNoticeOverview(cn, contents, DEFAULT_SECTION_DISPLAY_LIMIT);
++        var fields = new ArrayList<>(base.fields());
++        fields.add(new Field("已查询关联对象数", String.valueOf(reports.size())));
++        fields.add(new Field("关联记录总数", String.valueOf(reports.stream().mapToInt(report -> report.entries().size()).sum())));
++        var sections = new ArrayList<>(base.sections());
++        sections.add(section(reports, true));
++        sections.add(section(reports, false));
++        var notices = new ArrayList<>(base.notices());
++        notices.add("仅查询 CN 绑定对象的一层关联，不递归展开；没有返回关联不证明绑定对象存在或不存在。");
++        return new DetailOverview(cn.ident(), fields, sections, notices);
++    }
++
++    private static DetailSection section(List<Report> reports, boolean inUsed) {
++        var rows = reports.stream().flatMap(report -> report.entries().stream()
++                .filter(entry -> entry.inUsed() == inUsed).map(entry -> projectedRow(report.ref(), entry))).toList();
++        return buildSection(inUsed ? "被谁引用（InUsed 影响面）" : "依赖对象（Using 上游依赖）", rows,
++                DEFAULT_SECTION_DISPLAY_LIMIT, List.of(new Column("绑定对象类", "sourceClass"),
++                        new Column("绑定对象标识", "sourceIdent"), new Column("视图", "scope"),
++                        new Column("关联对象类", "targetClass"), new Column("关联对象标识", "targetIdent"),
++                        new Column("部署状态", "curSetupState"), new Column("Active", "active"),
++                        new Column("Reserve", "reserve"), new Column("Obsolete", "obsolete")),
++                item -> item, "未返回该方向的关联记录。");
++    }
++
++    private static Map<String, Object> projectedRow(MdsObjectType.ResolvedObjectRef ref, MdsCnImpactReport.Entry entry) {
++        return row("sourceClass", ref.type().classId(), "sourceIdent", ref.queryIdent(), "scope", entry.scope(),
++                "targetClass", entry.targetClass(), "targetIdent", entry.targetIdent(), "curSetupState", entry.state(),
++                "active", entry.active(), "reserve", entry.reserve(), "obsolete", entry.obsolete());
++    }
++
++    static String text(JsonNode node, String key, boolean required) {
++        var value = node.path(key);
++        if (value.isMissingNode() || value.isNull()) {
++            if (required) throw invalid();
++            return "";
++        }
++        if (!value.isString()) throw invalid();
++        String text = value.stringValue();
++        if (required && text.isBlank()) throw invalid();
++        return text;
++    }
++
++    static IllegalStateException invalid() {
++        return new IllegalStateException("MDS returned an invalid or excessive CN impact result");
++    }
++
++    private record Report(MdsObjectType.ResolvedObjectRef ref, List<MdsCnImpactReport.Entry> entries) { }
++}
+--- before/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCnImpactOverviewTest.java
++++ after/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCnImpactOverviewTest.java
+@@ -0,0 +1,459 @@
++package quick.start.boot.mdsassistant;
++
++import java.time.Clock;
++import java.time.Duration;
++import java.time.Instant;
++import java.time.ZoneOffset;
++import java.util.ArrayList;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.concurrent.atomic.AtomicInteger;
++import java.util.concurrent.atomic.AtomicReference;
++import java.util.stream.IntStream;
++import java.util.stream.Stream;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.MethodSource;
++import org.junit.jupiter.params.provider.ValueSource;
++import org.springframework.http.MediaType;
++import org.springframework.test.web.client.MockRestServiceServer;
++import org.springframework.test.web.client.ResponseCreator;
++import org.springframework.web.client.RestClient;
++import quick.start.boot.agentplatform.core.AgentQueryResult;
++import quick.start.boot.agentplatform.core.BusinessQueryCatalog;
++import quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor;
++import tools.jackson.databind.ObjectMapper;
++import static org.assertj.core.api.Assertions.*;
++import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
++import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
++
++class MdsCnImpactOverviewTest {
++    private static final String CAPABILITY = "cn.impact.overview";
++    private static final String CN = "CN-1";
++    private final RestClient.Builder http = RestClient.builder().baseUrl("http://mds.test");
++    private final MockRestServiceServer server = MockRestServiceServer.bindTo(http).build();
++    private final ObjectMapper json = new ObjectMapper();
++    private final AtomicInteger issued = new AtomicInteger();
++
++    @Test
++    void expandsOnlyValidatedContentsOnceAndPreservesDirectionScopeAndActualCounts() {
++        parent();
++        contents(List.of(binding("Step","S.1"),binding("Logical Recipe","L"),
++                binding("Logical Recipe","L.0"),binding("Step"," S.1 ")));
++        var first = report("S.1");
++        first.put("inUsedRelatedReport", tree("PC02", List.of(leaf("R.1"),leaf("R.2"))));
++        first.put("usingProductionRelatedReport", tree("CN",List.of(leaf("CN-OTHER"))));
++        related("PC01","Step_Report","S.1",first);
++        related("EQ10","Logical_Recipe_Report","L.0",report("L.0"));
++        var result = execute();
++        assertThat(result.capability()).isEqualTo(CAPABILITY);
++        assertThat(result.total()).isEqualTo(1);
++        assertThat(result.source()).contains("SvcGetObjectInfo","SvcGetCnContents","SvcRelatedObject");
++        var detail = detail(result);
++        assertThat(detail.ident()).isEqualTo(CN);
++        assertThat(detail.fields()).contains(new MdsDetailProjections.Field("绑定对象总数","4"),
++                new MdsDetailProjections.Field("已查询关联对象数","2"),new MdsDetailProjections.Field("关联记录总数","3"));
++        var inUsed = section(detail,"被谁引用（InUsed 影响面）");
++        assertThat(inUsed.totalCount()).isEqualTo(2);
++        assertThat(inUsed.rows().getFirst()).containsEntry("sourceClass","PC01").containsEntry("sourceIdent","S.1")
++                .containsEntry("scope","当前视图").containsEntry("targetClass","PC02").containsEntry("targetIdent","R.1");
++        assertThat(section(detail,"依赖对象（Using 上游依赖）").rows().getFirst()).containsEntry("scope","生产视图");
++        assertThat(String.join(" ",detail.notices())).contains("不证明","一层");
++        assertThat(json.writeValueAsString(result)).doesNotContain("private-origin","private-snapshot","private-operator");
++        assertThat(issued).hasValue(1);
++        server.verify();
++    }
++
++    @Test
++    void missingParentShortCircuitsContentsAndReports() {
++        expect("/api/CN/SvcGetObjectInfo","Change_Notice_Search",Map.of("ident",CN,"productionDataFlag",false),
++                withSuccess(json.writeValueAsString(Map.of("code",400,"message","Change Notice [CN-1] does not exist")),MediaType.APPLICATION_JSON));
++        assertThat(execute().total()).isZero();
++        server.verify();
++    }
++
++    @Test
++    void emptyContentsKeepsTheParentAndMakesNoReportCalls() {
++        parent(); contents(List.of());
++        var detail = detail(execute());
++        assertThat(detail.fields()).contains(new MdsDetailProjections.Field("绑定对象总数","0"),
++                new MdsDetailProjections.Field("已查询关联对象数","0"));
++        assertThat(detail.notices()).anyMatch(s -> s.contains("未绑定"));
++        server.verify();
++    }
++
++    @Test
++    void zeroReportsDoNotClaimThatBoundObjectsExist() {
++        parent(); contents(List.of(binding("Equipment","EQ")));
++        related("EQ01","Equipment_Report","EQ",report("EQ"));
++        var detail = detail(execute());
++        assertThat(section(detail,"被谁引用（InUsed 影响面）").totalCount()).isZero();
++        assertThat(String.join(" ",detail.notices())).contains("不证明");
++        server.verify();
++    }
++
++    @Test
++    void normalizedIdentifierIsDeduplicatedPerTypeRatherThanAcrossTypes() {
++        parent(); contents(List.of(binding("Route","S.1"),binding("Step","S.1")));
++        related("PC02","Route_Report","S.1",report("S.1"));
++        related("PC01","Step_Report","S.1",report("S.1"));
++        assertThat(detail(execute()).fields()).contains(new MdsDetailProjections.Field("已查询关联对象数","2"));
++        server.verify();
++    }
++
++    @Test
++    void tenDistinctReferencesAndFiftyDuplicateContentRowsAreAccepted() {
++        parent(); contents(IntStream.range(0,50).mapToObj(i -> binding("Equipment","EQ"+(i%10))).toList());
++        for (int i=0;i<10;i++) related("EQ01","Equipment_Report","EQ"+i,report("EQ"+i));
++        assertThat(detail(execute()).fields()).contains(new MdsDetailProjections.Field("绑定对象总数","50"),
++                new MdsDetailProjections.Field("已查询关联对象数","10"));
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(ints={11,51})
++    void excessiveReferenceOrContentCountRejectsBeforeAnyReportCall(int count) {
++        parent(); contents(IntStream.range(0,count).mapToObj(i -> binding("Equipment","EQ"+(count==51?0:i))).toList());
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    @Test
++    void fullContentSetIsValidatedBeforeTheFirstReportCall() {
++        parent(); contents(List.of(binding("Equipment","EQ"),binding("User","admin")));
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings={"RCP","Default.RCP","RCP.2"})
++    void recipeReferenceWithoutItsCompleteServerIdentityIsRejected(String ident) {
++        parent(); contents(List.of(binding("Machine Recipe",ident)));
++        assertThatThrownBy(() -> execute(new MdsQueries(http.build(),true))).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    @Test
++    void recipeWithLostNamespaceIsRejectedWhenVersionControlIsOff() {
++        parent(); contents(List.of(binding("Machine Recipe","RCP")));
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    @Test
++    void explicitVersionedRecipeIdentityUsesItsActualNamespace() {
++        parent(); contents(List.of(binding("Machine Recipe","Factory.RCP.2")));
++        related("EQ11","Machine_Recipe_Report","Factory.RCP.2",report("Factory.RCP.2"));
++        assertThat(detail(execute(new MdsQueries(http.build(),true))).fields())
++                .contains(new MdsDetailProjections.Field("已查询关联对象数","1"));
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @MethodSource("badContents")
++    void malformedOrForeignContentsRejectBeforeReports(Object body) {
++        parent(); contents(body);
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    static Stream<Object> badContents() {
++        var cases = new ArrayList<Object>(List.of(Map.of(),"bad",42,List.of("row")));
++        for (String field : List.of("changeNoticeId","className","objIdent")) {
++            var missing = new LinkedHashMap<>(binding("Step","S.1")); missing.remove(field); cases.add(List.of(missing));
++            for (Object value : List.of("",42,Map.of("value","S.1"))) {
++                var wrong = new LinkedHashMap<>(binding("Step","S.1")); wrong.put(field,value); cases.add(List.of(wrong));
++            }
++        }
++        cases.add(List.of(Map.of("changeNoticeId","CN-OTHER","className","Step","objIdent","S.1")));
++        cases.add(List.of(binding("PC01","S.1")));
++        cases.add(List.of(binding("Step","S")));
++        cases.add(List.of(binding("Step","../S.1")));
++        cases.add(List.of(binding("Calculation Formula","F")));
++        var badDescription = new LinkedHashMap<>(binding("Step","S.1")); badDescription.put("description",List.of("bad")); cases.add(List.of(badDescription));
++        return Stream.concat(Stream.of((Object)null),cases.stream());
++    }
++
++    @ParameterizedTest
++    @MethodSource("badReports")
++    void malformedOrForeignReportFailsTheWholePlan(Object body) {
++        parent(); contents(List.of(binding("Step","S.1")));
++        related("PC01","Step_Report","S.1",body);
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    static Stream<Object> badReports() {
++        var values = new ArrayList<Object>(List.of("bad",42,List.of(),Map.of("ident","OTHER")));
++        for (String key : List.of("ident","usingRelatedReport","usingProductionRelatedReport","inUsedRelatedReport","inUsedProductionRelatedReport")) {
++            var missing=report("S.1"); missing.remove(key); values.add(missing);
++            var malformed=report("S.1"); malformed.put(key,42); values.add(malformed);
++        }
++        values.add(withTree(Map.of()));
++        values.add(withTree(Map.of("relatedReportChildrenList",List.of("bad"))));
++        values.add(withTree(tree("USER",List.of(leaf("admin")))));
++        values.add(withTree(tree("PC01",List.of("bad"))));
++        for (String field : List.of("label","curSetupState","active","reserve","obsolete")) {
++            var bad = new LinkedHashMap<String,Object>(); bad.put("label","S.2"); bad.put(field,42);
++            values.add(withTree(tree("PC01",List.of(bad))));
++        }
++        values.add(withTree(tree("PC01",List.of(Map.of("label","")))));
++        values.add(withTree(tree("PC01",List.of(Map.of("label","S.2","classId","PC02")))));
++        values.add(withTree(tree("PC01",List.of(Map.of("label","S.2","relatedReportChildrenList",List.of(leaf("S.3")))))));
++        values.add(withTree(Map.of("relatedReportChildrenList",List.of(Map.of("classId","PC01")))));
++        return Stream.concat(Stream.of((Object)null),values.stream());
++    }
++
++    @Test
++    void twoHundredRecordsAreCountedButOnlyFiftyAreDisplayedPerSection() {
++        parent(); contents(List.of(binding("Step","S.1")));
++        related("PC01","Step_Report","S.1",withTree(tree("PC02",IntStream.range(0,200).mapToObj(i->leaf("R."+i)).toList())));
++        var detail=detail(execute());
++        var section=section(detail,"被谁引用（InUsed 影响面）");
++        assertThat(section.totalCount()).isEqualTo(200); assertThat(section.rows()).hasSize(50);
++        assertThat(section.truncationNote()).contains("200","50");
++        assertThat(detail.fields()).contains(new MdsDetailProjections.Field("关联记录总数","200"));
++        server.verify();
++    }
++
++    @Test
++    void moreThanTwoHundredRecordsAcrossObjectsFailBeforeTheNextReport() {
++        parent(); contents(List.of(binding("Step","S.1"),binding("Step","S.2"),binding("Step","S.3")));
++        related("PC01","Step_Report","S.1",withTree(tree("PC02",IntStream.range(0,200).mapToObj(i->leaf("R."+i)).toList())));
++        var second=report("S.2"); second.put("inUsedRelatedReport",tree("PC02",List.of(leaf("R.201"))));
++        related("PC01","Step_Report","S.2",second);
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    @Test
++    void anOversizedSingleReportIsRejected() {
++        parent(); contents(List.of(binding("Step","S.1")));
++        related("PC01","Step_Report","S.1",withTree(tree("PC02",IntStream.range(0,201).mapToObj(i->leaf("R."+i)).toList())));
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    @Test
++    void denialAtAChildReportStopsThePlanWithoutReturningPartialResults() {
++        parent(); contents(List.of(binding("Step","S.1"),binding("Step","S.2")));
++        expect("/api/PC01/SvcRelatedObject","Step_Report",Map.of("ident","S.1"),
++                withSuccess("{\"code\":403}",MediaType.APPLICATION_JSON));
++        assertThatThrownBy(this::execute).isInstanceOf(MdsQueries.QueryDenied.class);
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings={"contents","last-report"})
++    void oneDeadlineCoversParentContentsReportsAndFinalAssembly(String stage) {
++        var now = new AtomicReference<>(Instant.EPOCH);
++        var clock = new Clock() {
++            public ZoneOffset getZone(){return ZoneOffset.UTC;}
++            public Clock withZone(java.time.ZoneId zone){return this;}
++            public Instant instant(){return now.get();}
++        };
++        parent();
++        var contentResponse=response(List.of(binding("Step","S.1")));
++        if (stage.equals("contents")) {
++            expect("/api/CN/SvcGetCnContents","Change_Notice_Search",Map.of("ident",CN,"productionDataFlag",false),request->{
++                now.set(Instant.EPOCH.plusSeconds(21));return contentResponse.createResponse(request);
++            });
++        } else {
++            contents(List.of(binding("Step","S.1")));
++            var last=response(report("S.1"));
++            expect("/api/PC01/SvcRelatedObject","Step_Report",Map.of("ident","S.1"),request->{
++                now.set(Instant.EPOCH.plusSeconds(21));return last.createResponse(request);
++            });
++        }
++        assertThatThrownBy(()->execute(new MdsQueries(http.build(),false,Duration.ofSeconds(20),clock)))
++                .isInstanceOf(BusinessQueryPlanExecutor.PlanDeadlineExceededException.class);
++        server.verify();
++    }
++
++    @Test
++    void plannerUsesTheRegisteredPlanAfterAccountAuthorization() {
++        parent(); contents(List.of());
++        var authorized=new AtomicInteger();
++        var reply=business().run("input",this::credential,List.of(),null,id->{
++            assertThat(id).isEqualTo(CAPABILITY);assertThat(issued).hasValue(0);authorized.incrementAndGet();
++        });
++        assertThat(reply.data().capability()).isEqualTo(CAPABILITY);
++        assertThat(reply.answer()).contains(CN);
++        assertThat(authorized).hasValue(1);assertThat(issued).hasValue(1);
++        server.verify();
++    }
++
++    @Test
++    void deniedAuthorizationGlobalScopeAndUnexposedCapabilityRejectBeforeCredentials() {
++        assertThatThrownBy(()->business().run("input",this::credential,List.of(),null,id->{throw new MdsQueries.QueryDenied();}))
++                .isInstanceOf(MdsBusinessQuery.PermissionDenied.class);
++        var global=new MdsBusinessQuery(new MdsQueries(http.build()),(catalog,message,history)->
++                ProposalFixtures.global(CAPABILITY,new MdsBusinessQuery.Page(0,20)));
++        assertThatThrownBy(()->global.run("input",this::credential,List.of(),null,id->fail("authorization must not run")))
++                .isInstanceOf(MdsBusinessQuery.Notice.class)
++                .satisfies(e->assertThat(((MdsBusinessQuery.Notice)e).code()).isEqualTo("QUERY_SCOPE_DENIED"));
++        assertThatThrownBy(()->MdsCapabilityCatalog.assemble(new MdsQueries(http.build())).exposedExecutor(Set.of("cn.overview"))
++                .execute(new BusinessQueryCatalog.Plan(CAPABILITY,Map.of("ident",CN)),this::credential)).isInstanceOf(RuntimeException.class);
++        assertThat(issued).hasValue(0);
++        assertThat(MdsCapabilityCatalog.STAGE_0_MCP_CAPABILITY_IDS).containsExactlyInAnyOrder("equipment.master","flow.step.overview");
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings={"missing","extra","versioned","path"})
++    void invalidParametersRejectBeforeCredentials(String kind) {
++        Map<String,String> args=switch(kind){
++            case "missing" -> Map.of();
++            case "extra" -> Map.of("ident",CN,"depth","2");
++            case "versioned" -> Map.of("ident","CN.1");
++            default -> Map.of("ident","../CN");
++        };
++        assertThatThrownBy(()->MdsCapabilityCatalog.assemble(new MdsQueries(http.build())).exposedExecutor(Set.of(CAPABILITY))
++                .execute(new BusinessQueryCatalog.Plan(CAPABILITY,args),this::credential))
++                .isInstanceOfAny(BusinessQueryCatalog.InvalidPlan.class,MdsObjectType.InvalidIdentException.class);
++        assertThat(issued).hasValue(0);server.verify();
++    }
++
++
++    @ParameterizedTest
++    @MethodSource("allowedTypes")
++    void eachAllowlistedTypeUsesItsOwnReportPermission(String name,String classId,String permission,String ident) {
++        parent();contents(List.of(binding(name,ident)));
++        related(classId,permission,ident,report(ident));
++        assertThat(detail(execute(new MdsQueries(http.build(),true))).fields())
++                .contains(new MdsDetailProjections.Field("已查询关联对象数","1"));
++        server.verify();
++    }
++
++    static Stream<org.junit.jupiter.params.provider.Arguments> allowedTypes() {
++        return Stream.of(
++            org.junit.jupiter.params.provider.Arguments.of("Product","PR03","Product_Report","P.1"),
++            org.junit.jupiter.params.provider.Arguments.of("Process","PC03","Process_Report","P.1"),
++            org.junit.jupiter.params.provider.Arguments.of("Route","PC02","Route_Report","R.1"),
++            org.junit.jupiter.params.provider.Arguments.of("Step","PC01","Step_Report","S.1"),
++            org.junit.jupiter.params.provider.Arguments.of("Equipment","EQ01","Equipment_Report","EQ"),
++            org.junit.jupiter.params.provider.Arguments.of("Logical Recipe","EQ10","Logical_Recipe_Report","L.2"),
++            org.junit.jupiter.params.provider.Arguments.of("Machine Recipe","EQ11","Machine_Recipe_Report","N.R.2"),
++            org.junit.jupiter.params.provider.Arguments.of("EDC Plan","EQ12","EDC_Plan_Report","PLAN"),
++            org.junit.jupiter.params.provider.Arguments.of("EDC Specifications","EQ13","EDC_Specifications_Report","SPEC"),
++            org.junit.jupiter.params.provider.Arguments.of("Change Notice","CN","Change_Notice_Report","CN-OTHER"));
++    }
++
++    @Test
++    void reportRootIdentifierMustBeAStringEvenWhenNumericTextMatchesTheRequestedIdent() {
++        parent();contents(List.of(binding("Equipment","42")));
++        var body=report("42");body.put("ident",42);
++        related("EQ01","Equipment_Report","42",body);
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings={"absent","null","empty","same-class"})
++    void optionalLeafFieldsRemainOptionalWithoutExpandingNestedReferences(String kind) {
++        var content=binding("Step","S.1");
++        content.put("description",null);content.put("objState",null);content.put("objActiveState",null);
++        parent();contents(List.of(content));
++        var node=new LinkedHashMap<String,Object>();node.put("label","R.1");
++        if (kind.equals("null")) {
++            node.put("active",null);node.put("reserve",null);node.put("obsolete",null);
++            node.put("classId",null);node.put("relatedReportChildrenList",null);node.put("curSetupState",null);
++        }
++        if (kind.equals("empty")) node.put("relatedReportChildrenList",List.of());
++        if (kind.equals("same-class")) node.put("classId","PC02");
++        related("PC01","Step_Report","S.1",withTree(tree("PC02",List.of(node))));
++        var row=section(detail(execute()),"被谁引用（InUsed 影响面）").rows().getFirst();
++        assertThat(row).containsEntry("targetIdent","R.1").containsEntry("active",null).containsEntry("curSetupState","");
++        server.verify();
++    }
++
++    @Test
++    void lastScopeSharesTheSameRecordBudgetAndUsesActualLeafCount() {
++        parent();contents(List.of(binding("Step","S.1")));
++        var body=report("S.1");
++        body.put("inUsedProductionRelatedReport",tree("PC02",List.of(leaf("R.1"))));
++        body.put("usingRelatedReport",tree("PC02",List.of(leaf("R.2"))));
++        related("PC01","Step_Report","S.1",body);
++        var detail=detail(execute());
++        assertThat(section(detail,"被谁引用（InUsed 影响面）").rows().getFirst()).containsEntry("scope","生产视图");
++        assertThat(section(detail,"依赖对象（Using 上游依赖）").rows().getFirst()).containsEntry("scope","当前视图");
++        assertThat(detail.fields()).contains(new MdsDetailProjections.Field("关联记录总数","2"));
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings={"null-groups","scalar-groups","null-group","null-leaf","missing-label","nested-scalar","oversized-groups","cross-direction-limit"})
++    void additionalTreeShapeAndCombinedDirectionLimitsFailClosed(String kind) {
++        parent();contents(List.of(binding("Step","S.1")));
++        var body=report("S.1");
++        Object tree=switch(kind) {
++            case "null-groups" -> java.util.Collections.singletonMap("relatedReportChildrenList",null);
++            case "scalar-groups" -> Map.of("relatedReportChildrenList",42);
++            case "null-group" -> Map.of("relatedReportChildrenList",java.util.Arrays.asList((Object)null));
++            case "null-leaf" -> tree("PC01",java.util.Arrays.asList((Object)null));
++            case "missing-label" -> tree("PC01",List.of(Map.of()));
++            case "nested-scalar" -> tree("PC01",List.of(Map.of("label","S.2","relatedReportChildrenList",42)));
++            case "oversized-groups" -> Map.of("relatedReportChildrenList",IntStream.range(0,201)
++                    .mapToObj(i->Map.of("classId","PC01","relatedReportChildrenList",List.of())).toList());
++            default -> tree("PC01",IntStream.range(0,200).mapToObj(i->leaf("S."+i)).toList());
++        };
++        body.put("usingRelatedReport",tree);
++        if(kind.equals("cross-direction-limit"))body.put("inUsedProductionRelatedReport",tree("PC02",List.of(leaf("R.1"))));
++        related("PC01","Step_Report","S.1",body);
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings={"parent-denied","contents-denied","report-business-error"})
++    void eachFailureStageStopsWithoutReturningPartialData(String stage) {
++        var error=withSuccess("{\"code\":"+(stage.equals("report-business-error")?500:403)+"}",MediaType.APPLICATION_JSON);
++        if(stage.equals("parent-denied")) {
++            expect("/api/CN/SvcGetObjectInfo","Change_Notice_Search",Map.of("ident",CN,"productionDataFlag",false),error);
++        } else {
++            parent();
++            if(stage.equals("contents-denied"))expect("/api/CN/SvcGetCnContents","Change_Notice_Search",Map.of("ident",CN,"productionDataFlag",false),error);
++            else {contents(List.of(binding("Step","S.1")));expect("/api/PC01/SvcRelatedObject","Step_Report",Map.of("ident","S.1"),error);}
++        }
++        assertThatThrownBy(this::execute).isInstanceOf(stage.equals("report-business-error")?IllegalStateException.class:MdsQueries.QueryDenied.class);
++        server.verify();
++    }
++
++    private static Map<String,Object> binding(String type,String ident) {
++        return new LinkedHashMap<>(Map.of("changeNoticeId",CN,"className",type,"objIdent",ident,"description","public"));
++    }
++    private static Map<String,Object> leaf(String ident) {
++        return Map.of("label",ident,"curSetupState","Deployed","active",true,"reserve",false,"obsolete",false,
++                "originIdent","private-origin","snapshot","private-snapshot","operator","private-operator");
++    }
++    private static Map<String,Object> tree(String type,List<?> leaves) {
++        return Map.of("relatedReportChildrenList",List.of(Map.of("classId",type,"count",9999,"relatedReportChildrenList",leaves)));
++    }
++    private static Map<String,Object> report(String ident) {
++        var tree=Map.of("relatedReportChildrenList",List.of());
++        return new LinkedHashMap<>(Map.of("ident",ident,"usingRelatedReport",tree,"usingProductionRelatedReport",tree,
++                "inUsedRelatedReport",tree,"inUsedProductionRelatedReport",tree));
++    }
++    private static Map<String,Object> withTree(Object tree) {var body=report("S.1");body.put("inUsedRelatedReport",tree);return body;}
++    private MdsBusinessQuery business(){return new MdsBusinessQuery(new MdsQueries(http.build()),(catalog,message,history)->
++            ProposalFixtures.targeted(CAPABILITY,Map.of("ident",CN)));}
++    private AgentQueryResult<?> execute(){return execute(new MdsQueries(http.build()));}
++    private AgentQueryResult<?> execute(MdsQueries queries){return MdsCapabilityCatalog.assemble(queries).exposedExecutor(Set.of(CAPABILITY))
++            .execute(new BusinessQueryCatalog.Plan(CAPABILITY,Map.of("ident",CN)),this::credential);}
++    private static MdsDetailProjections.DetailOverview detail(AgentQueryResult<?> result){return (MdsDetailProjections.DetailOverview)result.rows().getFirst();}
++    private static MdsDetailProjections.DetailSection section(MdsDetailProjections.DetailOverview detail,String title){
++        return detail.sections().stream().filter(s->s.title().equals(title)).findFirst().orElseThrow();}
++    private String credential(){issued.incrementAndGet();return "cn-impact-user-token";}
++    private ResponseCreator response(Object body){var envelope=new LinkedHashMap<String,Object>();envelope.put("code",0);envelope.put("body",body);
++        return withSuccess(json.writeValueAsString(envelope),MediaType.APPLICATION_JSON);}
++    private void parent(){expect("/api/CN/SvcGetObjectInfo","Change_Notice_Search",Map.of("ident",CN,"productionDataFlag",false),
++            response(Map.of("ident",CN,"description","change","curSetupState","Created")));}
++    private void contents(Object body){expect("/api/CN/SvcGetCnContents","Change_Notice_Search",Map.of("ident",CN,"productionDataFlag",false),response(body));}
++    private void related(String type,String permission,String ident,Object body){expect("/api/"+type+"/SvcRelatedObject",permission,Map.of("ident",ident),response(body));}
++    private void expect(String endpoint,String permission,Map<String,?> args,ResponseCreator response){
++        server.expect(requestTo("http://mds.test"+endpoint)).andExpect(header("Authorization","Bearer cn-impact-user-token"))
++                .andExpect(header("MPERM_OP_ID",permission)).andExpect(content().json(json.writeValueAsString(args))).andRespond(response);
++    }
++}
+--- before/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java
++++ after/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java
+@@ -0,0 +1,78 @@
++package quick.start.boot.mdsassistant;
++
++import java.util.ArrayList;
++import java.util.List;
++import tools.jackson.databind.JsonNode;
++import static quick.start.boot.mdsassistant.MdsCnImpactOverview.invalid;
++import static quick.start.boot.mdsassistant.MdsCnImpactOverview.text;
++
++/** 关联报告入站解析；只接受根、类分组、记录三层，按实际记录计数。 */
++final class MdsCnImpactReport {
++    private MdsCnImpactReport() { }
++
++    static List<Entry> parse(JsonNode body, int remaining) {
++        text(body, "ident", true);
++        var entries = new ArrayList<Entry>();
++        for (var direction : Direction.values()) {
++            append(entries, children(body.path(direction.key)), direction, remaining);
++        }
++        return List.copyOf(entries);
++    }
++
++    private static JsonNode children(JsonNode node) {
++        if (!node.isObject()) throw invalid();
++        var children = node.path("relatedReportChildrenList");
++        if (!children.isArray() || children.size() > MdsCnImpactOverview.MAX_RECORDS) throw invalid();
++        return children;
++    }
++
++    private static void append(List<Entry> entries, JsonNode groups, Direction direction, int remaining) {
++        for (var group : groups) {
++            String classId = text(group, "classId", true);
++            requireClass(classId);
++            for (var leaf : children(group)) {
++                if (entries.size() >= remaining) throw invalid();
++                entries.add(entry(leaf, classId, direction));
++            }
++        }
++    }
++
++    private static void requireClass(String classId) {
++        boolean allowed = MdsObjectType.RELATED_OBJECT_TYPES.stream().map(MdsObjectType::requireRelatedType)
++                .anyMatch(type -> type.classId().equals(classId));
++        if (!allowed) throw invalid();
++    }
++
++    private static Entry entry(JsonNode node, String classId, Direction direction) {
++        if (!node.isObject()) throw invalid();
++        String ownClass = text(node, "classId", false);
++        if (!ownClass.isEmpty() && !ownClass.equals(classId)) throw invalid();
++        var nested = node.path("relatedReportChildrenList");
++        if (!nested.isMissingNode() && !nested.isNull() && (!nested.isArray() || !nested.isEmpty())) throw invalid();
++        return new Entry(direction.inUsed, direction.scope, classId, text(node, "label", true),
++                text(node, "curSetupState", false), flag(node, "active"), flag(node, "reserve"), flag(node, "obsolete"));
++    }
++
++    private static Boolean flag(JsonNode node, String key) {
++        var value = node.path(key);
++        if (value.isMissingNode() || value.isNull()) return null;
++        if (!value.isBoolean()) throw invalid();
++        return value.booleanValue();
++    }
++
++    record Entry(boolean inUsed, String scope, String targetClass, String targetIdent, String state,
++            Boolean active, Boolean reserve, Boolean obsolete) { }
++
++    private enum Direction {
++        USING("usingRelatedReport", "当前视图", false), USING_PROD("usingProductionRelatedReport", "生产视图", false),
++        IN_USED("inUsedRelatedReport", "当前视图", true), IN_USED_PROD("inUsedProductionRelatedReport", "生产视图", true);
++        private final String key;
++        private final String scope;
++        private final boolean inUsed;
++        Direction(String key, String scope, boolean inUsed) {
++            this.key = key;
++            this.scope = scope;
++            this.inUsed = inUsed;
++        }
++    }
++}

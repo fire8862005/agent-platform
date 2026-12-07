@@ -1,0 +1,512 @@
+**Exploration: BusinessQueryCatalog PlannerExecutor execute RenderedCandidates**
+
+Found 60 symbols across 6 files.
+
+**Blast radius — what depends on these (update/verify before editing)**
+
+- `RenderedCandidates` (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/RenderedCandidates.java:9) — 10 callers in `agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/CapabilityPromptRenderer.java`, `agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/PlannerBusinessQueryExecutor.java`; tests: `samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java`, `agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/contract/BusinessQueryCatalogBoundaryTest.java`, `agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryCatalogTest.java`
+- `plannerExecutor` (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java:36) — 2 callers; tests: `samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java`, `agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryCatalogTest.java`
+
+**Relationships**
+
+**implements:**
+- <ScopedBusinessQueryExecutor$anon@63> → ScopedBusinessQueryExecutor
+
+**calls:**
+- descriptions → descriptions
+- execute → executeScoped
+- execute → execute
+- exposedExecutorFreezesSubsetEnforcesScopeBeforeParametersAndSupportsEmptyDisabledScope → exposedExecutor
+- sanitizesUnexpectedHandlerDownstreamAndSerializationExceptionsWithoutLeakingSensitiveMarkers → exposedExecutor
+- exposedExecutorFailsFastOnNullBlankOrUnknownIdsAndFreezesInputSet → exposedExecutor
+- exposedExecutor → exposedExecutor
+- MdsMcpToolAdapter → descriptions
+- exposedExecutorFailsFastOnNullBlankOrUnknownIdsAndFreezesInputSet → descriptions
+- exposedDescriptions → descriptions
+- ... and 49 more
+
+**references:**
+- descriptions → CapabilityDescription
+- execute → Plan
+- execute → AgentQueryResult
+- exposedExecutor → ScopedBusinessQueryExecutor
+- MdsMcpToolAdapter → ScopedBusinessQueryExecutor
+- MdsMcpToolAdapter → ScopedBusinessQueryExecutor
+- mdsMcpToolAdapter → ScopedBusinessQueryExecutor
+- mdsMcpExposedExecutor → ScopedBusinessQueryExecutor
+- exposedExecutor → ScopedBusinessQueryExecutor
+- descriptions → BusinessQueryCatalog
+- ... and 56 more
+
+**instantiates:**
+- exposedExecutor → ScopedBusinessQueryExecutor
+- rendersFullAndSubsetCandidatesWithinBudgetAndEnforcesPlannerScopeBeforeParametersAndCredentials → RenderedCandidates
+- renderSubset → RenderedCandidates
+- renderFull → RenderedCandidates
+- renderFull → RenderedCandidates
+- renderEmpty → RenderedCandidates
+- plannerExecutor → InvalidPlan
+- exposedExecutorFreezesSubsetEnforcesScopeBeforeParametersAndSupportsEmptyDisabledScope → BusinessQueryCatalog
+- rendersFullAndSubsetCandidatesWithinBudgetAndEnforcesPlannerScopeBeforeParametersAndCredentials → BusinessQueryCatalog
+- fullPromptRenderingFailsClosedWhenOverBudgetInsteadOfSilentlyTruncating → BusinessQueryCatalog
+- ... and 7 more
+
+**imports:**
+- quick.start.boot.mdsassistant → ScopedBusinessQueryExecutor
+- quick.start.boot.mdsassistant → ScopedBusinessQueryExecutor
+- quick.start.boot.mdsassistant → ScopedBusinessQueryExecutor
+- quick.start.boot.mdsassistant → RenderedCandidates
+- quick.start.boot.agentplatform.core.contract → RenderedCandidates
+- quick.start.boot.mdsassistant → LexicalCapabilityCandidateSelector
+- quick.start.boot.mdsassistant → CapabilityPromptRenderer
+- quick.start.boot.agentplatform.core.contract → BusinessQueryCatalog
+- quick.start.boot.mdsassistant → BusinessQueryCatalog
+- quick.start.boot.mdsassistant → BusinessQueryCatalog
+- ... and 5 more
+
+**Source Code**
+
+> The code below is the **verbatim, current on-disk source** of these files — re-read from disk on this call and line-numbered, byte-for-byte identical to what the Read tool returns. It is NOT a summary, outline, or stale cache. Treat each block as a Read you have already performed: do not Read a file shown here.
+
+**`agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java`** — ParameterSchema(class), calls(calls), InvalidPlan(instantiates), Capability(references), CapabilityDescription(references), AgentQueryResult(references), descriptions(method), executeScoped(calls), Plan(references), <ScopedBusinessQueryExecutor$anon@63>(class), +25 more
+
+```java
+1	package quick.start.boot.agentplatform.core;
+2	
+3	import java.util.LinkedHashMap;
+4	import java.util.LinkedHashSet;
+
+... (gap: BusinessQueryCatalog (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java:18), capabilities (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java:20), byId (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java:22)) ...
+
+23	
+24	    private final List<CapabilityDescription> descriptions;
+25	
+26	    public BusinessQueryCatalog(List<Capability<C>> capabilities) {
+27	        this.capabilities = List.copyOf(Objects.requireNonNull(capabilities, "capabilities"));
+28	        this.byId = this.capabilities.stream().collect(Collectors.toUnmodifiableMap(Capability::id, value -> value));
+29	        this.descriptions = this.capabilities.stream().map(BusinessQueryCatalog::toDescription).toList();
+30	    }
+31	
+32	    public List<CapabilityDescription> descriptions() {
+33	        return descriptions;
+34	    }
+35	
+36	    public PlannerBusinessQueryExecutor<C> plannerExecutor() {
+37	        return (plan, rendered, credential) -> {
+38	            Objects.requireNonNull(plan, "plan");
+39	            Objects.requireNonNull(credential, "credential");
+40	            if (rendered == null) {
+41	                throw new InvalidPlan("UNKNOWN_CAPABILITY", "Unsupported capability");
+42	            }
+43	            return executeScoped(plan, rendered::contains, credential);
+44	        };
+45	    }
+46	
+47	    public ScopedBusinessQueryExecutor<C> exposedExecutor(Set<String> exposedCapabilityIds) {
+48	        Objects.requireNonNull(exposedCapabilityIds, "exposedCapabilityIds");
+
+... (gap) ...
+
+60	        List<CapabilityDescription> exposedDescriptions = descriptions.stream()
+61	            .filter(description -> allowedIds.contains(description.id()))
+62	            .toList();
+63	        return new ScopedBusinessQueryExecutor<>() {
+64	            @Override
+65	            public List<CapabilityDescription> descriptions() {
+66	                return exposedDescriptions;
+67	            }
+68	
+69	            @Override
+70	            public AgentQueryResult<?> execute(Plan plan, Supplier<C> credential) {
+71	                Objects.requireNonNull(plan, "plan");
+72	                Objects.requireNonNull(credential, "credential");
+73	                return executeScoped(plan, allowedIds::contains, credential);
+74	            }
+75	        };
+76	    }
+77	
+78	    private AgentQueryResult<?> executeScoped(Plan plan, Predicate<String> inScope, Supplier<C> credential) {
+79	        if (plan.capability() == null || !inScope.test(plan.capability()) || !byId.containsKey(plan.capability())) {
+80	            throw new InvalidPlan("UNKNOWN_CAPABILITY", "Unsupported capability");
+81	        }
+82	        var capability = byId.get(plan.capability());
+83	        var arguments = validateArguments(capability, plan.arguments());
+84	        return capability.handler().apply(credential.get(), arguments);
+85	    }
+86	
+87	    private static <C> Map<String, String> validateArguments(Capability<C> capability,
+88	            Map<String, String> rawArguments) {
+89	        var arguments = new LinkedHashMap<String, String>();
+90	        for (var parameter : capability.parameters()) {
+91	            var value = rawArguments.getOrDefault(parameter.name(), "").strip();
+92	            if (value.isEmpty() && parameter.required()) {
+93	                throw new InvalidPlan("MISSING_PARAMETER", parameter.description());
+94	            }
+95	            if (!value.isEmpty() && !parameter.format().matcher(value).matches()) {
+96	                throw new InvalidPlan("INVALID_PARAMETER", parameter.description());
+97	            }
+98	            arguments.put(parameter.name(), value);
+99	        }
+100	        if (!arguments.keySet().containsAll(rawArguments.keySet())) {
+101	            throw new InvalidPlan("INVALID_PARAMETER", "Unexpected parameter");
+102	        }
+103	        return Map.copyOf(arguments);
+104	    }
+105	
+106	    private static <C> CapabilityDescription toDescription(Capability<C> capability) {
+107	        return new CapabilityDescription(capability.id(), capability.description(), capability.routingHints(),
+108	                capability.parameters()
+109	                    .stream()
+110	                    .map(parameter -> new ParameterDescription(parameter.name(), parameter.description(),
+111	                            parameter.required(), parameter.schema()))
+112	                    .toList());
+113	    }
+114	
+115	    public record Plan(String capability, Map<String, String> arguments) {
+116	        public Plan {
+117	            arguments = arguments == null ? Map.of() : Map.copyOf(arguments);
+118	        }
+119	    }
+120	
+121	    /** 装配期能力注册定义；不向外部公开 handler 访问器。 */
+122	    public static final class Capability<C> {
+
+... (gap: id (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java:124), description (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java:126), parameters (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java:128), routingHints (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java:130), handler (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java:132), Capability (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java:134), +1 more) ...
+
+151	                    (credential, arguments) -> handler.apply(credential, arguments.get(parameter.name())));
+152	        }
+153	
+154	        public String id() {
+155	            return id;
+156	        }
+157	
+158	        public String description() {
+159	            return description;
+
+... (gap: parameters (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java:162), routingHints (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java:166), handler (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java:170), ParameterSchema (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java:177), pattern (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java:177), type (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java:177), +5 more) ...
+
+211	
+212	    }
+213	
+214	    public record Parameter(String name, String description, boolean required, Pattern format, ParameterSchema schema) {
+215	
+216	        public Parameter {
+217	            Objects.requireNonNull(name, "name");
+218	            Objects.requireNonNull(description, "description");
+219	            Objects.requireNonNull(format, "format");
+220	            schema = schema == null ? ParameterSchema.string() : schema;
+221	        }
+222	
+223	        public Parameter(String name, String description, boolean required, Pattern format) {
+224	            this(name, description, required, format, ParameterSchema.string());
+225	        }
+226	
+227	    }
+228	
+229	    public record CapabilityDescription(String id, String description, List<String> routingHints,
+230	            List<ParameterDescription> parameters) {
+231	        public CapabilityDescription {
+232	            Objects.requireNonNull(id, "id");
+233	            Objects.requireNonNull(description, "description");
+234	            routingHints = List.copyOf(routingHints);
+235	            parameters = List.copyOf(parameters);
+236	        }
+237	    }
+238	
+239	    public record ParameterDescription(String name, String description, boolean required, ParameterSchema schema) {
+240	
+241	        public ParameterDescription {
+242	            Objects.requireNonNull(name, "name");
+243	            Objects.requireNonNull(description, "description");
+244	            schema = schema == null ? ParameterSchema.string() : schema;
+245	        }
+246	
+247	        public ParameterDescription(String name, String description, boolean required) {
+248	            this(name, description, required, ParameterSchema.string());
+249	        }
+250	
+251	    }
+252	
+253	    public static final class InvalidPlan extends RuntimeException {
+254	
+255	        private final String code;
+256	
+257	        InvalidPlan(String code, String message) {
+258	            super(message);
+259	            this.code = code;
+260	        }
+261	
+262	        public String code() {
+263	            return code;
+264	        }
+265	
+266	    }
+267	
+268	}
+269	
+```
+
+**`agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/RenderedCandidates.java`** — RenderedCandidates(method), RenderedCandidates(class), includedIds(method), promptText(method), estimatedTokens(method), contains(method), quick.start.boot.agentplatform.core(namespace)
+
+```java
+1	package quick.start.boot.agentplatform.core;
+2	
+3	import java.util.LinkedHashSet;
+4	import java.util.List;
+5	import java.util.Objects;
+6	import java.util.Set;
+7	
+8	/** 不可变的 Planner 候选渲染快照；仅允许同包框架渲染器构造。 */
+9	public final class RenderedCandidates {
+10	
+11	    private final String promptText;
+12	
+13	    private final List<String> includedIds;
+14	
+15	    private final Set<String> includedIdSet;
+16	
+17	    private final int estimatedTokens;
+18	
+19	    RenderedCandidates(String promptText, List<String> includedIds, int estimatedTokens) {
+20	        this.promptText = Objects.requireNonNull(promptText, "promptText");
+21	        Objects.requireNonNull(includedIds, "includedIds");
+22	        var unique = new LinkedHashSet<String>();
+23	        for (var id : includedIds) {
+24	            if (id == null || id.isBlank()) {
+25	                throw new IllegalArgumentException("included capability id must not be blank");
+26	            }
+27	            if (!unique.add(id)) {
+28	                throw new IllegalArgumentException("duplicate included capability id: " + id);
+29	            }
+30	        }
+31	        if (estimatedTokens < 0) {
+32	            throw new IllegalArgumentException("estimatedTokens must not be negative");
+33	        }
+34	        this.includedIds = List.copyOf(unique);
+35	        this.includedIdSet = Set.copyOf(unique);
+36	        this.estimatedTokens = estimatedTokens;
+37	    }
+38	
+39	    public String promptText() {
+40	        return promptText;
+41	    }
+42	
+43	    public List<String> includedIds() {
+44	        return includedIds;
+45	    }
+46	
+47	    public int estimatedTokens() {
+48	        return estimatedTokens;
+49	    }
+50	
+51	    boolean contains(String capabilityId) {
+52	        return capabilityId != null && includedIdSet.contains(capabilityId);
+53	    }
+54	
+55	}
+```
+
+**`agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/AgentQueryResult.java`** — AgentQueryResult(class)
+
+```java
+1	package quick.start.boot.agentplatform.core;
+2	
+3	import java.util.List;
+4	import java.util.Objects;
+5	
+6	/** Stable response envelope for business queries backed by real data. */
+7	public record AgentQueryResult<T>(int total, List<T> rows, String source, String capability, String displayMode) {
+8	
+9	    public AgentQueryResult(int total, List<T> rows, String source) {
+10	        this(total, rows, source, "generic.query", "table");
+11	    }
+12	
+13	    public AgentQueryResult {
+14	        if (total < 0) {
+15	            throw new IllegalArgumentException("total must not be negative");
+16	        }
+17	        rows = List.copyOf(Objects.requireNonNull(rows, "rows"));
+18	        if (total < rows.size()) {
+19	            throw new IllegalArgumentException("total must not be smaller than the returned row count");
+20	        }
+21	        if (source == null || source.isBlank()) {
+22	            throw new IllegalArgumentException("source must not be blank");
+23	        }
+24	        if (capability == null || capability.isBlank()) {
+25	            throw new IllegalArgumentException("capability must not be blank");
+26	        }
+27	        if (displayMode == null || displayMode.isBlank()) {
+28	            throw new IllegalArgumentException("displayMode must not be blank");
+29	        }
+30	    }
+31	
+32	}
+```
+
+**`agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutor.java`** — Plan(class), BusinessQueryPlanExecutor(method), dependencies(method), id(method), PlanDeadlineExceededException(class), query(method), ResultContext(class), Step(class), Step(method), Step(references), +2 more
+
+```java
+24	        this(Clock.systemUTC());
+25	    }
+26	
+27	    public BusinessQueryPlanExecutor(Clock clock) {
+28	        this.clock = Objects.requireNonNull(clock, "clock");
+29	    }
+30	
+31	    public <R> AgentQueryResult<R> execute(Plan<C, R> plan, Map<String, String> arguments, Supplier<C> credential) {
+32	        return executeInternal(plan, arguments, credential, null);
+
+... (gap: execute (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutor.java:35), executeInternal (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutor.java:50), checkDeadline (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutor.java:73), Plan (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutor.java:79), assembler (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutor.java:79), id (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutor.java:79), +1 more) ...
+
+87	            validateSteps(steps);
+88	        }
+89	
+90	        private static void validateSteps(List<? extends Step<?>> steps) {
+91	            if (steps.isEmpty()) {
+92	                throw new IllegalArgumentException("plan must contain at least one step");
+93	            }
+
+... (gap) ...
+
+107	
+108	    }
+109	
+110	    public record Step<C>(String id, Set<String> dependencies, Function<StepContext<C>, AgentQueryResult<?>> query) {
+111	
+112	        public Step {
+113	            if (id == null || id.isBlank()) {
+114	                throw new IllegalArgumentException("step id must not be blank");
+115	            }
+116	            dependencies = Set.copyOf(Objects.requireNonNull(dependencies, "dependencies"));
+117	            Objects.requireNonNull(query, "query");
+118	        }
+119	
+120	    }
+121	
+122	    public record StepContext<C>(C credential, Map<String, String> arguments,
+123	            Map<String, AgentQueryResult<?>> dependencies, Instant deadline, Clock clock) {
+
+... (gap: StepContext (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutor.java:125), dependency (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutor.java:135), remainingTime (agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutor.java:139)) ...
+
+146	
+147	    }
+148	
+149	    public record ResultContext(String planId, Map<String, String> arguments,
+150	            Map<String, AgentQueryResult<?>> results) {
+151	
+152	        public ResultContext {
+153	            if (planId == null || planId.isBlank()) {
+154	                throw new IllegalArgumentException("plan id must not be blank");
+155	            }
+156	            arguments = Map.copyOf(Objects.requireNonNull(arguments, "arguments"));
+157	            results = Map.copyOf(Objects.requireNonNull(results, "results"));
+158	        }
+159	
+160	        public AgentQueryResult<?> dependency(String id) {
+161	            return requireResult(results, id, "plan result");
+162	        }
+163	
+164	    }
+165	
+166	    public static final class PlanDeadlineExceededException extends RuntimeException {
+167	
+```
+
+**`agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/CapabilityRouter.java`** — references(references), calls(calls), instantiates(instantiates), includedIds(calls), CapabilityRoutingPolicy(references), renderEmpty(calls), emptyLexicalOutcome(calls), quick.start.boot.agentplatform.core(namespace), CapabilityRouter(method), CapabilityRoutingPolicy(class), +21 more
+
+```java
+33	        return policy;
+34	    }
+35	
+36	    public CapabilityRoutingOutcome route(SelectionRequest request,
+37	            List<BusinessQueryCatalog.CapabilityDescription> descriptions) {
+38	        Objects.requireNonNull(request, "request");
+39	        Objects.requireNonNull(descriptions, "descriptions");
+40	        return switch (policy.mode()) {
+41	            case FULL -> routeFull(descriptions, CapabilityRoutingMode.FULL);
+42	            case AUTO -> routeAuto(request, descriptions);
+43	            case LEXICAL -> routeLexical(request, descriptions, CapabilityRoutingMode.LEXICAL);
+44	            case HYBRID ->
+45	                throw new IllegalStateException("HYBRID capability routing is disabled until calibrated and approved");
+46	        };
+47	    }
+48	
+49	    private CapabilityRoutingOutcome routeAuto(SelectionRequest request,
+50	            List<BusinessQueryCatalog.CapabilityDescription> descriptions) {
+51	        try {
+52	            return routeFull(descriptions, CapabilityRoutingMode.AUTO);
+53	        }
+54	        catch (CapabilityPromptRenderer.BudgetExceededException exceeded) {
+55	            return routeLexical(request, descriptions, CapabilityRoutingMode.AUTO);
+56	        }
+57	    }
+58	
+59	    private CapabilityRoutingOutcome routeFull(List<BusinessQueryCatalog.CapabilityDescription> descriptions,
+60	            CapabilityRoutingMode configuredMode) {
+
+... (gap) ...
+
+109	
+110	    }
+111	
+112	    public record CapabilityRoutingOutcome(SelectionResult selection, RenderedCandidates rendered) {
+113	
+114	        public CapabilityRoutingOutcome {
+115	            Objects.requireNonNull(selection, "selection");
+116	            Objects.requireNonNull(rendered, "rendered");
+117	            if (!selection.candidateIds().equals(rendered.includedIds())) {
+118	                throw new IllegalArgumentException("selection candidateIds must match rendered includedIds");
+119	            }
+120	        }
+121	
+122	    }
+123	
+124	}
+125	
+```
+
+**`agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/CapabilityPromptRenderer.java`** — calls(calls), promptText(calls), instantiates(instantiates), includedIds(calls), renderSubset(method), +10 more
+
+```java
+12	 */
+13	public final class CapabilityPromptRenderer {
+14	
+15	    public RenderedCandidates renderEmpty() {
+16	        return new RenderedCandidates("", List.of(), 0);
+17	    }
+18	
+19	    public RenderedCandidates renderFull(List<BusinessQueryCatalog.CapabilityDescription> descriptions) {
+20	        Objects.requireNonNull(descriptions, "descriptions");
+21	        var lines = new ArrayList<String>(descriptions.size());
+22	        var ids = new ArrayList<String>(descriptions.size());
+23	        for (var capability : descriptions) {
+24	            Objects.requireNonNull(capability, "capability");
+25	            lines.add(formatDescription(capability));
+26	            ids.add(capability.id());
+27	        }
+28	        return new RenderedCandidates(String.join("\n", lines), ids, 0);
+29	    }
+30	
+31	    public RenderedCandidates renderFull(List<BusinessQueryCatalog.CapabilityDescription> descriptions,
+32	            ToIntFunction<String> tokenEstimator, int maxTokens) {
+
+... (gap) ...
+
+77	        return new RenderedCandidates(String.join("\n", includedLines), includedIds, currentTokens);
+78	    }
+79	
+80	    public static String formatDescription(BusinessQueryCatalog.CapabilityDescription capability) {
+81	        var parameters = capability.parameters()
+82	            .stream()
+83	            .map(parameter -> parameter.name() + " (" + (parameter.required() ? "required" : "optional") + "): "
+84	                    + parameter.description())
+85	            .collect(Collectors.joining("; "));
+86	        var routingHints = capability.routingHints().isEmpty() ? ""
+87	                : "; routing hints: " + String.join("; ", capability.routingHints());
+88	        return capability.id() + ": " + capability.description() + routingHints + "; parameters: "
+89	                + (parameters.isEmpty() ? "none" : parameters);
+90	    }
+```
+
+
+> (Trailing pointer list omitted for size. The source above is verbatim — treat it as already Read. For symbols its gap markers name, and anything else not covered, run another codegraph_explore with those names rather than reading.)

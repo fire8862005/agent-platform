@@ -1,0 +1,46 @@
+[encoding_guard][ok] agent-platform-app/README.md
+[encoding_guard][ok] agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingSseEventMapper.java
+[encoding_guard][ok] agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/PreparedAgentExample.java
+[encoding_guard][ok] agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/config/DemoRagConfiguration.java
+[encoding_guard][ok] agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/config/DemoToolRoutingConfiguration.java
+[encoding_guard][ok] agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentFlowTest.java
+[encoding_guard][ok] agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingAssistantControllerTest.java
+[encoding_guard][ok] agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingSseEventMapperTest.java
+[encoding_guard][ok] agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/DemoProfilesTest.java
+[encoding_guard][ok] agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/PreparationExampleTest.java
+[encoding_guard][ok] agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/config/DemoRagConfigurationTest.java
+[encoding_guard][ok] agent-platform-task-state/src/main/java/quick/start/boot/agentplatform/state/TaskStatePatchProposalValidator.java
+[encoding_guard][ok] agent-platform-task-state/src/main/java/quick/start/boot/agentplatform/state/TaskStatePatchToolSupport.java
+[encoding_guard][ok] agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/TaskStatePatchProposalValidatorTest.java
+[encoding_guard][ok] agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/TaskStatePatchToolSupportTest.java
+[encoding_guard][ok] docs/scenarios/03-local-and-http-tools.md
+[encoding_guard][ok] docs/scenarios/05-rag-knowledge-qa.md
+[encoding_guard][ok] docs/todo.md
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/README.md
+[encoding_guard][ok] samples/booking-agent/src/main/java/quick/start/boot/agentplatform/sample/booking/BookingService.java
+[encoding_guard][ok] samples/context-rag/README.md
+[encoding_guard][ok] samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ContextRagApplicationPgTest.java
+[encoding_guard][ok] samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ContextRagApplicationTest.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerAuthorizationScopeTest.java
+[encoding_guard][ok] scripts/scenarios.json
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/action-log.md
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/artifact-text-check.json
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/changes.json
+[encoding_guard][skip] docs/validation/semantic-boundary-2026-12-07/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/semantic-boundary-2026-12-07/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/semantic-boundary-2026-12-07/encoding.log: non-text file
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/final-focused-summary.json
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/link-check.json
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/mutation-summary.json
+[encoding_guard][skip] docs/validation/semantic-boundary-2026-12-07/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/regression-summary.json
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/run_behavior_tests.py
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/run_semantic_mutations.py
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/scenario-summary.json
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/semantic-mutation-results.json
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/semantic-mutations.json
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/SemanticMutationRunner.java
+[encoding_guard][skip] docs/validation/semantic-boundary-2026-12-07/source-change.patch: non-text file
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/sources.json
+[encoding_guard][summary] inspected=40 skipped=5 missing=0 recursive=False preset=custom

@@ -1,0 +1,42 @@
+[
+  {
+    "action": "inspect-and-pin-workspace",
+    "reason": "完整收敛现有38项，保留此前未提交工作；先固定目录说明、Schema、提示、分类和执行边界，再以输入目标类型与结果形态统一装配。复杂投影与真实关联规则保留在领域适配中，不按能力ID补分支。",
+    "baseline": {
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "53657037aaaea6eb5b5d13efe7865fb9d2db67f37000a63164b95d84e8d84669",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java": "cbde2e0f2572b894e1d63e08377b50cd156baefa45b9e501eb4e827e59cba9dc",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java": "4a96d0aeb6473940c2a8c0d9f12aa90d9a8c9b18cd4fb0b544bfbf31ca87579b",
+      "docs/todo.md": "7a3fa92ff2033705a2931539112b02413c6987f4867284aba16ed6a90f71b06b",
+      "docs/mds-assistant-capability-guide.md": "f421cfcb28f086f355a9ecbe610fb8b73f8d923d9f555b87dcc488092aa3ebfc",
+      "docs/scenarios/06-readonly-business-query.md": "fe1a129f82cf11041a3a696dca4ac61e61db8e81ee98c584cd06eb5920019781"
+    }
+  },
+  {
+    "action": "pin-public-contract-and-add-failing-regression",
+    "reason": "冻结38项公开说明、顺序、Schema、提示与分类；新增114项全目录入站边界表征测试。真实缺陷回归要求不支持提示从现役目录生成，避免旧固定文本遗漏已注册能力。"
+  },
+  {
+    "action": "unify-all-registrations",
+    "reason": "将旧27项与共享主数据11项一并装配为MdsQueryContract；删除DOMAIN_TYPES、类型查找特判及重复参数正则，从对象类型派生Schema与领域校验。兼容测试116/116通过。"
+  },
+  {
+    "action": "run-synthetic-and-full-regression",
+    "reason": "新增39项任意ID行为测试；首次测试预期误用了英文分类，已按冻结的中文分类修正。全量1239项中发现1项范围提示失去中文说明，保持旧业务测试并从目录description派生完整提示，不补写手工能力清单。"
+  },
+  {
+    "action": "inspect-quality-and-close-behavior-gap",
+    "reason": "首次完整回归1239项已通过。crapper定位原有resolveRecipe为16.2，先补37项身份表征并77/77通过，再按裸名称/命名空间/完整版本三个领域形式拆分，不改规则。mutator发现共享摘要1个存活点，补充真实LRCP规范标识与缺失/非详情返回测试。字符串+变异的编译失败独立记录，不算行为检出。"
+  },
+  {
+    "action": "finish-converged-regression-and-isolate-tooling",
+    "reason": "最终完整回归1277项中1270通过、7条件跳过；4个生产文件方法CRAP均<10，Recipe解析拆分后最高7。第一次并行变异遇到Maven重编译短暂缺类，基线失败不计变异检出。尝试复制classpath时空条目误指向工作目录，已停止；强制清理被策略拦截后改为逐项验证普通独占文件且拒绝链接的受限清理，原始源码未改动。后续构建与变异串行。"
+  },
+  {
+    "action": "close-mutation-and-clean-generated-copy",
+    "reason": "最终契约与Recipe共选35个位点，29个编译成功且各实际启动934项行为测试，全部检出；5个字符串拼接和1个模式变量无法确定赋值的编译失败均排除。补齐规范标识后无存活。已逐项验证并清理29658个生成副本条目，拒绝链接与共享文件，仅作用于本轮target子目录。Planner fixture导出1/1且与前版完全相同。最初口头30/5统计经逐条编译审计修正为29/6，不将编译失败当成行为通过。"
+  },
+  {
+    "action": "verify-delivery-and-preserve-workspace",
+    "reason": "11个源码/资源/文档文件的独立补丁通过git apply --reverse --check；33个新增Markdown链接均存在；encoding_guard --check-question-runs --recursive检查71个文件通过；git diff --check通过。当前源码哈希与清单一致，原有暂存区仍为空，未提交或推送混合的历史工作。"
+  }
+]

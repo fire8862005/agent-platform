@@ -1,0 +1,9 @@
+01 单轮、结构化与多模态 Java=6 Node=0
+02 HTTP 与 SSE 交付 Java=5 Node=0
+03 本地与 HTTP 工具 Java=6 Node=0
+04 多轮记忆与持久历史 Java=5 Node=0
+05 RAG 知识问答 Java=12 Node=0
+06 实时只读与固定组合查询 Java=9 Node=1
+07 任务、审批与恢复 Java=11 Node=1
+08 委派与有界并行 Java=5 Node=0
+09 MCP 客户端与业务适配 Java=16 Node=0

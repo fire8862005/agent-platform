@@ -1,0 +1,666 @@
+warning: in the working copy of 'D:/code/ai/agent-platform/samples/mds-assistant/target/codex-routing-structural-fix-20261205/MdsTurnContext.java.before', LF will be replaced by CRLF the next time Git touches it
+diff --git a/D:/code/ai/agent-platform/samples/mds-assistant/target/codex-routing-structural-fix-20261205/MdsTurnContext.java.before b/D:/code/ai/agent-platform/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsTurnContext.java
+index 3ec52dd..46203b1 100644
+--- a/D:/code/ai/agent-platform/samples/mds-assistant/target/codex-routing-structural-fix-20261205/MdsTurnContext.java.before
++++ b/D:/code/ai/agent-platform/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsTurnContext.java
+@@ -12,44 +12,59 @@ import java.util.regex.Matcher;
+ import java.util.regex.Pattern;
+ import quick.start.boot.agentplatform.core.SelectionRequest;
+ 
+-/**
+- * MDS 单轮请求的统一对象引用、查询范围与历史继承上下文（入站一次解析，候选路由与参数授权共同消费）。
+- * <p>
+- * 将查询范围显式建模为 {@link QueryScope}，统一解析已声明对象类型的前/后置表达、对称并列列表、
+- * 裸目标标识与展示/数量修饰语，避免候选路由与执行边界各自持有残缺事实。
+- */
+-record MdsTurnContext(List<MdsTurnContext.ObjectMention> currentMentions, List<String> bareTargets,
+-        Optional<MdsTurnContext.ObjectMention> inheritedMention, QueryScope scope, boolean historyAssistAllowed) {
+-
++/** 入站保留目标事实，再归约范围；解析失败不是全局证据。路由和执行共享事实。 */
++record MdsTurnContext(List<MdsTurnContext.TargetFact> facts, Optional<MdsTurnContext.ObjectMention> inheritedMention,
++        QueryScope scope, Set<String> globalCapabilities, boolean historyAssistAllowed) {
+     enum QueryScope {
+ 
+         GLOBAL, TARGETED_CURRENT, TARGETED_INHERITED, AMBIGUOUS_OR_UNRESOLVED
+ 
+     }
+ 
+-    private static final Pattern IDENT_TOKEN = Pattern.compile("[A-Za-z0-9_.-]+");
++    enum TargetRole {
+ 
+-    private static final Pattern ASCII_LETTER = Pattern.compile("[A-Za-z]");
++        ACTIVE, DISMISSED, MODIFIER
+ 
+-    private static final Pattern CLAUSE_SPLIT = Pattern.compile("[，,。！？?!；;\\r\\n]+");
++    }
++
++    enum TargetSyntax {
++
++        VALID, UNRESOLVED
++
++    }
++
++    enum TargetSource {
++
++        TYPED, VERSIONED, BARE
++
++    }
+ 
+     private static final String OPEN_DELIM = "[\"'“‘「『《（(\\[【]";
+ 
+     private static final String CLOSE_DELIM = "[\"'”’」』》）)\\]】]";
+ 
++    private static final String QUOTED = OPEN_DELIM + "[^\"'“‘「『《（(\\[【”’」』》）)\\]】]*" + CLOSE_DELIM;
++
++    private static final String TOKEN = "(" + QUOTED + "|[^\\s\\p{IsHan}\"'“‘「『《（(\\[【”’」』》）)\\]】,，。！？?!；;、/=＝:：]+)";
++
++    private static final Pattern IDENT_TOKEN = Pattern.compile(TOKEN);
++
+     private static final Pattern OPEN_DELIM_CHAR = Pattern.compile(OPEN_DELIM);
+ 
++    private static final Pattern CLOSE_DELIM_CHAR = Pattern.compile(CLOSE_DELIM);
++
++    private static final Pattern CLAUSE_SPLIT = Pattern.compile("[，,。！？?!；;\\r\\n]+");
++
+     private static final Pattern KEY_ASSIGN_FOLLOWING = Pattern.compile("^\\s*[=＝:：]");
+ 
+-    private static final String PREFIX_CONNECTOR = "(?:\\s*(?:的)?(?:主数据|详情|版本|(?:编号|标识|ID)\\s*(?:为|是|[=＝:：])?|(?:为|是))\\s*[=＝:：]?\\s*|[\\s:：=＝]*)"
+-            + OPEN_DELIM + "*";
++    private static final String PREFIX_CONNECTOR = "(?:\\s*(?:的)?(?:主数据|详情|版本|(?:编号|标识|ID)\\s*(?:为|是|[=＝:：])?|(?:为|是))\\s*[=＝:：]?\\s*|[\\s:：=＝]*)";
++
++    private static final Pattern COORDINATED_NEXT = Pattern.compile("^\\s*(?:和|与|及|以及|、以及|[、,，;；/])\\s*" + TOKEN);
+ 
+-    private static final Pattern COORDINATED_NEXT = Pattern
+-        .compile("^" + CLOSE_DELIM + "?\\s*(?:([、,，]\\s*(?:和|与|及|以及)|和|与|及|以及|、|/)|([,，;；]))\\s*" + OPEN_DELIM
+-                + "?([A-Za-z0-9_.-]{1,386})(?![A-Za-z0-9_.-])");
++    private static final Pattern UNRESOLVED_COORDINATE = Pattern.compile("^\\s*(?:以及|和|与|及|、)\\s*([^\\s，,。！？?!；;]*)");
+ 
+     private static final Pattern MODIFIER_SUFFIX = Pattern
+-        .compile("^" + CLOSE_DELIM + "?\\s*(?:格式|编码|输出|展示|显示|排版|模式|条(?:记录|数据|结果)?|个(?:结果|记录|数据)?|行|项|页)");
++        .compile("^\\s*(?:格式|编码|输出|展示|显示|排版|模式|条(?:记录|数据|结果)?|个(?:结果|记录|数据)?|行|项|页)");
+ 
+     private static final Pattern MODIFIER_PREFIX = Pattern
+         .compile("(?:用|按|以|采用|最多|至多|不超过|至少|显示前|前|仅限|限)\\s*" + OPEN_DELIM + "?$");
+@@ -58,6 +73,8 @@ record MdsTurnContext(List<MdsTurnContext.ObjectMention> currentMentions, List<S
+             "recipe", "machine", "logical", "plan", "spec", "specifications", "formula", "flow", "step", "product",
+             "equipment", "id", "using", "inused");
+ 
++    private static final Pattern TARGET_FOLLOWING = Pattern.compile("^\\s*(?:的|最新|以前|被|有哪些|是什么)");
++
+     private static final Pattern ANAPHORIC_REFERENCE = Pattern.compile(
+             "它|它们|(?:这个|那个|该)(?:对象|流程|路径|设备|机台|步骤|产品|配方|变更单|计划|规格|公式|的|被|有|是|在|绑|挂|属|包|关|还|能|呢)|刚才(?:那个|这个)|上一个|上一条|上面(?:那个)?|前面(?:那个)?|上述|同上|\\b(?:it|its|above|previous)\\b",
+             Pattern.CASE_INSENSITIVE);
+@@ -66,33 +83,36 @@ record MdsTurnContext(List<MdsTurnContext.ObjectMention> currentMentions, List<S
+             "详情|概览|总览|主数据|版本|部署|状态|操作|步骤|流程|路径|设备|机台|工厂|种类|类别|列表|清单|配方|映射|绑定|挂载|引用|使用|依赖|影响|关联|变更单|产品|光罩|量测|规格|限值|目标值|公式|表达式|配置|设置|名称|能力|类型|内容|对象|\\b(?:flow|step|route|cpo|cn|lrcp|recipe|edc|plan|spec|formula|using|inused)\\b",
+             Pattern.CASE_INSENSITIVE);
+ 
+-    private static final Pattern DISMISSED_REFERENCE_CLAUSE = Pattern
+-        .compile("先不查|不查|别查|不要查|忽略|跳过|取消|不算|排除|无需|不用|无关|换个|换一个");
++    private static final Pattern DISMISSED_CLAUSE = Pattern.compile("先不查|不查|别查|不要查|忽略|跳过|取消|不算|排除|无需|不用|无关|换个|换一个");
+ 
+-    private static final Pattern FORMAT_COMPARISON_CLAUSE = Pattern
++    private static final Pattern FORMAT_COMPARISON = Pattern
+         .compile("(?:格式|样式|展示|输出|排版|风格|方式)[^，,。！？；;]*(?:同|相同|一样|一致|保持|沿用|参照|类似)");
+ 
++    private static final Map<String, Pattern> GLOBAL_QUERIES = Map.of(MdsCapabilityCatalog.LATEST_FLOW,
++            Pattern.compile("最新版流程|最新流程(?:版本)?|流程(?:的)?最新版本|流程(?:列表|清单)"), MdsCapabilityCatalog.EQUIPMENT_LIST,
++            Pattern.compile("(?:设备|机台)(?:主数据)?(?:列表|清单)|列出[^。！？]*设备"));
++
+     private static final List<TypedMentionRule> TYPED_MENTION_RULES = List.of(
+-            TypedMentionRule.of(MdsObjectType.EQUIPMENT, "(?:设备|机台)", 141, MdsTurnContext::isSegmentOrVersioned),
+-            TypedMentionRule.of(MdsObjectType.CN, "(?:变更单|(?<![A-Za-z0-9_])CN(?![A-Za-z0-9_])\\s*单?)", 141,
++            TypedMentionRule.of(MdsObjectType.EQUIPMENT, "(?:设备|机台)(?!配方)", MdsTurnContext::isSegmentOrVersioned),
++            TypedMentionRule.of(MdsObjectType.CN, "(?:变更单|(?<![A-Za-z0-9_])CN(?![A-Za-z0-9_])\\s*单?)",
+                     MdsTurnContext::isSegmentOrVersioned),
+             TypedMentionRule.of(MdsObjectType.LRCP,
+-                    "(?:逻辑配方|Logical\\s+Recipe(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])LRCP(?![A-Za-z0-9_]))", 141,
++                    "(?:逻辑配方|Logical\\s+Recipe(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])LRCP(?![A-Za-z0-9_]))",
+                     MdsTurnContext::isSegmentOrVersioned),
+-            TypedMentionRule.of(MdsObjectType.RECIPE, "(?:机台配方|Machine\\s+Recipe(?![A-Za-z0-9_]))", 386,
++            TypedMentionRule.of(MdsObjectType.RECIPE, "(?:机台配方|Machine\\s+Recipe(?![A-Za-z0-9_]))",
+                     MdsTurnContext::isRecipeIdent),
+-            TypedMentionRule.of(MdsObjectType.EDC_PLAN, "(?:EDC\\s*Plan(?![A-Za-z0-9_])|EDC\\s*计划)", 141,
++            TypedMentionRule.of(MdsObjectType.EDC_PLAN, "(?:EDC\\s*Plan(?![A-Za-z0-9_])|EDC\\s*计划)",
+                     MdsTurnContext::isSegmentOrVersioned),
+-            TypedMentionRule.of(MdsObjectType.EDC_SPEC, "(?:EDC\\s*Spec(?:ifications)?(?![A-Za-z0-9_])|EDC\\s*规格)", 141,
++            TypedMentionRule.of(MdsObjectType.EDC_SPEC, "(?:EDC\\s*Spec(?:ifications)?(?![A-Za-z0-9_])|EDC\\s*规格)",
+                     MdsTurnContext::isSegmentOrVersioned),
+             TypedMentionRule.of(MdsObjectType.FORMULA,
+-                    "(?:计算公式|EDC\\s*Formula(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])Formula(?![A-Za-z0-9_]))", 141,
++                    "(?:计算公式|EDC\\s*Formula(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])Formula(?![A-Za-z0-9_]))",
+                     MdsTurnContext::isSegmentOrVersioned),
+-            TypedMentionRule.of(MdsObjectType.ROUTE, "(?:路径|(?<![A-Za-z0-9_])Route(?![A-Za-z0-9_]))", 141,
++            TypedMentionRule.of(MdsObjectType.ROUTE, "(?:路径|(?<![A-Za-z0-9_])Route(?![A-Za-z0-9_]))",
+                     MdsTurnContext::isSegmentOrVersioned),
+-            TypedMentionRule.of(MdsObjectType.PROCESS, "(?:CPO\\s*流程|流程)", 141, MdsTurnContext::isSegmentOrVersioned),
+-            TypedMentionRule.of(MdsObjectType.STEP, "步骤", 141, MdsTurnContext::isSegmentOrVersioned),
+-            TypedMentionRule.of(MdsObjectType.PRODUCT, "产品", 141, MdsTurnContext::isSegmentOrVersioned));
++            TypedMentionRule.of(MdsObjectType.PROCESS, "(?:CPO\\s*流程|流程)", MdsTurnContext::isSegmentOrVersioned),
++            TypedMentionRule.of(MdsObjectType.STEP, "步骤", MdsTurnContext::isSegmentOrVersioned),
++            TypedMentionRule.of(MdsObjectType.PRODUCT, "产品", MdsTurnContext::isSegmentOrVersioned));
+ 
+     private static final Map<String, MdsObjectType> CAPABILITY_OBJECT_TYPES = Map.ofEntries(
+             Map.entry(MdsCapabilityCatalog.LATEST_FLOW, MdsObjectType.PROCESS),
+@@ -129,19 +149,18 @@ record MdsTurnContext(List<MdsTurnContext.ObjectMention> currentMentions, List<S
+             Map.entry(MdsCapabilityCatalog.EDC_FORMULA_DETAIL, MdsObjectType.FORMULA));
+ 
+     MdsTurnContext {
+-        currentMentions = List.copyOf(currentMentions);
+-        bareTargets = List.copyOf(bareTargets);
++        facts = List.copyOf(facts);
++        globalCapabilities = Set.copyOf(globalCapabilities);
+     }
+ 
+     static MdsTurnContext resolve(String message, List<JdbcMdsConversationStore.Turn> history) {
+         String text = message == null ? "" : message.strip();
+         ParsedTargets current = parseTargets(text);
+         Optional<ObjectMention> previous = singlePreviousMention(history);
+-        boolean followUp = hasEffectiveFollowUpReference(text);
+-        QueryScope resolvedScope = resolveScope(current, followUp, previous);
+-        boolean allowHistory = resolvedScope == QueryScope.TARGETED_INHERITED;
+-        return new MdsTurnContext(current.mentions(), current.bareTargets(), allowHistory ? previous : Optional.empty(),
+-                resolvedScope, allowHistory);
++        Set<String> globals = globalEvidence(text);
++        QueryScope scope = resolveScope(current, hasEffectiveFollowUpReference(text), previous, globals);
++        boolean inherit = scope == QueryScope.TARGETED_INHERITED;
++        return new MdsTurnContext(current.facts(), inherit ? previous : Optional.empty(), scope, globals, inherit);
+     }
+ 
+     static Set<MdsObjectType> supportedMentionTypes() {
+@@ -154,289 +173,321 @@ record MdsTurnContext(List<MdsTurnContext.ObjectMention> currentMentions, List<S
+         return DOMAIN_RESOLVED_CAPABILITIES.get(capabilityId);
+     }
+ 
++    List<ObjectMention> currentMentions() {
++        return facts.stream()
++            .filter(TargetFact::activeValid)
++            .filter(f -> f.source() != TargetSource.BARE)
++            .map(TargetFact::mention)
++            .distinct()
++            .toList();
++    }
++
++    List<String> bareTargets() {
++        return facts.stream()
++            .filter(TargetFact::activeValid)
++            .filter(f -> f.source() == TargetSource.BARE)
++            .map(TargetFact::ident)
++            .distinct()
++            .toList();
++    }
++
+     SelectionRequest toSelectionRequest(String message, List<JdbcMdsConversationStore.Turn> history,
+             int maxCandidates) {
+         if (historyAssistAllowed && history != null) {
+-            var recentQuestions = history.stream()
++            var recent = history.stream()
+                 .map(JdbcMdsConversationStore.Turn::question)
+-                .filter(question -> question != null && !question.isBlank())
++                .filter(q -> q != null && !q.isBlank())
+                 .toList();
+-            if (!recentQuestions.isEmpty()) {
+-                return SelectionRequest.followUp(message, recentQuestions, maxCandidates);
+-            }
++            if (!recent.isEmpty())
++                return SelectionRequest.followUp(message, recent, maxCandidates);
+         }
+         return SelectionRequest.standalone(message, maxCandidates);
+     }
+ 
+     Optional<ObjectMention> inheritedMentionFor(String capabilityId, String objectType) {
+-        if (!historyAssistAllowed || inheritedMention.isEmpty()) {
+-            return Optional.empty();
+-        }
+-        var mention = inheritedMention.get();
+-        if (mention.type() == null || matchesCapabilityType(mention.type(), capabilityId, objectType)) {
+-            return inheritedMention;
+-        }
+-        return Optional.empty();
++        return inheritedMention.filter(m -> matchesMention(m, capabilityId, objectType));
+     }
+ 
+     boolean authorizesIdent(String ident, String capabilityId, String objectType) {
+-        if (!currentMentions.isEmpty()) {
+-            return matchesCurrentMention(ident, capabilityId, objectType);
+-        }
+-        return switch (scope) {
+-            case TARGETED_CURRENT -> bareTargets.contains(ident);
+-            case TARGETED_INHERITED -> inheritedMentionFor(capabilityId, objectType).map(ObjectMention::ident)
++        if (scope == QueryScope.TARGETED_INHERITED)
++            return inheritedMentionFor(capabilityId, objectType).map(ObjectMention::ident)
+                 .filter(ident::equals)
+                 .isPresent();
+-            case GLOBAL, AMBIGUOUS_OR_UNRESOLVED -> false;
+-        };
++        if (scope != QueryScope.TARGETED_CURRENT)
++            return false;
++        return activeMentions(facts).stream()
++            .anyMatch(m -> m.ident().equals(ident) && matchesMention(m, capabilityId, objectType));
+     }
+ 
+-    private boolean matchesCurrentMention(String ident, String capabilityId, String objectType) {
+-        return currentMentions.stream()
+-            .anyMatch(mention -> mention.ident().equals(ident)
+-                    && (mention.type() == null || matchesCapabilityType(mention.type(), capabilityId, objectType)));
++    boolean authorizesGlobal(String capabilityId) {
++        return scope == QueryScope.GLOBAL && globalCapabilities.contains(capabilityId);
+     }
+ 
+-    private static boolean matchesCapabilityType(MdsObjectType mentionType, String capabilityId, String objectType) {
+-        if (MdsCapabilityCatalog.OBJECT_RELATED.equals(capabilityId)) {
+-            return objectType == null || objectType.isBlank() || mentionType.key().equals(objectType.strip());
+-        }
++    private static boolean matchesMention(ObjectMention mention, String capabilityId, String objectType) {
++        if (mention.type() == null)
++            return true;
++        if (MdsCapabilityCatalog.OBJECT_RELATED.equals(capabilityId))
++            return objectType == null || objectType.isBlank() || mention.type().key().equals(objectType.strip());
+         MdsObjectType expected = CAPABILITY_OBJECT_TYPES.get(capabilityId);
+-        return expected == null || expected == mentionType;
++        return expected == null || expected == mention.type();
+     }
+ 
+-    private static QueryScope resolveScope(ParsedTargets current, boolean followUp, Optional<ObjectMention> previous) {
+-        int totalTargets = current.totalTargets();
+-        if (totalTargets > 1) {
++    private static QueryScope resolveScope(ParsedTargets current, boolean followUp, Optional<ObjectMention> previous,
++            Set<String> globals) {
++        if (current.unresolved() || current.mentions().size() > 1)
+             return QueryScope.AMBIGUOUS_OR_UNRESOLVED;
+-        }
+-        if (totalTargets == 1) {
++        if (current.mentions().size() == 1)
+             return QueryScope.TARGETED_CURRENT;
+-        }
+-        if (!followUp) {
+-            return QueryScope.GLOBAL;
+-        }
+-        return previous.isPresent() ? QueryScope.TARGETED_INHERITED : QueryScope.AMBIGUOUS_OR_UNRESOLVED;
++        if (followUp)
++            return previous.isPresent() ? QueryScope.TARGETED_INHERITED : QueryScope.AMBIGUOUS_OR_UNRESOLVED;
++        return globals.isEmpty() ? QueryScope.AMBIGUOUS_OR_UNRESOLVED : QueryScope.GLOBAL;
+     }
+ 
+     static List<ObjectMention> parseObjectMentions(String text) {
+-        return parseTargets(text).mentions();
++        return parseTargets(text).facts()
++            .stream()
++            .filter(TargetFact::activeValid)
++            .filter(f -> f.source() != TargetSource.BARE)
++            .map(TargetFact::mention)
++            .distinct()
++            .toList();
+     }
+ 
+     private static ParsedTargets parseTargets(String text) {
+-        if (text == null || text.isBlank()) {
+-            return new ParsedTargets(List.of(), List.of());
+-        }
+-        var mentions = new LinkedHashSet<ObjectMention>();
+-        var consumedSpans = new ArrayList<TextSpan>();
+-        collectTypedMentions(text, mentions, consumedSpans);
+-        collectStandaloneVersionedMentions(text, mentions, consumedSpans);
+-        List<String> bare = collectBareTargets(text, mentions, consumedSpans);
+-        return new ParsedTargets(List.copyOf(mentions), bare);
+-    }
+-
+-    private static void collectTypedMentions(String text, Set<ObjectMention> mentions, List<TextSpan> consumedSpans) {
++        if (text == null || text.isBlank())
++            return new ParsedTargets(List.of());
++        var facts = new ArrayList<TargetFact>();
++        var consumed = new ArrayList<TextSpan>();
+         for (var rule : TYPED_MENTION_RULES) {
+-            collectPatternMentions(text, rule.prefixPattern(), rule, mentions, consumedSpans);
+-            collectPatternMentions(text, rule.postposedPattern(), rule, mentions, consumedSpans);
++            collectTyped(text, rule.prefixPattern(), rule, facts, consumed);
++            collectTyped(text, rule.postposedPattern(), rule, facts, consumed);
+         }
++        for (var rule : TYPED_MENTION_RULES)
++            collectUnresolvedBindings(text, rule, facts, consumed);
++        collectUntyped(text, facts, consumed);
++        return new ParsedTargets(facts);
+     }
+ 
+-    private static void collectPatternMentions(String text, Pattern pattern, TypedMentionRule rule,
+-            Set<ObjectMention> mentions, List<TextSpan> consumedSpans) {
++    private static void collectTyped(String text, Pattern pattern, TypedMentionRule rule, List<TargetFact> facts,
++            List<TextSpan> consumed) {
+         Matcher matcher = pattern.matcher(text);
+         while (matcher.find()) {
+-            String token = matcher.group(1);
+-            int tokenStart = matcher.start(1);
+-            int tokenEnd = matcher.end(1);
+-            if (isUnquotedKeyToken(text, token, tokenStart, tokenEnd) || !rule.validator().test(token)) {
++            if (isUnquotedKeyToken(text, matcher.group(1), matcher.end(1)))
+                 continue;
+-            }
+-            mentions.add(new ObjectMention(rule.type(), token));
+-            int spanEnd = collectCoordinatedTail(text, matcher.end(), rule, mentions);
+-            consumedSpans.add(new TextSpan(matcher.start(), spanEnd));
++            addFact(text, matcher.group(1), matcher.start(1), matcher.end(1), rule.type(), TargetSource.TYPED,
++                    rule.validator(), false, facts);
++            int end = collectCoordinated(text, matcher.end(), rule, facts);
++            consumed.add(new TextSpan(matcher.start(), end));
+         }
+     }
+ 
+-    private static int collectCoordinatedTail(String text, int startIndex, TypedMentionRule rule,
+-            Set<ObjectMention> mentions) {
+-        int cursor = startIndex;
++    private static int collectCoordinated(String text, int start, TypedMentionRule rule, List<TargetFact> facts) {
++        int cursor = start;
+         while (cursor < text.length()) {
+             Matcher next = COORDINATED_NEXT.matcher(text.substring(cursor));
+             if (!next.find()) {
++                Matcher unresolved = UNRESOLVED_COORDINATE.matcher(text.substring(cursor));
++                if (unresolved.find())
++                    addFact(text, unresolved.group(1), cursor + unresolved.start(1), cursor + unresolved.end(1),
++                            rule.type(), TargetSource.TYPED, value -> false, true, facts);
+                 break;
+             }
+-            boolean weakSeparator = next.group(2) != null;
+-            String token = next.group(3);
+-            int tokenStart = cursor + next.start(3);
+-            int tokenEnd = cursor + next.end(3);
+-            if (shouldStopCoordinatedTail(text, weakSeparator, token, tokenStart, tokenEnd, rule.validator())) {
+-                break;
+-            }
+-            mentions.add(new ObjectMention(rule.type(), token));
++            int tokenStart = cursor + next.start(1);
++            int tokenEnd = cursor + next.end(1);
++            addFact(text, next.group(1), tokenStart, tokenEnd, rule.type(), TargetSource.TYPED, rule.validator(), true,
++                    facts);
+             cursor += next.end();
+         }
+         return cursor;
+     }
+ 
+-    private static boolean shouldStopCoordinatedTail(String text, boolean weakSeparator, String token, int tokenStart,
+-            int tokenEnd, Predicate<String> validator) {
+-        if (isUnquotedKeyToken(text, token, tokenStart, tokenEnd) || !validator.test(token)) {
+-            return true;
+-        }
+-        return weakSeparator && isModifierTail(text, tokenEnd);
++    private static void addFact(String text, String raw, int start, int end, MdsObjectType type, TargetSource source,
++            Predicate<String> validator, boolean allowModifier, List<TargetFact> facts) {
++        TargetRole role = roleAt(text, start, end, allowModifier);
++        String ident = unquote(raw);
++        TargetSyntax syntax = validator.test(ident) ? TargetSyntax.VALID : TargetSyntax.UNRESOLVED;
++        facts.add(new TargetFact(type, ident, raw, new TextSpan(start, end), role, syntax, source));
+     }
+ 
+-    private static boolean isUnquotedKeyToken(String text, String token, int tokenStart, int tokenEnd) {
+-        if (!"id".equalsIgnoreCase(token)) {
+-            return false;
+-        }
+-        boolean precededByOpenDelim = tokenStart > 0
+-                && OPEN_DELIM_CHAR.matcher(text.substring(tokenStart - 1, tokenStart)).matches();
+-        return !precededByOpenDelim && KEY_ASSIGN_FOLLOWING.matcher(text.substring(tokenEnd)).find();
+-    }
+-
+-    private static void collectStandaloneVersionedMentions(String text, Set<ObjectMention> mentions,
+-            List<TextSpan> consumedSpans) {
+-        Matcher tokenMatcher = IDENT_TOKEN.matcher(text);
+-        while (tokenMatcher.find()) {
+-            String token = tokenMatcher.group();
+-            if (!containsIdent(mentions, token) && isStandaloneVersionedIdent(token)) {
+-                mentions.add(new ObjectMention(null, token));
+-                consumedSpans.add(new TextSpan(tokenMatcher.start(), tokenMatcher.end()));
+-            }
++    private static void collectUnresolvedBindings(String text, TypedMentionRule rule, List<TargetFact> facts,
++            List<TextSpan> consumed) {
++        Matcher matcher = rule.bindingPattern().matcher(text);
++        while (matcher.find()) {
++            if (BUSINESS_QUERY_CUE.matcher(matcher.group(1)).matches()
++                    || TARGET_FOLLOWING.matcher(matcher.group(1)).find())
++                continue;
++            if (consumed.stream().anyMatch(span -> matcher.start(1) >= span.start() && matcher.start(1) < span.end()))
++                continue;
++            addFact(text, matcher.group(1), matcher.start(1), matcher.end(1), rule.type(), TargetSource.TYPED,
++                    value -> false, false, facts);
++            consumed.add(new TextSpan(matcher.start(), matcher.end()));
+         }
+     }
+ 
+-    private static List<String> collectBareTargets(String text, Set<ObjectMention> mentions,
+-            List<TextSpan> consumedSpans) {
+-        var bare = new LinkedHashSet<String>();
+-        Matcher tokenMatcher = IDENT_TOKEN.matcher(text);
+-        while (tokenMatcher.find()) {
+-            int start = tokenMatcher.start();
+-            int end = tokenMatcher.end();
+-            String token = tokenMatcher.group();
+-            if (isBareTargetCandidate(text, token, start, end, mentions, consumedSpans)) {
+-                bare.add(token);
+-            }
++    private static void collectUntyped(String text, List<TargetFact> facts, List<TextSpan> consumed) {
++        Matcher matcher = IDENT_TOKEN.matcher(text);
++        while (matcher.find()) {
++            if (withinSpans(matcher.start(), matcher.end(), consumed))
++                continue;
++            String raw = matcher.group(1);
++            String ident = unquote(raw);
++            if (isUnquotedKeyToken(text, raw, matcher.end()) || isDomainWord(text, raw, matcher.end()))
++                continue;
++            TargetSource source = isStandaloneVersionedIdent(ident) ? TargetSource.VERSIONED : TargetSource.BARE;
++            addFact(text, raw, matcher.start(), matcher.end(), null, source, MdsTurnContext::isAnyIdent, true, facts);
+         }
+-        return List.copyOf(bare);
+     }
+ 
+-    private static boolean isBareTargetCandidate(String text, String token, int start, int end,
+-            Set<ObjectMention> mentions, List<TextSpan> consumedSpans) {
+-        if (isWithinSpans(start, end, consumedSpans) || containsIdent(mentions, token)) {
+-            return false;
+-        }
+-        if (DOMAIN_KEYWORDS.contains(token.toLowerCase(Locale.ROOT))) {
++    private static boolean isDomainWord(String text, String raw, int end) {
++        if (!DOMAIN_KEYWORDS.contains(raw.toLowerCase(Locale.ROOT)))
+             return false;
+-        }
+-        if (isModifierToken(text, start, end)) {
+-            return false;
+-        }
+-        return isSegmentOrVersioned(token) || isRecipeIdent(token);
++        return !TARGET_FOLLOWING.matcher(text.substring(end)).find();
++    }
++
++    private static boolean isUnquotedKeyToken(String text, String raw, int end) {
++        return "id".equalsIgnoreCase(raw) && KEY_ASSIGN_FOLLOWING.matcher(text.substring(end)).find();
+     }
+ 
+-    private static boolean isWithinSpans(int start, int end, List<TextSpan> spans) {
++    private static boolean withinSpans(int start, int end, List<TextSpan> spans) {
+         return spans.stream().anyMatch(span -> start >= span.start() && end <= span.end());
+     }
+ 
+-    private static boolean isModifierToken(String text, int start, int end) {
+-        return isModifierTail(text, end) || MODIFIER_PREFIX.matcher(text.substring(0, start)).find();
++    private static String unquote(String raw) {
++        if (raw.length() >= 2 && OPEN_DELIM_CHAR.matcher(raw.substring(0, 1)).matches()
++                && CLOSE_DELIM_CHAR.matcher(raw.substring(raw.length() - 1)).matches())
++            return raw.substring(1, raw.length() - 1);
++        return raw;
+     }
+ 
+-    private static boolean isModifierTail(String text, int tokenEnd) {
+-        return MODIFIER_SUFFIX.matcher(text.substring(tokenEnd)).find();
++    private static TargetRole roleAt(String text, int start, int end, boolean allowModifier) {
++        String clause = clauseAt(text, start);
++        if (DISMISSED_CLAUSE.matcher(clause).find())
++            return TargetRole.DISMISSED;
++        if (FORMAT_COMPARISON.matcher(clause).find())
++            return TargetRole.MODIFIER;
++        if (allowModifier && isModifierToken(text, start, end))
++            return TargetRole.MODIFIER;
++        return TargetRole.ACTIVE;
+     }
+ 
+-    private static boolean containsIdent(Set<ObjectMention> mentions, String token) {
+-        return mentions.stream().anyMatch(mention -> mention.ident().equals(token));
++    private static String clauseAt(String text, int position) {
++        Matcher delimiters = CLAUSE_SPLIT.matcher(text);
++        int start = 0;
++        while (delimiters.find()) {
++            if (delimiters.start() >= position)
++                return text.substring(start, delimiters.start());
++            start = delimiters.end();
++        }
++        return text.substring(start);
++    }
++
++    private static boolean isModifierToken(String text, int start, int end) {
++        return MODIFIER_SUFFIX.matcher(text.substring(end)).find()
++                || MODIFIER_PREFIX.matcher(text.substring(0, start)).find();
++    }
++
++    private static List<ObjectMention> activeMentions(List<TargetFact> facts) {
++        return facts.stream().filter(TargetFact::activeValid).map(TargetFact::mention).distinct().toList();
+     }
+ 
+     private static Optional<ObjectMention> singlePreviousMention(List<JdbcMdsConversationStore.Turn> history) {
+-        if (history == null || history.isEmpty()) {
++        if (history == null || history.isEmpty())
+             return Optional.empty();
+-        }
+         ParsedTargets parsed = parseTargets(history.getLast().question());
+-        if (parsed.totalTargets() != 1 || parsed.mentions().size() != 1) {
++        if (parsed.unresolved() || parsed.mentions().size() != 1)
+             return Optional.empty();
+-        }
+         return Optional.of(parsed.mentions().getFirst());
+     }
+ 
+-    private static boolean hasEffectiveFollowUpReference(String message) {
+-        if (message.isBlank()) {
+-            return false;
+-        }
+-        for (String clause : CLAUSE_SPLIT.split(message)) {
+-            if (isEffectiveFollowUpClause(clause)) {
+-                return true;
+-            }
++    private static Set<String> globalEvidence(String text) {
++        var capabilities = new LinkedHashSet<String>();
++        for (String clause : CLAUSE_SPLIT.split(text)) {
++            if (roleAt(clause, 0, 0, false) != TargetRole.ACTIVE)
++                continue;
++            GLOBAL_QUERIES.forEach((id, pattern) -> {
++                if (pattern.matcher(clause).find())
++                    capabilities.add(id);
++            });
+         }
+-        return false;
++        return Set.copyOf(capabilities);
+     }
+ 
+-    private static boolean isEffectiveFollowUpClause(String clause) {
+-        if (!ANAPHORIC_REFERENCE.matcher(clause).find() || !BUSINESS_QUERY_CUE.matcher(clause).find()) {
+-            return false;
++    private static boolean hasEffectiveFollowUpReference(String text) {
++        for (String clause : CLAUSE_SPLIT.split(text)) {
++            if (roleAt(clause, 0, 0, false) == TargetRole.ACTIVE && ANAPHORIC_REFERENCE.matcher(clause).find()
++                    && BUSINESS_QUERY_CUE.matcher(clause).find())
++                return true;
+         }
+-        return !DISMISSED_REFERENCE_CLAUSE.matcher(clause).find() && !FORMAT_COMPARISON_CLAUSE.matcher(clause).find();
++        return false;
+     }
+ 
+-    private static boolean isSegment(String token) {
+-        return MdsObjectType.SEGMENT_PATTERN.matcher(token).matches();
++    private static boolean isSegmentOrVersioned(String token) {
++        return MdsObjectType.SEGMENT_PATTERN.matcher(token).matches()
++                || MdsObjectType.VERSIONED_FULL_PATTERN.matcher(token).matches();
+     }
+ 
+-    private static boolean isSegmentOrVersioned(String token) {
+-        return isSegment(token) || MdsObjectType.VERSIONED_FULL_PATTERN.matcher(token).matches();
++    private static boolean isAnyIdent(String token) {
++        return isSegmentOrVersioned(token) || isRecipeIdent(token);
+     }
+ 
+     private static boolean isRecipeIdent(String token) {
+         String[] parts = token.split("\\.", -1);
+-        if (parts.length == 1) {
+-            return isSegment(parts[0]);
+-        }
+-        if (parts.length == 2) {
+-            return isSegment(parts[0]) && isSegment(parts[1]);
+-        }
+-        return parts.length == 3 && isSegment(parts[0]) && isSegment(parts[1])
++        if (parts.length == 1)
++            return MdsObjectType.SEGMENT_PATTERN.matcher(parts[0]).matches();
++        if (parts.length == 2)
++            return MdsObjectType.SEGMENT_PATTERN.matcher(parts[0]).matches()
++                    && MdsObjectType.SEGMENT_PATTERN.matcher(parts[1]).matches();
++        return parts.length == 3 && MdsObjectType.SEGMENT_PATTERN.matcher(parts[0]).matches()
++                && MdsObjectType.SEGMENT_PATTERN.matcher(parts[1]).matches()
+                 && MdsObjectType.VERSION_PATTERN.matcher(parts[2]).matches();
+     }
+ 
+     private static boolean isStandaloneVersionedIdent(String token) {
+-        return ASCII_LETTER.matcher(token).find() && (MdsObjectType.VERSIONED_FULL_PATTERN.matcher(token).matches()
+-                || MdsObjectType.NAMESPACED_VERSIONED_FULL_PATTERN.matcher(token).matches());
++        return MdsObjectType.VERSIONED_FULL_PATTERN.matcher(token).matches()
++                || MdsObjectType.NAMESPACED_VERSIONED_FULL_PATTERN.matcher(token).matches();
+     }
+ 
+     record ObjectMention(MdsObjectType type, String ident) {
++    }
+ 
++    record TextSpan(int start, int end) {
+     }
+ 
+-    private record TextSpan(int start, int end) {
++    record TargetFact(MdsObjectType type, String ident, String raw, TextSpan span, TargetRole role, TargetSyntax syntax,
++            TargetSource source) {
++        private boolean activeValid() {
++            return role == TargetRole.ACTIVE && syntax == TargetSyntax.VALID;
++        }
+ 
++        private ObjectMention mention() {
++            return new ObjectMention(type, ident);
++        }
+     }
+ 
+-    private record ParsedTargets(List<ObjectMention> mentions, List<String> bareTargets) {
++    private record ParsedTargets(List<TargetFact> facts) {
++        private ParsedTargets {
++            facts = List.copyOf(facts);
++        }
+ 
+-        private int totalTargets() {
+-            return mentions.size() + bareTargets.size();
++        private List<ObjectMention> mentions() {
++            return activeMentions(facts);
+         }
+ 
++        private boolean unresolved() {
++            return facts.stream().anyMatch(f -> f.role() == TargetRole.ACTIVE && f.syntax() == TargetSyntax.UNRESOLVED);
++        }
+     }
+ 
+     private record TypedMentionRule(MdsObjectType type, Pattern prefixPattern, Pattern postposedPattern,
+-            Predicate<String> validator) {
+-
+-        private static TypedMentionRule of(MdsObjectType type, String cueRegex, int maxLength,
+-                Predicate<String> validator) {
+-            String identCapture = "([A-Za-z0-9_.-]{1," + maxLength + "})(?![A-Za-z0-9_.-])";
+-            Pattern prefix = Pattern.compile(cueRegex + PREFIX_CONNECTOR + identCapture, Pattern.CASE_INSENSITIVE);
+-            Pattern postposed = Pattern.compile("(?:" + OPEN_DELIM + "|(?<![A-Za-z0-9_.-]))([A-Za-z0-9_.-]{1,"
+-                    + maxLength + "})" + CLOSE_DELIM + "?\\s*(?:这个|那个|该)\\s*" + cueRegex, Pattern.CASE_INSENSITIVE);
+-            return new TypedMentionRule(type, prefix, postposed, validator);
++            Pattern bindingPattern, Predicate<String> validator) {
++        private static TypedMentionRule of(MdsObjectType type, String cue, Predicate<String> validator) {
++            Pattern prefix = Pattern.compile(cue + PREFIX_CONNECTOR + TOKEN, Pattern.CASE_INSENSITIVE);
++            Pattern postposed = Pattern.compile("(?<![A-Za-z0-9_.-])" + TOKEN + "\\s*(?:这个|那个|该)\\s*" + cue,
++                    Pattern.CASE_INSENSITIVE);
++            Pattern binding = Pattern.compile(cue
++                    + "(?:\\s+|\\s*(?:的)?(?:编号|标识|ID)\\s*(?:为|是|[=＝:：])\\s*|\\s*[=＝:：]\\s*)" + "([^\\s，,。！？?!；;、]+)",
++                    Pattern.CASE_INSENSITIVE);
++            return new TypedMentionRule(type, prefix, postposed, binding, validator);
+         }
+-
+     }
+-
+ }

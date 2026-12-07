@@ -1,0 +1,59 @@
+[
+  {
+    "action": "scope-and-baseline",
+    "reason": "继续现有 MDS 分批只读能力开发，选择 Fab 定向单对象详情作为厂务域首项；保存本轮 13 个已有文件基线，保留所有既有脏工作区。不调用真实模型/MDS，不改外部仓、ACL、MCP 暴露集，不暂存提交推送部署。",
+    "baselineSha256": {
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java": "b1ecbb71a28088d9b88add0ff824eb9d33ccd84ddf48361732eaec71397a0be4",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "f05c88918c07f7cc641f9dd40848ae97793012a1f37bb1d776e5cbe3fc9852d2",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "b14606d85aa6633fc1b13fe0150f6b37cc69496c33efd099d8f9997db2288497",
+      "samples/mds-assistant/src/main/resources/static/app.js": "410c79584ccc1c986f0f71520c37b5eabcefc53fb584686f5092669e9769fc2e",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "1d95feb280061ac1dfea0e7aada26fbcb05d34e7964ff27b4e3fa6b8610ae592",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "e358bc7dae87eb75caca44a0d31a37f5af397dfe729b9399619210bbab5338a1",
+      "samples/mds-assistant/src/test/js/app.test.js": "f84cb581b3901be60026edd31f0007a310899087bd433d90268bdcc62b650a2e",
+      "docs/todo.md": "3d51bd05524f3055462405677276ee3b52b76ff91cd53cb6c44b93894aa44d0b",
+      "docs/scenarios/06-readonly-business-query.md": "bb5a9836f975a8da3d8325f77c3d64510c0f5b65ceac0074a61db2b807a52115",
+      "docs/mds-assistant-capability-guide.md": "ce0ba13823bacaf00a32ca47c66785f0b0a63d402614268aa22427c14f0e758f",
+      "docs/mds-service-capability-inventory-2026-12-03.md": "a2eac23cba2e5e4034375cb1043a4abcd9220106c361108e43ab459c19136909",
+      "docs/mds-assistant-capability-expansion-design-2026-12-02.md": "f0b1208cac5411ad346c8d099debdb9c12f6e1e381ea84784755eb354ce6733d",
+      "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md": "0dbc6517d6bbac91a55b3c5ce27033f085cbdebb2623b3b6c04030cf687fa1f5"
+    }
+  },
+  {
+    "action": "contract-review",
+    "reason": "FabQueryService 使用 FA01 / SvcGetObjectInfo / QueryParam，BaseClassQueryService 执行对象权限校验；Fab_Search 由既有权限初始化 SQL 核实。FabDTO 的 ident、fabId、prefixVal 及 BaseClassDTO 的 description、curSetupState 为投影来源；Fab 不在版本控制类中。仅读当前视图，不读部门、人员、角色/权限、CDA、操作者、快照或关联对象。严格验证 ident/fabId 的字符串类型和归属，optional 文本缺省为空且类型错误拒绝。",
+    "externalReadOnlyRoot": "D:/work/fa/code/mes/xindao/mycim-mds",
+    "contractSha256": {
+      "fab/src/main/java/com/fa/cim/mds/foundation/fab/service/fab/FabQueryService.java": "eaf8a1befc8e1790d0f73235441061341de19e44eabceec1e43b76c7f7aa4169",
+      "fab/src/main/java/com/fa/cim/mds/foundation/fab/struct/infos/FabDTO.java": "ecc730c5a62bbff50efc254be9dca6159b8c6a8b6051d3c04fd47e66363225ab",
+      "fab/src/main/java/com/fa/cim/mds/foundation/fab/support/converter/FabConverter.java": "ba831c524223a27f79f5470494b9f209017cf98a7d9d2c2c505aeb8f00b364da",
+      "commons/src/main/java/com/fa/cim/mds/foundation/commons/struct/infos/BaseClassDTO.java": "6093e8570fd0e098e9fded83726047d1d45a837b88b58d674cdac3216d87c66e",
+      "commons/src/main/java/com/fa/cim/mds/foundation/commons/struct/params/QueryParam.java": "5ed045504f14770fef75b958135fbb310deff6b2be171dcbc49555210dc84b82",
+      "commons/src/main/java/com/fa/cim/mds/foundation/commons/service/BaseClassQueryService.java": "a933732fb5fef741b3a14202c1d3e12daf44d9c010cd6c9cf41ada448c95f3f9",
+      "commons/src/main/java/com/fa/cim/mds/foundation/commons/enums/MDSClassEnum.java": "e676148c7da862ab835b1a47b8eb5d119ba547e6ff1b2c086901cf94c5174ac5",
+      "commons/src/main/java/com/fa/cim/mds/foundation/commons/enums/MDSTransactionEnum.java": "1d4b580fe5924950a9c841131cca05d7923f1c81efb21dcfbee29b210c4dce71",
+      "commons/src/main/java/com/fa/cim/mds/foundation/commons/utils/VersionUtils.java": "ceb3aaff0d831098b4ef4efa014a88d2a4f24102153ee043afe6174a6ba5472d",
+      "scripts/prod/history/jcxx/V2.2.3-20230530/feature/V23052517__add_role_aac_init_data_dml.sql": "10e054324d465965ecf8a1989daf858e053014bce13a0e599fc4a9f494422900"
+    }
+  },
+  {
+    "action": "tdd-red-and-minimal-implementation",
+    "reason": "62 项行为测试可编译，48 断言失败、14 执行错误，因 fab.detail 尚未注册。最小实现新增 1 个 Fab 专属读取/严格解析/纯投影类；复用通用对象读取与既有权限及身份元数据。投影只保留 4 项独立信息，不重复展示相同的 ident/fabId；Fab 不加入既有 10 类关联白名单。同步目录计数及前端标签。"
+  },
+  {
+    "action": "align-empty-summary-assertion",
+    "reason": "最小实现后 62 项中 61 通过，1 项断言要求空结果摘要包含数字 0；既有 BusinessQuery 统一返回“未返回匹配记录”，正确表示未找到。测试改为验证这项既有公开行为，不改生产空结果语义；非业务缺陷，候选日志单独保留。"
+  },
+  {
+    "action": "green-and-mutation-audit",
+    "reason": "新增 62/62，定向总计 81/81；所有新增方法 CRAP 最大 4。新增 Fab 类共 5 个变异点全部实际执行并检出；6 份独立审计确认编译成功且真实启动 62 项测试，含 1 基线成功＋5 变异失败。dry 检查 5 相关生产文件仅命中 MdsObjectType 既有 resolvePlain / resolveVersioned 对，开始时基线也存在，未改这两方法，不扩大无关重构。"
+  },
+  {
+    "action": "full-regression-fixture-and-final-quality",
+    "reason": "完整 Maven reactor 成功，MDS 564 项中 557 通过、7 条件跳过、0 失败错误，耗时 1 分 21 秒。显式 mock fixture 导出 1/1 通过，28 项业务能力＋独立能力发现；前端 7/7。最终新增方法 CRAP 最大 4；仅新增类全部 5 个变异已实际执行检出，不将结论外推到未变异的目录/旧适配器。",
+    "fixtureSha256": "ad724c930b0cc5608f81baa5e10d55cccb7e697e51fab18af307b07776c05b7f"
+  },
+  {
+    "action": "docs-and-delivery-closeout",
+    "reason": "同步 28 项目录（16 单项、11 固定组合、1 横向查询）、厂务域覆盖、接入命令与真实联调状态，历史批次数值保留。交付脚本对 196 个本地链接/锚点检查通过；全局 encoding_guard 及严格 UTF-8 解码通过，git diff --check 与本轮新增/修改行空白检查通过；10 个外部契约 SHA-256 未变。patch 仅含本轮 13 个基线文件＋2 个新增文件；staged 为空，未提交推送部署。"
+  }
+]

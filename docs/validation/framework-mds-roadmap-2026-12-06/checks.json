@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-06",
+  "scope": "documentation only; no previous test results counted",
+  "markdown": {
+    "documents": [
+      "docs/todo.md",
+      "docs/scenarios/README.md",
+      "docs/mds-service-capability-inventory-2026-12-03.md",
+      "docs/validation/framework-mds-roadmap-2026-12-06/README.md"
+    ],
+    "localLinks": 75,
+    "brokenLinks": 0,
+    "coverage": "full documents; excludes code fences and external URLs; no recursive target checking"
+  },
+  "diff": {
+    "command": "git diff --check",
+    "exitCode": 0
+  },
+  "encoding": {
+    "command": "encoding_guard --check-question-runs",
+    "exitCode": 0,
+    "files": [
+      "docs/todo.md",
+      "docs/scenarios/README.md",
+      "docs/mds-service-capability-inventory-2026-12-03.md",
+      "docs/validation/framework-mds-roadmap-2026-12-06/action-log.json",
+      "docs/validation/framework-mds-roadmap-2026-12-06/checks.json",
+      "docs/validation/framework-mds-roadmap-2026-12-06/diff-check.log",
+      "docs/validation/framework-mds-roadmap-2026-12-06/encoding.log",
+      "docs/validation/framework-mds-roadmap-2026-12-06/links.json",
+      "docs/validation/framework-mds-roadmap-2026-12-06/README.md"
+    ],
+    "notes": "CLI extension filtering skips generated .log files; explicit engine check follows",
+    "explicitEngine": {
+      "function": "inspect_file(path, False, True, 3)",
+      "exitCode": 0,
+      "inspected": 9,
+      "issues": 0,
+      "files": [
+        {
+          "path": "docs/todo.md",
+          "issues": []
+        },
+        {
+          "path": "docs/scenarios/README.md",
+          "issues": []
+        },
+        {
+          "path": "docs/mds-service-capability-inventory-2026-12-03.md",
+          "issues": []
+        },
+        {
+          "path": "docs/validation/framework-mds-roadmap-2026-12-06/action-log.json",
+          "issues": []
+        },
+        {
+          "path": "docs/validation/framework-mds-roadmap-2026-12-06/checks.json",
+          "issues": []
+        },
+        {
+          "path": "docs/validation/framework-mds-roadmap-2026-12-06/diff-check.log",
+          "issues": []
+        },
+        {
+          "path": "docs/validation/framework-mds-roadmap-2026-12-06/encoding.log",
+          "issues": []
+        },
+        {
+          "path": "docs/validation/framework-mds-roadmap-2026-12-06/links.json",
+          "issues": []
+        },
+        {
+          "path": "docs/validation/framework-mds-roadmap-2026-12-06/README.md",
+          "issues": []
+        }
+      ]
+    }
+  },
+  "codeTests": {
+    "run": false,
+    "reason": "本轮仅规划与验证索引改动；不计前轮结果"
+  },
+  "skillTools": {
+    "crapper": "not applicable: documentation only",
+    "dryer": "not applicable: documentation only",
+    "mutator": "not applicable: documentation only"
+  }
+}

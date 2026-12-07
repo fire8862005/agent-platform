@@ -1,0 +1,37 @@
+Wrote D:/code/ai/agent-platform/samples/mds-assistant/target/dev-identity-warm-20261206/.metrics/mutate/verification.identity-assertions.edn
+KILLED    verification/identity-assertions.mjs:2 === -> !==
+KILLED    verification/identity-assertions.mjs:3 === -> !==
+KILLED    verification/identity-assertions.mjs:3 + -> -
+KILLED    verification/identity-assertions.mjs:3 1 -> 0
+KILLED    verification/identity-assertions.mjs:4 === -> !==
+KILLED    verification/identity-assertions.mjs:4 && -> ||
+KILLED    verification/identity-assertions.mjs:5 === -> !==
+KILLED    verification/identity-assertions.mjs:10 === -> !==
+KILLED    verification/identity-assertions.mjs:11 !== -> ===
+KILLED    verification/identity-assertions.mjs:11 && -> ||
+KILLED    verification/identity-assertions.mjs:11 === -> !==
+KILLED    verification/identity-assertions.mjs:12 === -> !==
+KILLED    verification/identity-assertions.mjs:12 && -> ||
+KILLED    verification/identity-assertions.mjs:12 === -> !==
+KILLED    verification/identity-assertions.mjs:14 && -> ||
+KILLED    verification/identity-assertions.mjs:15 === -> !==
+KILLED    verification/identity-assertions.mjs:15 && -> ||
+KILLED    verification/identity-assertions.mjs:16 && -> ||
+KILLED    verification/identity-assertions.mjs:17 > -> >=
+KILLED    verification/identity-assertions.mjs:17 0 -> 1
+KILLED    verification/identity-assertions.mjs:17 || -> &&
+KILLED    verification/identity-assertions.mjs:17 === -> !==
+KILLED    verification/identity-assertions.mjs:17 0 -> 1
+KILLED    verification/identity-assertions.mjs:23 === -> !==
+KILLED    verification/identity-assertions.mjs:23 && -> ||
+KILLED    verification/identity-assertions.mjs:24 === -> !==
+KILLED    verification/identity-assertions.mjs:24 0 -> 1
+KILLED    verification/identity-assertions.mjs:24 && -> ||
+KILLED    verification/identity-assertions.mjs:25 === -> !==
+Function       Namespace                         Killed  Survived  Uncovered  Sites   Score
+-------------------------------------------------------------------------------------------
+clearIsolated  verification.identity-assertions       6         0          0      6 100.0%
+historyMatches verification.identity-assertions       7         0          0      7 100.0%
+queryPassed    verification.identity-assertions      16         0          0     16 100.0%
+-------------------------------------------------------------------------------------------
+Total                                                29         0          0     29  100.0%

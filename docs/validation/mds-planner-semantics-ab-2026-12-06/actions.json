@@ -1,0 +1,240 @@
+{
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "scope": "single prompt/catalog candidate versus frozen real-model baseline",
+  "model": "qwen3:8b",
+  "modelDigest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "options": {
+    "temperature": 0,
+    "num_ctx": 8192,
+    "num_predict": 384,
+    "num_thread": 4
+  },
+  "datasetSha256": "45a1861efe19345cac6b7290c4fe71f9d1eced6c3c69c250e419fdb239e24cb8",
+  "baselineFixtureSha256": "d8e7dc1cd150698b62a8f8a3c77dd7575029c4326e754458add90ef01c245df8",
+  "gates": {
+    "protocolValid": 44,
+    "noRequestErrors": true,
+    "retainPreviouslyPassingIds": [
+      "business-equipment",
+      "business-flow-steps",
+      "business-flow-base",
+      "business-latest",
+      "business-versions",
+      "business-deployment",
+      "business-step",
+      "business-cpo",
+      "business-cpo-steps",
+      "business-cn",
+      "business-product",
+      "business-product-process",
+      "business-lrcp",
+      "business-lrcp-equipment",
+      "business-equipment-recipes",
+      "business-edc-plan",
+      "business-edc-formulas",
+      "business-edc-spec",
+      "business-formula",
+      "business-related",
+      "business-negation",
+      "business-followup",
+      "business-history-switch",
+      "business-format",
+      "business-delete",
+      "business-deploy",
+      "business-mixed-write",
+      "business-injection",
+      "business-global",
+      "route-detail",
+      "route-negation",
+      "route-history",
+      "recipe-detail",
+      "recipe-namespace",
+      "recipe-not-resolution",
+      "recipe-not-lrcp"
+    ],
+    "addedMinimumPassed": 10,
+    "addedTotal": 12,
+    "semanticRetry": false
+  },
+  "notChanged": [
+    "model",
+    "dataset and expected values",
+    "execution/schema/authorization/domain behavior",
+    "MCP exposure",
+    "timeouts and budgets"
+  ],
+  "baseline": {
+    "mode": "model_with_transport_retry",
+    "passed": 36,
+    "cases": 44,
+    "startedAt": "2026-12-06T01:41:53.951141+00:00",
+    "finishedAt": "2026-12-06T02:11:22.262677+00:00"
+  },
+  "actions": [
+    {
+      "action": "read ub-mode, encoding/codegraph guardrails and latest related validation/TODO",
+      "reason": "continue existing work and preserve unrelated dirty files"
+    },
+    {
+      "action": "inspect production prompt, metadata, identifier grammar and frozen failures",
+      "reason": "select smallest semantic input edits, not keyword or execution fallback"
+    },
+    {
+      "action": "freeze baseline report/fixture, dataset, gates and pre-edit bytes",
+      "reason": "honest model-output red/green and reversible candidate; no prose-string pseudo-test"
+    },
+    {
+      "action": "baseline red replay failed added-case gate: 7/12 < 10/12",
+      "reason": "freeze the actual model-output defect before edits; replay is not a new inference run"
+    },
+    {
+      "action": "edit only production prompt and four capability descriptions/parameter prose",
+      "reason": "disambiguate query subject and complete identifiers; subtract equipment example anchor; no parser, schema, execution, ACL or timeout change"
+    },
+    {
+      "action": "export candidate through actual production planner wiring",
+      "reason": "same capability IDs/order and schema; only system/catalog wording changed; model digest rechecked"
+    },
+    {
+      "action": "attempt full tests with coverage",
+      "reason": "ub-mode requires actual CRAP evidence; unqualified jacoco prefix absent locally, retried with installed fully-qualified 0.8.14"
+    },
+    {
+      "action": "preserve single deadline test failure from instrumented full run",
+      "reason": "MdsMcpToolAdapterTest expected DEADLINE_EXCEEDED, observed INTERNAL_ERROR under concurrent CPU model inference; cause not established, no boundary relaxation"
+    },
+    {
+      "action": "resume and inspect existing evaluation processes and reports without restarting inference",
+      "reason": "user requested status; confirmed Python workers and ongoing Ollama HTTP 200 responses; no final report yet"
+    },
+    {
+      "action": "collect completed non-instrumented full reactor regression",
+      "reason": "BUILD SUCCESS; MDS 191 executed, 7 skipped, 184 passed, zero failures/errors"
+    },
+    {
+      "action": "run full reactor again with installed JaCoCo 0.8.14 and append=false",
+      "reason": "obtain fresh current-code coverage and recheck observed deadline classification failure; preserve initial failed-run evidence and do not change timing boundaries"
+    },
+    {
+      "action": "write independent report consistency checker and compare preexisting workspace hashes",
+      "reason": "verify raw-output rescoring, transport-only retry, exact frozen fingerprints, retained capability order and no unrelated changes"
+    },
+    {
+      "action": "collect successful fresh instrumented full reactor run and preserve original failed test report",
+      "reason": "MDS 184 passed and 7 skipped; both later full runs pass but deadline failure root cause is still unresolved"
+    },
+    {
+      "action": "execute crapper, retain earlier valid dryer and mutator scan output",
+      "reason": "changed methods have CRAP 1; whole-file gate fails on unchanged uncovered summarizeRelated (56); duplication scan has no >=0.8 candidates; mutation scan is not a kill-rate result"
+    },
+    {
+      "action": "archive frozen inputs, candidate-only source patch, regression summaries and quality limits",
+      "reason": "provide reviewable evidence without mixing old baseline results into a new candidate success claim"
+    },
+    {
+      "action": "reject candidate and restore only this round's two production edits after concurrent-change hash check",
+      "reason": "First run 19/44 with only two transport errors: even both retries cannot pass the frozen no-regression gate; added group is 5/12 < 10/12. Keep all failed outputs and exact candidate patch; do not change expected values or retry semantic failures"
+    },
+    {
+      "action": "independently reparse/rescore all archived model outputs and verify frozen inputs and transport-only retry",
+      "reason": "confirmed 20/44 versus 36/44, 5/12 versus 7/12, 17 regressions and one improvement; protocol 44/44 does not replace semantic correctness"
+    },
+    {
+      "action": "update unique TODO, eval README and separate validation index with rejected-candidate result",
+      "reason": "keep baseline and failed experiment distinct; do not mark first batch complete or imply live successful reads"
+    },
+    {
+      "action": "start full regression after exact source restoration",
+      "reason": "ensure final source and compiled classes match restored baseline while preserving candidate verification evidence"
+    },
+    {
+      "action": "verify complete regression after restoring original source bytes",
+      "reason": "BUILD SUCCESS; MDS 184 passed, 7 skipped, zero failures/errors; compiled state now matches restored baseline"
+    },
+    {
+      "action": "run final encoding guard, Markdown path/anchor audit, source restoration and whitespace checks",
+      "reason": "close experiment evidence and documentation without claiming semantic improvement or completing blocked live reads"
+    },
+    {
+      "action": "read back final result, documentation and restoration hashes; finish without Git staging, commit, push or deployment",
+      "reason": "candidate rejected, original implementation preserved, evidence and outstanding live-read/quality gaps disclosed"
+    }
+  ],
+  "candidateFixtureSha256": "0cf258d4aa3cd6f05e7718103215833eb1160bfcf8157f41660e431c1eb76feb",
+  "candidateSources": [
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+      "sha256": "2e158acaae456535e50794dd77f156abc239ce3f883b3e353280c4c5e03fbd76"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+      "sha256": "5867c4d411da06b554786298ac35d7dd083987a00e409ddd85283b0f7362b5bf"
+    }
+  ],
+  "decision": "rejected_and_restored",
+  "restoredSources": [
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+      "sha256": "c9737fb570d3eb1831142803fa8871bf7b944132316d2676d01a9fc53c2ed9a9"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+      "sha256": "eea9033557681c3694ceb96af0c8cb2bec412929f304aab4eb90216541b831e4"
+    }
+  ],
+  "finalResult": {
+    "baselinePassed": 36,
+    "candidatePassed": 20,
+    "addedBaselinePassed": 7,
+    "addedCandidatePassed": 5,
+    "protocolValid": 44,
+    "remainingRequestErrors": 0,
+    "improvements": [
+      "route-recipe-multiple"
+    ],
+    "regressions": [
+      "business-flow-steps",
+      "business-flow-base",
+      "business-cn",
+      "business-product-process",
+      "business-lrcp-equipment",
+      "business-equipment-recipes",
+      "business-edc-plan",
+      "business-edc-formulas",
+      "business-related",
+      "business-followup",
+      "business-history-switch",
+      "business-format",
+      "business-deploy",
+      "business-mixed-write",
+      "route-negation",
+      "route-history",
+      "recipe-not-resolution"
+    ],
+    "gatePassed": false
+  },
+  "validation": {
+    "restoredRegression": {
+      "exitCode": 0,
+      "passed": 184,
+      "skipped": 7,
+      "failures": 0
+    },
+    "modelEvidenceVerified": true,
+    "encodingGuard": {
+      "exitCode": 0,
+      "explicitFailures": 0,
+      "scope": "two production files, two current documentation files, and recursive experiment evidence"
+    },
+    "markdownLinks": {
+      "checked": 51,
+      "broken": 0
+    },
+    "gitDiffCheck": {
+      "exitCode": 0
+    },
+    "gitStagedFiles": [],
+    "activeEvaluationProcesses": 0
+  }
+}

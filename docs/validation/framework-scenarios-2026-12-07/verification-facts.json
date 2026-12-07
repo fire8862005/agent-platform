@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "scenarios": 9,
+  "javaSuites": 73,
+  "nodeSuites": 2,
+  "uniqueTests": 695,
+  "failed": 0,
+  "skipped": 0,
+  "runnerTests": 26,
+  "reactorBaseline": {
+    "modules": 19,
+    "tests": 2440,
+    "passed": 2427,
+    "skipped": 13
+  },
+  "mutation": {
+    "sites": 86,
+    "killed": 86,
+    "survived": 0,
+    "uncovered": 0
+  },
+  "phaseFiles": 14,
+  "javaProductionFilesChangedInThisPhase": 0,
+  "scope": "deterministic existing scenario integration; no real provider or external business acceptance"
+}

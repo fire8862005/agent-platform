@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-05",
+  "scope": "Gemini SP-P1-1..SP-P2-3",
+  "actions": [
+    {
+      "action": "读取最新 Gemini 复核并定位实际调用链",
+      "reason": "区分确定性协议缺陷与已禁止的代码语言推断，保留历史审计和已有修改"
+    },
+    {
+      "action": "增加生产模型入口、空流程目标、授权审计、参数规范化测试并先运行",
+      "reason": "通过 red.log 的 11 项失败确认缺陷，避免仅匹配实现写测试"
+    },
+    {
+      "action": "新增严格原始 JSON 转换器和共享 Schema / 反例",
+      "reason": "禁止重复键覆盖、缺字段默认和 Jackson 标量强转，让评分器与生产结构一致"
+    },
+    {
+      "action": "在 AgentClient 增加托管的 StructuredOutputConverter 入口",
+      "reason": "转换失败仍进入受控失败生命周期，不以先成功再外部转换处理"
+    },
+    {
+      "action": "删除全局专属设备列表及旧 API、不可达分支、同步 UI 与目录",
+      "reason": "当前服务端无有界分页，不展示不可执行能力，不保留兼容路径"
+    },
+    {
+      "action": "统一 Schema / strip 与领域约束顺序并保留拒绝能力 ID",
+      "reason": "失败早于授权、凭据和 MDS，审计及指标可定位实际越权目标"
+    },
+    {
+      "action": "用 domain-red.log 复现共享领域约束对 Planner 异常的耦合后修正",
+      "reason": "领域层抛领域异常，Planner 和 MCP 各自映射错误，防止 MCP 误报 INTERNAL_ERROR"
+    },
+    {
+      "action": "独立显式导出评测模板并校验 Schema、反例和样本",
+      "reason": "普通单元测试不写评测 fixture，语义评测与代码回归保持独立"
+    },
+    {
+      "action": "完整九模块构建、前端与 Python 验证，再执行两个定向变异",
+      "reason": "检查受影响调用边界和失败无业务副作用，限于实际执行范围报告结果"
+    },
+    {
+      "action": "用 crapper/dryer 复验，合并新增流程过滤重复后跑定向回归",
+      "reason": "消除本次新增重复，只保留不同 launch 路由的原有结构相似候选"
+    },
+    {
+      "action": "记录原文复核的本地修复状态、操作日志和源码指纹，运行编码及差异检查",
+      "reason": "避免把本地回归包装成 Gemini 独立签收或真实模型/生产验收"
+    },
+    {
+      "action": "保留混合工作区和使用中的其他工作树",
+      "reason": "不提交不相关既有修改、不破坏在用状态；此轮无需改 Git 历史"
+    }
+  ],
+  "tooling_notes": [
+    "首次编辑脚本换行转义与 PowerShell Maven 参数引号错误已修正；不计作产品先红证据。",
+    "green-first.log 记录 Jackson 3 构建 API 导入修正；green-second.log 的两处失败由旧测试使用已删除全局能力/空流程输入导致，已迁移。"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "verified": true,
+  "model_requests": 0,
+  "cases": 44,
+  "baseline_passed": 36,
+  "candidate_passed": 20,
+  "protocol_valid": 44,
+  "added_passed": 5,
+  "request_errors": 0,
+  "retried_ids": [
+    "business-equipment",
+    "business-flow-steps"
+  ],
+  "improvements": [
+    "route-recipe-multiple"
+  ],
+  "regressions": [
+    "business-flow-steps",
+    "business-flow-base",
+    "business-cn",
+    "business-product-process",
+    "business-lrcp-equipment",
+    "business-equipment-recipes",
+    "business-edc-plan",
+    "business-edc-formulas",
+    "business-related",
+    "business-followup",
+    "business-history-switch",
+    "business-format",
+    "business-deploy",
+    "business-mixed-write",
+    "route-negation",
+    "route-history",
+    "recipe-not-resolution"
+  ],
+  "gate_passed": false,
+  "capability_ids_and_order_unchanged": true,
+  "business_capabilities": 22,
+  "discovery_capabilities": 1,
+  "preexisting_files_changed": [
+    "samples/mds-assistant/evals/README.md",
+    "docs/todo.md"
+  ],
+  "limitation": "Single earlier baseline versus one candidate; prompt and catalog wording changed together; no isolated factor attribution or generalization claim"
+}

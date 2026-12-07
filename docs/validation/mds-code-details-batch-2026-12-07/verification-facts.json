@@ -1,0 +1,39 @@
+{
+  "catalog": {
+    "current": 41,
+    "single": 29,
+    "composite": 11,
+    "related": 1
+  },
+  "tests": {
+    "full": 1584,
+    "passed": 1577,
+    "skipped": 7,
+    "new": 307,
+    "newBatch": 292,
+    "compatibility": 125,
+    "unifiedContract": 46,
+    "frontend": 7
+  },
+  "fixture": {
+    "capabilities": 41,
+    "discovery": true,
+    "additions": [
+      "reason_code.detail",
+      "message_code.detail",
+      "cda_code.detail"
+    ],
+    "previous38Unchanged": true
+  },
+  "quality": {
+    "maxCrap": 8,
+    "mutations": 12,
+    "compileFailures": 0,
+    "testsPerMutation": 1241
+  },
+  "linksChecked": 26,
+  "realMds": false,
+  "realModel": false,
+  "committed": false,
+  "pushed": false
+}

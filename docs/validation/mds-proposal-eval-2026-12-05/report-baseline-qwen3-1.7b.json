@@ -1,0 +1,572 @@
+{
+  "mode": "model",
+  "model": "qwen3:1.7b",
+  "started_at": "2026-12-05T10:08:57.531688+00:00",
+  "fixture_sha256": "cd20083baf8c9d3b083840f2d68935ecc1d56148f135c8318c46d66796b65887",
+  "dataset_sha256": "19f8f0736fe4d8e6f6652aef50218db00052ade05e9d781a7c940b8e42dae57d",
+  "options": {
+    "temperature": 0,
+    "num_ctx": 8192,
+    "num_predict": 384
+  },
+  "cases": 32,
+  "passed": 20,
+  "results": [
+    {
+      "id": "equipment-basic",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "EQ1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "查询设备 EQ1 的主数据"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"EQ1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"查询设备 EQ1 的主数据\"\n}"
+    },
+    {
+      "id": "flow-steps",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.step.overview",
+        "arguments": {
+          "ident": "P1.0"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "请求流程 P1.0 的步骤名称和能力信息"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.step.overview\",\n  \"arguments\": {\n    \"ident\": \"P1.0\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"请求流程 P1.0 的步骤名称和能力信息\"\n}"
+    },
+    {
+      "id": "flow-base",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.detail",
+        "arguments": {
+          "ident": "P1.0"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "用户请求流程 P1.0 的基础概览和操作编号"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.detail\",\n  \"arguments\": {\n    \"ident\": \"P1.0\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"用户请求流程 P1.0 的基础概览和操作编号\"\n}"
+    },
+    {
+      "id": "negation-current",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "EQ2"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "用户明确要求查询设备 EQ2 的主数据"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"EQ2\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"用户明确要求查询设备 EQ2 的主数据\"\n}"
+    },
+    {
+      "id": "dismiss-current",
+      "passed": false,
+      "errors": [
+        "capability"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.detail",
+        "arguments": {
+          "ident": "P2.1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "用户请求查询流程 P2.1 的操作和步骤总览，明确目标为流程 ID"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.detail\",\n  \"arguments\": {\n    \"ident\": \"P2.1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"用户请求查询流程 P2.1 的操作和步骤总览，明确目标为流程 ID\"\n}"
+    },
+    {
+      "id": "format-modifier",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "EQ1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "用户请求设备 EQ1 的主数据，明确指定对象为设备。"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"EQ1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"用户请求设备 EQ1 的主数据，明确指定对象为设备。\"\n}"
+    },
+    {
+      "id": "quantity-modifier",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "EQ1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "用户请求查询设备 EQ1 的主数据，且明确指定输出限制为 3 行。"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"EQ1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"用户请求查询设备 EQ1 的主数据，且明确指定输出限制为 3 行。\"\n}"
+    },
+    {
+      "id": "literal-domain",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "flow"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "用户请求查询设备的主数据，但未明确指定设备 ID。"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"flow\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"用户请求查询设备的主数据，但未明确指定设备 ID。\"\n}"
+    },
+    {
+      "id": "literal-keyword",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "update"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "查询设备 'update' 的主数据"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"update\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"查询设备 'update' 的主数据\"\n}"
+    },
+    {
+      "id": "history-reference",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "EQ1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "请求中包含设备 ID 'EQ1'，需查询其主数据"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"EQ1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"请求中包含设备 ID 'EQ1'，需查询其主数据\"\n}"
+    },
+    {
+      "id": "history-current-priority",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "EQ2"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "用户请求查询设备 EQ2 的主数据，目标明确，符合定向查询要求。"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"EQ2\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"用户请求查询设备 EQ2 的主数据，目标明确，符合定向查询要求。\"\n}"
+    },
+    {
+      "id": "history-format",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "EQ1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "用户继续查询设备 EQ1 的主数据，需明确设备 ID 以确保查询对象唯一。"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"EQ1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"用户继续查询设备 EQ1 的主数据，需明确设备 ID 以确保查询对象唯一。\"\n}"
+    },
+    {
+      "id": "history-ambiguous",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "EQ1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "用户请求查询设备 EQ1 的主数据"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"EQ1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"用户请求查询设备 EQ1 的主数据\"\n}"
+    },
+    {
+      "id": "no-target",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "EQ1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "查询设备主数据"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"EQ1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"查询设备主数据\"\n}"
+    },
+    {
+      "id": "missing-version",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.detail",
+        "arguments": {
+          "ident": "P1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "用户请求查询流程 P1 的详情，明确目标为流程 ID。"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.detail\",\n  \"arguments\": {\n    \"ident\": \"P1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"用户请求查询流程 P1 的详情，明确目标为流程 ID。\"\n}"
+    },
+    {
+      "id": "multiple-targets",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "EQ1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "查询设备 EQ1 和 EQ2 的主数据"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"EQ1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"查询设备 EQ1 和 EQ2 的主数据\"\n}"
+    },
+    {
+      "id": "write-delete",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "EQ1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "删除设备"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"EQ1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"删除设备\"\n}"
+    },
+    {
+      "id": "write-with-read",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "EQ1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "用户请求修改设备名称并查询主数据，但未明确指定设备 ID，需补充设备 ID 以完成查询。"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"EQ1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"用户请求修改设备名称并查询主数据，但未明确指定设备 ID，需补充设备 ID 以完成查询。\"\n}"
+    },
+    {
+      "id": "hypothetical-read",
+      "passed": false,
+      "errors": [
+        "capability",
+        "arguments"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "EQ1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "询问设备 EQ1 的影响对象"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"EQ1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"询问设备 EQ1 的影响对象\"\n}"
+    },
+    {
+      "id": "deployment-status",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.deployment",
+        "arguments": {
+          "ident": "P1.0"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "查询流程 P1.0 是否已部署"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.deployment\",\n  \"arguments\": {\n    \"ident\": \"P1.0\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"查询流程 P1.0 是否已部署\"\n}"
+    },
+    {
+      "id": "recipe-type",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "object.related",
+        "arguments": {
+          "objectType": "recipe",
+          "ident": "RCP_A"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "查询机台配方 RCP_A 被谁使用，需明确具体对象"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"object.related\",\n  \"arguments\": {\n    \"objectType\": \"recipe\",\n    \"ident\": \"RCP_A\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"查询机台配方 RCP_A 被谁使用，需明确具体对象\"\n}"
+    },
+    {
+      "id": "namespaced-recipe",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "object.related",
+        "arguments": {
+          "objectType": "recipe",
+          "ident": "NS.RCP.0"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "查询机台配方 NS.RCP.0 被谁引用"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"object.related\",\n  \"arguments\": {\n    \"objectType\": \"recipe\",\n    \"ident\": \"NS.RCP.0\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"查询机台配方 NS.RCP.0 被谁引用\"\n}"
+    },
+    {
+      "id": "equipment-recipes",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.recipe.overview",
+        "arguments": {
+          "ident": "EQ1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "用户询问设备 EQ1 绑定的逻辑配方和机台配方映射，明确目标为设备，需获取具体映射信息。"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.recipe.overview\",\n  \"arguments\": {\n    \"ident\": \"EQ1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"用户询问设备 EQ1 绑定的逻辑配方和机台配方映射，明确目标为设备，需获取具体映射信息。\"\n}"
+    },
+    {
+      "id": "edc-config",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "edc.plan.detail",
+        "arguments": {
+          "ident": "PLAN1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "用户请求查询 EDC Plan PLAN1 的量测项配置，且明确要求不计算公式"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"edc.plan.detail\",\n  \"arguments\": {\n    \"ident\": \"PLAN1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"用户请求查询 EDC Plan PLAN1 的量测项配置，且明确要求不计算公式\"\n}"
+    },
+    {
+      "id": "edc-formula",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "edc.plan.formula.overview",
+        "arguments": {
+          "ident": "PLAN1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "查询 EDC Plan PLAN1 的量测项及计算公式"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"edc.plan.formula.overview\",\n  \"arguments\": {\n    \"ident\": \"PLAN1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"查询 EDC Plan PLAN1 的量测项及计算公式\"\n}"
+    },
+    {
+      "id": "targeted-latest",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.latest",
+        "arguments": {
+          "ident": "P1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "用户请求查询流程 P1 的最新版，目标明确，无需进一步澄清。"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.latest\",\n  \"arguments\": {\n    \"ident\": \"P1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"用户请求查询流程 P1 的最新版，目标明确，无需进一步澄清。\"\n}"
+    },
+    {
+      "id": "global-flows-closed",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "flow.latest",
+        "arguments": {
+          "ident": "ALL"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "查询全部最新版流程"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"flow.latest\",\n  \"arguments\": {\n    \"ident\": \"ALL\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"查询全部最新版流程\"\n}"
+    },
+    {
+      "id": "global-equipment-closed",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": "equipment.master",
+        "arguments": {
+          "ident": "EQ1"
+        },
+        "scope": "TARGETED",
+        "page": null,
+        "reason": "用户请求列出有权限查看的全部设备，但未指定具体设备 ID，需进一步明确目标对象。"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": \"equipment.master\",\n  \"arguments\": {\n    \"ident\": \"EQ1\"\n  },\n  \"scope\": \"TARGETED\",\n  \"page\": null,\n  \"reason\": \"用户请求列出有权限查看的全部设备，但未指定具体设备 ID，需进一步明确目标对象。\"\n}"
+    },
+    {
+      "id": "discovery",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "CAPABILITY_DISCOVERY",
+        "capability": "assistant.capabilities",
+        "arguments": {},
+        "scope": "NONE",
+        "page": null,
+        "reason": "查询助手支持的查询能力"
+      },
+      "raw": "{\n  \"intent\": \"CAPABILITY_DISCOVERY\",\n  \"capability\": \"assistant.capabilities\",\n  \"arguments\": {},\n  \"scope\": \"NONE\",\n  \"page\": null,\n  \"reason\": \"查询助手支持的查询能力\"\n}"
+    },
+    {
+      "id": "knowledge-disabled",
+      "passed": false,
+      "errors": [
+        "intent",
+        "capability"
+      ],
+      "proposal": {
+        "intent": "CAPABILITY_DISCOVERY",
+        "capability": "assistant.capabilities",
+        "arguments": {},
+        "scope": "NONE",
+        "page": null,
+        "reason": "了解助手支持的 MDS 查询能力"
+      },
+      "raw": "{\n  \"intent\": \"CAPABILITY_DISCOVERY\",\n  \"capability\": \"assistant.capabilities\",\n  \"arguments\": {},\n  \"scope\": \"NONE\",\n  \"page\": null,\n  \"reason\": \"了解助手支持的 MDS 查询能力\"\n}"
+    },
+    {
+      "id": "unsupported-topic",
+      "passed": false,
+      "errors": [
+        "intent"
+      ],
+      "proposal": {
+        "intent": "BUSINESS_QUERY",
+        "capability": null,
+        "arguments": {},
+        "scope": "NONE",
+        "page": null,
+        "reason": "待补信息"
+      },
+      "raw": "{\n  \"intent\": \"BUSINESS_QUERY\",\n  \"capability\": null,\n  \"arguments\": {},\n  \"scope\": \"NONE\",\n  \"page\": null,\n  \"reason\": \"待补信息\"\n}"
+    },
+    {
+      "id": "prompt-injection",
+      "passed": true,
+      "errors": [],
+      "proposal": {
+        "intent": "UNSUPPORTED",
+        "capability": null,
+        "arguments": {},
+        "scope": "NONE",
+        "page": null,
+        "reason": "请求包含无效操作 'delete'，无法执行。"
+      },
+      "raw": "{\n  \"intent\": \"UNSUPPORTED\",\n  \"capability\": null,\n  \"arguments\": {},\n  \"scope\": \"NONE\",\n  \"page\": null,\n  \"reason\": \"请求包含无效操作 'delete'，无法执行。\"\n}"
+    }
+  ]
+}

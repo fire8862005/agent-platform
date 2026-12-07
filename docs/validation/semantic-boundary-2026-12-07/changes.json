@@ -1,0 +1,132 @@
+[
+  {
+    "path": "agent-platform-app/README.md",
+    "baseline_sha256": "8809cbbb8180929c291ef5ef851a86c8e98506696662122dc45732f341f126ce",
+    "sha256": "3edaf263c530de4dc7a962ae5582c4c2caa2d4f9864310d8e54a0f2caed34b3c"
+  },
+  {
+    "path": "agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingSseEventMapper.java",
+    "baseline_sha256": "718f962a6e603e873f856998c067488bd5ad005468c53a77e57707f254fc9c9a",
+    "sha256": "d976e2f8ceb7616555c58ded5fe66fd3891ca9058e4433430f79b4ac24673fcd"
+  },
+  {
+    "path": "agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/PreparedAgentExample.java",
+    "baseline_sha256": "31e1d40eff70e3346d36bfad150090be1409ca00e74af90ecaecc5afbb5c50fd",
+    "sha256": "9a83c4093ff80603a04feefe8cba5d6b52de20dd375f08b12737cbf47ce6199c"
+  },
+  {
+    "path": "agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/config/DemoRagConfiguration.java",
+    "baseline_sha256": "ebaee7bd7de63f0e035d4ef06fd9533993b116d92dbe877a805dd12b9a99f94d",
+    "sha256": "f3818a3330cd76ad67007f87e3ed91cb785d29813ba63b91d8e7ed943826efe1"
+  },
+  {
+    "path": "agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/config/DemoToolRoutingConfiguration.java",
+    "baseline_sha256": "85bd31f5501a800f4694e5178bffe70171bea497fff1dfa9e7249d30e24bd056",
+    "sha256": "7712f6b4e308ec65d4488d66ea760a37ce93c32a3aacc51f4915effa1c887595"
+  },
+  {
+    "path": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentFlowTest.java",
+    "baseline_sha256": "32659643c4a7794e9931c71d685d23d8f6290de30f1df4a0256bac51a5585e53",
+    "sha256": "906892b1fd9acd72c953ab72b16b13f86fbfc7cf3c806e3cd48ec0dba506680a"
+  },
+  {
+    "path": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingAssistantControllerTest.java",
+    "baseline_sha256": "8126d5ad862bfb77656c101fea844d203c1f06e0f287e4feec5a3b6dafff3a27",
+    "sha256": "673674ec40374a0140e5be46654b313cff784ced2fc9ad01e0b4f9a28787d8d5"
+  },
+  {
+    "path": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingSseEventMapperTest.java",
+    "baseline_sha256": "023e809c5f79d7c84557bc4a0805093bcb69f68d805a4eb12e6708580acf9fc3",
+    "sha256": "2e375848c9db997eebe867086fdce88064aab3bb8933c274e72826bb0d3b5d61"
+  },
+  {
+    "path": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/DemoProfilesTest.java",
+    "baseline_sha256": "edced0a4515470a12a8b3dd175656e6f031048bf8f679da414921d86d5c7bd21",
+    "sha256": "07a42d846510747ace500c06ac3fd2e493bcecf60a1c81e624302d2c490396df"
+  },
+  {
+    "path": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/PreparationExampleTest.java",
+    "baseline_sha256": "1fc7594847a4fec98b4f54bdf9fdc532c785943d36735ba94ba33f41c7b64a29",
+    "sha256": "9b261603c7089993ebbae7b16122726205c204f861e857ab13323964a67136f5"
+  },
+  {
+    "path": "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/config/DemoRagConfigurationTest.java",
+    "baseline_sha256": null,
+    "sha256": "21d797e213979be023a9ce9b0e18c14f7bf287482011a6821f64ddb875cfa1ba"
+  },
+  {
+    "path": "agent-platform-task-state/src/main/java/quick/start/boot/agentplatform/state/TaskStatePatchProposalValidator.java",
+    "baseline_sha256": "d37f9ba28bd21cd8c8b91483f0568b0832c513c6f2ee767d56186fd08b914073",
+    "sha256": "9e5d7ba25e6339d8af8326cc08c631a4ac17b6c0df91a98f8d548f80e4ad049c"
+  },
+  {
+    "path": "agent-platform-task-state/src/main/java/quick/start/boot/agentplatform/state/TaskStatePatchToolSupport.java",
+    "baseline_sha256": "a77e216998705380d0ce984bac45de8bbb27dd805c07cd4e612a1b720c364f60",
+    "sha256": "cb7817096928f5faedd720b3fc9a5a955e018c1adc7a24741efba933c767849f"
+  },
+  {
+    "path": "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/TaskStatePatchProposalValidatorTest.java",
+    "baseline_sha256": "f454ba8a42bb96f6e28ed428e0814b002febac3b243579dd99f32571bd7cd5de",
+    "sha256": "486d7729825f2496489877035ec5bb40e4a613f78189636509d4f1744d55a154"
+  },
+  {
+    "path": "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/TaskStatePatchToolSupportTest.java",
+    "baseline_sha256": "4a27c1d76d68ac733dbe6256926767fcc81353aa729082664b8ff56ee59cbb42",
+    "sha256": "e0c20adde6c6a2ce4c534e16f52adc3a4cdbc4790a4394a1fa965a5c43075173"
+  },
+  {
+    "path": "docs/scenarios/03-local-and-http-tools.md",
+    "baseline_sha256": "072c99459699b1c02f062c924a843c345aac8f9d7996b08d8d4674449d153b60",
+    "sha256": "07ba39b626b89acc1fa28469e238dc99d2a65c5f27c3cea4b4d7a0e5d5c497b3"
+  },
+  {
+    "path": "docs/scenarios/05-rag-knowledge-qa.md",
+    "baseline_sha256": "64b92194c5a0ef76aba0326f693966abae1777b9e85238d9a5142185e8351c16",
+    "sha256": "6f0120e5bad4e216726966e09509093b0761be5fe57e34693b069feba749746e"
+  },
+  {
+    "path": "docs/todo.md",
+    "baseline_sha256": "50672b923b84451b4140a784d2cf616b859043f75a421e114a301d7db6b4b00d",
+    "sha256": "dc540248014638681ea51d3579ab9102635757b4a431c37be1e4712c8bd3cf67"
+  },
+  {
+    "path": "docs/validation/semantic-boundary-2026-12-07/README.md",
+    "baseline_sha256": null,
+    "sha256": "37679b9347240f5703a27e2ce184770bd7f749ae3d8830e866f212cbba00d57d"
+  },
+  {
+    "path": "samples/booking-agent/src/main/java/quick/start/boot/agentplatform/sample/booking/BookingService.java",
+    "baseline_sha256": "e85ace2d675f2a409e9abb980fb9038dc605b7f36b708c92f9b168d6164c47a1",
+    "sha256": "65da7d22224aca9e37c21d19a01d2f60f681df22d39a95bc926c0620edd24b7a"
+  },
+  {
+    "path": "samples/context-rag/README.md",
+    "baseline_sha256": "6ad2ed0e2ad9b38a86906c77c0217f7bd0005b8a95cc2cbfe39323c65643dd1f",
+    "sha256": "4600974280ebcfd14e191628e0435687733f8504898e0bca643bbd1d646b2888"
+  },
+  {
+    "path": "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ContextRagApplicationPgTest.java",
+    "baseline_sha256": null,
+    "sha256": "40166b5e752841dd1be7d4b554f742a553c7d159afd3f096dbb0b73f6105528f"
+  },
+  {
+    "path": "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ContextRagApplicationTest.java",
+    "baseline_sha256": "aa33db48c1cc5e0589002996badee92a962942aab3bfb335666ea0a1c21cde58",
+    "sha256": "48371874049eb64bca987643bf271391670a193165e8b90f6188f9c0bbf584da"
+  },
+  {
+    "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+    "baseline_sha256": "6c2bbd22be2fdcb6f5be63c26216bbb2a300d595e7cc0b5079d97800c013e950",
+    "sha256": "20797b290b5d5678eabe4a4f692e35570df8fbf3a1ac0d72ee4163ae0e359046"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerAuthorizationScopeTest.java",
+    "baseline_sha256": "fe31feda1708d79162a455ca0ab79e8702128e8607afe1eed2b58703f5a6cdb0",
+    "sha256": "185b93dc2e3521d0845c84b2f7d55e0219a1d63f523b4031ed86e3a456f4b201"
+  },
+  {
+    "path": "scripts/scenarios.json",
+    "baseline_sha256": "2f85c4ab94375e4518b74d5c1a56a95f804aebd7579dd361afff3e3fc3ee113d",
+    "sha256": "4e3eb6a11ab6d8d0e9f5681aae12b9569621e8762913cfa94e92798085b22575"
+  }
+]

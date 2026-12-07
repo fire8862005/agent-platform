@@ -1,0 +1,124 @@
+{
+  "new_tests": {
+    "tests": 62,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "mds_regression": {
+    "tests": 564,
+    "passed": 557,
+    "skipped": 7,
+    "failures": 0,
+    "errors": 0
+  },
+  "frontend_passed": 7,
+  "fixture_business_capability_count": 28,
+  "fixture_sha256": "ad724c930b0cc5608f81baa5e10d55cccb7e697e51fab18af307b07776c05b7f",
+  "mutations_executed": 5,
+  "mutations_killed": 5,
+  "mutations": [
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java:30 delete !"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java:30 || -> &&"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java:30 delete !"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java:35 || -> &&"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java:36 delete !"
+    ]
+  ],
+  "links_checked": 196,
+  "link_failures": [],
+  "utf8_strict_file_count": 57,
+  "global_encoding_guard_log": "encoding.log",
+  "diff_check_log": "diff-check.log",
+  "changed_files": [
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+    "samples/mds-assistant/src/main/resources/static/app.js",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java",
+    "samples/mds-assistant/src/test/js/app.test.js",
+    "docs/todo.md",
+    "docs/scenarios/06-readonly-business-query.md",
+    "docs/mds-assistant-capability-guide.md",
+    "docs/mds-service-capability-inventory-2026-12-03.md",
+    "docs/mds-assistant-capability-expansion-design-2026-12-02.md",
+    "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsFabDetailTest.java"
+  ],
+  "source_sha256": {
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java": "5340158491c72927b9b237edb6404f7161029c85c9a20ff0370f20d1141bfe2b",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "c4d1619eeff6eab55625f06b2bec12ac5089f4b67dba87bb23f4c6edff79f9a4",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "d3c79ed9fdf3d6a7937fedfea1189d44970b6fdbc8b2f5361be3d04cbfd60421",
+    "samples/mds-assistant/src/main/resources/static/app.js": "860c5005e377bda55327295241e120d4eb0a2fd385385b4da5fb5596431f58b5",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "f7190f0d6b41f0a945b6a6c3b513bd26e8328126df35f2c8438a84c1582b1d9d",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "98d3d34c91bf86b0b6e4af8b4edabcd64b11354f3ade2b437090bbc08a45cb35",
+    "samples/mds-assistant/src/test/js/app.test.js": "078530ee5ccb8fc1e1082ecbff591621299163de0bf63bcae279d4fb9ad843f1",
+    "docs/todo.md": "27ee3ed4df4d15e37453fe29e5edb1ab6adaf75604ef18bab3a9a1db69a66719",
+    "docs/scenarios/06-readonly-business-query.md": "19c47a8d77a8019805b8ee96e79f34cbe9c5c009c4cec21788d7cc5a30ba0e8d",
+    "docs/mds-assistant-capability-guide.md": "396a75093695febe0ae342f9dd4a9d486c8690f6231b80cd00366d30ab83bc75",
+    "docs/mds-service-capability-inventory-2026-12-03.md": "604edeed66fc0a310d79b78b80d7d8bb9559488c7c2aaf5fa39902c25a70e17a",
+    "docs/mds-assistant-capability-expansion-design-2026-12-02.md": "0acbad46477907f2ea4319c7e5a8daf5751312b464ca69cd642a8ec5e1484ade",
+    "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md": "234315f238f487c1b3c3ad1d244b29b7b898291749f9d9c2abc659eb8b52e911",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java": "97e21be7d3b1f1cccf0a677bb62241c68b203e453fe22f2b07b36ab72d0d8659",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsFabDetailTest.java": "a1c1937f9545a29b18d3600971a6f7c14c23d154aa36e23d5ef6770fe0319b58"
+  },
+  "mutation_audit": {
+    "audits": 6,
+    "baseline": 1,
+    "killed": 5,
+    "compileErrors": 0,
+    "allStarted62": true,
+    "strictUtf8Diagnostics": true,
+    "scanned": 5,
+    "selected": 5,
+    "unexecuted": 0,
+    "baselineSourceSha256": {
+      "samples\\mds-assistant\\src\\main\\java\\quick\\start\\boot\\mdsassistant\\MdsFabDetail.java": "97e21be7d3b1f1cccf0a677bb62241c68b203e453fe22f2b07b36ab72d0d8659"
+    }
+  },
+  "new_production_coverage": {
+    "quick/start/boot/mdsassistant/MdsFabDetail": {
+      "INSTRUCTION": {
+        "missed": 0,
+        "covered": 134
+      },
+      "BRANCH": {
+        "missed": 0,
+        "covered": 10
+      },
+      "LINE": {
+        "missed": 0,
+        "covered": 18
+      },
+      "COMPLEXITY": {
+        "missed": 0,
+        "covered": 15
+      },
+      "METHOD": {
+        "missed": 0,
+        "covered": 10
+      },
+      "CLASS": {
+        "missed": 0,
+        "covered": 1
+      }
+    }
+  },
+  "external_contracts_unchanged": true
+}

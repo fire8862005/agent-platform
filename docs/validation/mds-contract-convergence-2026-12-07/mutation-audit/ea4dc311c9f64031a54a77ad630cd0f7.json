@@ -1,0 +1,13 @@
+{
+  "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-ad04212a-d0dc-4def-bd97-dab6b55caea2\\worker-0",
+  "expected_suite_size": 934,
+  "compile_exit": 1,
+  "test_exit": null,
+  "source_sha256": {
+    "MdsQueryContract.java": "4460ddf4075918104a26c588d9d052efddb7cc45eb14ce368b527d19103b0a34",
+    "MdsCapabilityCatalog.java": "e24a28693daee35fffa6b04fe143b2109e04374117371e5ba459dc6a4bfaeb60",
+    "MdsObjectType.java": "13c8ed3422b47b9296343ff50703420b7bc796e0e20ac88ad849f3dad8341d37",
+    "MdsMasterData.java": "7786d66d0320df62f9b2f43c988f9e12a5fc1dc950bf4a8ff31e68c22430f170"
+  },
+  "output": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-ad04212a-d0dc-4def-bd97-dab6b55caea2\\worker-0\\samples\\mds-assistant\\src\\main\\java\\quick\\start\\boot\\mdsassistant\\MdsObjectType.java:201: 错误: 二元运算符 '-' 的操作数类型错误\n        String queryIdent = parts[0] + \".\" + parts[1] - \".0\";\n                                                      ^\n  第一个类型:  String\n  第二个类型: String\n1 个错误\n"
+}

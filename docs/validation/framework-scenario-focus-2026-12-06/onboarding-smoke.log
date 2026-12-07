@@ -1,0 +1,341 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/D:/ProgramFiles/apache-maven-3.8.9/lib/jansi-2.4.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/D:/ProgramFiles/apache-maven-3.8.9/lib/guava-25.1-android.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] quick-start-boot-parent                                            [pom]
+[INFO] quick-start-boot-core                                              [jar]
+[INFO] quick-start-boot-spring-ai                                         [jar]
+[INFO] quick-start-boot-agent-task-state                                  [jar]
+[INFO] quick-start-boot-web                                               [jar]
+[INFO] quick-start-boot-tool-local-sample                                 [jar]
+[INFO] quick-start-boot-tool-remote-sample                                [jar]
+[INFO] quick-start-boot-agent-mcp-client                                  [jar]
+[INFO] quick-start-boot-agent-booking-sample                              [jar]
+[INFO] quick-start-boot-demo-app                                          [jar]
+[INFO] 
+[INFO] -------------------< org.dw:quick-start-boot-parent >-------------------
+[INFO] Building quick-start-boot-parent 0.2.0-SNAPSHOT                   [1/10]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-parent ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --------------------< org.dw:quick-start-boot-core >--------------------
+[INFO] Building quick-start-boot-core 0.2.0-SNAPSHOT                     [2/10]
+[INFO]   from agent-platform-core\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-core ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-core ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\main\resources
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-core ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-core ---
+[INFO] 
+[INFO] -----------------< org.dw:quick-start-boot-spring-ai >------------------
+[INFO] Building quick-start-boot-spring-ai 0.2.0-SNAPSHOT                [3/10]
+[INFO]   from agent-platform-spring-ai\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-spring-ai ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-spring-ai ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-spring-ai ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-spring-ai ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-spring-ai ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-spring-ai ---
+[INFO] 
+[INFO] --------------< org.dw:quick-start-boot-agent-task-state >--------------
+[INFO] Building quick-start-boot-agent-task-state 0.2.0-SNAPSHOT         [4/10]
+[INFO]   from agent-platform-task-state\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-agent-task-state ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-agent-task-state ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-agent-task-state ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-agent-task-state ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-task-state\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-agent-task-state ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-agent-task-state ---
+[INFO] 
+[INFO] --------------------< org.dw:quick-start-boot-web >---------------------
+[INFO] Building quick-start-boot-web 0.2.0-SNAPSHOT                      [5/10]
+[INFO]   from agent-platform-web\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-web ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-web ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-web ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-web ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-web\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-web ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-web ---
+[INFO] 
+[INFO] -------------< org.dw:quick-start-boot-tool-local-sample >--------------
+[INFO] Building quick-start-boot-tool-local-sample 0.2.0-SNAPSHOT        [6/10]
+[INFO]   from samples\local-sample\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-tool-local-sample ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-tool-local-sample ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\samples\local-sample\src\main\resources
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\samples\local-sample\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-tool-local-sample ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-tool-local-sample ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\samples\local-sample\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-tool-local-sample ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-tool-local-sample ---
+[INFO] 
+[INFO] -------------< org.dw:quick-start-boot-tool-remote-sample >-------------
+[INFO] Building quick-start-boot-tool-remote-sample 0.2.0-SNAPSHOT       [7/10]
+[INFO]   from samples\remote-sample\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-tool-remote-sample ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-tool-remote-sample ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\samples\remote-sample\src\main\resources
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\samples\remote-sample\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-tool-remote-sample ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-tool-remote-sample ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\samples\remote-sample\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-tool-remote-sample ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-tool-remote-sample ---
+[INFO] 
+[INFO] --------------< org.dw:quick-start-boot-agent-mcp-client >--------------
+[INFO] Building quick-start-boot-agent-mcp-client 0.2.0-SNAPSHOT         [8/10]
+[INFO]   from agent-platform-mcp-client\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-agent-mcp-client ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-agent-mcp-client ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-agent-mcp-client ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-agent-mcp-client ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-mcp-client\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-agent-mcp-client ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-agent-mcp-client ---
+[INFO] 
+[INFO] ------------< org.dw:quick-start-boot-agent-booking-sample >------------
+[INFO] Building quick-start-boot-agent-booking-sample 0.2.0-SNAPSHOT     [9/10]
+[INFO]   from samples\booking-agent\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-agent-booking-sample ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-agent-booking-sample ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-agent-booking-sample ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-agent-booking-sample ---
+[INFO] Copying 0 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-agent-booking-sample ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-agent-booking-sample ---
+[INFO] 
+[INFO] ------------------< org.dw:quick-start-boot-demo-app >------------------
+[INFO] Building quick-start-boot-demo-app 0.2.0-SNAPSHOT                [10/10]
+[INFO]   from agent-platform-app\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-demo-app ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-demo-app ---
+[INFO] Copying 6 resources from src\main\resources to target\classes
+[INFO] Copying 3 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-demo-app ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-demo-app ---
+[INFO] Copying 2 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-demo-app ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-demo-app ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running quick.start.boot.agentplatform.demo.SupportConversationHttpExampleTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (D:\m2\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-06T17:01:48.893+08:00  INFO  --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-06T17:01:48.907+08:00  INFO  --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-06T17:01:48.912+08:00  INFO  --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 4 ms
+2026-12-06T17:01:49.287+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-06T17:01:49.287+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=2ba0b354-c1c9-465d-9b7e-0697e9a298b6 mode=sync rootExecutionId=2ba0b354-c1c9-465d-9b7e-0697e9a298b6 parentExecutionId=null depth=0
+2026-12-06T17:01:49.332+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=2ba0b354-c1c9-465d-9b7e-0697e9a298b6
+2026-12-06T17:01:49.341+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[lookup, internal_lookup]。
+2026-12-06T17:01:49.341+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=2ba0b354-c1c9-465d-9b7e-0697e9a298b6 status=SUCCEEDED durationMs=9 toolCount=2 tools=[lookup, internal_lookup]
+2026-12-06T17:01:49.558+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.EvidenceToolCallback    : Agent 开始调用工具：internal_lookup。
+2026-12-06T17:01:49.559+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.EvidenceToolCallback    : agent.tool.start executionId=2ba0b354-c1c9-465d-9b7e-0697e9a298b6 toolCallId=8aa45ea8-4e1e-484f-a6d1-4179f4b910a5 tool=internal_lookup
+2026-12-06T17:01:49.571+08:00  INFO  --- [oundedElastic-2] o.springframework.ai.tool.ToolCallback   : By default the tool context is not used,  override the method 'call(String toolInput, ToolContext toolcontext)' to support the use of tool context.Review the ToolCallback implementation for internal_lookup
+2026-12-06T17:01:49.575+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.EvidenceToolCallback    : Agent 已收到工具结果：internal_lookup 返回 成功，耗时 13ms。
+2026-12-06T17:01:49.576+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.EvidenceToolCallback    : agent.tool.end executionId=2ba0b354-c1c9-465d-9b7e-0697e9a298b6 toolCallId=8aa45ea8-4e1e-484f-a6d1-4179f4b910a5 tool=internal_lookup status=SUCCEEDED durationMs=13
+2026-12-06T17:01:49.728+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : Agent 已完成回答：耗时 444ms，调用工具 1 次，使用检索来源 0 个。
+2026-12-06T17:01:49.728+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=2ba0b354-c1c9-465d-9b7e-0697e9a298b6 outcome=succeeded durationMs=447 toolCount=1 retrievalSourceCount=0 rootExecutionId=2ba0b354-c1c9-465d-9b7e-0697e9a298b6 parentExecutionId=null depth=0
+2026-12-06T17:01:49.867+08:00  INFO  --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-06T17:01:49.867+08:00  INFO  --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-06T17:01:49.867+08:00  INFO  --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-06T17:01:49.885+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=stream。
+2026-12-06T17:01:49.885+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=6e299bd2-764a-426a-b60d-87ad17933187 mode=stream rootExecutionId=6e299bd2-764a-426a-b60d-87ad17933187 parentExecutionId=null depth=0
+2026-12-06T17:01:49.895+08:00  WARN  --- [oundedElastic-1] s.w.s.m.m.a.RequestMappingHandlerAdapter : !!!
+Performing asynchronous handling through the default Spring MVC SimpleAsyncTaskExecutor.
+This executor is not suitable for production use under load.
+Please, configure an AsyncTaskExecutor through the WebMvc config.
+-------------------------------
+!!!
+2026-12-06T17:01:49.899+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=6e299bd2-764a-426a-b60d-87ad17933187
+2026-12-06T17:01:49.899+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[lookup, internal_lookup]。
+2026-12-06T17:01:49.899+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=6e299bd2-764a-426a-b60d-87ad17933187 status=SUCCEEDED durationMs=0 toolCount=2 tools=[lookup, internal_lookup]
+2026-12-06T17:01:50.086+08:00  INFO  --- [oundedElastic-3] q.s.b.a.springai.EvidenceToolCallback    : Agent 开始调用工具：internal_lookup。
+2026-12-06T17:01:50.086+08:00 DEBUG  --- [oundedElastic-3] q.s.b.a.springai.EvidenceToolCallback    : agent.tool.start executionId=6e299bd2-764a-426a-b60d-87ad17933187 toolCallId=83729510-eeb5-46c5-8cc2-8b8ff9726b20 tool=internal_lookup
+2026-12-06T17:01:50.087+08:00  INFO  --- [oundedElastic-3] o.springframework.ai.tool.ToolCallback   : By default the tool context is not used,  override the method 'call(String toolInput, ToolContext toolcontext)' to support the use of tool context.Review the ToolCallback implementation for internal_lookup
+2026-12-06T17:01:50.087+08:00  INFO  --- [oundedElastic-3] q.s.b.a.springai.EvidenceToolCallback    : Agent 已收到工具结果：internal_lookup 返回 成功，耗时 2ms。
+2026-12-06T17:01:50.087+08:00 DEBUG  --- [oundedElastic-3] q.s.b.a.springai.EvidenceToolCallback    : agent.tool.end executionId=6e299bd2-764a-426a-b60d-87ad17933187 toolCallId=83729510-eeb5-46c5-8cc2-8b8ff9726b20 tool=internal_lookup status=SUCCEEDED durationMs=2
+2026-12-06T17:01:50.205+08:00  INFO  --- [oundedElastic-4] q.s.b.a.springai.AgentExecution          : Agent 已完成回答：耗时 319ms，调用工具 1 次，使用检索来源 0 个。
+2026-12-06T17:01:50.205+08:00 DEBUG  --- [oundedElastic-4] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=6e299bd2-764a-426a-b60d-87ad17933187 outcome=succeeded durationMs=319 toolCount=1 retrievalSourceCount=0 rootExecutionId=6e299bd2-764a-426a-b60d-87ad17933187 parentExecutionId=null depth=0
+2026-12-06T17:01:50.315+08:00  INFO  --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-06T17:01:50.316+08:00  INFO  --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-06T17:01:50.316+08:00  INFO  --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-06T17:01:50.322+08:00  INFO  --- [oundedElastic-4] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-06T17:01:50.322+08:00 DEBUG  --- [oundedElastic-4] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=306a4c89-258e-4aee-8994-031e94f5225d mode=sync rootExecutionId=306a4c89-258e-4aee-8994-031e94f5225d parentExecutionId=null depth=0
+2026-12-06T17:01:50.323+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=306a4c89-258e-4aee-8994-031e94f5225d
+2026-12-06T17:01:50.324+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[lookup]。
+2026-12-06T17:01:50.324+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=306a4c89-258e-4aee-8994-031e94f5225d status=SUCCEEDED durationMs=0 toolCount=1 tools=[lookup]
+2026-12-06T17:01:50.478+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.EvidenceToolCallback    : Agent 开始调用工具：lookup。
+2026-12-06T17:01:50.478+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.EvidenceToolCallback    : agent.tool.start executionId=306a4c89-258e-4aee-8994-031e94f5225d toolCallId=ea22cf08-78de-45e2-ad7b-bb85613abf24 tool=lookup
+2026-12-06T17:01:50.479+08:00  INFO  --- [oundedElastic-1] o.springframework.ai.tool.ToolCallback   : By default the tool context is not used,  override the method 'call(String toolInput, ToolContext toolcontext)' to support the use of tool context.Review the ToolCallback implementation for lookup
+2026-12-06T17:01:50.480+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.EvidenceToolCallback    : Agent 已收到工具结果：lookup 返回 成功，耗时 2ms。
+2026-12-06T17:01:50.480+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.EvidenceToolCallback    : agent.tool.end executionId=306a4c89-258e-4aee-8994-031e94f5225d toolCallId=ea22cf08-78de-45e2-ad7b-bb85613abf24 tool=lookup status=SUCCEEDED durationMs=2
+2026-12-06T17:01:50.758+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : Agent 已完成回答：耗时 436ms，调用工具 1 次，使用检索来源 0 个。
+2026-12-06T17:01:50.758+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=306a4c89-258e-4aee-8994-031e94f5225d outcome=succeeded durationMs=436 toolCount=1 retrievalSourceCount=0 rootExecutionId=306a4c89-258e-4aee-8994-031e94f5225d parentExecutionId=null depth=0
+2026-12-06T17:01:50.763+08:00  INFO  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=stream。
+2026-12-06T17:01:50.764+08:00 DEBUG  --- [oundedElastic-1] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=3df58218-1ece-4b18-bc23-a5bbe6f672db mode=stream rootExecutionId=3df58218-1ece-4b18-bc23-a5bbe6f672db parentExecutionId=null depth=0
+2026-12-06T17:01:50.765+08:00 DEBUG  --- [oundedElastic-4] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=3df58218-1ece-4b18-bc23-a5bbe6f672db
+2026-12-06T17:01:50.765+08:00  INFO  --- [oundedElastic-4] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[lookup]。
+2026-12-06T17:01:50.765+08:00 DEBUG  --- [oundedElastic-4] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=3df58218-1ece-4b18-bc23-a5bbe6f672db status=SUCCEEDED durationMs=0 toolCount=1 tools=[lookup]
+2026-12-06T17:01:51.152+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.EvidenceToolCallback    : Agent 开始调用工具：lookup。
+2026-12-06T17:01:51.153+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.EvidenceToolCallback    : agent.tool.start executionId=3df58218-1ece-4b18-bc23-a5bbe6f672db toolCallId=a1acd76b-1840-48e1-ad2d-a5e18c25c081 tool=lookup
+2026-12-06T17:01:51.153+08:00  INFO  --- [oundedElastic-2] o.springframework.ai.tool.ToolCallback   : By default the tool context is not used,  override the method 'call(String toolInput, ToolContext toolcontext)' to support the use of tool context.Review the ToolCallback implementation for lookup
+2026-12-06T17:01:51.153+08:00  INFO  --- [oundedElastic-2] q.s.b.a.springai.EvidenceToolCallback    : Agent 已收到工具结果：lookup 返回 成功，耗时 0ms。
+2026-12-06T17:01:51.153+08:00 DEBUG  --- [oundedElastic-2] q.s.b.a.springai.EvidenceToolCallback    : agent.tool.end executionId=3df58218-1ece-4b18-bc23-a5bbe6f672db toolCallId=a1acd76b-1840-48e1-ad2d-a5e18c25c081 tool=lookup status=SUCCEEDED durationMs=0
+2026-12-06T17:01:51.437+08:00  INFO  --- [oundedElastic-3] q.s.b.a.springai.AgentExecution          : Agent 已完成回答：耗时 673ms，调用工具 1 次，使用检索来源 0 个。
+2026-12-06T17:01:51.437+08:00 DEBUG  --- [oundedElastic-3] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=3df58218-1ece-4b18-bc23-a5bbe6f672db outcome=succeeded durationMs=673 toolCount=1 retrievalSourceCount=0 rootExecutionId=3df58218-1ece-4b18-bc23-a5bbe6f672db parentExecutionId=null depth=0
+2026-12-06T17:01:51.441+08:00  INFO  --- [oundedElastic-3] q.s.b.a.springai.AgentExecution          : Agent 执行开始：模式=sync。
+2026-12-06T17:01:51.441+08:00 DEBUG  --- [oundedElastic-3] q.s.b.a.springai.AgentExecution          : agent.execution.start executionId=f4c087c7-f321-4a90-b316-f38d86961370 mode=sync rootExecutionId=f4c087c7-f321-4a90-b316-f38d86961370 parentExecutionId=null depth=0
+2026-12-06T17:01:51.442+08:00 DEBUG  --- [oundedElastic-4] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.start executionId=f4c087c7-f321-4a90-b316-f38d86961370
+2026-12-06T17:01:51.442+08:00  INFO  --- [oundedElastic-4] q.s.b.a.springai.AgentRequestContext     : Agent 已准备工具：[lookup, internal_lookup]。
+2026-12-06T17:01:51.442+08:00 DEBUG  --- [oundedElastic-4] q.s.b.a.springai.AgentRequestContext     : agent.tools.select.end executionId=f4c087c7-f321-4a90-b316-f38d86961370 status=SUCCEEDED durationMs=0 toolCount=2 tools=[lookup, internal_lookup]
+2026-12-06T17:01:51.800+08:00  INFO  --- [oundedElastic-4] q.s.b.a.springai.EvidenceToolCallback    : Agent 开始调用工具：internal_lookup。
+2026-12-06T17:01:51.800+08:00 DEBUG  --- [oundedElastic-4] q.s.b.a.springai.EvidenceToolCallback    : agent.tool.start executionId=f4c087c7-f321-4a90-b316-f38d86961370 toolCallId=c2b0b6a9-b452-427d-bac7-f710f8fe48b0 tool=internal_lookup
+2026-12-06T17:01:51.800+08:00  INFO  --- [oundedElastic-4] o.springframework.ai.tool.ToolCallback   : By default the tool context is not used,  override the method 'call(String toolInput, ToolContext toolcontext)' to support the use of tool context.Review the ToolCallback implementation for internal_lookup
+2026-12-06T17:01:51.801+08:00  INFO  --- [oundedElastic-4] q.s.b.a.springai.EvidenceToolCallback    : Agent 已收到工具结果：internal_lookup 返回 成功，耗时 0ms。
+2026-12-06T17:01:51.801+08:00 DEBUG  --- [oundedElastic-4] q.s.b.a.springai.EvidenceToolCallback    : agent.tool.end executionId=f4c087c7-f321-4a90-b316-f38d86961370 toolCallId=c2b0b6a9-b452-427d-bac7-f710f8fe48b0 tool=internal_lookup status=SUCCEEDED durationMs=0
+2026-12-06T17:01:52.124+08:00  INFO  --- [oundedElastic-4] q.s.b.a.springai.AgentExecution          : Agent 已完成回答：耗时 682ms，调用工具 1 次，使用检索来源 0 个。
+2026-12-06T17:01:52.124+08:00 DEBUG  --- [oundedElastic-4] q.s.b.a.springai.AgentExecution          : agent.execution.end executionId=f4c087c7-f321-4a90-b316-f38d86961370 outcome=succeeded durationMs=682 toolCount=1 retrievalSourceCount=0 rootExecutionId=f4c087c7-f321-4a90-b316-f38d86961370 parentExecutionId=null depth=0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.196 s -- in quick.start.boot.agentplatform.demo.SupportConversationHttpExampleTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for quick-start-boot-parent 0.2.0-SNAPSHOT:
+[INFO] 
+[INFO] quick-start-boot-parent ............................ SUCCESS [  1.268 s]
+[INFO] quick-start-boot-core .............................. SUCCESS [  5.115 s]
+[INFO] quick-start-boot-spring-ai ......................... SUCCESS [  1.963 s]
+[INFO] quick-start-boot-agent-task-state .................. SUCCESS [  0.153 s]
+[INFO] quick-start-boot-web ............................... SUCCESS [  0.117 s]
+[INFO] quick-start-boot-tool-local-sample ................. SUCCESS [  0.067 s]
+[INFO] quick-start-boot-tool-remote-sample ................ SUCCESS [  0.506 s]
+[INFO] quick-start-boot-agent-mcp-client .................. SUCCESS [  0.255 s]
+[INFO] quick-start-boot-agent-booking-sample .............. SUCCESS [  0.066 s]
+[INFO] quick-start-boot-demo-app .......................... SUCCESS [ 21.490 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  32.804 s
+[INFO] Finished at: 2026-12-06T17:01:52+08:00
+[INFO] ------------------------------------------------------------------------

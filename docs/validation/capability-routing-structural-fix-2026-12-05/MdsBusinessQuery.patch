@@ -1,0 +1,200 @@
+warning: in the working copy of 'D:/code/ai/agent-platform/samples/mds-assistant/target/codex-routing-structural-fix-20261205/MdsBusinessQuery.java.before', LF will be replaced by CRLF the next time Git touches it
+diff --git a/D:/code/ai/agent-platform/samples/mds-assistant/target/codex-routing-structural-fix-20261205/MdsBusinessQuery.java.before b/D:/code/ai/agent-platform/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java
+index 5c2f5b8..a9ac66d 100644
+--- a/D:/code/ai/agent-platform/samples/mds-assistant/target/codex-routing-structural-fix-20261205/MdsBusinessQuery.java.before
++++ b/D:/code/ai/agent-platform/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java
+@@ -14,6 +14,7 @@ import quick.start.boot.agentplatform.core.AgentQueryResult;
+ import quick.start.boot.agentplatform.core.BusinessQueryCatalog.CapabilityDescription;
+ import quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan;
+ import quick.start.boot.agentplatform.core.BusinessQueryCatalog.Plan;
++import quick.start.boot.agentplatform.core.BusinessQueryCatalog.ParameterDescription;
+ import quick.start.boot.agentplatform.core.CapabilityPromptRenderer;
+ import quick.start.boot.agentplatform.core.CapabilityRouter;
+ import quick.start.boot.agentplatform.core.CapabilityRoutingMode;
+@@ -36,8 +37,6 @@ final class MdsBusinessQuery {
+     private static final Pattern HYPOTHETICAL_MODIFICATION = Pattern
+         .compile("(?:如果|假如|假设)\\s*(?:要)?修改|修改[^修改。！？]*?(?:会|可能|将会)影响");
+ 
+-    private static final Pattern EQUIPMENT_TARGET = Pattern.compile("(?:设备|机台)[\\s:：]*([A-Za-z0-9_.-]+)");
+-
+     private static final Pattern FORMULA_REQUEST = Pattern.compile("计算公式|公式|表达式|formula", Pattern.CASE_INSENSITIVE);
+ 
+     // 只校验明确的业务约束；冲突时澄清，不以规则重写模型的计划或补造参数。
+@@ -161,10 +160,9 @@ final class MdsBusinessQuery {
+             return executeKnowledgeQa(trimmed, history, reader);
+         }
+         var arguments = new java.util.LinkedHashMap<>(proposal.arguments());
+-        validateObjectRelatedSemantics(trimmed, proposal, arguments);
+-        String resolvedIdent = resolveIdent(proposal, arguments, turnContext);
+-        validateDomainIdent(proposal, arguments, resolvedIdent);
+-        return executePlan(proposal, arguments, resolvedIdent, rendered, credential);
++        var authorized = authorizePlan(proposal, arguments, turnContext);
++        validateDomainIdent(proposal, arguments, authorized.ident());
++        return executePlan(proposal, authorized, rendered, credential);
+     }
+ 
+     static SelectionRequest buildSelectionRequest(String message, List<JdbcMdsConversationStore.Turn> history,
+@@ -261,59 +259,6 @@ final class MdsBusinessQuery {
+ 
+     }
+ 
+-    private static void validateObjectRelatedSemantics(String message, Proposal proposal,
+-            Map<String, String> arguments) {
+-        if (!MdsCapabilityCatalog.OBJECT_RELATED.equals(proposal.capability())) {
+-            return;
+-        }
+-        String mismatch = objectRelatedMismatchMessage(arguments.getOrDefault("objectType", "").strip(),
+-                arguments.getOrDefault("ident", "").strip(), message.toLowerCase(java.util.Locale.ROOT));
+-        if (mismatch != null) {
+-            throw new Notice("QUERY_CLARIFY", mismatch, proposal.intent(), proposal.capability());
+-        }
+-    }
+-
+-    private static String objectRelatedMismatchMessage(String objectType, String ident, String lowerMessage) {
+-        if (EQUIPMENT_TARGET.matcher(lowerMessage)
+-            .results()
+-            .anyMatch(match -> match.group(1).equals(ident.toLowerCase(java.util.Locale.ROOT)))) {
+-            return "equipment".equals(objectType) ? null : "问题明确指定设备，请确认关联查询的对象类型。";
+-        }
+-        boolean machineRecipe = mentionsMachineRecipe(lowerMessage);
+-        boolean logicalRecipe = mentionsLogicalRecipe(lowerMessage);
+-        if ("equipment".equals(objectType) && isRecipeTarget(ident, machineRecipe, logicalRecipe)) {
+-            return "问题指向配方而非设备，请确认关联查询的对象类型（机台配方为 recipe，逻辑配方为 lrcp，设备为 equipment）。";
+-        }
+-        return recipeKindMismatchMessage(objectType, machineRecipe, logicalRecipe);
+-    }
+-
+-    private static boolean isRecipeTarget(String ident, boolean machineRecipe, boolean logicalRecipe) {
+-        return machineRecipe || logicalRecipe || isNamespacedIdent(ident);
+-    }
+-
+-    private static String recipeKindMismatchMessage(String objectType, boolean machineRecipe, boolean logicalRecipe) {
+-        if (!"lrcp".equals(objectType) && logicalRecipe && !machineRecipe) {
+-            return "问题指向逻辑配方（lrcp）而非机台配方（recipe），请确认关联查询的对象类型。";
+-        }
+-        if (!"recipe".equals(objectType) && machineRecipe && !logicalRecipe) {
+-            return "问题指向机台配方（recipe）而非逻辑配方（lrcp），请确认关联查询的对象类型。";
+-        }
+-        return null;
+-    }
+-
+-    private static boolean mentionsMachineRecipe(String lowerMessage) {
+-        return lowerMessage.contains("机台配方") || lowerMessage.contains("machine recipe");
+-    }
+-
+-    private static boolean mentionsLogicalRecipe(String lowerMessage) {
+-        return lowerMessage.contains("逻辑配方") || lowerMessage.contains("logical recipe")
+-                || lowerMessage.contains("lrcp");
+-    }
+-
+-    private static boolean isNamespacedIdent(String ident) {
+-        return !ident.isEmpty() && MdsObjectType.NAMESPACED_VERSIONED_FULL_PATTERN.matcher(ident).matches();
+-    }
+-
+     private Reply executeKnowledgeQa(String message, List<JdbcMdsConversationStore.Turn> history,
+             MdsKnowledgeRetriever.Reader reader) {
+         if (reader == null) {
+@@ -331,9 +276,12 @@ final class MdsBusinessQuery {
+         };
+     }
+ 
+-    private String resolveIdent(Proposal proposal, Map<String, String> arguments, MdsTurnContext turnContext) {
++    private AuthorizedQuery authorizePlan(Proposal proposal, Map<String, String> arguments,
++            MdsTurnContext turnContext) {
+         if (turnContext.scope() == MdsTurnContext.QueryScope.AMBIGUOUS_OR_UNRESOLVED) {
+-            throw new Notice("QUERY_CLARIFY", "请只提供一个准确的业务标识。", proposal.intent(), proposal.capability());
++            throw new Notice("QUERY_CLARIFY", "请只提供一个准确的业务标识。"
++                    + identParameter(proposal.capability()).map(p -> "所需参数：" + p.description() + "。").orElse(""),
++                    proposal.intent(), proposal.capability());
+         }
+         var ident = arguments.getOrDefault("ident", "").strip();
+         Optional<MdsTurnContext.ObjectMention> inherited = turnContext.inheritedMentionFor(proposal.capability(),
+@@ -342,15 +290,17 @@ final class MdsBusinessQuery {
+             ident = inherited.get().ident();
+             arguments.put("ident", ident);
+         }
+-        if (ident.isEmpty() && turnContext.scope() != MdsTurnContext.QueryScope.GLOBAL) {
++        if (ident.isEmpty()) {
++            if (turnContext.authorizesGlobal(proposal.capability())) {
++                return new GlobalQuery(new Plan(proposal.capability(), arguments));
++            }
+             throw new Notice("QUERY_CLARIFY", "问题已限定具体对象，请提供准确的业务标识，不能省略过滤条件扩大为全量查询。", proposal.intent(),
+                     proposal.capability());
+         }
+-        if (!ident.isEmpty()
+-                && !turnContext.authorizesIdent(ident, proposal.capability(), arguments.get("objectType"))) {
++        if (!turnContext.authorizesIdent(ident, proposal.capability(), arguments.get("objectType"))) {
+             throw new Notice("QUERY_CLARIFY", "请提供准确的业务标识。", proposal.intent(), proposal.capability());
+         }
+-        return ident;
++        return new TargetedQuery(new Plan(proposal.capability(), arguments), ident);
+     }
+ 
+     private void validateDomainIdent(Proposal proposal, Map<String, String> arguments, String resolvedIdent) {
+@@ -376,11 +326,12 @@ final class MdsBusinessQuery {
+         }
+     }
+ 
+-    private Reply executePlan(Proposal proposal, Map<String, String> arguments, String resolvedIdent,
+-            RenderedCandidates rendered, Supplier<String> credential) {
++    private Reply executePlan(Proposal proposal, AuthorizedQuery authorized, RenderedCandidates rendered,
++            Supplier<String> credential) {
+         try {
+-            var data = plannerExecutor.execute(new Plan(proposal.capability(), arguments), rendered, credential);
+-            return new Reply(data, criterion(arguments), answer(data, resolvedIdent), proposal.intent());
++            var data = plannerExecutor.execute(authorized.plan(), rendered, credential);
++            return new Reply(data, criterion(authorized.plan().arguments()), answer(data, authorized.ident()),
++                    proposal.intent());
+         }
+         catch (InvalidPlan error) {
+             if ("UNKNOWN_CAPABILITY".equals(error.code())) {
+@@ -394,6 +345,29 @@ final class MdsBusinessQuery {
+         }
+     }
+ 
++    /** 只有授权阶段可构造执行计划；空标识只属于已确认的全局查询。 */
++    private sealed interface AuthorizedQuery permits GlobalQuery, TargetedQuery {
++
++        Plan plan();
++
++        String ident();
++
++    }
++
++    private record GlobalQuery(Plan plan) implements AuthorizedQuery {
++        @Override
++        public String ident() {
++            return "";
++        }
++    }
++
++    private record TargetedQuery(Plan plan, String ident) implements AuthorizedQuery {
++        private TargetedQuery {
++            if (ident == null || ident.isBlank())
++                throw new IllegalArgumentException("targeted query requires ident");
++        }
++    }
++
+     private Proposal resolve(RenderedCandidates rendered, String message, List<JdbcMdsConversationStore.Turn> history) {
+         String businessPrompt = rendered.promptText();
+         String capabilitiesPrompt = businessPrompt.isEmpty() ? CAPABILITIES_PROMPT.stripLeading() : CAPABILITIES_PROMPT;
+@@ -402,12 +376,17 @@ final class MdsBusinessQuery {
+         return historyPlanner.propose(catalogPrompt, message, List.copyOf(history));
+     }
+ 
+-    private boolean requiresIdent(String capabilityId) {
++    private Optional<ParameterDescription> identParameter(String capabilityId) {
+         return metadata.descriptions()
+             .stream()
+             .filter(capability -> capability.id().equals(capabilityId))
+             .flatMap(capability -> capability.parameters().stream())
+-            .anyMatch(parameter -> "ident".equals(parameter.name()) && parameter.required());
++            .filter(parameter -> "ident".equals(parameter.name()))
++            .findFirst();
++    }
++
++    private boolean requiresIdent(String capabilityId) {
++        return identParameter(capabilityId).map(ParameterDescription::required).orElse(false);
+     }
+ 
+     private static SupportedCapability supportedCapability(CapabilityDescription capability, String kind) {

@@ -1,0 +1,70 @@
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCnImpactOverview.edn
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:43 false -> true
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:45 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:45 || -> &&
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:45 > -> >=
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:52 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:52 || -> &&
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:52 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:52 true -> false
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.Reference.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsLrcpEdcOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsLrcpEdcOverview.Reference.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueries.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteHistory.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteStepOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteStepOverview.Joined.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCnImpactOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCnImpactReport.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.Reference.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsLrcpEdcOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsLrcpEdcOverview.Reference.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueries.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteHistory.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteStepOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteStepOverview.Joined.edn
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:67 > -> >=
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:79 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:79 || -> &&
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:79 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:94 - -> +
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:103 == -> !=
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:103 0 -> 1
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:126 == -> !=
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:25 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:25 || -> &&
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:25 > -> >=
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:34 >= -> >
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:43 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:49 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:49 && -> ||
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:49 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:52 true -> false
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:59 delete !
+Function                      Namespace                                          Killed  Survived  Uncovered  Sites   Score
+---------------------------------------------------------------------------------------------------------------------------
+internal                      quick.start.boot.mdsassistant.MdsCnImpactOverview       0         0          0      0    n/a
+invalid                       quick.start.boot.mdsassistant.MdsCnImpactOverview       0         0          0      0    n/a
+parse                         quick.start.boot.mdsassistant.MdsCnImpactReport         0         0          0      1    n/a
+plan                          quick.start.boot.mdsassistant.MdsCnImpactOverview       0         0          0      2    n/a
+project                       quick.start.boot.mdsassistant.MdsCnImpactOverview       0         0          0      2    n/a
+projectedRow                  quick.start.boot.mdsassistant.MdsCnImpactOverview       0         0          0      0    n/a
+resolve                       quick.start.boot.mdsassistant.MdsCnImpactOverview       0         0          0      0    n/a
+text                          quick.start.boot.mdsassistant.MdsCnImpactOverview       0         0          0      3    n/a
+typeByName                    quick.start.boot.mdsassistant.MdsCnImpactOverview       0         0          0      0    n/a
+append                        quick.start.boot.mdsassistant.MdsCnImpactReport         1         0          0      2 100.0%
+assemble                      quick.start.boot.mdsassistant.MdsCnImpactOverview       2         0          0      2 100.0%
+children                      quick.start.boot.mdsassistant.MdsCnImpactReport         3         0          0      4 100.0%
+content                       quick.start.boot.mdsassistant.MdsCnImpactOverview       4         0          0      9 100.0%
+contents                      quick.start.boot.mdsassistant.MdsCnImpactOverview       4         0          0      4 100.0%
+entry                         quick.start.boot.mdsassistant.MdsCnImpactReport         4         0          0     14 100.0%
+flag                          quick.start.boot.mdsassistant.MdsCnImpactReport         1         0          0      2 100.0%
+references                    quick.start.boot.mdsassistant.MdsCnImpactOverview       1         0          0      3 100.0%
+reports                       quick.start.boot.mdsassistant.MdsCnImpactOverview       1         0          0      2 100.0%
+requireClass                  quick.start.boot.mdsassistant.MdsCnImpactReport         1         0          0      1 100.0%
+requireCompleteRecipeIdentity quick.start.boot.mdsassistant.MdsCnImpactOverview       3         0          0      4 100.0%
+section                       quick.start.boot.mdsassistant.MdsCnImpactOverview       1         0          0      1 100.0%
+---------------------------------------------------------------------------------------------------------------------------
+Total                                                                                26         0          0     56  100.0%

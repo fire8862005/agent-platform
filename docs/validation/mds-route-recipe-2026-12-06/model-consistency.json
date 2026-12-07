@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "scoring_recomputed": 44,
+  "dataset_unchanged": true,
+  "fixture_business_capabilities": 22,
+  "fixture_discovery_capabilities": 1,
+  "source_report_hashes_match": true,
+  "protocol_valid": 44,
+  "semantic_passed": 36,
+  "added_semantic_passed": 7,
+  "added_total": 12
+}

@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-06",
+  "status": "interrupted",
+  "model": "qwen3:8b",
+  "datasetCases": 44,
+  "options": {
+    "temperature": 0,
+    "num_ctx": 8192,
+    "num_predict": 384
+  },
+  "timeoutSeconds": 120,
+  "reason": "连续请求 120 秒超时；评测默认线程未与开发实例显式 4 线程一致。停止该独立 Python 评测后按相同模型/目录/超时、显式4线程复验；本尝试未产生完整逐项报告，不计分。",
+  "memory": {
+    "loadedBytes": 6536429568,
+    "containerMemory": "6.369GiB / 17.57GiB",
+    "wslProcessors": 5
+  },
+  "scored": false
+}

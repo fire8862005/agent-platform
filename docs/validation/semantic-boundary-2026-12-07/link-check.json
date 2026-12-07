@@ -1,0 +1,156 @@
+{
+  "checked": 30,
+  "broken": [],
+  "links": [
+    {
+      "source": "agent-platform-app/README.md",
+      "target": "../docs/scenarios/05-rag-knowledge-qa.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/semantic-boundary-2026-12-07/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "../../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "../../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "../../../agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "../../../agent-platform-task-state/src/main/java/quick/start/boot/agentplatform/state/TaskStatePatchProposalValidator.java",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "../../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/rag/CitationVerifier.java",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "../../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/DocxBlockParser.java",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "../../../samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/SupportKnowledge.java",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "../../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/rag/SynonymQueryTransformer.java",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "regression-summary.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "final-focused-summary.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "scenario-summary.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "crapper.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "dryer.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "mutation-summary.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "mutator.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "semantic-mutation-results.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "action-log.md",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "source-change.patch",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "changes.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "sources.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "SemanticMutationRunner.java",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "run_behavior_tests.py",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "run_semantic_mutations.py",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "semantic-mutations.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "encoding.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "artifact-text-check.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/semantic-boundary-2026-12-07/README.md",
+      "target": "link-check.json",
+      "exists": true
+    },
+    {
+      "source": "samples/context-rag/README.md",
+      "target": "src/test/java/quick/start/boot/agentplatform/sample/context/ContextRagApplicationPgTest.java",
+      "exists": true
+    }
+  ]
+}

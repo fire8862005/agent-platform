@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "phase": "after-restart",
+      "id": "real-oidc-login",
+      "passed": true
+    },
+    {
+      "phase": "after-restart",
+      "id": "conversation-survives-restart",
+      "passed": true
+    },
+    {
+      "phase": "after-restart",
+      "id": "planner-routes-to-persistent-rag",
+      "passed": true,
+      "capability": "knowledge.qa",
+      "eventTypes": [
+        "start",
+        "mds-result",
+        "complete"
+      ],
+      "elapsedMs": 39980
+    },
+    {
+      "phase": "after-restart",
+      "id": "answer-has-verified-citations",
+      "passed": true,
+      "referenceCount": 1,
+      "answerSha256": "c55288077a6ba62246a8d486c3f018554f2cfeb3183bebbe30cb763606b35922"
+    },
+    {
+      "phase": "after-restart",
+      "id": "grounded-answer-persists",
+      "passed": true
+    },
+    {
+      "phase": "after-restart",
+      "id": "anonymous-access-denied",
+      "passed": true,
+      "httpStatus": 302
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "externalReadOnlyRoot": "D:/work/fa/code/mes/xindao/mycim-mds",
+  "scope": "本地源码契约核验，非真实服务/身份联调；ASCII 标识范围是助手入站白名单，不宣称穷尽 MDS 可存储值",
+  "batch": [
+    {
+      "id": "reason_code.detail",
+      "classId": "CS02",
+      "className": "Reason Code",
+      "identity": [
+        "reasonCategoryId",
+        "reasonCodeId"
+      ],
+      "permission": "Reason_Code_Search",
+      "optionalFields": [
+        "releaseCode",
+        "abnormalMark",
+        "notificationIdent",
+        "description",
+        "curSetupState"
+      ]
+    },
+    {
+      "id": "message_code.detail",
+      "classId": "CS03",
+      "className": "Message Code",
+      "identity": [
+        "service",
+        "messageCode"
+      ],
+      "permission": "Message_Code_Search",
+      "optionalFields": [
+        "notificationIdent",
+        "description",
+        "curSetupState"
+      ]
+    },
+    {
+      "id": "cda_code.detail",
+      "classId": "CS13",
+      "className": "Customer Defined Attribute Code",
+      "identity": [
+        "customerDefTypeIdent",
+        "customerDefCode"
+      ],
+      "permission": "Customer_Defined_Code_Search",
+      "optionalFields": [
+        "description",
+        "curSetupState"
+      ]
+    }
+  ],
+  "identityRule": "DTO 的 splitJoint 按顺序拼接；注解 delimiters 默认 Delimiters.PERIOD=\".\"。两段不是版本/命名空间，Recipe 开关不参与。",
+  "queryRule": "GET_OBJECT_INFO / QueryParam；BaseClassQueryService 当前视图及 ObjectPermissionUtils.validate；三类均不在 VERSION_CLASSES。",
+  "sha256": {
+    "code/src/main/java/com/fa/cim/mds/foundation/code/struct/infos/ReasonCodeDTO.java": "aedf6d66f8a4f0fe78119871a942a2f79a46090188f8e9ce904ac704411b5b15",
+    "code/src/main/java/com/fa/cim/mds/foundation/code/struct/infos/MessageCodeDTO.java": "90b57591e44def5ddd064e9914cf1ffeb4c38300847fe574363b22c26046280b",
+    "code/src/main/java/com/fa/cim/mds/foundation/code/struct/infos/CustomerDefCodeDTO.java": "72827225da70483a4846da308bbcb69f44aec17c9a04a0a94547575cd1066fe2",
+    "code/src/main/java/com/fa/cim/mds/foundation/code/service/reasoncode/ReasonCodeQueryService.java": "582f3536a9beef3b06a791491fc5f4919e2399b47f8fbf3af424d936066179b1",
+    "code/src/main/java/com/fa/cim/mds/foundation/code/service/msgcode/MessageCodeQueryService.java": "4216ab419bbae35a89636933ba9a93ebc40fc2233a0aad3a04dd417f07f1bddf",
+    "code/src/main/java/com/fa/cim/mds/foundation/code/service/customerdefcode/CustomerDefCodeQueryService.java": "a41311f565b538577b701e254b9c61108faeb0917021f7902f03caebc49c2ea6",
+    "commons/src/main/java/com/fa/cim/mds/foundation/commons/enums/MDSClassEnum.java": "e676148c7da862ab835b1a47b8eb5d119ba547e6ff1b2c086901cf94c5174ac5",
+    "commons/src/main/java/com/fa/cim/mds/foundation/commons/service/BaseClassQueryService.java": "a933732fb5fef741b3a14202c1d3e12daf44d9c010cd6c9cf41ada448c95f3f9",
+    "commons/src/main/java/com/fa/cim/mds/foundation/commons/utils/VersionUtils.java": "ceb3aaff0d831098b4ef4efa014a88d2a4f24102153ee043afe6174a6ba5472d",
+    "commons/src/main/java/com/fa/cim/mds/foundation/commons/constants/Delimiters.java": "bec297d4c7368ac5381d58c48d459c9c7a5226a1fbd36c29762c1fd00cc3c56a",
+    "commons/src/main/java/com/fa/cim/mds/foundation/framework/support/excel/annotation/ExcelImportFieldDataAssembly.java": "680032148277d376dcf18dae3f44044039cef849eefededbd249be5259d56472",
+    "scripts/prod/baseline/mycim-script-mds.init.2.3.3-20231130.sql": "4aecf9e76907a4841fa02ad892dd9d2d6a34f084c97a10d191d64687b8b5656c"
+  },
+  "evidence": [
+    {
+      "file": "code/src/main/java/com/fa/cim/mds/foundation/code/struct/infos/ReasonCodeDTO.java",
+      "line": 42,
+      "text": "@ExcelImportFieldDataAssembly(splitJoint = {\"reasonCategoryId\", \"reasonCodeId\"})"
+    },
+    {
+      "file": "code/src/main/java/com/fa/cim/mds/foundation/code/struct/infos/MessageCodeDTO.java",
+      "line": 43,
+      "text": "@ExcelImportFieldDataAssembly(splitJoint = {\"service\", \"messageCode\"})"
+    },
+    {
+      "file": "code/src/main/java/com/fa/cim/mds/foundation/code/struct/infos/CustomerDefCodeDTO.java",
+      "line": 44,
+      "text": "@ExcelImportFieldDataAssembly(splitJoint = {\"customerDefTypeIdent\", \"customerDefCode\"})"
+    },
+    {
+      "file": "code/src/main/java/com/fa/cim/mds/foundation/code/service/reasoncode/ReasonCodeQueryService.java",
+      "line": 40,
+      "text": "classId = MDSClassEnum.REASON_CODE,"
+    },
+    {
+      "file": "code/src/main/java/com/fa/cim/mds/foundation/code/service/reasoncode/ReasonCodeQueryService.java",
+      "line": 41,
+      "text": "transactionIds = MDSTransactionEnum.GET_OBJECT_INFO,"
+    },
+    {
+      "file": "code/src/main/java/com/fa/cim/mds/foundation/code/service/reasoncode/ReasonCodeQueryService.java",
+      "line": 42,
+      "text": "paramClass = QueryParam.class)"
+    },
+    {
+      "file": "code/src/main/java/com/fa/cim/mds/foundation/code/service/msgcode/MessageCodeQueryService.java",
+      "line": 40,
+      "text": "classId = MDSClassEnum.MESSAGE_CODE,"
+    },
+    {
+      "file": "code/src/main/java/com/fa/cim/mds/foundation/code/service/msgcode/MessageCodeQueryService.java",
+      "line": 41,
+      "text": "transactionIds = MDSTransactionEnum.GET_OBJECT_INFO,"
+    },
+    {
+      "file": "code/src/main/java/com/fa/cim/mds/foundation/code/service/msgcode/MessageCodeQueryService.java",
+      "line": 42,
+      "text": "paramClass = QueryParam.class)"
+    },
+    {
+      "file": "code/src/main/java/com/fa/cim/mds/foundation/code/service/customerdefcode/CustomerDefCodeQueryService.java",
+      "line": 39,
+      "text": "classId = MDSClassEnum.CDA_CODE,"
+    },
+    {
+      "file": "code/src/main/java/com/fa/cim/mds/foundation/code/service/customerdefcode/CustomerDefCodeQueryService.java",
+      "line": 40,
+      "text": "transactionIds = MDSTransactionEnum.GET_OBJECT_INFO,"
+    },
+    {
+      "file": "code/src/main/java/com/fa/cim/mds/foundation/code/service/customerdefcode/CustomerDefCodeQueryService.java",
+      "line": 41,
+      "text": "paramClass = QueryParam.class)"
+    },
+    {
+      "file": "commons/src/main/java/com/fa/cim/mds/foundation/commons/enums/MDSClassEnum.java",
+      "line": 248,
+      "text": "REASON_CODE(\"Reason Code\", \"CS02\", \"reasonCode\", \"MDSREASONCODE\", \"reason-code\"),"
+    },
+    {
+      "file": "commons/src/main/java/com/fa/cim/mds/foundation/commons/enums/MDSClassEnum.java",
+      "line": 265,
+      "text": "CDA_CODE("
+    },
+    {
+      "file": "commons/src/main/java/com/fa/cim/mds/foundation/commons/enums/MDSClassEnum.java",
+      "line": 279,
+      "text": "MESSAGE_CODE(\"Message Code\", \"CS03\", \"messageCode\", \"MDSMSGCODE\", \"message-code\"),"
+    },
+    {
+      "file": "commons/src/main/java/com/fa/cim/mds/foundation/commons/service/BaseClassQueryService.java",
+      "line": 67,
+      "text": "if (BooleanUtil.isTrue(param.getProductionDataFlag())) {"
+    },
+    {
+      "file": "commons/src/main/java/com/fa/cim/mds/foundation/commons/service/BaseClassQueryService.java",
+      "line": 74,
+      "text": "if ((BooleanUtil.isTrue(param.getProductionDataFlag()) && ObjectUtil.isNull(bkEntity))"
+    },
+    {
+      "file": "commons/src/main/java/com/fa/cim/mds/foundation/commons/service/BaseClassQueryService.java",
+      "line": 75,
+      "text": "|| (!BooleanUtil.isTrue(param.getProductionDataFlag())"
+    },
+    {
+      "file": "commons/src/main/java/com/fa/cim/mds/foundation/commons/service/BaseClassQueryService.java",
+      "line": 86,
+      "text": "ObjectPermissionUtils.validate(context, param.getIdent());"
+    },
+    {
+      "file": "commons/src/main/java/com/fa/cim/mds/foundation/commons/service/BaseClassQueryService.java",
+      "line": 92,
+      "text": "if (BooleanUtil.isTrue(param.getProductionDataFlag())) {"
+    },
+    {
+      "file": "commons/src/main/java/com/fa/cim/mds/foundation/commons/constants/Delimiters.java",
+      "line": 35,
+      "text": "public static final String PERIOD = \".\";"
+    },
+    {
+      "file": "commons/src/main/java/com/fa/cim/mds/foundation/framework/support/excel/annotation/ExcelImportFieldDataAssembly.java",
+      "line": 35,
+      "text": "String delimiters() default PERIOD;"
+    },
+    {
+      "file": "scripts/prod/baseline/mycim-script-mds.init.2.3.3-20231130.sql",
+      "line": 23559,
+      "text": "INSERT INTO MDSPERM_OP (ID, IDENTIFIER, PERM_OP_ID, PERM_OP_NAME, PERM_OP_SCOPE, PARENT, DESCRIPTION, PERM_OP_LEVEL, SORT, PERM_OP_TYPE) values ((SELECT NVL(MAX(ID), 0) + 1 FROM MDSPERM_OP),'Message_Code_Search', 'Message_Code_Search', '查询数据', 'MDS', 'Message_Code', '查询数据', 3, 1, 'Button');"
+    },
+    {
+      "file": "scripts/prod/baseline/mycim-script-mds.init.2.3.3-20231130.sql",
+      "line": 23613,
+      "text": "INSERT INTO MDSPERM_OP (ID, IDENTIFIER, PERM_OP_ID, PERM_OP_NAME, PERM_OP_SCOPE, PARENT, DESCRIPTION, PERM_OP_LEVEL, SORT, PERM_OP_TYPE) values ((SELECT NVL(MAX(ID), 0) + 1 FROM MDSPERM_OP),'Reason_Code_Search', 'Reason_Code_Search', '查询数据', 'MDS', 'Reason_Code', '查询数据', 3, 1, 'Button');"
+    },
+    {
+      "file": "scripts/prod/baseline/mycim-script-mds.init.2.3.3-20231130.sql",
+      "line": 23667,
+      "text": "INSERT INTO MDSPERM_OP (ID, IDENTIFIER, PERM_OP_ID, PERM_OP_NAME, PERM_OP_SCOPE, PARENT, DESCRIPTION, PERM_OP_LEVEL, SORT, PERM_OP_TYPE) values ((SELECT NVL(MAX(ID), 0) + 1 FROM MDSPERM_OP),'Customer_Defined_Code_Search', 'Customer_Defined_Code_Search', '查询数据', 'MDS', 'Customer_Defined_Code', '查询数据', 3, 1, 'Button');"
+    }
+  ]
+}

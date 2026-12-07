@@ -1,0 +1,38 @@
+{
+  "capturedAt": "2026-12-07T03:42:35.524Z",
+  "database": "quick_ai_local",
+  "schemas": [
+    "agent_task",
+    "booking_cli_airline",
+    "booking_cli_task",
+    "booking_demo",
+    "booking_run_airline",
+    "booking_run_task",
+    "context_knowledge",
+    "context_memory",
+    "mds_audit",
+    "mds_conversation",
+    "mds_knowledge",
+    "support_conversation"
+  ],
+  "knowledgeActive": [
+    {
+      "tenant": "http://127.0.0.1:8096/sign/maxkey",
+      "version": "mes-sdd-v2.4-20261207"
+    }
+  ],
+  "knowledgeRelease": [
+    {
+      "tenant": "http://127.0.0.1:8096/sign/maxkey",
+      "version": "mes-sdd-v2.4-20261207",
+      "fingerprint": "e40e40492f2f310d6f8630746ecdafdb2be5d8505f4b2e81b6ec96aa64408215",
+      "embedding_profile": "qwen3-embedding:0.6b:1024"
+    }
+  ],
+  "knowledgeChunks": 926,
+  "conversationCount": 17,
+  "successfulTurns": 8,
+  "auditCount": 26,
+  "appRoleIsSuperuser": false,
+  "connectedAppSessions": 8
+}

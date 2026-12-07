@@ -1,0 +1,1271 @@
+diff --git a/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java b/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java
+--- a/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java
++++ b/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java
+@@ -6,20 +6,18 @@
+ import java.util.Objects;
+ import java.util.Set;
+ import java.util.function.BiFunction;
+-import java.util.regex.Pattern;
+ import java.util.stream.Collectors;
+ 
+ import quick.start.boot.agentplatform.core.AgentQueryResult;
+ import quick.start.boot.agentplatform.core.BusinessQueryCatalog;
+-import quick.start.boot.agentplatform.core.BusinessQueryCatalog.Capability;
+ import quick.start.boot.agentplatform.core.BusinessQueryCatalog.CapabilityDescription;
+-import quick.start.boot.agentplatform.core.BusinessQueryCatalog.Parameter;
+-import quick.start.boot.agentplatform.core.BusinessQueryCatalog.ParameterSchema;
+ import quick.start.boot.agentplatform.core.PlannerBusinessQueryExecutor;
+ import quick.start.boot.agentplatform.core.ScopedBusinessQueryExecutor;
+ 
++import static quick.start.boot.mdsassistant.MdsQueryContract.detailIdent;
++
+ /**
+- * MDS 能力单一定义来源：启动装配期同时构建框架 {@link BusinessQueryCatalog} 与不含 handler 的只读业务元数据视图。
++ * 全部 MDS 能力共用契约装配：启动期同时构建框架 {@link BusinessQueryCatalog} 与不含 handler 的只读业务元数据视图。
+  */
+ final class MdsCapabilityCatalog {
+ 
+@@ -86,224 +84,150 @@
+     /** Stage 0 垂直切片获准暴露子集：1 项原子查询 + 1 项固定跨接口组合。 */
+     static final Set<String> STAGE_0_MCP_CAPABILITY_IDS = Set.of(EQUIPMENT_MASTER, FLOW_STEP_OVERVIEW);
+ 
+-    private static final String IDENT = MdsObjectType.SEGMENT_REGEX;
+-
+-    private static final String VERSIONED_IDENT = IDENT + "\\." + MdsObjectType.VERSION_REGEX;
+-
+-    private static final String LRCP_IDENT = IDENT + "(\\." + MdsObjectType.VERSION_REGEX + ")?";
+-
+-    private static final String RELATED_IDENT = IDENT + "(\\." + IDENT + "){0,2}";
+-
+     private static final Map<String, String> DEPLOYMENT_STATES = Map.of("", "未返回状态", "Deployed", "已部署", "WaitForDeploy",
+             "待部署", "Deploying", "部署中", "FailToDeploy", "部署失败");
+ 
+-    private static final Map<String, MdsObjectType> DOMAIN_TYPES = Map.ofEntries(
+-            Map.entry(MdsCapabilityCatalog.EQUIPMENT_MASTER, MdsObjectType.EQUIPMENT),
+-            Map.entry(MdsCapabilityCatalog.EQUIPMENT_RECIPE_OVERVIEW, MdsObjectType.EQUIPMENT),
+-            Map.entry(MdsCapabilityCatalog.CN_OVERVIEW, MdsObjectType.CN),
+-            Map.entry(CN_IMPACT_OVERVIEW, MdsObjectType.CN),
+-            Map.entry(ROUTE_DETAIL, MdsObjectType.ROUTE),
+-            Map.entry(CPO_LRCP_EDC_OVERVIEW, MdsObjectType.PROCESS),
+-            Map.entry(ROUTE_STEP_OVERVIEW, MdsObjectType.ROUTE),
+-            Map.entry(ROUTE_HISTORY, MdsObjectType.ROUTE),
+-            Map.entry(RECIPE_DETAIL, MdsObjectType.RECIPE),
+-            Map.entry(MdsCapabilityCatalog.PRODUCT_MASTER, MdsObjectType.PRODUCT),
+-            Map.entry(MdsCapabilityCatalog.PRODUCT_PROCESS_OVERVIEW, MdsObjectType.PRODUCT),
+-            Map.entry(MdsCapabilityCatalog.LRCP_DETAIL, MdsObjectType.LRCP),
+-            Map.entry(MdsCapabilityCatalog.LRCP_EQUIPMENT_OVERVIEW, MdsObjectType.LRCP),
+-            Map.entry(LRCP_EDC_OVERVIEW, MdsObjectType.LRCP),
+-            Map.entry(MdsCapabilityCatalog.EDC_PLAN_DETAIL, MdsObjectType.EDC_PLAN),
+-            Map.entry(MdsCapabilityCatalog.EDC_PLAN_FORMULA_OVERVIEW, MdsObjectType.EDC_PLAN),
+-            Map.entry(MdsCapabilityCatalog.EDC_SPEC_DETAIL, MdsObjectType.EDC_SPEC),
+-            Map.entry(MdsCapabilityCatalog.EDC_FORMULA_DETAIL, MdsObjectType.FORMULA));
+-
+-    private static MdsObjectType domainType(String capability) {
+-        if (capability == null)
+-            return null;
+-        var masterType = MdsMasterData.typeOf(capability);
+-        return masterType == null ? DOMAIN_TYPES.get(capability) : masterType;
+-    }
+-
+     private MdsCapabilityCatalog() {
+     }
+ 
+     static Assembly assemble(MdsQueries queries) {
+-        var entries = new ArrayList<Registration>();
+-        entries.add(new Registration(
+-                Capability.singleParameter(LATEST_FLOW, "按指定流程 ID 查询最新版流程",
+-                        parameter("流程 ID（定向查询必填）", true, IDENT, 128), List.of("查询指定流程的最新版"), queries::flows),
+-                KIND_SINGLE, (data, ident) -> "找到 " + data.total() + " 条最新版流程。"));
+-        entries.add(new Registration(
+-                versionedCapability(FLOW_DETAIL, "仅查询指定流程版本的基础概览与操作编号清单（不含步骤名称、能力、类型或部署状态）",
+-                        "完整流程标识（格式：ID.版本号，必须原样取自用户问题）", List.of("查询流程详情", "查询流程基础概览", "查询流程操作数量"), queries::flowDetail),
+-                KIND_SINGLE, (data, ident) -> summarizeDetailWithSection(data, "流程", "个操作")));
+-        entries.add(new Registration(
+-                versionedCapability(FLOW_STEP_OVERVIEW, "组合查询流程的操作和步骤总览（含每个步骤的名称、能力、类型和部署状态）",
+-                        "完整流程标识（格式：ID.版本号，必须原样取自用户问题）", List.of("查询流程有哪些步骤", "查询流程的操作和步骤总览", "查询每个步骤的名称、能力、类型或部署状态"),
+-                        queries::flowStepOverview),
+-                KIND_COMPOSITE, (data, ident) -> "流程 " + detailIdent(data, ident) + " 的步骤和步骤主数据见下方。"));
+-        entries.add(new Registration(
+-                Capability.singleParameter(FLOW_VERSIONS, "列出同一流程的历史和当前版本及部署状态",
+-                        parameter("流程 ID（不含版本，必须原样取自用户问题）", true, IDENT, 128), List.of("查询某流程有哪些版本", "查询流程历史版本"),
+-                        queries::flowVersions),
+-                KIND_SINGLE, (data, ident) -> "流程 " + ident + " 有 " + data.total() + " 个可见版本。"));
+-        entries.add(new Registration(
+-                versionedCapability(FLOW_DEPLOYMENT, "查询指定流程版本是否已部署、当前部署状态", "完整流程标识（格式：ID.版本号，必须原样取自用户问题）",
+-                        List.of("查询指定版本是否已经部署", "查询流程部署状态"), queries::flowDeployment),
+-                KIND_SINGLE, MdsCapabilityCatalog::summarizeDeployment));
+-        for (var definition : MdsMasterData.DEFINITIONS) {
+-            entries.add(new Registration(
+-                    Capability.singleParameter(definition.capabilityId(), definition.description(),
+-                            parameter(definition.title() + " ID（不含版本，必须原样取自用户问题）", true, IDENT, 128),
+-                            List.of("查询" + definition.title() + "主数据"),
+-                            (token, ident) -> definition.read(queries, token, ident)),
+-                    KIND_SINGLE, (data, ident) -> definition.title() + " " + detailIdent(data, ident)
+-                            + " 匹配 " + data.total() + " 条主数据记录。"));
+-        }
+-        entries.add(new Registration(
+-                Capability.singleParameter(EQUIPMENT_MASTER, "按设备 ID 查询单台设备主数据、所属工厂和设备种类",
+-                        parameter("设备 ID（不含版本，必须原样取自用户问题）", true, IDENT, 128), List.of("查询设备所属工厂", "查询设备类别", "查询设备主数据"),
+-                        queries::equipment),
+-                KIND_SINGLE, (data, ident) -> "找到设备 " + detailIdent(data, ident) + " 的主数据，资料见下方。"));
+-        entries.add(new Registration(
+-                versionedCapability(STEP_MASTER, "查询单个步骤主数据的步骤名称、能力、类型和部署状态", "完整步骤标识（格式：ID.版本号，必须原样取自用户问题）",
+-                        List.of("查询步骤名称", "查询步骤主数据", "查询步骤能力、类型或部署状态"), queries::stepMaster),
+-                KIND_SINGLE, (data, ident) -> "找到步骤 " + detailIdent(data, ident) + " 的主数据，资料见下方。"));
+-        entries.add(new Registration(
+-                versionedCapability(CPO_FLOW_DETAIL, "查询指定 CPO 流程及其对应操作、route、step、recipe、EDC 和对应操作配置",
+-                        "完整 CPO 流程标识（格式：ID.版本号）", List.of("查询 CPO 流程详情", "查询对应工艺流程操作配置", "查看流程的 route 和 EDC 配置"),
+-                        queries::cpoFlowDetail),
+-                KIND_SINGLE, (data, ident) -> summarizeDetailWithSection(data, "CPO 流程", "个对应操作")));
+-        entries.add(new Registration(
+-                versionedCapability(CPO_LRCP_EDC_OVERVIEW, "组合查询指定 CPO 流程操作实际配置的逻辑配方 LRCP、EDC Plan 与 Spec 详情（不递归展开）",
+-                        "完整 CPO 流程标识（格式：ID.版本号）", List.of("查看 CPO 配置的逻辑配方和 EDC 详情", "查询对应操作关联的 LRCP 与 EDC 计划规格"),
+-                        queries::cpoLrcpEdcOverview),
+-                KIND_COMPOSITE, (data, ident) -> "CPO 流程 " + detailIdent(data, ident) + " 的逻辑配方与 EDC 配置详情见下方。"));
+-        entries.add(new Registration(
+-                versionedCapability(CPO_OPERATION_OVERVIEW, "组合查询 CPO 操作配置和对应步骤主数据，按 MDS 返回的 stepIdent 关联",
+-                        "完整 CPO 流程标识（格式：ID.版本号）", List.of("查询 CPO 每个操作对应的步骤、route 和配置", "查看对应操作的步骤能力及部署状态"),
+-                        queries::cpoOperationOverview),
+-                KIND_COMPOSITE, (data, ident) -> "CPO 流程 " + detailIdent(data, ident) + " 的操作配置与步骤主数据见下方。"));
+-        entries.add(new Registration(
+-                Capability.singleParameter(CN_OVERVIEW, "查询指定变更单（Change Notice）状态及其绑定的建模对象清单",
+-                        parameter("变更单编号（不含版本，必须原样取自用户问题）", true, IDENT, 128),
+-                        List.of("查询变更单内容", "查看 CN 单绑定了哪些对象和部署状态"), queries::changeNoticeOverview),
+-                KIND_COMPOSITE, (data, ident) -> summarizeDetailWithSection(data, "变更单", "个绑定对象")));
+-        entries.add(new Registration(
+-                Capability.singleParameter(CN_IMPACT_OVERVIEW, "查询指定变更单绑定对象的一层引用与被引用影响面，最多展开 10 个白名单对象",
+-                        parameter("变更单编号（不含版本，必须原样取自用户问题）", true, IDENT, 128),
+-                        List.of("分析 CN 绑定对象被谁引用", "查询变更单绑定对象的依赖和一层影响面"), queries::cnImpactOverview),
+-                KIND_COMPOSITE, (data, ident) -> "变更单 " + detailIdent(data, ident) + " 的绑定对象一层影响面见下方。"));
+-        entries.add(new Registration(new Capability<>(OBJECT_RELATED, "查询指定建模对象的上游依赖（Using）与被谁引用（InUsed）影响面", List
+-            .of(new Parameter("objectType",
++        var entries = new ArrayList<MdsQueryContract>();
++        entries.add(MdsQueryContract.targeted(LATEST_FLOW, "按指定流程 ID 查询最新版流程", MdsQueryContract.Shape.OBJECT_LIST,
++                MdsQueryContract.identifier("流程 ID（定向查询必填）"), List.of("查询指定流程的最新版"), queries::flows,
++                (data, ident) -> "找到 " + data.total() + " 条最新版流程。"));
++        entries.add(MdsQueryContract.targeted(FLOW_DETAIL, "仅查询指定流程版本的基础概览与操作编号清单（不含步骤名称、能力、类型或部署状态）",
++                MdsQueryContract.Shape.OBJECT_DETAIL,
++                MdsQueryContract.object(MdsObjectType.PROCESS, "完整流程标识（格式：ID.版本号，必须原样取自用户问题）"),
++                List.of("查询流程详情", "查询流程基础概览", "查询流程操作数量"), queries::flowDetail,
++                (data, ident) -> summarizeDetailWithSection(data, "流程", "个操作")));
++        entries.add(MdsQueryContract.targeted(FLOW_STEP_OVERVIEW, "组合查询流程的操作和步骤总览（含每个步骤的名称、能力、类型和部署状态）",
++                MdsQueryContract.Shape.FIXED_COMPOSITE,
++                MdsQueryContract.object(MdsObjectType.PROCESS, "完整流程标识（格式：ID.版本号，必须原样取自用户问题）"),
++                List.of("查询流程有哪些步骤", "查询流程的操作和步骤总览", "查询每个步骤的名称、能力、类型或部署状态"), queries::flowStepOverview,
++                (data, ident) -> "流程 " + detailIdent(data, ident) + " 的步骤和步骤主数据见下方。"));
++        entries.add(MdsQueryContract.targeted(FLOW_VERSIONS, "列出同一流程的历史和当前版本及部署状态", MdsQueryContract.Shape.OBJECT_LIST,
++                MdsQueryContract.identifier("流程 ID（不含版本，必须原样取自用户问题）"), List.of("查询某流程有哪些版本", "查询流程历史版本"),
++                queries::flowVersions, (data, ident) -> "流程 " + ident + " 有 " + data.total() + " 个可见版本。"));
++        entries
++            .add(MdsQueryContract.targeted(FLOW_DEPLOYMENT, "查询指定流程版本是否已部署、当前部署状态", MdsQueryContract.Shape.OBJECT_LIST,
++                    MdsQueryContract.object(MdsObjectType.PROCESS, "完整流程标识（格式：ID.版本号，必须原样取自用户问题）"),
++                    List.of("查询指定版本是否已经部署", "查询流程部署状态"), queries::flowDeployment,
++                    MdsCapabilityCatalog::summarizeDeployment));
++        entries.addAll(MdsMasterData.contracts(queries));
++        entries.add(MdsQueryContract.targeted(EQUIPMENT_MASTER, "按设备 ID 查询单台设备主数据、所属工厂和设备种类",
++                MdsQueryContract.Shape.OBJECT_DETAIL,
++                MdsQueryContract.object(MdsObjectType.EQUIPMENT, "设备 ID（不含版本，必须原样取自用户问题）"),
++                List.of("查询设备所属工厂", "查询设备类别", "查询设备主数据"), queries::equipment,
++                (data, ident) -> "找到设备 " + detailIdent(data, ident) + " 的主数据，资料见下方。"));
++        entries.add(MdsQueryContract.targeted(STEP_MASTER, "查询单个步骤主数据的步骤名称、能力、类型和部署状态",
++                MdsQueryContract.Shape.OBJECT_DETAIL,
++                MdsQueryContract.object(MdsObjectType.STEP, "完整步骤标识（格式：ID.版本号，必须原样取自用户问题）"),
++                List.of("查询步骤名称", "查询步骤主数据", "查询步骤能力、类型或部署状态"), queries::stepMaster,
++                (data, ident) -> "找到步骤 " + detailIdent(data, ident) + " 的主数据，资料见下方。"));
++        entries.add(MdsQueryContract.targeted(CPO_FLOW_DETAIL, "查询指定 CPO 流程及其对应操作、route、step、recipe、EDC 和对应操作配置",
++                MdsQueryContract.Shape.OBJECT_DETAIL,
++                MdsQueryContract.object(MdsObjectType.PROCESS, "完整 CPO 流程标识（格式：ID.版本号）"),
++                List.of("查询 CPO 流程详情", "查询对应工艺流程操作配置", "查看流程的 route 和 EDC 配置"), queries::cpoFlowDetail,
++                (data, ident) -> summarizeDetailWithSection(data, "CPO 流程", "个对应操作")));
++        entries.add(MdsQueryContract.targeted(CPO_LRCP_EDC_OVERVIEW,
++                "组合查询指定 CPO 流程操作实际配置的逻辑配方 LRCP、EDC Plan 与 Spec 详情（不递归展开）", MdsQueryContract.Shape.FIXED_COMPOSITE,
++                MdsQueryContract.object(MdsObjectType.PROCESS, "完整 CPO 流程标识（格式：ID.版本号）"),
++                List.of("查看 CPO 配置的逻辑配方和 EDC 详情", "查询对应操作关联的 LRCP 与 EDC 计划规格"), queries::cpoLrcpEdcOverview,
++                (data, ident) -> "CPO 流程 " + detailIdent(data, ident) + " 的逻辑配方与 EDC 配置详情见下方。"));
++        entries.add(MdsQueryContract.targeted(CPO_OPERATION_OVERVIEW, "组合查询 CPO 操作配置和对应步骤主数据，按 MDS 返回的 stepIdent 关联",
++                MdsQueryContract.Shape.FIXED_COMPOSITE,
++                MdsQueryContract.object(MdsObjectType.PROCESS, "完整 CPO 流程标识（格式：ID.版本号）"),
++                List.of("查询 CPO 每个操作对应的步骤、route 和配置", "查看对应操作的步骤能力及部署状态"), queries::cpoOperationOverview,
++                (data, ident) -> "CPO 流程 " + detailIdent(data, ident) + " 的操作配置与步骤主数据见下方。"));
++        entries.add(MdsQueryContract.targeted(CN_OVERVIEW, "查询指定变更单（Change Notice）状态及其绑定的建模对象清单",
++                MdsQueryContract.Shape.FIXED_COMPOSITE,
++                MdsQueryContract.object(MdsObjectType.CN, "变更单编号（不含版本，必须原样取自用户问题）"),
++                List.of("查询变更单内容", "查看 CN 单绑定了哪些对象和部署状态"), queries::changeNoticeOverview,
++                (data, ident) -> summarizeDetailWithSection(data, "变更单", "个绑定对象")));
++        entries.add(MdsQueryContract.targeted(CN_IMPACT_OVERVIEW, "查询指定变更单绑定对象的一层引用与被引用影响面，最多展开 10 个白名单对象",
++                MdsQueryContract.Shape.FIXED_COMPOSITE,
++                MdsQueryContract.object(MdsObjectType.CN, "变更单编号（不含版本，必须原样取自用户问题）"),
++                List.of("分析 CN 绑定对象被谁引用", "查询变更单绑定对象的依赖和一层影响面"), queries::cnImpactOverview,
++                (data, ident) -> "变更单 " + detailIdent(data, ident) + " 的绑定对象一层影响面见下方。"));
++        entries.add(MdsQueryContract
++            .related(OBJECT_RELATED, "查询指定建模对象的上游依赖（Using）与被谁引用（InUsed）影响面", MdsQueryContract.relatedTarget(
+                     "对象类型，严格按术语映射：product(产品)/process(流程)/route(路径)/step(步骤)/equipment(设备，不含配方)/lrcp(逻辑配方)/recipe(机台配方或Machine Recipe)/edc_plan(EDC计划)/edc_spec(EDC规格)/cn(变更单)",
+-                    true, Pattern.compile(MdsObjectType.RELATED_TYPE_REGEX),
+-                    ParameterSchema.stringEnum(MdsObjectType.RELATED_OBJECT_TYPES)),
+-                    parameter("对象标识（保持用户原话，不擅自补版本或命名空间）", true, RELATED_IDENT, 386)),
+-                List.of("查询某个步骤、设备、流程、产品、逻辑配方、机台配方、EDC 或变更单被谁引用或使用", "分析建模对象的关联影响面与上游依赖"),
+-                (token, args) -> queries.objectRelated(token, args.get("objectType"), args.get("ident"))),
+-                KIND_CROSS_CUTTING, MdsCapabilityCatalog::summarizeRelated));
+-        entries.add(new Registration(
+-                versionedCapability(PRODUCT_MASTER, "按产品完整标识查询产品主数据、产品组、制造层、默认流程与部署状态", "完整产品标识（格式：ID.版本号，必须原样取自用户问题）",
+-                        List.of("查询产品主数据", "查询某产品绑定的默认流程和光罩集"), queries::productMaster),
+-                KIND_SINGLE, (data, ident) -> "找到产品 " + detailIdent(data, ident) + " 的主数据，资料见下方。"));
+-        entries.add(new Registration(
+-                versionedCapability(PRODUCT_PROCESS_OVERVIEW, "组合查询产品主数据、默认工艺流程及对应步骤主数据",
+-                        "完整产品标识（格式：ID.版本号，必须原样取自用户问题）", List.of("查询某产品对应的默认流程及所有步骤状态", "查看产品绑定的流程步骤总览"),
+-                        queries::productProcessOverview),
+-                KIND_COMPOSITE, (data, ident) -> "产品 " + detailIdent(data, ident) + " 的默认流程与步骤总览见下方。"));
+-        entries.add(new Registration(
+-                Capability.singleParameter(LRCP_DETAIL, "查询逻辑配方（Logical Recipe）详情、默认配方设置与特殊机台设置（含关联 EDC）",
+-                        parameter("LRCP 标识（保持用户原话，不擅自补 .0）", true, LRCP_IDENT, 141),
+-                        List.of("查询逻辑配方详情", "查看 LRCP 默认设置和特殊机台设置及关联 EDC"), queries::lrcpDetail),
+-                KIND_SINGLE, (data, ident) -> "找到逻辑配方 " + detailIdent(data, ident) + " 的详情与配方设置，见下方。"));
+-        entries.add(new Registration(
+-                Capability.singleParameter(LRCP_EDC_OVERVIEW,
+-                        "组合查询指定逻辑配方实际关联的 EDC Plan 量测项和 EDC Spec 规格上下限；不继续展开公式或其他对象",
+-                        parameter("LRCP 标识（保持用户原话，不擅自补 .0）", true, LRCP_IDENT, 141),
+-                        List.of("查看逻辑配方关联 EDC 计划及规格明细", "查询 LRCP 的量测项和规格上下限"), queries::lrcpEdcOverview),
+-                KIND_COMPOSITE, (data, ident) -> "逻辑配方 " + detailIdent(data, ident) + " 的 EDC 计划与规格关联见下方。"));
+-        entries.add(new Registration(Capability.singleParameter(LRCP_EQUIPMENT_OVERVIEW, "按逻辑配方（LRCP）查询机台配方映射及部署状态",
+-                parameter("LRCP 标识（保持用户原话，不擅自补 .0）", true, LRCP_IDENT, 141),
+-                List.of("查询某逻辑配方在各机台的配方映射与部署状态", "查 LRCP 关联的机台与 Machine Recipe"), queries::lrcpEquipmentOverview),
+-                KIND_COMPOSITE, (data, ident) -> summarizeDetailWithSection(data, "逻辑配方", "条机台配方映射")));
+-        entries.add(new Registration(
+-                Capability.singleParameter(EQUIPMENT_RECIPE_OVERVIEW,
+-                        "按设备 ID 反查该设备/机台绑定的逻辑配方（LRCP）、机台配方（Machine Recipe）映射及部署状态",
+-                        parameter("设备 ID（不含版本，必须原样取自用户问题）", true, IDENT, 128),
+-                        List.of("查询某设备绑定的逻辑配方和机台配方映射及部署状态", "查某台机台挂载了哪些逻辑配方和 Machine Recipe", "反查设备配方映射及部署状态"),
+-                        queries::equipmentRecipeOverview),
+-                KIND_COMPOSITE, (data, ident) -> summarizeDetailWithSection(data, "设备", "条配方映射")));
+-        entries.add(new Registration(
+-                Capability.singleParameter(EDC_PLAN_DETAIL, "仅查询 EDC Plan 详情与当前量测项配置（不展开计算公式表达式）",
+-                        parameter("EDC Plan 标识（不含版本，必须原样取自用户问题）", true, IDENT, 128),
+-                        List.of("查询 EDC Plan 详情和当前量测项配置", "查看 EDC 计划包含哪些量测项"), queries::edcPlanDetail),
+-                KIND_SINGLE, (data, ident) -> summarizeDetailWithSection(data, "EDC 计划", "个量测项")));
+-        entries.add(new Registration(
+-                Capability.singleParameter(EDC_SPEC_DETAIL, "查询 EDC Specifications 详情及规格、控制、筛选上下限",
+-                        parameter("EDC Spec 标识（不含版本，必须原样取自用户问题）", true, IDENT, 128),
+-                        List.of("查询 EDC 规格上下限", "查看 EDC Spec 目标值与 Control/Screen/Spec 限值"), queries::edcSpecDetail),
+-                KIND_SINGLE, (data, ident) -> summarizeDetailWithSection(data, "EDC 规格", "个规格项")));
+-        entries.add(new Registration(
+-                Capability.singleParameter(EDC_FORMULA_DETAIL, "查询计算公式（Calculation Formula）表达式与输入输出类型",
+-                        parameter("Formula 标识（不含版本，必须原样取自用户问题）", true, IDENT, 128),
+-                        List.of("查询计算公式表达式", "查看 EDC Formula 定义"), queries::edcFormulaDetail),
+-                KIND_SINGLE, (data, ident) -> "找到计算公式 " + detailIdent(data, ident) + " 的定义，资料见下方。"));
+-        entries.add(new Registration(
+-                Capability.singleParameter(EDC_PLAN_FORMULA_OVERVIEW,
+-                        "组合查询 EDC Plan 量测项及其关联的计算公式表达式与部署状态（仅在用户明确提到计算公式或表达式时使用）",
+-                        parameter("EDC Plan 标识（不含版本，必须原样取自用户问题）", true, IDENT, 128),
+-                        List.of("查询 EDC 计划的量测项和计算公式", "关联查看 EDC Plan 与 Formula 表达式"), queries::edcPlanFormulaOverview),
+-                KIND_COMPOSITE, (data, ident) -> "EDC 计划 " + detailIdent(data, ident) + " 的量测项与计算公式关联见下方。"));
+-        entries.add(new Registration(
+-                versionedCapability(ROUTE_DETAIL, "查询指定 Route 路径版本详情、操作与默认配方/EDC 引用（不展开关联对象详情）",
+-                        "完整 Route 标识（格式：ID.版本号）", List.of("查询 Route 路径详情", "查看路径操作与默认配置"),
+-                        queries::routeDetail),
+-                KIND_SINGLE, (data, ident) -> summarizeDetailWithSection(data, "路径", "个操作")));
+-        entries.add(new Registration(
+-                versionedCapability(ROUTE_HISTORY, "查询指定 Route 最近一页操作历史，不展开历史快照或文件",
+-                        "Route 完整标识（格式：ID.版本号）", List.of("查询 Route 操作历史", "查看路径最近修改记录"),
+-                        queries::routeHistory),
+-                KIND_SINGLE, (data, ident) -> summarizeRouteHistory(data)));
+-        entries.add(new Registration(
+-                versionedCapability(ROUTE_STEP_OVERVIEW, "组合查询指定 Route 路径版本的操作及关联 Step 主数据、能力、类型和部署状态",
+-                        "完整 Route 标识（格式：ID.版本号）", List.of("查询 Route 关联的步骤主数据与状态", "查看路径操作与步骤能力总览"),
+-                        queries::routeStepOverview),
+-                KIND_COMPOSITE, (data, ident) -> "路径 " + detailIdent(data, ident) + " 的操作与步骤总览见下方。"));
+-        entries.add(new Registration(
+-                Capability.singleParameter(RECIPE_DETAIL, "查询指定机台配方（Machine Recipe）详情及配置的设备 ID（不含配方文件或逻辑配方映射）",
+-                        parameter("Machine Recipe 标识；保留用户给出的命名空间与版本，如 Fab.RCP.0；RCP.版本号缺少命名空间需澄清",
+-                                true, RELATED_IDENT, 386),
+-                        List.of("查询机台配方详情", "查看 Machine Recipe 配置的设备"), queries::recipeDetail),
+-                KIND_SINGLE, (data, ident) -> summarizeDetailWithSection(data, "机台配方", "台配置设备")));
++                    "对象标识（保持用户原话，不擅自补版本或命名空间）"),
++                    List.of("查询某个步骤、设备、流程、产品、逻辑配方、机台配方、EDC 或变更单被谁引用或使用", "分析建模对象的关联影响面与上游依赖"),
++                    (token, args) -> queries.objectRelated(token, args.get("objectType"), args.get("ident")),
++                    MdsCapabilityCatalog::summarizeRelated));
++        entries.add(MdsQueryContract.targeted(PRODUCT_MASTER, "按产品完整标识查询产品主数据、产品组、制造层、默认流程与部署状态",
++                MdsQueryContract.Shape.OBJECT_DETAIL,
++                MdsQueryContract.object(MdsObjectType.PRODUCT, "完整产品标识（格式：ID.版本号，必须原样取自用户问题）"),
++                List.of("查询产品主数据", "查询某产品绑定的默认流程和光罩集"), queries::productMaster,
++                (data, ident) -> "找到产品 " + detailIdent(data, ident) + " 的主数据，资料见下方。"));
++        entries.add(MdsQueryContract.targeted(PRODUCT_PROCESS_OVERVIEW, "组合查询产品主数据、默认工艺流程及对应步骤主数据",
++                MdsQueryContract.Shape.FIXED_COMPOSITE,
++                MdsQueryContract.object(MdsObjectType.PRODUCT, "完整产品标识（格式：ID.版本号，必须原样取自用户问题）"),
++                List.of("查询某产品对应的默认流程及所有步骤状态", "查看产品绑定的流程步骤总览"), queries::productProcessOverview,
++                (data, ident) -> "产品 " + detailIdent(data, ident) + " 的默认流程与步骤总览见下方。"));
++        entries.add(MdsQueryContract.targeted(LRCP_DETAIL, "查询逻辑配方（Logical Recipe）详情、默认配方设置与特殊机台设置（含关联 EDC）",
++                MdsQueryContract.Shape.OBJECT_DETAIL,
++                MdsQueryContract.object(MdsObjectType.LRCP, "LRCP 标识（保持用户原话，不擅自补 .0）"),
++                List.of("查询逻辑配方详情", "查看 LRCP 默认设置和特殊机台设置及关联 EDC"), queries::lrcpDetail,
++                (data, ident) -> "找到逻辑配方 " + detailIdent(data, ident) + " 的详情与配方设置，见下方。"));
++        entries.add(MdsQueryContract.targeted(LRCP_EDC_OVERVIEW,
++                "组合查询指定逻辑配方实际关联的 EDC Plan 量测项和 EDC Spec 规格上下限；不继续展开公式或其他对象", MdsQueryContract.Shape.FIXED_COMPOSITE,
++                MdsQueryContract.object(MdsObjectType.LRCP, "LRCP 标识（保持用户原话，不擅自补 .0）"),
++                List.of("查看逻辑配方关联 EDC 计划及规格明细", "查询 LRCP 的量测项和规格上下限"), queries::lrcpEdcOverview,
++                (data, ident) -> "逻辑配方 " + detailIdent(data, ident) + " 的 EDC 计划与规格关联见下方。"));
++        entries.add(MdsQueryContract.targeted(LRCP_EQUIPMENT_OVERVIEW, "按逻辑配方（LRCP）查询机台配方映射及部署状态",
++                MdsQueryContract.Shape.FIXED_COMPOSITE,
++                MdsQueryContract.object(MdsObjectType.LRCP, "LRCP 标识（保持用户原话，不擅自补 .0）"),
++                List.of("查询某逻辑配方在各机台的配方映射与部署状态", "查 LRCP 关联的机台与 Machine Recipe"), queries::lrcpEquipmentOverview,
++                (data, ident) -> summarizeDetailWithSection(data, "逻辑配方", "条机台配方映射")));
++        entries.add(MdsQueryContract.targeted(EQUIPMENT_RECIPE_OVERVIEW,
++                "按设备 ID 反查该设备/机台绑定的逻辑配方（LRCP）、机台配方（Machine Recipe）映射及部署状态", MdsQueryContract.Shape.FIXED_COMPOSITE,
++                MdsQueryContract.object(MdsObjectType.EQUIPMENT, "设备 ID（不含版本，必须原样取自用户问题）"),
++                List.of("查询某设备绑定的逻辑配方和机台配方映射及部署状态", "查某台机台挂载了哪些逻辑配方和 Machine Recipe", "反查设备配方映射及部署状态"),
++                queries::equipmentRecipeOverview, (data, ident) -> summarizeDetailWithSection(data, "设备", "条配方映射")));
++        entries.add(MdsQueryContract.targeted(EDC_PLAN_DETAIL, "仅查询 EDC Plan 详情与当前量测项配置（不展开计算公式表达式）",
++                MdsQueryContract.Shape.OBJECT_DETAIL,
++                MdsQueryContract.object(MdsObjectType.EDC_PLAN, "EDC Plan 标识（不含版本，必须原样取自用户问题）"),
++                List.of("查询 EDC Plan 详情和当前量测项配置", "查看 EDC 计划包含哪些量测项"), queries::edcPlanDetail,
++                (data, ident) -> summarizeDetailWithSection(data, "EDC 计划", "个量测项")));
++        entries.add(MdsQueryContract.targeted(EDC_SPEC_DETAIL, "查询 EDC Specifications 详情及规格、控制、筛选上下限",
++                MdsQueryContract.Shape.OBJECT_DETAIL,
++                MdsQueryContract.object(MdsObjectType.EDC_SPEC, "EDC Spec 标识（不含版本，必须原样取自用户问题）"),
++                List.of("查询 EDC 规格上下限", "查看 EDC Spec 目标值与 Control/Screen/Spec 限值"), queries::edcSpecDetail,
++                (data, ident) -> summarizeDetailWithSection(data, "EDC 规格", "个规格项")));
++        entries.add(MdsQueryContract.targeted(EDC_FORMULA_DETAIL, "查询计算公式（Calculation Formula）表达式与输入输出类型",
++                MdsQueryContract.Shape.OBJECT_DETAIL,
++                MdsQueryContract.object(MdsObjectType.FORMULA, "Formula 标识（不含版本，必须原样取自用户问题）"),
++                List.of("查询计算公式表达式", "查看 EDC Formula 定义"), queries::edcFormulaDetail,
++                (data, ident) -> "找到计算公式 " + detailIdent(data, ident) + " 的定义，资料见下方。"));
++        entries.add(MdsQueryContract.targeted(EDC_PLAN_FORMULA_OVERVIEW,
++                "组合查询 EDC Plan 量测项及其关联的计算公式表达式与部署状态（仅在用户明确提到计算公式或表达式时使用）", MdsQueryContract.Shape.FIXED_COMPOSITE,
++                MdsQueryContract.object(MdsObjectType.EDC_PLAN, "EDC Plan 标识（不含版本，必须原样取自用户问题）"),
++                List.of("查询 EDC 计划的量测项和计算公式", "关联查看 EDC Plan 与 Formula 表达式"), queries::edcPlanFormulaOverview,
++                (data, ident) -> "EDC 计划 " + detailIdent(data, ident) + " 的量测项与计算公式关联见下方。"));
++        entries.add(MdsQueryContract.targeted(ROUTE_DETAIL, "查询指定 Route 路径版本详情、操作与默认配方/EDC 引用（不展开关联对象详情）",
++                MdsQueryContract.Shape.OBJECT_DETAIL,
++                MdsQueryContract.object(MdsObjectType.ROUTE, "完整 Route 标识（格式：ID.版本号）"),
++                List.of("查询 Route 路径详情", "查看路径操作与默认配置"), queries::routeDetail,
++                (data, ident) -> summarizeDetailWithSection(data, "路径", "个操作")));
++        entries.add(MdsQueryContract.targeted(ROUTE_HISTORY, "查询指定 Route 最近一页操作历史，不展开历史快照或文件",
++                MdsQueryContract.Shape.BOUNDED_HISTORY,
++                MdsQueryContract.object(MdsObjectType.ROUTE, "Route 完整标识（格式：ID.版本号）"),
++                List.of("查询 Route 操作历史", "查看路径最近修改记录"), queries::routeHistory,
++                (data, ident) -> summarizeRouteHistory(data)));
++        entries.add(MdsQueryContract.targeted(ROUTE_STEP_OVERVIEW, "组合查询指定 Route 路径版本的操作及关联 Step 主数据、能力、类型和部署状态",
++                MdsQueryContract.Shape.FIXED_COMPOSITE,
++                MdsQueryContract.object(MdsObjectType.ROUTE, "完整 Route 标识（格式：ID.版本号）"),
++                List.of("查询 Route 关联的步骤主数据与状态", "查看路径操作与步骤能力总览"), queries::routeStepOverview,
++                (data, ident) -> "路径 " + detailIdent(data, ident) + " 的操作与步骤总览见下方。"));
++        entries.add(MdsQueryContract.targeted(RECIPE_DETAIL, "查询指定机台配方（Machine Recipe）详情及配置的设备 ID（不含配方文件或逻辑配方映射）",
++                MdsQueryContract.Shape.OBJECT_DETAIL,
++                MdsQueryContract.object(MdsObjectType.RECIPE,
++                        "Machine Recipe 标识；保留用户给出的命名空间与版本，如 Fab.RCP.0；RCP.版本号缺少命名空间需澄清"),
++                List.of("查询机台配方详情", "查看 Machine Recipe 配置的设备"), queries::recipeDetail,
++                (data, ident) -> summarizeDetailWithSection(data, "机台配方", "台配置设备")));
+         return new Assembly(List.copyOf(entries), queries.recipeVersionControl);
+-    }
+-
+-    private static Capability<String> versionedCapability(String id, String description, String paramDescription,
+-            List<String> hints, BiFunction<String, String, AgentQueryResult<?>> query) {
+-        return Capability.singleParameter(id, description, parameter(paramDescription, true, VERSIONED_IDENT, 141),
+-                hints, query);
+-    }
+-
+-    private static Parameter parameter(String description, boolean required, String format, int maxLength) {
+-        var schema = ParameterSchema.string("^" + format + "$", required ? 1 : 0, maxLength);
+-        return new Parameter("ident", description, required, Pattern.compile(format), schema);
+-    }
+-
+-    private static void validateDomainIdent(BusinessQueryCatalog.Plan proposal, boolean recipeVersionControl) {
+-        var type = domainType(proposal.capability());
+-        if (OBJECT_RELATED.equals(proposal.capability())) {
+-            type = MdsObjectType.requireRelatedType(proposal.arguments().getOrDefault("objectType", ""));
+-        }
+-        if (type != null)
+-            type.resolve(proposal.arguments().get("ident"), recipeVersionControl);
+-    }
+-
+-    private static String detailIdent(AgentQueryResult<?> data, String fallback) {
+-        if (!data.rows().isEmpty() && data.rows().getFirst() instanceof MdsDetailProjections.DetailOverview overview) {
+-            return overview.ident();
+-        }
+-        return fallback;
+     }
+ 
+     private static String summarizeDetailWithSection(AgentQueryResult<?> data, String prefix, String unit) {
+@@ -324,8 +248,12 @@
+     private static String summarizeRouteHistory(AgentQueryResult<?> data) {
+         if (!data.rows().isEmpty() && data.rows().getFirst() instanceof MdsDetailProjections.DetailOverview overview) {
+             int count = overview.sections().isEmpty() ? 0 : overview.sections().getFirst().totalCount();
+-            int returned = Integer.parseInt(overview.fields().stream()
+-                    .filter(field -> "本次返回数".equals(field.label())).findFirst().orElseThrow().value());
++            int returned = Integer.parseInt(overview.fields()
++                .stream()
++                .filter(field -> "本次返回数".equals(field.label()))
++                .findFirst()
++                .orElseThrow()
++                .value());
+             return "Route " + overview.ident() + " 有 " + count + " 条历史记录，本次返回 " + returned + " 条，明细见下方。";
+         }
+         return "未返回 Route 历史记录。";
+@@ -343,28 +271,18 @@
+         return "未返回对象关联影响面记录。";
+     }
+ 
+-    private record Registration(Capability<String> capability, String kind,
++    /** 运行期不含 handler 的只读业务元数据项。 */
++    record CapabilityMeta(String id, MdsQueryContract.Shape shape,
+             BiFunction<AgentQueryResult<?>, String, String> summarizer) {
+-
+-        private Registration {
+-            Objects.requireNonNull(capability, "capability");
+-            Objects.requireNonNull(kind, "kind");
+-            Objects.requireNonNull(summarizer, "summarizer");
+-        }
+-
+-        private String id() {
+-            return capability.id();
+-        }
+-
+-    }
+-
+-    /** 运行期不含 handler 的只读业务元数据项。 */
+-    record CapabilityMeta(String id, String kind, BiFunction<AgentQueryResult<?>, String, String> summarizer) {
+ 
+         CapabilityMeta {
+             Objects.requireNonNull(id, "id");
+-            Objects.requireNonNull(kind, "kind");
++            Objects.requireNonNull(shape, "shape");
+             Objects.requireNonNull(summarizer, "summarizer");
++        }
++
++        String kind() {
++            return shape.kind();
+         }
+ 
+     }
+@@ -394,7 +312,11 @@
+         }
+ 
+         String scopeSummary() {
+-            return "当前可查 MDS 的最新版流程、流程详情与步骤总览、历史版本、部署状态、CPO 流程与操作步骤总览及逻辑配方/EDC 配置详情、单台设备主数据、步骤主数据、Route 路径详情、历史与步骤总览、机台配方详情、产品主数据与默认流程总览、逻辑配方与机台配方映射及部署状态、EDC 计划/规格/公式及关联、变更单（CN）内容及 10 类建模对象关联影响面。";
++            return "当前目录登记 " + descriptions.size() + " 项 MDS 定向只读查询能力，全局查询关闭。支持的能力："
++                    + descriptions.stream()
++                        .map(description -> description.description() + "（" + description.id() + "）")
++                        .collect(Collectors.joining("；"))
++                    + "。参数与说明可通过助手能力目录查看。";
+         }
+ 
+     }
+@@ -406,11 +328,13 @@
+ 
+         private final Metadata metadata;
+ 
+-        private Assembly(List<Registration> registrations, boolean recipeVersionControl) {
+-            this.catalog = new BusinessQueryCatalog<>(registrations.stream().map(Registration::capability).toList(),
+-                    plan -> validateDomainIdent(plan, recipeVersionControl));
++        Assembly(List<MdsQueryContract> registrations, boolean recipeVersionControl) {
++            var contractsById = registrations.stream()
++                .collect(Collectors.toUnmodifiableMap(MdsQueryContract::id, value -> value));
++            this.catalog = new BusinessQueryCatalog<>(registrations.stream().map(MdsQueryContract::capability).toList(),
++                    plan -> contractsById.get(plan.capability()).validate(plan.arguments(), recipeVersionControl));
+             var metas = registrations.stream()
+-                .map(reg -> new CapabilityMeta(reg.id(), reg.kind(), reg.summarizer()))
++                .map(reg -> new CapabilityMeta(reg.id(), reg.shape(), reg.summarizer()))
+                 .toList();
+             this.metadata = new Metadata(this.catalog.descriptions(), metas);
+         }
+diff --git a/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java b/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java
+--- a/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java
++++ b/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java
+@@ -30,12 +30,15 @@
+     DEPARTMENT("department", "FA03", "Department", "Department_Search", null, IdentKind.PLAIN, false),
+     BOM("bom", "PR13", "Bill Of Material", "Bill_of_Material_Search", null, IdentKind.PLAIN, false),
+     CARRIER("carrier", "DR06", "Carrier", "Carrier_Search", null, IdentKind.PLAIN, false),
+-    CARRIER_CATEGORY("carrier_category", "DR07", "Carrier Category", "Carrier_Category_Search", null, IdentKind.PLAIN, false),
+-    CARRIER_USAGE_TYPE("carrier_usage_type", "DR11", "Carrier Usage Type", "Carrier_Usage_Type_Search", null, IdentKind.PLAIN, false),
++    CARRIER_CATEGORY("carrier_category", "DR07", "Carrier Category", "Carrier_Category_Search", null, IdentKind.PLAIN,
++            false),
++    CARRIER_USAGE_TYPE("carrier_usage_type", "DR11", "Carrier Usage Type", "Carrier_Usage_Type_Search", null,
++            IdentKind.PLAIN, false),
+     RETICLE("reticle", "DR04", "Reticle", "Reticle_Search", null, IdentKind.PLAIN, false),
+     RETICLE_GROUP("reticle_group", "DR05", "Reticle Group", "Reticle_Group_Search", null, IdentKind.PLAIN, false),
+     RETICLE_POD("reticle_pod", "DR08", "Reticle Pod", "Reticle_Pod_Search", null, IdentKind.PLAIN, false),
+-    RETICLE_POD_TYPE("reticle_pod_type", "DR09", "Reticle Pod Type", "Reticle_Pod_Type_Search", null, IdentKind.PLAIN, false),
++    RETICLE_POD_TYPE("reticle_pod_type", "DR09", "Reticle Pod Type", "Reticle_Pod_Type_Search", null, IdentKind.PLAIN,
++            false),
+     CN("cn", "CN", "Change Notice", "Change_Notice_Search", "Change_Notice_Report", IdentKind.PLAIN, true),
+     FORMULA("formula", "EQ14", "Calculation Formula", "Calculation_Formula_Search", "Calculation_Formula_Report",
+             IdentKind.PLAIN, false);
+@@ -172,27 +175,34 @@
+ 
+     private ResolvedObjectRef resolveRecipe(String raw, boolean recipeVersionControl) {
+         String[] parts = raw.split("\\.", -1);
+-        if (parts.length > 3) {
+-            throw new InvalidIdentException("Machine Recipe 标识最多包含命名空间、名称和版本三段（如 Default.RCP_A.0）");
+-        }
+-        if (parts.length == 1) {
+-            if (!SEGMENT_PATTERN.matcher(parts[0]).matches()) {
+-                throw new InvalidIdentException("请提供准确的 Machine Recipe 标识");
+-            }
+-            String queryIdent = DEFAULT_RECIPE_NAMESPACE + "." + parts[0] + ".0";
+-            return new ResolvedObjectRef(this, raw, queryIdent, recipeVersionControl ? queryIdent : parts[0]);
+-        }
+-        if (parts.length == 2) {
+-            if (!SEGMENT_PATTERN.matcher(parts[0]).matches() || !SEGMENT_PATTERN.matcher(parts[1]).matches()) {
+-                throw new InvalidIdentException("请提供准确的 Machine Recipe 标识（如 Default.RCP_A 或 Default.RCP_A.0）");
+-            }
+-            if (VERSION_PATTERN.matcher(parts[1]).matches()) {
+-                throw new InvalidIdentException("Machine Recipe 带版本号时必须包含命名空间，例如 Default." + raw);
+-            }
+-            String queryIdent = parts[0] + "." + parts[1] + ".0";
+-            return new ResolvedObjectRef(this, raw, queryIdent, recipeVersionControl ? queryIdent : parts[1]);
+-        }
+-        // parts.length == 3: namespace.recipeId.version
++        return switch (parts.length) {
++            case 1 -> resolveBareRecipe(raw, recipeVersionControl);
++            case 2 -> resolveNamespacedRecipe(raw, parts, recipeVersionControl);
++            case 3 -> resolveVersionedRecipe(raw, parts, recipeVersionControl);
++            default -> throw new InvalidIdentException("Machine Recipe 标识最多包含命名空间、名称和版本三段（如 Default.RCP_A.0）");
++        };
++    }
++
++    private ResolvedObjectRef resolveBareRecipe(String raw, boolean recipeVersionControl) {
++        if (!SEGMENT_PATTERN.matcher(raw).matches()) {
++            throw new InvalidIdentException("请提供准确的 Machine Recipe 标识");
++        }
++        String queryIdent = DEFAULT_RECIPE_NAMESPACE + "." + raw + ".0";
++        return new ResolvedObjectRef(this, raw, queryIdent, recipeVersionControl ? queryIdent : raw);
++    }
++
++    private ResolvedObjectRef resolveNamespacedRecipe(String raw, String[] parts, boolean recipeVersionControl) {
++        if (!SEGMENT_PATTERN.matcher(parts[0]).matches() || !SEGMENT_PATTERN.matcher(parts[1]).matches()) {
++            throw new InvalidIdentException("请提供准确的 Machine Recipe 标识（如 Default.RCP_A 或 Default.RCP_A.0）");
++        }
++        if (VERSION_PATTERN.matcher(parts[1]).matches()) {
++            throw new InvalidIdentException("Machine Recipe 带版本号时必须包含命名空间，例如 Default." + raw);
++        }
++        String queryIdent = parts[0] + "." + parts[1] + ".0";
++        return new ResolvedObjectRef(this, raw, queryIdent, recipeVersionControl ? queryIdent : parts[1]);
++    }
++
++    private ResolvedObjectRef resolveVersionedRecipe(String raw, String[] parts, boolean recipeVersionControl) {
+         if (!SEGMENT_PATTERN.matcher(parts[0]).matches() || !SEGMENT_PATTERN.matcher(parts[1]).matches()
+                 || !VERSION_PATTERN.matcher(parts[2]).matches()) {
+             throw new InvalidIdentException("请提供准确的 Machine Recipe 三段标识（如 Default.RCP_A.0）");
+@@ -204,9 +214,28 @@
+         return new ResolvedObjectRef(this, raw, raw, objectInfoExpected);
+     }
+ 
++    IdentSyntax identSyntax() {
++        return identKind.syntax;
++    }
++
++    record IdentSyntax(String format, int maxLength) {
++        static final IdentSyntax PLAIN = new IdentSyntax(SEGMENT_REGEX, 128);
++        static final IdentSyntax VERSIONED = new IdentSyntax(SEGMENT_REGEX + "\\." + VERSION_REGEX, 141);
++        static final IdentSyntax LRCP = new IdentSyntax(SEGMENT_REGEX + "(\\." + VERSION_REGEX + ")?", 141);
++        static final IdentSyntax FLEXIBLE = new IdentSyntax(SEGMENT_REGEX + "(\\." + SEGMENT_REGEX + "){0,2}", 386);
++
++    }
++
+     private enum IdentKind {
+ 
+-        PLAIN, VERSIONED, LRCP, RECIPE
++        PLAIN(IdentSyntax.PLAIN), VERSIONED(IdentSyntax.VERSIONED), LRCP(IdentSyntax.LRCP),
++        RECIPE(IdentSyntax.FLEXIBLE);
++
++        private final IdentSyntax syntax;
++
++        IdentKind(IdentSyntax syntax) {
++            this.syntax = syntax;
++        }
+ 
+     }
+ 
+diff --git a/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java b/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java
+--- a/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java
++++ b/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java
+@@ -2,8 +2,6 @@
+ 
+ import java.util.Arrays;
+ import java.util.List;
+-import java.util.Map;
+-import java.util.function.Function;
+ import java.util.stream.Collectors;
+ import quick.start.boot.agentplatform.core.AgentQueryResult;
+ import tools.jackson.databind.JsonNode;
+@@ -13,7 +11,7 @@
+ /** 已核实的单对象主数据契约；注册与严格公开投影使用同一份字段白名单。 */
+ final class MdsMasterData {
+ 
+-    static final List<Definition> DEFINITIONS = List.of(
++    private static final List<Definition> DEFINITIONS = List.of(
+             definition(MdsObjectType.FAB, "fabId", "工厂", field("prefixVal", "前导字符")),
+             definition(MdsObjectType.AREA, "areaId", "区域", field("fabIdent", "所属工厂"), field("areaKindIdent", "区域类别"),
+                     field("departmentIdent", "所属部门"), field("sectionIdent", "所属科室")),
+@@ -29,15 +27,11 @@
+                     "reticlePodId", "光罩盒", field("reticlePodTypeIdent", "光罩盒类型"), field("fabId", "所属工厂")),
+             definition(MdsObjectType.RETICLE_POD_TYPE, "reticlePodTypeId", "光罩盒类型"));
+ 
+-    private static final Map<String, Definition> BY_CAPABILITY = DEFINITIONS.stream()
+-        .collect(Collectors.toUnmodifiableMap(Definition::capabilityId, Function.identity()));
+-
+     private MdsMasterData() {
+     }
+ 
+-    static MdsObjectType typeOf(String capability) {
+-        var definition = BY_CAPABILITY.get(capability);
+-        return definition == null ? null : definition.type();
++    static List<MdsQueryContract> contracts(MdsQueries queries) {
++        return DEFINITIONS.stream().map(definition -> definition.contract(queries)).toList();
+     }
+ 
+     private static Definition definition(MdsObjectType type, String identityKey, String title, PublicField... extra) {
+@@ -70,7 +64,7 @@
+         return new IllegalStateException("MDS returned an invalid master data result");
+     }
+ 
+-    record Definition(MdsObjectType type, String identityKey, String title, List<PublicField> fields) {
++    private record Definition(MdsObjectType type, String identityKey, String title, List<PublicField> fields) {
+         String capabilityId() {
+             return type.key() + ".detail";
+         }
+@@ -78,6 +72,13 @@
+         String description() {
+             return "按明确 ID 查询单个" + title + "（" + type.mdsClassName() + "）主数据，仅返回" + title + " ID、"
+                     + fields.stream().map(PublicField::label).collect(Collectors.joining("、")) + "；不展开关联对象、人员或权限";
++        }
++
++        MdsQueryContract contract(MdsQueries queries) {
++            return MdsQueryContract.targeted(capabilityId(), description(), MdsQueryContract.Shape.OBJECT_DETAIL,
++                    MdsQueryContract.object(type, title + " ID（不含版本，必须原样取自用户问题）"), List.of("查询" + title + "主数据"),
++                    (token, ident) -> read(queries, token, ident), (data, ident) -> title + " "
++                            + MdsQueryContract.detailIdent(data, ident) + " 匹配 " + data.total() + " 条主数据记录。");
+         }
+ 
+         AgentQueryResult<DetailOverview> read(MdsQueries queries, String token, String ident) {
+diff --git a/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java b/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java
+new file mode 100644
+--- /dev/null
++++ b/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java
+@@ -0,0 +1,172 @@
++package quick.start.boot.mdsassistant;
++
++import java.util.List;
++import java.util.Map;
++import java.util.Objects;
++import java.util.function.BiFunction;
++import java.util.regex.Pattern;
++import quick.start.boot.agentplatform.core.AgentQueryResult;
++import quick.start.boot.agentplatform.core.BusinessQueryCatalog.Capability;
++import quick.start.boot.agentplatform.core.BusinessQueryCatalog.Parameter;
++import quick.start.boot.agentplatform.core.BusinessQueryCatalog.ParameterSchema;
++
++/** 仅供可信装配持有的完整业务契约；公开 Schema 与执行前校验从同一输入目标派生。 */
++final class MdsQueryContract {
++
++    private final Capability<String> capability;
++
++    private final Shape shape;
++
++    private final Target target;
++
++    private final BiFunction<AgentQueryResult<?>, String, String> summarizer;
++
++    private MdsQueryContract(String id, String description, Shape shape, Target target, List<String> hints,
++            BiFunction<String, Map<String, String>, AgentQueryResult<?>> query,
++            BiFunction<AgentQueryResult<?>, String, String> summarizer) {
++        this.shape = Objects.requireNonNull(shape, "shape");
++        this.target = Objects.requireNonNull(target, "target");
++        this.summarizer = Objects.requireNonNull(summarizer, "summarizer");
++        this.capability = new Capability<>(id, description, target.parameters(), hints, query);
++    }
++
++    static MdsQueryContract targeted(String id, String description, Shape shape, SingleTarget target,
++            List<String> hints, BiFunction<String, String, AgentQueryResult<?>> query,
++            BiFunction<AgentQueryResult<?>, String, String> summarizer) {
++        Objects.requireNonNull(query, "query");
++        if (shape == Shape.RELATED_REPORT)
++            throw new IllegalArgumentException("related reports require a related target");
++        return new MdsQueryContract(id, description, shape, target, hints,
++                (token, arguments) -> query.apply(token, arguments.get("ident")), summarizer);
++    }
++
++    static MdsQueryContract related(String id, String description, RelatedTarget target, List<String> hints,
++            BiFunction<String, Map<String, String>, AgentQueryResult<?>> query,
++            BiFunction<AgentQueryResult<?>, String, String> summarizer) {
++        return new MdsQueryContract(id, description, Shape.RELATED_REPORT, target, hints, query, summarizer);
++    }
++
++    static SingleTarget object(MdsObjectType type, String description) {
++        return new ObjectTarget(type, description);
++    }
++
++    static SingleTarget identifier(String description) {
++        return new IdentifierTarget(description);
++    }
++
++    static RelatedTarget relatedTarget(String typeDescription, String identDescription) {
++        return new RelatedTarget(typeDescription, identDescription);
++    }
++
++    String id() {
++        return capability.id();
++    }
++
++    Capability<String> capability() {
++        return capability;
++    }
++
++    Shape shape() {
++        return shape;
++    }
++
++    BiFunction<AgentQueryResult<?>, String, String> summarizer() {
++        return summarizer;
++    }
++
++    void validate(Map<String, String> arguments, boolean recipeVersionControl) {
++        target.validate(arguments, recipeVersionControl);
++    }
++
++    static String detailIdent(AgentQueryResult<?> data, String fallback) {
++        if (!data.rows().isEmpty() && data.rows().getFirst() instanceof MdsDetailProjections.DetailOverview overview) {
++            return overview.ident();
++        }
++        return fallback;
++    }
++
++    enum Shape {
++
++        OBJECT_DETAIL(MdsCapabilityCatalog.KIND_SINGLE), OBJECT_LIST(MdsCapabilityCatalog.KIND_SINGLE),
++        BOUNDED_HISTORY(MdsCapabilityCatalog.KIND_SINGLE), FIXED_COMPOSITE(MdsCapabilityCatalog.KIND_COMPOSITE),
++        RELATED_REPORT(MdsCapabilityCatalog.KIND_CROSS_CUTTING);
++
++        private final String kind;
++
++        Shape(String kind) {
++            this.kind = kind;
++        }
++
++        String kind() {
++            return kind;
++        }
++
++    }
++
++    sealed interface Target permits SingleTarget, RelatedTarget {
++
++        List<Parameter> parameters();
++
++        void validate(Map<String, String> arguments, boolean recipeVersionControl);
++
++    }
++
++    sealed interface SingleTarget extends Target permits ObjectTarget, IdentifierTarget {
++
++    }
++
++    private record ObjectTarget(MdsObjectType type, String description) implements SingleTarget {
++        private ObjectTarget {
++            Objects.requireNonNull(type, "type");
++            Objects.requireNonNull(description, "description");
++        }
++
++        public List<Parameter> parameters() {
++            return List.of(parameter(description, type.identSyntax()));
++        }
++
++        public void validate(Map<String, String> arguments, boolean recipeVersionControl) {
++            type.resolve(arguments.get("ident"), recipeVersionControl);
++        }
++    }
++
++    /** 流程 ID 查询整个版本集，不能当作某一版本对象解析。语法由公开参数 Schema 校验。 */
++    private record IdentifierTarget(String description) implements SingleTarget {
++        private IdentifierTarget {
++            Objects.requireNonNull(description, "description");
++        }
++
++        public List<Parameter> parameters() {
++            return List.of(parameter(description, MdsObjectType.IdentSyntax.PLAIN));
++        }
++
++        public void validate(Map<String, String> arguments, boolean recipeVersionControl) {
++        }
++    }
++
++    record RelatedTarget(String typeDescription, String identDescription) implements Target {
++        RelatedTarget {
++            Objects.requireNonNull(typeDescription, "typeDescription");
++            Objects.requireNonNull(identDescription, "identDescription");
++        }
++
++        public List<Parameter> parameters() {
++            return List.of(
++                    new Parameter("objectType", typeDescription, true,
++                            Pattern.compile(MdsObjectType.RELATED_TYPE_REGEX),
++                            ParameterSchema.stringEnum(MdsObjectType.RELATED_OBJECT_TYPES)),
++                    parameter(identDescription, MdsObjectType.IdentSyntax.FLEXIBLE));
++        }
++
++        public void validate(Map<String, String> arguments, boolean recipeVersionControl) {
++            MdsObjectType.requireRelatedType(arguments.get("objectType"))
++                .resolve(arguments.get("ident"), recipeVersionControl);
++        }
++    }
++
++    private static Parameter parameter(String description, MdsObjectType.IdentSyntax syntax) {
++        return new Parameter("ident", description, true, Pattern.compile(syntax.format()),
++                ParameterSchema.string("^" + syntax.format() + "$", 1, syntax.maxLength()));
++    }
++
++}
+diff --git a/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryContractCompatibilityTest.java b/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryContractCompatibilityTest.java
+new file mode 100644
+--- /dev/null
++++ b/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryContractCompatibilityTest.java
+@@ -0,0 +1,101 @@
++package quick.start.boot.mdsassistant;
++
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.concurrent.atomic.AtomicInteger;
++import java.util.regex.Pattern;
++import java.util.stream.Stream;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.Arguments;
++import org.junit.jupiter.params.provider.MethodSource;
++import quick.start.boot.agentplatform.core.BusinessQueryCatalog;
++import tools.jackson.databind.JsonNode;
++import tools.jackson.databind.ObjectMapper;
++
++import static org.assertj.core.api.Assertions.*;
++import static org.mockito.Mockito.*;
++
++/** 从重构前的公开目录固定契约，通过真实受限执行器验证全部能力的入站边界。 */
++class MdsQueryContractCompatibilityTest {
++
++    private static final ObjectMapper JSON = new ObjectMapper();
++
++    private static JsonNode baseline() {
++        try (var input = MdsQueryContractCompatibilityTest.class
++            .getResourceAsStream("/mds-query-contract-baseline.json")) {
++            return JSON.readTree(input);
++        }
++        catch (java.io.IOException error) {
++            throw new java.io.UncheckedIOException(error);
++        }
++    }
++
++    @Test
++    void allDescriptionsSchemasRoutingHintsAndKindsRemainCompatible() {
++        var metadata = MdsCapabilityCatalog.assemble(mock(MdsQueries.class)).metadata();
++        var kinds = new LinkedHashMap<String, String>();
++        metadata.descriptions()
++            .forEach(description -> kinds.put(description.id(), metadata.meta(description.id()).kind()));
++        JsonNode actual = JSON.valueToTree(Map.of("descriptions", metadata.descriptions(), "kinds", kinds));
++        assertThat(actual).isEqualTo(baseline());
++    }
++
++    static Stream<Arguments> invalidRequests() {
++        return java.util.stream.StreamSupport.stream(baseline().path("descriptions").spliterator(), false)
++            .flatMap(description -> {
++                var args = new LinkedHashMap<String, String>();
++                for (var parameter : description.path("parameters")) {
++                    var name = parameter.path("name").asString();
++                    var pattern = parameter.path("schema").path("pattern");
++                    args.put(name,
++                            name.equals("objectType") ? "equipment"
++                                    : !pattern.isString() || Pattern.matches(pattern.asString(), "OBJECT") ? "OBJECT"
++                                            : "OBJECT.0");
++                }
++                var extra = new LinkedHashMap<>(args);
++                extra.put("unexpected", "value");
++                var badIdent = new LinkedHashMap<>(args);
++                badIdent.put("ident", "../../escape");
++                return Stream.of(Arguments.of(description.path("id").asString(), Map.<String, String>of()),
++                        Arguments.of(description.path("id").asString(), extra),
++                        Arguments.of(description.path("id").asString(), badIdent));
++            });
++    }
++
++    @ParameterizedTest
++    @MethodSource("invalidRequests")
++    void allCapabilitiesRejectInvalidInputBeforeCredentialsOrQueries(String capability, Map<String, String> args) {
++        var queries = mock(MdsQueries.class);
++        var executor = MdsCapabilityCatalog.assemble(queries).exposedExecutor(Set.of(capability));
++        clearInvocations(queries);
++        var issued = new AtomicInteger();
++        assertThatThrownBy(() -> executor.execute(new BusinessQueryCatalog.Plan(capability, args), () -> {
++            issued.incrementAndGet();
++            return "should-not-be-issued";
++        })).isInstanceOfAny(BusinessQueryCatalog.InvalidPlan.class, MdsObjectType.InvalidIdentException.class);
++        assertThat(issued).hasValue(0);
++        verifyNoInteractions(queries);
++    }
++
++    @Test
++    void unsupportedReplyDescribesTheRegisteredRangeIncludingOldAndNewCapabilities() {
++        var queries = mock(MdsQueries.class);
++        var business = new MdsBusinessQuery(queries, (catalog, message, history) -> ProposalFixtures.unsupported());
++        clearInvocations(queries);
++        assertThatThrownBy(() -> business.run("unsupported", () -> {
++            throw new AssertionError("credentials");
++        }, List.of(), null, id -> {
++            throw new AssertionError("authorization");
++        })).isInstanceOf(MdsBusinessQuery.Notice.class).satisfies(error -> {
++            for (var entry : baseline().path("descriptions")) {
++                assertThat(error.getMessage()).contains(entry.path("id").asString(),
++                        entry.path("description").asString());
++            }
++        });
++        verifyNoInteractions(queries);
++    }
++
++}
+diff --git a/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryContractTest.java b/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryContractTest.java
+new file mode 100644
+--- /dev/null
++++ b/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryContractTest.java
+@@ -0,0 +1,204 @@
++package quick.start.boot.mdsassistant;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.UUID;
++import java.util.concurrent.atomic.AtomicInteger;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.CsvSource;
++import org.junit.jupiter.params.provider.EnumSource;
++import quick.start.boot.agentplatform.core.AgentQueryResult;
++import quick.start.boot.agentplatform.core.BusinessQueryCatalog;
++
++import static org.assertj.core.api.Assertions.*;
++
++/** 使用现役目录中不存在的能力验证装配、输入目标与执行边界，避免能力 ID 特判。 */
++class MdsQueryContractTest {
++
++    @ParameterizedTest
++    @EnumSource(value = MdsQueryContract.Shape.class, names = "RELATED_REPORT", mode = EnumSource.Mode.EXCLUDE)
++    void arbitrarySingleTargetContractExecutesAndPublishesItsOwnMetadata(MdsQueryContract.Shape shape) {
++        var calls = new ArrayList<String>();
++        var id = arbitraryId();
++        var result = result(id);
++        var contract = MdsQueryContract.targeted(id, "测试详情", shape,
++                MdsQueryContract.object(MdsObjectType.EQUIPMENT, "设备 ID"), List.of("测试提示"), (token, ident) -> {
++                    calls.add(token + ":" + ident);
++                    return result;
++                }, (data, ident) -> ident + ":" + data.total());
++        var assembly = new MdsCapabilityCatalog.Assembly(List.of(contract), false);
++        var issued = new AtomicInteger();
++        assertThat(assembly.exposedExecutor(Set.of(id))
++            .execute(new BusinessQueryCatalog.Plan(id, Map.of("ident", " EQ_A ")), () -> {
++                issued.incrementAndGet();
++                return "credential";
++            })).isSameAs(result);
++        assertThat(issued).hasValue(1);
++        assertThat(calls).containsExactly("credential:EQ_A");
++        var metadata = assembly.metadata();
++        assertThat(metadata.descriptions()).singleElement().satisfies(description -> {
++            assertThat(description.id()).isEqualTo(id);
++            assertThat(description.description()).isEqualTo("测试详情");
++            assertThat(description.routingHints()).containsExactly("测试提示");
++            assertThat(description.parameters()).singleElement().satisfies(parameter -> {
++                assertThat(parameter.name()).isEqualTo("ident");
++                assertThat(parameter.description()).isEqualTo("设备 ID");
++                assertThat(parameter.required()).isTrue();
++                assertThat(parameter.schema().maxLength()).isEqualTo(128);
++            });
++        });
++        assertThat(metadata.meta(id).shape()).isEqualTo(shape);
++        assertThat(metadata.meta(id).kind())
++            .isEqualTo(shape == MdsQueryContract.Shape.FIXED_COMPOSITE ? "跨接口组合" : "单项查询");
++        assertThat(metadata.meta(id).summarizer().apply(result, "EQ_A")).isEqualTo("EQ_A:1");
++        assertThat(metadata.scopeSummary()).contains(id, "1 项");
++    }
++
++    @ParameterizedTest
++    @CsvSource({ "PRODUCT, P_A.1, false", "PROCESS, PC_A.0, false", "ROUTE, R_A.2, false", "STEP, S_A.3, false",
++            "EQUIPMENT, EQ_A, false", "LRCP, L_A, false", "LRCP, L_A.0, false", "LRCP, L_A.2, true",
++            "RECIPE, R_A, false", "RECIPE, Space.R_A, false", "RECIPE, Space.R_A.0, false", "RECIPE, Space.R_A.2, true",
++            "FAB, F_A, false" })
++    void arbitraryObjectContractUsesTypeRulesAndPreservesReaderInput(MdsObjectType type, String ident,
++            boolean versioned) {
++        var calls = new ArrayList<String>();
++        var id = arbitraryId();
++        var contract = MdsQueryContract.targeted(id, "测试", MdsQueryContract.Shape.OBJECT_DETAIL,
++                MdsQueryContract.object(type, "对象标识"), List.of(), (token, value) -> {
++                    calls.add(value);
++                    return result(id);
++                }, (data, value) -> value);
++        var assembly = new MdsCapabilityCatalog.Assembly(List.of(contract), versioned);
++        assertThat(assembly.exposedExecutor(Set.of(id))
++            .execute(new BusinessQueryCatalog.Plan(id, Map.of("ident", ident)), () -> "token")
++            .capability()).isEqualTo(id);
++        assertThat(calls).containsExactly(ident);
++    }
++
++    @Test
++    void versionSetIdentifierAcceptsPlainIdWithoutTreatingItAsOneVersion() {
++        var calls = new ArrayList<String>();
++        var id = arbitraryId();
++        var contract = MdsQueryContract.targeted(id, "版本集", MdsQueryContract.Shape.OBJECT_LIST,
++                MdsQueryContract.identifier("流程 ID"), List.of(), (token, value) -> {
++                    calls.add(value);
++                    return result(id);
++                }, (data, value) -> value);
++        var executor = new MdsCapabilityCatalog.Assembly(List.of(contract), false).exposedExecutor(Set.of(id));
++        executor.execute(new BusinessQueryCatalog.Plan(id, Map.of("ident", "FLOW_A")), () -> "token");
++        assertThat(calls).containsExactly("FLOW_A");
++        assertThatThrownBy(
++                () -> executor.execute(new BusinessQueryCatalog.Plan(id, Map.of("ident", "FLOW_A.0")), () -> {
++                    throw new AssertionError("credentials");
++                }))
++            .isInstanceOf(BusinessQueryCatalog.InvalidPlan.class);
++        assertThat(calls).containsExactly("FLOW_A");
++    }
++
++    @ParameterizedTest
++    @CsvSource({ "product, P_A.1", "process, PC_A.0", "route, R_A.2", "step, S_A.3", "equipment, EQ_A", "lrcp, L_A.0",
++            "recipe, Space.R_A.0", "edc_plan, PLAN_A", "edc_spec, SPEC_A", "cn, CN_A" })
++    void arbitraryRelatedContractResolvesTheSelectedType(String type, String ident) {
++        var calls = new ArrayList<Map<String, String>>();
++        var id = arbitraryId();
++        var contract = MdsQueryContract.related(id, "关联", MdsQueryContract.relatedTarget("对象类型", "对象标识"),
++                List.of("关联查询"), (token, arguments) -> {
++                    calls.add(arguments);
++                    return result(id);
++                }, (data, value) -> value);
++        var assembly = new MdsCapabilityCatalog.Assembly(List.of(contract), false);
++        var arguments = Map.of("objectType", type, "ident", ident);
++        assertThat(assembly.exposedExecutor(Set.of(id))
++            .execute(new BusinessQueryCatalog.Plan(id, arguments), () -> "token")
++            .capability()).isEqualTo(id);
++        assertThat(calls).containsExactly(arguments);
++        assertThat(assembly.metadata().meta(id).shape()).isEqualTo(MdsQueryContract.Shape.RELATED_REPORT);
++        assertThat(assembly.metadata().meta(id).kind()).isEqualTo("横向通用");
++    }
++
++    @ParameterizedTest
++    @CsvSource({ "PRODUCT, P_A", "PROCESS, PC_A", "ROUTE, R_A", "STEP, S_A", "EQUIPMENT, EQ_A.0", "LRCP, L_A.1",
++            "RECIPE, Space.R_A.1", "RECIPE, R_A.1", "FAB, F_A.0" })
++    void objectAndRelatedContractsRejectInvalidTypeSpecificIdentifiersBeforeSideEffects(MdsObjectType type,
++            String ident) {
++        var issued = new AtomicInteger();
++        var calls = new AtomicInteger();
++        var id = arbitraryId();
++        var single = MdsQueryContract.targeted(id, "测试", MdsQueryContract.Shape.OBJECT_DETAIL,
++                MdsQueryContract.object(type, "标识"), List.of(), (token, value) -> {
++                    calls.incrementAndGet();
++                    return result(id);
++                }, (data, value) -> value);
++        var relatedId = arbitraryId();
++        var related = MdsQueryContract.related(relatedId, "关联", MdsQueryContract.relatedTarget("类型", "标识"), List.of(),
++                (token, arguments) -> {
++                    calls.incrementAndGet();
++                    return result(relatedId);
++                }, (data, value) -> value);
++        var executor = new MdsCapabilityCatalog.Assembly(List.of(single, related), false)
++            .exposedExecutor(Set.of(id, relatedId));
++        assertThatThrownBy(() -> executor.execute(new BusinessQueryCatalog.Plan(id, Map.of("ident", ident)), () -> {
++            issued.incrementAndGet();
++            return "token";
++        })).isInstanceOfAny(BusinessQueryCatalog.InvalidPlan.class, MdsObjectType.InvalidIdentException.class);
++        assertThatThrownBy(() -> executor
++            .execute(new BusinessQueryCatalog.Plan(relatedId, Map.of("objectType", type.key(), "ident", ident)), () -> {
++                issued.incrementAndGet();
++                return "token";
++            })).isInstanceOfAny(BusinessQueryCatalog.InvalidPlan.class, MdsObjectType.InvalidIdentException.class);
++        assertThat(issued).hasValue(0);
++        assertThat(calls).hasValue(0);
++    }
++
++    @Test
++    void unknownOrUnexposedContractCannotIssueCredentialsOrExecute() {
++        var calls = new AtomicInteger();
++        var id = arbitraryId();
++        var contract = MdsQueryContract.targeted(id, "测试", MdsQueryContract.Shape.OBJECT_DETAIL,
++                MdsQueryContract.object(MdsObjectType.EQUIPMENT, "标识"), List.of(), (token, value) -> {
++                    calls.incrementAndGet();
++                    return result(id);
++                }, (data, value) -> value);
++        var executor = new MdsCapabilityCatalog.Assembly(List.of(contract), false).exposedExecutor(Set.of());
++        for (var candidate : List.of(id, arbitraryId())) {
++            assertThatThrownBy(
++                    () -> executor.execute(new BusinessQueryCatalog.Plan(candidate, Map.of("ident", "EQ_A")), () -> {
++                        throw new AssertionError("credentials");
++                    }))
++                .isInstanceOfSatisfying(BusinessQueryCatalog.InvalidPlan.class,
++                        error -> assertThat(error.code()).isEqualTo("UNKNOWN_CAPABILITY"));
++        }
++        assertThat(calls).hasValue(0);
++    }
++
++    @Test
++    void relatedReportCannotBeBoundToSingleTarget() {
++        assertThatIllegalArgumentException().isThrownBy(() -> MdsQueryContract.targeted(arbitraryId(), "错误形态",
++                MdsQueryContract.Shape.RELATED_REPORT, MdsQueryContract.identifier("标识"), List.of(),
++                (token, ident) -> result("unused"), (data, ident) -> ident));
++    }
++
++    @Test
++    void lrcpSummaryUsesCanonicalResponseIdentityAndFallsBackOnlyWhenNoDetailIsAvailable() {
++        var metadata = MdsCapabilityCatalog.assemble(org.mockito.Mockito.mock(MdsQueries.class)).metadata();
++        var summary = metadata.meta(MdsCapabilityCatalog.LRCP_DETAIL).summarizer();
++        var detail = new MdsDetailProjections.DetailOverview("L_A.0", List.of(), List.of(), List.of());
++        assertThat(summary.apply(new AgentQueryResult<>(1, List.of(detail), "test"), "L_A")).contains("L_A.0");
++        assertThat(summary.apply(new AgentQueryResult<>(0, List.of(), "test"), "L_A")).contains("L_A")
++            .doesNotContain("L_A.0");
++        assertThat(summary.apply(new AgentQueryResult<>(1, List.of("unexpected"), "test"), "L_A")).contains("L_A")
++            .doesNotContain("L_A.0");
++    }
++
++    private static String arbitraryId() {
++        return "synthetic." + UUID.randomUUID();
++    }
++
++    private static AgentQueryResult<String> result(String id) {
++        return new AgentQueryResult<>(1, List.of("payload"), "test", id, "table");
++    }
++
++}
+diff --git a/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsObjectTypeRecipeTest.java b/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsObjectTypeRecipeTest.java
+new file mode 100644
+--- /dev/null
++++ b/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsObjectTypeRecipeTest.java
+@@ -0,0 +1,61 @@
++package quick.start.boot.mdsassistant;
++
++import java.util.stream.Stream;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.CsvSource;
++import org.junit.jupiter.params.provider.MethodSource;
++
++import static org.assertj.core.api.Assertions.*;
++
++/** 固定 Recipe 三种身份形式、查询身份与返回身份，不从待测解析结果推算期望值。 */
++class MdsObjectTypeRecipeTest {
++
++    @ParameterizedTest
++    @CsvSource({ "R_A, false, Default.R_A.0, R_A", "R_A, true, Default.R_A.0, Default.R_A.0",
++            "Space.R_A, false, Space.R_A.0, R_A", "Space.R_A, true, Space.R_A.0, Space.R_A.0",
++            "Space.R_A.0, false, Space.R_A.0, R_A", "Space.R_A.0, true, Space.R_A.0, Space.R_A.0",
++            "Space.R_A.7, true, Space.R_A.7, Space.R_A.7", "123, false, Default.123.0, 123",
++            "Space.123.0, false, Space.123.0, 123", "000, false, Default.000.0, 000",
++            "000.R_A, true, 000.R_A.0, 000.R_A.0", "Space.R_A.000, true, Space.R_A.000, Space.R_A.000" })
++    void resolvesRecipeFormsWithExplicitExpectedIdentities(String raw, boolean versioned, String query,
++            String response) {
++        var ref = MdsObjectType.RECIPE.resolve(" " + raw + " ", versioned);
++        assertThat(ref.type()).isEqualTo(MdsObjectType.RECIPE);
++        assertThat(ref.rawIdent()).isEqualTo(raw);
++        assertThat(ref.queryIdent()).isEqualTo(query);
++        assertThat(ref.objectInfoResponseIdent()).isEqualTo(response);
++    }
++
++    static Stream<String> invalidInputs() {
++        return Stream.of("", " ", ".", ".R", "Space.", "A.B.C.D", "R.2", "Default.R.xyz", "Default.R.-1", "Default.R.",
++                "Default..0", ".R.0", "Default.R.0.0", "Default/R", "Space.R@A", "Space.R@A.0", "A".repeat(129),
++                "A".repeat(129) + ".R", "A".repeat(129) + ".R.0", "Space." + "R".repeat(129),
++                "Space." + "R".repeat(129) + ".0", "Space.R.1234567890123", "Space.R.+1");
++    }
++
++    @ParameterizedTest
++    @MethodSource("invalidInputs")
++    void rejectsInvalidIdentifiersInBothVersionModes(String ident) {
++        for (boolean versioned : new boolean[] { false, true }) {
++            assertThatThrownBy(() -> MdsObjectType.RECIPE.resolve(ident, versioned))
++                .isInstanceOf(MdsObjectType.InvalidIdentException.class);
++        }
++    }
++
++    @Test
++    void versionControlOffRequiresExactlyZeroRatherThanOtherNumericVersions() {
++        for (var version : new String[] { "1", "000", "123456789012" }) {
++            assertThatThrownBy(() -> MdsObjectType.RECIPE.resolve("Space.R." + version, false))
++                .isInstanceOf(MdsObjectType.InvalidIdentException.class)
++                .hasMessageContaining("未开启 Recipe 版本管控");
++        }
++    }
++
++    @Test
++    void acceptsMaximumNamespaceNameAndVersionLengths() {
++        String id = "A".repeat(128) + "." + "R".repeat(128) + ".123456789012";
++        assertThat(MdsObjectType.RECIPE.resolve(id, true).queryIdent()).isEqualTo(id);
++    }
++
++}
+diff --git a/samples/mds-assistant/src/test/resources/mds-query-contract-baseline.json b/samples/mds-assistant/src/test/resources/mds-query-contract-baseline.json
+new file mode 100644
+--- /dev/null
++++ b/samples/mds-assistant/src/test/resources/mds-query-contract-baseline.json
+@@ -0,0 +1 @@
++{"descriptions":[{"id":"flow.latest","description":"按指定流程 ID 查询最新版流程","routingHints":["查询指定流程的最新版"],"parameters":[{"name":"ident","description":"流程 ID（定向查询必填）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"flow.detail","description":"仅查询指定流程版本的基础概览与操作编号清单（不含步骤名称、能力、类型或部署状态）","routingHints":["查询流程详情","查询流程基础概览","查询流程操作数量"],"parameters":[{"name":"ident","description":"完整流程标识（格式：ID.版本号，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}\\.[0-9]{1,12}$","allowedValues":[],"minLength":1,"maxLength":141}}]},{"id":"flow.step.overview","description":"组合查询流程的操作和步骤总览（含每个步骤的名称、能力、类型和部署状态）","routingHints":["查询流程有哪些步骤","查询流程的操作和步骤总览","查询每个步骤的名称、能力、类型或部署状态"],"parameters":[{"name":"ident","description":"完整流程标识（格式：ID.版本号，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}\\.[0-9]{1,12}$","allowedValues":[],"minLength":1,"maxLength":141}}]},{"id":"flow.versions","description":"列出同一流程的历史和当前版本及部署状态","routingHints":["查询某流程有哪些版本","查询流程历史版本"],"parameters":[{"name":"ident","description":"流程 ID（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"flow.deployment","description":"查询指定流程版本是否已部署、当前部署状态","routingHints":["查询指定版本是否已经部署","查询流程部署状态"],"parameters":[{"name":"ident","description":"完整流程标识（格式：ID.版本号，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}\\.[0-9]{1,12}$","allowedValues":[],"minLength":1,"maxLength":141}}]},{"id":"fab.detail","description":"按明确 ID 查询单个工厂（Fab）主数据，仅返回工厂 ID、前导字符、描述、主数据部署状态；不展开关联对象、人员或权限","routingHints":["查询工厂主数据"],"parameters":[{"name":"ident","description":"工厂 ID（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"area.detail","description":"按明确 ID 查询单个区域（Area）主数据，仅返回区域 ID、所属工厂、区域类别、所属部门、所属科室、描述、主数据部署状态；不展开关联对象、人员或权限","routingHints":["查询区域主数据"],"parameters":[{"name":"ident","description":"区域 ID（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"department.detail","description":"按明确 ID 查询单个部门（Department）主数据，仅返回部门 ID、描述、主数据部署状态；不展开关联对象、人员或权限","routingHints":["查询部门主数据"],"parameters":[{"name":"ident","description":"部门 ID（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"bom.detail","description":"按明确 ID 查询单个BOM（Bill Of Material）主数据，仅返回BOM ID、描述、主数据部署状态；不展开关联对象、人员或权限","routingHints":["查询BOM主数据"],"parameters":[{"name":"ident","description":"BOM ID（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"carrier.detail","description":"按明确 ID 查询单个载具（Carrier）主数据，仅返回载具 ID、载具类别、所属工厂、容纳内容、用途类型、描述、主数据部署状态；不展开关联对象、人员或权限","routingHints":["查询载具主数据"],"parameters":[{"name":"ident","description":"载具 ID（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"carrier_category.detail","description":"按明确 ID 查询单个载具类别（Carrier Category）主数据，仅返回载具类别 ID、描述、主数据部署状态；不展开关联对象、人员或权限","routingHints":["查询载具类别主数据"],"parameters":[{"name":"ident","description":"载具类别 ID（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"carrier_usage_type.detail","description":"按明确 ID 查询单个载具用途类型（Carrier Usage Type）主数据，仅返回载具用途类型 ID、描述、主数据部署状态；不展开关联对象、人员或权限","routingHints":["查询载具用途类型主数据"],"parameters":[{"name":"ident","description":"载具用途类型 ID（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"reticle.detail","description":"按明确 ID 查询单个光罩（Reticle）主数据，仅返回光罩 ID、所属工厂、光罩组、部件编号、序列号、光罩状态、描述、主数据部署状态；不展开关联对象、人员或权限","routingHints":["查询光罩主数据"],"parameters":[{"name":"ident","description":"光罩 ID（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"reticle_group.detail","description":"按明确 ID 查询单个光罩组（Reticle Group）主数据，仅返回光罩组 ID、描述、主数据部署状态；不展开关联对象、人员或权限","routingHints":["查询光罩组主数据"],"parameters":[{"name":"ident","description":"光罩组 ID（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"reticle_pod.detail","description":"按明确 ID 查询单个光罩盒（Reticle Pod）主数据，仅返回光罩盒 ID、光罩盒类型、所属工厂、描述、主数据部署状态；不展开关联对象、人员或权限","routingHints":["查询光罩盒主数据"],"parameters":[{"name":"ident","description":"光罩盒 ID（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"reticle_pod_type.detail","description":"按明确 ID 查询单个光罩盒类型（Reticle Pod Type）主数据，仅返回光罩盒类型 ID、描述、主数据部署状态；不展开关联对象、人员或权限","routingHints":["查询光罩盒类型主数据"],"parameters":[{"name":"ident","description":"光罩盒类型 ID（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"equipment.master","description":"按设备 ID 查询单台设备主数据、所属工厂和设备种类","routingHints":["查询设备所属工厂","查询设备类别","查询设备主数据"],"parameters":[{"name":"ident","description":"设备 ID（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"step.master","description":"查询单个步骤主数据的步骤名称、能力、类型和部署状态","routingHints":["查询步骤名称","查询步骤主数据","查询步骤能力、类型或部署状态"],"parameters":[{"name":"ident","description":"完整步骤标识（格式：ID.版本号，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}\\.[0-9]{1,12}$","allowedValues":[],"minLength":1,"maxLength":141}}]},{"id":"cpo.flow.detail","description":"查询指定 CPO 流程及其对应操作、route、step、recipe、EDC 和对应操作配置","routingHints":["查询 CPO 流程详情","查询对应工艺流程操作配置","查看流程的 route 和 EDC 配置"],"parameters":[{"name":"ident","description":"完整 CPO 流程标识（格式：ID.版本号）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}\\.[0-9]{1,12}$","allowedValues":[],"minLength":1,"maxLength":141}}]},{"id":"cpo.lrcp.edc.overview","description":"组合查询指定 CPO 流程操作实际配置的逻辑配方 LRCP、EDC Plan 与 Spec 详情（不递归展开）","routingHints":["查看 CPO 配置的逻辑配方和 EDC 详情","查询对应操作关联的 LRCP 与 EDC 计划规格"],"parameters":[{"name":"ident","description":"完整 CPO 流程标识（格式：ID.版本号）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}\\.[0-9]{1,12}$","allowedValues":[],"minLength":1,"maxLength":141}}]},{"id":"cpo.operation.overview","description":"组合查询 CPO 操作配置和对应步骤主数据，按 MDS 返回的 stepIdent 关联","routingHints":["查询 CPO 每个操作对应的步骤、route 和配置","查看对应操作的步骤能力及部署状态"],"parameters":[{"name":"ident","description":"完整 CPO 流程标识（格式：ID.版本号）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}\\.[0-9]{1,12}$","allowedValues":[],"minLength":1,"maxLength":141}}]},{"id":"cn.overview","description":"查询指定变更单（Change Notice）状态及其绑定的建模对象清单","routingHints":["查询变更单内容","查看 CN 单绑定了哪些对象和部署状态"],"parameters":[{"name":"ident","description":"变更单编号（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"cn.impact.overview","description":"查询指定变更单绑定对象的一层引用与被引用影响面，最多展开 10 个白名单对象","routingHints":["分析 CN 绑定对象被谁引用","查询变更单绑定对象的依赖和一层影响面"],"parameters":[{"name":"ident","description":"变更单编号（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"object.related","description":"查询指定建模对象的上游依赖（Using）与被谁引用（InUsed）影响面","routingHints":["查询某个步骤、设备、流程、产品、逻辑配方、机台配方、EDC 或变更单被谁引用或使用","分析建模对象的关联影响面与上游依赖"],"parameters":[{"name":"objectType","description":"对象类型，严格按术语映射：product(产品)/process(流程)/route(路径)/step(步骤)/equipment(设备，不含配方)/lrcp(逻辑配方)/recipe(机台配方或Machine Recipe)/edc_plan(EDC计划)/edc_spec(EDC规格)/cn(变更单)","required":true,"schema":{"type":"string","pattern":null,"allowedValues":["product","process","route","step","equipment","lrcp","recipe","edc_plan","edc_spec","cn"],"minLength":null,"maxLength":null}},{"name":"ident","description":"对象标识（保持用户原话，不擅自补版本或命名空间）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}(\\.[A-Za-z0-9_-]{1,128}){0,2}$","allowedValues":[],"minLength":1,"maxLength":386}}]},{"id":"product.master","description":"按产品完整标识查询产品主数据、产品组、制造层、默认流程与部署状态","routingHints":["查询产品主数据","查询某产品绑定的默认流程和光罩集"],"parameters":[{"name":"ident","description":"完整产品标识（格式：ID.版本号，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}\\.[0-9]{1,12}$","allowedValues":[],"minLength":1,"maxLength":141}}]},{"id":"product.process.overview","description":"组合查询产品主数据、默认工艺流程及对应步骤主数据","routingHints":["查询某产品对应的默认流程及所有步骤状态","查看产品绑定的流程步骤总览"],"parameters":[{"name":"ident","description":"完整产品标识（格式：ID.版本号，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}\\.[0-9]{1,12}$","allowedValues":[],"minLength":1,"maxLength":141}}]},{"id":"lrcp.detail","description":"查询逻辑配方（Logical Recipe）详情、默认配方设置与特殊机台设置（含关联 EDC）","routingHints":["查询逻辑配方详情","查看 LRCP 默认设置和特殊机台设置及关联 EDC"],"parameters":[{"name":"ident","description":"LRCP 标识（保持用户原话，不擅自补 .0）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}(\\.[0-9]{1,12})?$","allowedValues":[],"minLength":1,"maxLength":141}}]},{"id":"lrcp.edc.overview","description":"组合查询指定逻辑配方实际关联的 EDC Plan 量测项和 EDC Spec 规格上下限；不继续展开公式或其他对象","routingHints":["查看逻辑配方关联 EDC 计划及规格明细","查询 LRCP 的量测项和规格上下限"],"parameters":[{"name":"ident","description":"LRCP 标识（保持用户原话，不擅自补 .0）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}(\\.[0-9]{1,12})?$","allowedValues":[],"minLength":1,"maxLength":141}}]},{"id":"lrcp.equipment.overview","description":"按逻辑配方（LRCP）查询机台配方映射及部署状态","routingHints":["查询某逻辑配方在各机台的配方映射与部署状态","查 LRCP 关联的机台与 Machine Recipe"],"parameters":[{"name":"ident","description":"LRCP 标识（保持用户原话，不擅自补 .0）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}(\\.[0-9]{1,12})?$","allowedValues":[],"minLength":1,"maxLength":141}}]},{"id":"equipment.recipe.overview","description":"按设备 ID 反查该设备/机台绑定的逻辑配方（LRCP）、机台配方（Machine Recipe）映射及部署状态","routingHints":["查询某设备绑定的逻辑配方和机台配方映射及部署状态","查某台机台挂载了哪些逻辑配方和 Machine Recipe","反查设备配方映射及部署状态"],"parameters":[{"name":"ident","description":"设备 ID（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"edc.plan.detail","description":"仅查询 EDC Plan 详情与当前量测项配置（不展开计算公式表达式）","routingHints":["查询 EDC Plan 详情和当前量测项配置","查看 EDC 计划包含哪些量测项"],"parameters":[{"name":"ident","description":"EDC Plan 标识（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"edc.spec.detail","description":"查询 EDC Specifications 详情及规格、控制、筛选上下限","routingHints":["查询 EDC 规格上下限","查看 EDC Spec 目标值与 Control/Screen/Spec 限值"],"parameters":[{"name":"ident","description":"EDC Spec 标识（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"edc.formula.detail","description":"查询计算公式（Calculation Formula）表达式与输入输出类型","routingHints":["查询计算公式表达式","查看 EDC Formula 定义"],"parameters":[{"name":"ident","description":"Formula 标识（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"edc.plan.formula.overview","description":"组合查询 EDC Plan 量测项及其关联的计算公式表达式与部署状态（仅在用户明确提到计算公式或表达式时使用）","routingHints":["查询 EDC 计划的量测项和计算公式","关联查看 EDC Plan 与 Formula 表达式"],"parameters":[{"name":"ident","description":"EDC Plan 标识（不含版本，必须原样取自用户问题）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$","allowedValues":[],"minLength":1,"maxLength":128}}]},{"id":"route.detail","description":"查询指定 Route 路径版本详情、操作与默认配方/EDC 引用（不展开关联对象详情）","routingHints":["查询 Route 路径详情","查看路径操作与默认配置"],"parameters":[{"name":"ident","description":"完整 Route 标识（格式：ID.版本号）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}\\.[0-9]{1,12}$","allowedValues":[],"minLength":1,"maxLength":141}}]},{"id":"route.history","description":"查询指定 Route 最近一页操作历史，不展开历史快照或文件","routingHints":["查询 Route 操作历史","查看路径最近修改记录"],"parameters":[{"name":"ident","description":"Route 完整标识（格式：ID.版本号）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}\\.[0-9]{1,12}$","allowedValues":[],"minLength":1,"maxLength":141}}]},{"id":"route.step.overview","description":"组合查询指定 Route 路径版本的操作及关联 Step 主数据、能力、类型和部署状态","routingHints":["查询 Route 关联的步骤主数据与状态","查看路径操作与步骤能力总览"],"parameters":[{"name":"ident","description":"完整 Route 标识（格式：ID.版本号）","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}\\.[0-9]{1,12}$","allowedValues":[],"minLength":1,"maxLength":141}}]},{"id":"recipe.detail","description":"查询指定机台配方（Machine Recipe）详情及配置的设备 ID（不含配方文件或逻辑配方映射）","routingHints":["查询机台配方详情","查看 Machine Recipe 配置的设备"],"parameters":[{"name":"ident","description":"Machine Recipe 标识；保留用户给出的命名空间与版本，如 Fab.RCP.0；RCP.版本号缺少命名空间需澄清","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}(\\.[A-Za-z0-9_-]{1,128}){0,2}$","allowedValues":[],"minLength":1,"maxLength":386}}]}],"kinds":{"flow.latest":"单项查询","flow.detail":"单项查询","flow.step.overview":"跨接口组合","flow.versions":"单项查询","flow.deployment":"单项查询","fab.detail":"单项查询","area.detail":"单项查询","department.detail":"单项查询","bom.detail":"单项查询","carrier.detail":"单项查询","carrier_category.detail":"单项查询","carrier_usage_type.detail":"单项查询","reticle.detail":"单项查询","reticle_group.detail":"单项查询","reticle_pod.detail":"单项查询","reticle_pod_type.detail":"单项查询","equipment.master":"单项查询","step.master":"单项查询","cpo.flow.detail":"单项查询","cpo.lrcp.edc.overview":"跨接口组合","cpo.operation.overview":"跨接口组合","cn.overview":"跨接口组合","cn.impact.overview":"跨接口组合","object.related":"横向通用","product.master":"单项查询","product.process.overview":"跨接口组合","lrcp.detail":"单项查询","lrcp.edc.overview":"跨接口组合","lrcp.equipment.overview":"跨接口组合","equipment.recipe.overview":"跨接口组合","edc.plan.detail":"单项查询","edc.spec.detail":"单项查询","edc.formula.detail":"单项查询","edc.plan.formula.overview":"跨接口组合","route.detail":"单项查询","route.history":"单项查询","route.step.overview":"跨接口组合","recipe.detail":"单项查询"}}
+\ No newline at end of file
+diff --git a/docs/mds-assistant-capability-guide.md b/docs/mds-assistant-capability-guide.md
+--- a/docs/mds-assistant-capability-guide.md
++++ b/docs/mds-assistant-capability-guide.md
+@@ -1,6 +1,20 @@
+ # MDS 助手能力扩展
+ 
+ 新增 MDS 业务能力时，按唯一业务定义、MDS 适配、投影和行为测试逐层接入。底层 513 个只读 class-transaction 组合是源码适配候选规模，不应自动注册为 Planner 能力或 MCP tool；当前 `MdsCapabilityCatalog` 注册 38 项业务能力（26 项单服务/单业务查询、11 项固定组合、1 项横向通用查询），不代表这些能力均已部署或均应公开为 MCP 工具。内部 Planner 生成结构化提案与 MCP 客户端选择工具是两种调用方式；服务器端都必须验证同一业务白名单和认证后的 MDS 用户授权。可选文档问答由独立条件接线提供，使用下述可信身份和知识发布约束。
++
++## 全目录统一契约
++
++当前 38 项均通过 [MdsQueryContract](../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java) 装配，包含此前独立接入的 27 项和共享主数据的 11 项。每项契约同时声明公开说明、输入目标、查询形态、路由提示、执行绑定与摘要；目录从它派生 Planner/MCP 参数 Schema、执行前领域校验和只读元数据。对象语法由 MdsObjectType 提供，已移除独立 DOMAIN_TYPES、主数据能力类型查找及按能力 ID 分流的校验。范围提示也从现役目录生成，不维护另一份能力清单。
++
++| 输入目标 | 使用方式 | 边界 |
++| --- | --- | --- |
++| 精确对象 | object(type, description) | 从对象类型派生语法；执行前验证版本与 Recipe 命名空间规则 |
++| 无版本 ID | identifier(description) | 查询流程版本集，不能误当成某一个版本对象 |
++| 关联报告 | relatedTarget(typeDescription, identDescription) | Schema 只允许既有对象类型，按实际 objectType 验证标识 |
++
++查询形态明确区分 OBJECT_DETAIL、OBJECT_LIST、BOUNDED_HISTORY、FIXED_COMPOSITE、RELATED_REPORT，并派生原有三类公开分类，保持 38 项说明、Schema、路由提示、顺序和分类兼容。Assembly 只在可信装配期持有执行契约，Metadata 不持有目录或 raw handler，受限执行顺序及 MCP 两项暴露集不变。
++
++统一契约不消除真实业务差异：流程/CPO 详情、Route 历史、Recipe/LRCP、固定组合与 CN 影响面仍保留专属投影、关联规则、预算和权限语义；它们不会被塞进通用文本字段表。后续继续按同形主数据或真实关联的固定组合成组推进。兼容快照、全目录入站与任意新 ID 的执行测试见[本轮收敛验证](validation/mds-contract-convergence-2026-12-07/README.md)。
+ 
+ ## 成组接入单对象主数据
+ 
+diff --git a/docs/scenarios/06-readonly-business-query.md b/docs/scenarios/06-readonly-business-query.md
+--- a/docs/scenarios/06-readonly-business-query.md
++++ b/docs/scenarios/06-readonly-business-query.md
+@@ -88,20 +88,19 @@
+ 
+ `route.history` 是简单单服务查询：按 Route 完整标识查询 `/api/PC02/SvcGetObjectHistory` 的服务端第一页（固定 20 条），使用既有 `Route_History` 下游权限，并校验页号、总页数、返回标识与请求一致。只投影历史时间、事务、状态和差异标志；不暴露操作者、historyId、历史快照、旧关联标识或自动翻页。它复用能力目录、授权、延迟凭据与确定性投影，不需要新框架抽象；[验证记录](../validation/mds-history-2026-12-06/README.md)包含响应边界。HistoryDiff 按 historyId 查询但尚未证实对象归属校验，因此不注册。
+ 
+-### 步骤 3：向唯一目录注册一个业务能力
++### 步骤 3：将业务能力装配为统一契约
+ 
+-[MdsCapabilityCatalog](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java) 用同一 `Registration` 派生参数 Schema、说明、handler 和结果摘要。本轮注册代码为：
++[MdsCapabilityCatalog](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java) 为全部 38 项使用同一种 [MdsQueryContract](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java)，统一派生参数 Schema、领域校验、分类、说明、执行绑定和结果摘要。固定组合的实际声明如下；同形主数据由 MdsMasterData 成组派生同一契约：
+ 
+ ~~~java
+-entries.add(new Registration(
+-                Capability.singleParameter(LRCP_EDC_OVERVIEW,
+-                        "组合查询指定逻辑配方实际关联的 EDC Plan 量测项和 EDC Spec 规格上下限；不继续展开公式或其他对象",
+-                        parameter("LRCP 标识（保持用户原话，不擅自补 .0）", true, LRCP_IDENT, 141),
+-                        List.of("查看逻辑配方关联 EDC 计划及规格明细", "查询 LRCP 的量测项和规格上下限"), queries::lrcpEdcOverview),
+-                KIND_COMPOSITE, (data, ident) -> "逻辑配方 " + detailIdent(data, ident) + " 的 EDC 计划与规格关联见下方。"));
++entries.add(MdsQueryContract.targeted(LRCP_EDC_OVERVIEW,
++                "组合查询指定逻辑配方实际关联的 EDC Plan 量测项和 EDC Spec 规格上下限；不继续展开公式或其他对象", MdsQueryContract.Shape.FIXED_COMPOSITE,
++                MdsQueryContract.object(MdsObjectType.LRCP, "LRCP 标识（保持用户原话，不擅自补 .0）"),
++                List.of("查看逻辑配方关联 EDC 计划及规格明细", "查询 LRCP 的量测项和规格上下限"), queries::lrcpEdcOverview,
++                (data, ident) -> "逻辑配方 " + detailIdent(data, ident) + " 的 EDC 计划与规格关联见下方。"));
+ ~~~
+ 
+-应用还将该能力映射到 `MdsObjectType.LRCP`，在签发凭据前验证版本规则。启动装配通过 `Assembly.metadata()` 提供不含 handler 的只读视图，通过 `plannerExecutor()` / `exposedExecutor(scope)` 派生受限执行器；业务代码无需维护第二份工具目录。新增业务能力不自动增加 MCP 暴露项，也不自动授予任何账号权限。
++输入目标已在契约中声明 MdsObjectType.LRCP，Schema 与签发凭据前的版本规则均从此派生，无须再维护一份能力 ID 到类型的映射。无版本流程 ID 用 identifier，关联查询用 relatedTarget，其余精确对象用 object；形态按详情、对象列表、有界历史、固定组合或关联报告声明。保留各自的真实领域适配，完整设计与兼容证据见[全目录收敛](../validation/mds-contract-convergence-2026-12-07/README.md)。启动装配通过 `Assembly.metadata()` 提供不含 handler 的只读视图，通过 `plannerExecutor()` / `exposedExecutor(scope)` 派生受限执行器；业务代码无需维护第二份工具目录。新增业务能力不自动增加 MCP 暴露项，也不自动授予任何账号权限。
+ 
+ ### 步骤 4：按入口需要接入 Planner 和 HTTP
+ 
+diff --git a/docs/todo.md b/docs/todo.md
+--- a/docs/todo.md
++++ b/docs/todo.md
+@@ -56,6 +56,7 @@
+ - [ ] **第三批继续：历史差异。** HistoryDiff 当前仅凭 historyId 读取，未核实服务端是否校验历史项属于已授权 Route，因此不注册通用历史差异能力。先查清所有权校验、字段权限和返回边界，再评估差异；后续影响面扩展仍须逐类核实身份、字段与范围，不递归遍历所有关联。
+ - [x] **厂务域首项：Fab 定向主数据。** 新增 `fab.detail`，按明确无版本 Fab ID 仅读 FA01 当前视图，使用 `Fab_Search` 并复用对象权限校验；仅投影工厂 ID、前导字符、描述和部署状态，严格校验双标识归属与字段类型。不读人员、权限、审计或关联对象，不加入关联白名单，不扩 MCP。新增 62/62，完整 MDS 回归 564 项中 557 通过、7 条件跳过、0 失败/错误；前端 7/7，已导出 28 项 fixture。新增方法 CRAP 最大 4，新增类扫描的 5 个变异全部检出；最终离线结果见[Fab 验证](validation/mds-fab-detail-2026-12-06/README.md)；真实成功读取仍待独立联调。
+ - [x] **按查询形态整批交付主数据。** 一次接入区域、部门、BOM、Carrier / Category / Usage Type、Reticle / Group / Pod / Pod Type 共 10 项，Fab 同时迁入共享字段契约；目录、投影和读取共用定义，不再为同形能力逐个增加实现类。采用独立整批夹具验证身份、精确权限、投影、范围与失败边界，详见[整批证据](validation/mds-master-data-batch-2026-12-06/README.md)。代码离线完成与真实联调分开记录。
++- [x] **现有 38 项完整收敛到统一业务契约。** 旧 27 项与共享主数据 11 项使用同一 MdsQueryContract；输入目标派生 Schema 和领域校验，查询形态派生公开分类，移除独立类型映射和能力 ID 特判。范围提示从现役目录生成。复杂投影、版本规则、历史及固定组合继续保留真实业务实现；不扩 MCP、不开放全局、不扩量能力。兼容、行为与质量证据见[本轮记录](validation/mds-contract-convergence-2026-12-07/README.md)。
+ - [ ] **后续业务域覆盖。** 按工艺/产品、设备/配方/EDC、厂务组织、物料/耐用品、基础代码逐域维护“已有、候选、受阻/不适合及原因”；按查询形态组织批次：同形详情一组契约一次接入；固定组合按真实关联键分组复用，统一维护夹具与失败矩阵，不再一能力一轮交付。列表/搜索先满足服务端分页与权限约束；权限管理、写入和无界全局不因扩覆盖而自动开放。
+ - [ ] **每批完成条件分层记录。** 代码开发以能力契约、适配/投影及结构、授权、范围、预算和失败无副作用的确定性测试为准；真实身份与数据联调单独记录已验证范围及环境阻断，未验证不冒称成功。模型 fixture / 样本按变更维护，真实模型准确率与调优按专门效果任务运行，不作为后续代码开发的依赖。旧 28/32、39/39 和其他分数只代表各自版本；Web 能力扩展不自动扩 MCP 暴露集。
+ 

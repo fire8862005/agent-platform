@@ -1,0 +1,35 @@
+{
+  "sourcesUnchanged": true,
+  "sources": [
+    {
+      "source": "samples/mds-assistant/target/strong-model-identity-20261205/web-conversations.mv.db",
+      "bytes": 57344,
+      "sha256": "81210c6cbea53eeaea823a0af53601fbe485df0b917d859bd993bf3014813bf3",
+      "unchanged": true
+    },
+    {
+      "source": "samples/mds-assistant/target/strong-model-identity-20261205/web-audit.mv.db",
+      "bytes": 32768,
+      "sha256": "de007bbadd6639eebe2ee3886cc933ae714fea650d616e38626e31828bd5cc6b",
+      "unchanged": true
+    },
+    {
+      "source": "agent-platform-app/target/booking-assistant/tasks.mv.db",
+      "bytes": 36864,
+      "sha256": "8da82c115f51f87d0e7ed35e8c86f3eee27a144600310d3f7c3fe23c06b92e36",
+      "unchanged": true
+    },
+    {
+      "source": "agent-platform-app/target/booking-assistant/airline.mv.db",
+      "bytes": 28672,
+      "sha256": "e93eb47c41989b8d07be0a3f9b8ffd7f62dac0811f482a2bb77cb8c84c77a0d6",
+      "unchanged": true
+    },
+    {
+      "source": "target/customer-support-history.mv.db",
+      "bytes": 45056,
+      "sha256": "56de513a0b5194a4e023445516003f915f63d7f940c617f9aeba224b9065403e",
+      "unchanged": true
+    }
+  ]
+}

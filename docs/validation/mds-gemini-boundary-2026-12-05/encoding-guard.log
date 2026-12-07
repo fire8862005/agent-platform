@@ -1,0 +1,44 @@
+[encoding_guard][ok] agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java
+[encoding_guard][ok] agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/CapabilityPromptRenderer.java
+[encoding_guard][ok] agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentClient.java
+[encoding_guard][ok] docs/capability-routing-architecture-design-2026-12-03.md
+[encoding_guard][ok] docs/capability-routing-architecture-review-2026-12-03.md
+[encoding_guard][ok] docs/identity-and-query-result.md
+[encoding_guard][ok] docs/mds-assistant-capability-guide.md
+[encoding_guard][ok] docs/validation/mds-gemini-boundary-2026-12-05/README.md
+[encoding_guard][ok] docs/validation/mds-gemini-boundary-2026-12-05/action-log.json
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/domain-red.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/eval-dataset.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/eval-protocol.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/fixture-export.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/mutator-run.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/mutator-scan.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/query-dedup.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/red.log: non-text file
+[encoding_guard][ok] docs/validation/mds-gemini-boundary-2026-12-05/test-summary.json
+[encoding_guard][ok] samples/mds-assistant/evals/README.md
+[encoding_guard][ok] samples/mds-assistant/evals/evaluate.py
+[encoding_guard][ok] samples/mds-assistant/evals/test_protocol.py
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsProposalProtocol.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsWeb.java
+[encoding_guard][ok] samples/mds-assistant/src/main/resources/mds-proposal-schema.json
+[encoding_guard][skip] samples/mds-assistant/src/main/resources/static/index.html: non-text file
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerContextTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerFixtureExportTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerSafetyTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueriesTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryAuthorizationTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsWebAuthorizationTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/resources/mds-proposal-invalid.json
+[encoding_guard][summary] inspected=30 skipped=13 missing=0 recursive=False preset=custom

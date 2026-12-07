@@ -1,0 +1,74 @@
+{
+  "guard": "C:\\Users\\roggie\\.agents\\tools\\encoding_guard\\encoding_guard.py",
+  "command": [
+    "C:\\Users\\roggie\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "C:\\Users\\roggie\\.agents\\tools\\encoding_guard\\encoding_guard.py",
+    "--check-question-runs",
+    "docs/api-quickstart.md",
+    "docs/scenarios/README.md",
+    "docs/todo.md",
+    "docs/validation/framework-scenario-focus-2026-12-06/README.md",
+    "docs/validation/framework-scenario-focus-2026-12-06/action-log.json",
+    "docs/validation/framework-scenario-focus-2026-12-06/checks.json",
+    "docs/validation/framework-scenario-focus-2026-12-06/document-change.patch",
+    "docs/validation/framework-scenario-focus-2026-12-06/links.json",
+    "docs/validation/framework-scenario-focus-2026-12-06/onboarding-smoke.log"
+  ],
+  "cliExitCode": 0,
+  "explicitEngine": "encoding_guard.inspect_file",
+  "rewrite": false,
+  "count": 10,
+  "failures": 0,
+  "checks": [
+    {
+      "path": "docs/api-quickstart.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/scenarios/README.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/todo.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/framework-scenario-focus-2026-12-06/README.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/framework-scenario-focus-2026-12-06/action-log.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/framework-scenario-focus-2026-12-06/checks.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/framework-scenario-focus-2026-12-06/document-change.patch",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/framework-scenario-focus-2026-12-06/encoding.log",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/framework-scenario-focus-2026-12-06/links.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/framework-scenario-focus-2026-12-06/onboarding-smoke.log",
+      "issues": [],
+      "passed": true
+    }
+  ]
+}

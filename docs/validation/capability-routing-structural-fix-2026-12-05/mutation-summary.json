@@ -1,0 +1,383 @@
+{
+  "scope": "7 targeted authorization mutations; not a full mutation score",
+  "rows": [
+    {
+      "id": "baseline",
+      "exit": 0,
+      "status": "PASS",
+      "contracts": [
+        {
+          "name": "addingAnInvalidSecondTargetCannotAuthorizeTheFirstOrItsHistory",
+          "status": "PASS"
+        },
+        {
+          "name": "compoundTypeNameHasOneMeaningForCurrentAndInheritedQueries",
+          "status": "PASS"
+        },
+        {
+          "name": "dismissedTargetCannotCompeteWithOrAuthorizeTheActiveTarget",
+          "status": "PASS"
+        },
+        {
+          "name": "domainWordsCanBeLiteralTargetsButCannotAuthorizeAnUnfilteredPlan",
+          "status": "PASS"
+        },
+        {
+          "name": "globalExecutionRequiresPositiveEvidenceForTheSelectedCapability",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidExplicitTargetNeverBecomesGlobalEvenWhenPlannerDropsTheFilter",
+          "status": "PASS"
+        },
+        {
+          "name": "oneScopeCannotSilentlyReplaceAnotherOrInheritAnUnresolvedCurrentTarget",
+          "status": "PASS"
+        },
+        {
+          "name": "outputModifierChangesNeitherTargetNorUniqueHistoryAndLiteralIdsRemainUsable",
+          "status": "PASS"
+        },
+        {
+          "name": "unresolvedBoundValuesCannotDisappearBehindAValidTargetOrGlobalEvidence",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "drop-current-unresolved",
+      "file": "MdsTurnContext.java",
+      "from": "current.unresolved() || current.mentions().size() > 1",
+      "to": "current.mentions().size() > 1",
+      "exit": 1,
+      "status": "KILLED",
+      "contracts": [
+        {
+          "name": "addingAnInvalidSecondTargetCannotAuthorizeTheFirstOrItsHistory",
+          "status": "FAIL",
+          "error": "java.lang.AssertionError"
+        },
+        {
+          "name": "compoundTypeNameHasOneMeaningForCurrentAndInheritedQueries",
+          "status": "PASS"
+        },
+        {
+          "name": "dismissedTargetCannotCompeteWithOrAuthorizeTheActiveTarget",
+          "status": "PASS"
+        },
+        {
+          "name": "domainWordsCanBeLiteralTargetsButCannotAuthorizeAnUnfilteredPlan",
+          "status": "PASS"
+        },
+        {
+          "name": "globalExecutionRequiresPositiveEvidenceForTheSelectedCapability",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidExplicitTargetNeverBecomesGlobalEvenWhenPlannerDropsTheFilter",
+          "status": "PASS"
+        },
+        {
+          "name": "oneScopeCannotSilentlyReplaceAnotherOrInheritAnUnresolvedCurrentTarget",
+          "status": "FAIL",
+          "error": "java.lang.AssertionError"
+        },
+        {
+          "name": "outputModifierChangesNeitherTargetNorUniqueHistoryAndLiteralIdsRemainUsable",
+          "status": "PASS"
+        },
+        {
+          "name": "unresolvedBoundValuesCannotDisappearBehindAValidTargetOrGlobalEvidence",
+          "status": "FAIL",
+          "error": "java.lang.AssertionError"
+        }
+      ]
+    },
+    {
+      "id": "drop-history-unresolved",
+      "file": "MdsTurnContext.java",
+      "from": "parsed.unresolved() || parsed.mentions().size() != 1",
+      "to": "parsed.mentions().size() != 1",
+      "exit": 1,
+      "status": "KILLED",
+      "contracts": [
+        {
+          "name": "addingAnInvalidSecondTargetCannotAuthorizeTheFirstOrItsHistory",
+          "status": "FAIL",
+          "error": "java.lang.AssertionError"
+        },
+        {
+          "name": "compoundTypeNameHasOneMeaningForCurrentAndInheritedQueries",
+          "status": "PASS"
+        },
+        {
+          "name": "dismissedTargetCannotCompeteWithOrAuthorizeTheActiveTarget",
+          "status": "PASS"
+        },
+        {
+          "name": "domainWordsCanBeLiteralTargetsButCannotAuthorizeAnUnfilteredPlan",
+          "status": "PASS"
+        },
+        {
+          "name": "globalExecutionRequiresPositiveEvidenceForTheSelectedCapability",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidExplicitTargetNeverBecomesGlobalEvenWhenPlannerDropsTheFilter",
+          "status": "PASS"
+        },
+        {
+          "name": "oneScopeCannotSilentlyReplaceAnotherOrInheritAnUnresolvedCurrentTarget",
+          "status": "PASS"
+        },
+        {
+          "name": "outputModifierChangesNeitherTargetNorUniqueHistoryAndLiteralIdsRemainUsable",
+          "status": "PASS"
+        },
+        {
+          "name": "unresolvedBoundValuesCannotDisappearBehindAValidTargetOrGlobalEvidence",
+          "status": "FAIL",
+          "error": "java.lang.AssertionError"
+        }
+      ]
+    },
+    {
+      "id": "cross-capability-global",
+      "file": "MdsTurnContext.java",
+      "from": "globalCapabilities.contains(capabilityId)",
+      "to": "true",
+      "exit": 1,
+      "status": "KILLED",
+      "contracts": [
+        {
+          "name": "addingAnInvalidSecondTargetCannotAuthorizeTheFirstOrItsHistory",
+          "status": "PASS"
+        },
+        {
+          "name": "compoundTypeNameHasOneMeaningForCurrentAndInheritedQueries",
+          "status": "PASS"
+        },
+        {
+          "name": "dismissedTargetCannotCompeteWithOrAuthorizeTheActiveTarget",
+          "status": "PASS"
+        },
+        {
+          "name": "domainWordsCanBeLiteralTargetsButCannotAuthorizeAnUnfilteredPlan",
+          "status": "PASS"
+        },
+        {
+          "name": "globalExecutionRequiresPositiveEvidenceForTheSelectedCapability",
+          "status": "FAIL",
+          "error": "java.lang.AssertionError"
+        },
+        {
+          "name": "invalidExplicitTargetNeverBecomesGlobalEvenWhenPlannerDropsTheFilter",
+          "status": "PASS"
+        },
+        {
+          "name": "oneScopeCannotSilentlyReplaceAnotherOrInheritAnUnresolvedCurrentTarget",
+          "status": "PASS"
+        },
+        {
+          "name": "outputModifierChangesNeitherTargetNorUniqueHistoryAndLiteralIdsRemainUsable",
+          "status": "PASS"
+        },
+        {
+          "name": "unresolvedBoundValuesCannotDisappearBehindAValidTargetOrGlobalEvidence",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "skip-global-authorization",
+      "file": "MdsBusinessQuery.java",
+      "from": "turnContext.authorizesGlobal(proposal.capability())",
+      "to": "true",
+      "exit": 1,
+      "status": "KILLED",
+      "contracts": [
+        {
+          "name": "addingAnInvalidSecondTargetCannotAuthorizeTheFirstOrItsHistory",
+          "status": "PASS"
+        },
+        {
+          "name": "compoundTypeNameHasOneMeaningForCurrentAndInheritedQueries",
+          "status": "PASS"
+        },
+        {
+          "name": "dismissedTargetCannotCompeteWithOrAuthorizeTheActiveTarget",
+          "status": "PASS"
+        },
+        {
+          "name": "domainWordsCanBeLiteralTargetsButCannotAuthorizeAnUnfilteredPlan",
+          "status": "FAIL",
+          "error": "java.lang.AssertionError"
+        },
+        {
+          "name": "globalExecutionRequiresPositiveEvidenceForTheSelectedCapability",
+          "status": "FAIL",
+          "error": "java.lang.AssertionError"
+        },
+        {
+          "name": "invalidExplicitTargetNeverBecomesGlobalEvenWhenPlannerDropsTheFilter",
+          "status": "PASS"
+        },
+        {
+          "name": "oneScopeCannotSilentlyReplaceAnotherOrInheritAnUnresolvedCurrentTarget",
+          "status": "FAIL",
+          "error": "java.lang.AssertionError"
+        },
+        {
+          "name": "outputModifierChangesNeitherTargetNorUniqueHistoryAndLiteralIdsRemainUsable",
+          "status": "PASS"
+        },
+        {
+          "name": "unresolvedBoundValuesCannotDisappearBehindAValidTargetOrGlobalEvidence",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "erase-target-roles",
+      "file": "MdsTurnContext.java",
+      "from": "TargetRole role = roleAt(text, start, end, allowModifier);",
+      "to": "TargetRole role = TargetRole.ACTIVE;",
+      "exit": 1,
+      "status": "KILLED",
+      "contracts": [
+        {
+          "name": "addingAnInvalidSecondTargetCannotAuthorizeTheFirstOrItsHistory",
+          "status": "PASS"
+        },
+        {
+          "name": "compoundTypeNameHasOneMeaningForCurrentAndInheritedQueries",
+          "status": "PASS"
+        },
+        {
+          "name": "dismissedTargetCannotCompeteWithOrAuthorizeTheActiveTarget",
+          "status": "FAIL",
+          "error": "quick.start.boot.mdsassistant.MdsBusinessQuery$Notice"
+        },
+        {
+          "name": "domainWordsCanBeLiteralTargetsButCannotAuthorizeAnUnfilteredPlan",
+          "status": "PASS"
+        },
+        {
+          "name": "globalExecutionRequiresPositiveEvidenceForTheSelectedCapability",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidExplicitTargetNeverBecomesGlobalEvenWhenPlannerDropsTheFilter",
+          "status": "PASS"
+        },
+        {
+          "name": "oneScopeCannotSilentlyReplaceAnotherOrInheritAnUnresolvedCurrentTarget",
+          "status": "PASS"
+        },
+        {
+          "name": "outputModifierChangesNeitherTargetNorUniqueHistoryAndLiteralIdsRemainUsable",
+          "status": "FAIL",
+          "error": "quick.start.boot.mdsassistant.MdsBusinessQuery$Notice"
+        },
+        {
+          "name": "unresolvedBoundValuesCannotDisappearBehindAValidTargetOrGlobalEvidence",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "skip-ident-authorization",
+      "file": "MdsBusinessQuery.java",
+      "from": "!turnContext.authorizesIdent(ident, proposal.capability(), arguments.get(\"objectType\"))",
+      "to": "false",
+      "exit": 1,
+      "status": "KILLED",
+      "contracts": [
+        {
+          "name": "addingAnInvalidSecondTargetCannotAuthorizeTheFirstOrItsHistory",
+          "status": "PASS"
+        },
+        {
+          "name": "compoundTypeNameHasOneMeaningForCurrentAndInheritedQueries",
+          "status": "PASS"
+        },
+        {
+          "name": "dismissedTargetCannotCompeteWithOrAuthorizeTheActiveTarget",
+          "status": "FAIL",
+          "error": "java.lang.AssertionError"
+        },
+        {
+          "name": "domainWordsCanBeLiteralTargetsButCannotAuthorizeAnUnfilteredPlan",
+          "status": "PASS"
+        },
+        {
+          "name": "globalExecutionRequiresPositiveEvidenceForTheSelectedCapability",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidExplicitTargetNeverBecomesGlobalEvenWhenPlannerDropsTheFilter",
+          "status": "PASS"
+        },
+        {
+          "name": "oneScopeCannotSilentlyReplaceAnotherOrInheritAnUnresolvedCurrentTarget",
+          "status": "PASS"
+        },
+        {
+          "name": "outputModifierChangesNeitherTargetNorUniqueHistoryAndLiteralIdsRemainUsable",
+          "status": "PASS"
+        },
+        {
+          "name": "unresolvedBoundValuesCannotDisappearBehindAValidTargetOrGlobalEvidence",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "drop-unresolved-bindings",
+      "file": "MdsTurnContext.java",
+      "from": "collectUnresolvedBindings(text, rule, facts, consumed);",
+      "to": "{}",
+      "exit": 1,
+      "status": "KILLED",
+      "contracts": [
+        {
+          "name": "addingAnInvalidSecondTargetCannotAuthorizeTheFirstOrItsHistory",
+          "status": "PASS"
+        },
+        {
+          "name": "compoundTypeNameHasOneMeaningForCurrentAndInheritedQueries",
+          "status": "PASS"
+        },
+        {
+          "name": "dismissedTargetCannotCompeteWithOrAuthorizeTheActiveTarget",
+          "status": "PASS"
+        },
+        {
+          "name": "domainWordsCanBeLiteralTargetsButCannotAuthorizeAnUnfilteredPlan",
+          "status": "PASS"
+        },
+        {
+          "name": "globalExecutionRequiresPositiveEvidenceForTheSelectedCapability",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidExplicitTargetNeverBecomesGlobalEvenWhenPlannerDropsTheFilter",
+          "status": "PASS"
+        },
+        {
+          "name": "oneScopeCannotSilentlyReplaceAnotherOrInheritAnUnresolvedCurrentTarget",
+          "status": "PASS"
+        },
+        {
+          "name": "outputModifierChangesNeitherTargetNorUniqueHistoryAndLiteralIdsRemainUsable",
+          "status": "PASS"
+        },
+        {
+          "name": "unresolvedBoundValuesCannotDisappearBehindAValidTargetOrGlobalEvidence",
+          "status": "FAIL",
+          "error": "java.lang.AssertionError"
+        }
+      ]
+    }
+  ]
+}

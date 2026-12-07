@@ -1,0 +1,77 @@
+{
+  "new_tests": {
+    "tests": 52,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "mds_regression": {
+    "tests": 310,
+    "passed": 303,
+    "skipped": 7,
+    "failures": 0,
+    "errors": 0
+  },
+  "frontend_passed": 7,
+  "fixture_business_capability_count": 25,
+  "fixture_sha256": "450444c0a3f75b1282f2861c45d0c6ab879fcc735a26e1c32f33c9126978ba9f",
+  "mutations_executed": 5,
+  "mutations_killed": 5,
+  "mutations": [
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:44 > -> >="
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:67 == -> !="
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:67 0 -> 1"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:72 == -> !="
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:72 0 -> 1"
+    ]
+  ],
+  "links_checked": 123,
+  "link_failures": [],
+  "utf8_strict_file_count": 36,
+  "global_encoding_guard_log": "encoding.log",
+  "diff_check_log": "diff-check.log",
+  "changed_files": [
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsDetailProjections.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverview.java",
+    "samples/mds-assistant/src/main/resources/static/app.js",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java",
+    "docs/todo.md",
+    "docs/scenarios/06-readonly-business-query.md",
+    "docs/mds-assistant-capability-guide.md",
+    "docs/mds-service-capability-inventory-2026-12-03.md",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverviewTest.java"
+  ],
+  "source_sha256": {
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "55d3acc9014009c25ff232e261727bbe0d0eb4982ea013aba30fd031b4793bbb",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "2af30b5f76bc0eee48910fa6705a890eb6487d31cd313b355f488e1aa2b5b6ae",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsDetailProjections.java": "162a7c5f3635703cb0e09d1e6f4f2ba206f37d2eaa338d717a1c6e41dfddb682",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverview.java": "b1258c78fc9a8a0362ded8496935181c8a454952bc74269c49423989ed5314f5",
+    "samples/mds-assistant/src/main/resources/static/app.js": "4494569a8b68909fcde6b9bfc58d9dff034d015f81c0ac2c5ad0a28ebbc62713",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "d9327e9e9919a84620c0014889367eb0e7f090ffaeb48fe16668a6197e9eb497",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "f5eeed832770a054b71e88da6cf059068009d98832283a69f313cfa2e4bdc370",
+    "docs/todo.md": "d56c2d8c8d97a67d807b4a62eb83e5b67f4d478ff06272946792f2bb0feaae2b",
+    "docs/scenarios/06-readonly-business-query.md": "dba4f7f6dc373983671459684e48240cc3f9fca7c143781638e1f14b939e81b5",
+    "docs/mds-assistant-capability-guide.md": "831903fae0bcec2bc07fe891edbb0de80649c5417ebb8b23fb72effb7461e843",
+    "docs/mds-service-capability-inventory-2026-12-03.md": "d9e8c93f8f803aaa0a01e4aa383d631ec29f3193ddddcdbe0a4831e1652a7cb3",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java": "5179a400181c318981676ca3a8dcd30582439e003eaf8f1e2f52c807e257e54a",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverviewTest.java": "b493a79f061ca631ee63c9c5f8afbce78470e147c3a2ed0a6e2ebab8c22f355c"
+  }
+}

@@ -1,0 +1,77 @@
+test_bad_source_types_and_node_only_scenarios_are_rejected (test_verify_scenarios.ScenarioVerificationTest.test_bad_source_types_and_node_only_scenarios_are_rejected) ... 
+  test_bad_source_types_and_node_only_scenarios_are_rejected (test_verify_scenarios.ScenarioVerificationTest.test_bad_source_types_and_node_only_scenarios_are_rejected) (row={'id': '01', 'name': 'first', 'java': [{}], 'node': []}) ... ERROR
+  test_bad_source_types_and_node_only_scenarios_are_rejected (test_verify_scenarios.ScenarioVerificationTest.test_bad_source_types_and_node_only_scenarios_are_rejected) (row={'id': '01', 'name': 'first', 'java': [], 'node': ['browser.test.cjs']}) ... FAIL
+test_cli_lists_and_selects_without_starting_builds (test_verify_scenarios.ScenarioVerificationTest.test_cli_lists_and_selects_without_starting_builds) ... ok
+test_cli_returns_nonzero_on_test_failure_and_invalid_selection (test_verify_scenarios.ScenarioVerificationTest.test_cli_returns_nonzero_on_test_failure_and_invalid_selection) ... ok
+test_cli_runs_selected_scenarios_and_propagates_success (test_verify_scenarios.ScenarioVerificationTest.test_cli_runs_selected_scenarios_and_propagates_success) ... ok
+test_combines_scenarios_in_one_maven_reactor_and_counts_shared_suites_once (test_verify_scenarios.ScenarioVerificationTest.test_combines_scenarios_in_one_maven_reactor_and_counts_shared_suites_once) ... FAIL
+test_invalid_manifest_fails_before_starting_processes (test_verify_scenarios.ScenarioVerificationTest.test_invalid_manifest_fails_before_starting_processes) ... ok
+test_maven_failure_cannot_be_hidden_by_successful_reports (test_verify_scenarios.ScenarioVerificationTest.test_maven_failure_cannot_be_hidden_by_successful_reports) ... ok
+test_missing_and_stale_reports_fail (test_verify_scenarios.ScenarioVerificationTest.test_missing_and_stale_reports_fail) ... ok
+test_missing_executable_is_recorded_as_failure (test_verify_scenarios.ScenarioVerificationTest.test_missing_executable_is_recorded_as_failure) ... ok
+test_node_failure_marks_only_the_scenarios_that_use_it (test_verify_scenarios.ScenarioVerificationTest.test_node_failure_marks_only_the_scenarios_that_use_it) ... ok
+test_online_is_an_explicit_choice (test_verify_scenarios.ScenarioVerificationTest.test_online_is_an_explicit_choice) ... ok
+test_rejects_missing_selected_suite_even_when_maven_exits_zero (test_verify_scenarios.ScenarioVerificationTest.test_rejects_missing_selected_suite_even_when_maven_exits_zero) ... ok
+test_rejects_previous_run_reports_even_when_maven_exits_zero (test_verify_scenarios.ScenarioVerificationTest.test_rejects_previous_run_reports_even_when_maven_exits_zero) ... ok
+test_report_accepts_nested_node_junit_suites (test_verify_scenarios.ScenarioVerificationTest.test_report_accepts_nested_node_junit_suites) ... ok
+test_report_accepts_real_success_cases (test_verify_scenarios.ScenarioVerificationTest.test_report_accepts_real_success_cases) ... ok
+test_report_rejects_zero_tests_skips_failures_errors_and_invalid_xml (test_verify_scenarios.ScenarioVerificationTest.test_report_rejects_zero_tests_skips_failures_errors_and_invalid_xml) ... ok
+test_reports_are_preserved_when_later_maven_runs_overwrite_targets (test_verify_scenarios.ScenarioVerificationTest.test_reports_are_preserved_when_later_maven_runs_overwrite_targets) ... FAIL
+test_run_directory_cannot_be_reused (test_verify_scenarios.ScenarioVerificationTest.test_run_directory_cannot_be_reused) ... ok
+test_selection_is_exact_and_keeps_manifest_order (test_verify_scenarios.ScenarioVerificationTest.test_selection_is_exact_and_keeps_manifest_order) ... ok
+test_single_writer_lock_fails_closed_and_releases_after_an_error (test_verify_scenarios.ScenarioVerificationTest.test_single_writer_lock_fails_closed_and_releases_after_an_error) ... ok
+
+======================================================================
+ERROR: test_bad_source_types_and_node_only_scenarios_are_rejected (test_verify_scenarios.ScenarioVerificationTest.test_bad_source_types_and_node_only_scenarios_are_rejected) (row={'id': '01', 'name': 'first', 'java': [{}], 'node': []})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\code\ai\agent-platform\scripts\test_verify_scenarios.py", line 207, in test_bad_source_types_and_node_only_scenarios_are_rejected
+    self.selection()
+    ~~~~~~~~~~~~~~^^
+  File "D:\code\ai\agent-platform\scripts\test_verify_scenarios.py", line 51, in selection
+    return runner.load_scenarios(self.root, self.manifest)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\code\ai\agent-platform\scripts\verify-scenarios.py", line 64, in load_scenarios
+    scenarios = [validate_scenario(root, row) for row in data]
+                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "D:\code\ai\agent-platform\scripts\verify-scenarios.py", line 53, in validate_scenario
+    java = validate_sources(root, row, "java")
+  File "D:\code\ai\agent-platform\scripts\verify-scenarios.py", line 36, in validate_sources
+    if not isinstance(sources, list) or len(set(sources)) != len(sources):
+                                            ~~~^^^^^^^^^
+TypeError: unhashable type: 'dict'
+
+======================================================================
+FAIL: test_bad_source_types_and_node_only_scenarios_are_rejected (test_verify_scenarios.ScenarioVerificationTest.test_bad_source_types_and_node_only_scenarios_are_rejected) (row={'id': '01', 'name': 'first', 'java': [], 'node': ['browser.test.cjs']})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\code\ai\agent-platform\scripts\test_verify_scenarios.py", line 206, in test_bad_source_types_and_node_only_scenarios_are_rejected
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_combines_scenarios_in_one_maven_reactor_and_counts_shared_suites_once (test_verify_scenarios.ScenarioVerificationTest.test_combines_scenarios_in_one_maven_reactor_and_counts_shared_suites_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\code\ai\agent-platform\scripts\test_verify_scenarios.py", line 81, in test_combines_scenarios_in_one_maven_reactor_and_counts_shared_suites_once
+    self.assertEqual("passed", result["status"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'passed' != 'failed'
+- passed
++ failed
+
+
+======================================================================
+FAIL: test_reports_are_preserved_when_later_maven_runs_overwrite_targets (test_verify_scenarios.ScenarioVerificationTest.test_reports_are_preserved_when_later_maven_runs_overwrite_targets)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\code\ai\agent-platform\scripts\test_verify_scenarios.py", line 195, in test_reports_are_preserved_when_later_maven_runs_overwrite_targets
+    self.assertTrue(report.is_relative_to(self.output))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.570s
+
+FAILED (failures=3, errors=1)

@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-05",
+  "scope": "Gemini 独立复审后的架构与推进同步",
+  "sources": [
+    "docs/capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205",
+    "docs/capability-routing-architecture-design-2026-12-03.md",
+    "docs/validation/mds-gemini-boundary-2026-12-05/README.md"
+  ],
+  "actions": [
+    {
+      "action": "恢复相关上下文与技能约束，检查 Git 状态、当前架构和最新复审",
+      "reason": "保持本轮与已有混合改动的边界，避免使用旧协议结果作为现行验收证据"
+    },
+    {
+      "action": "按复审结论核对当前提案/目录/授权边界及评测说明",
+      "reason": "以现行实现和独立复验为依据修正文档，避免重做已关闭修复"
+    },
+    {
+      "file": "samples/mds-assistant/src/main/resources/static/app.js",
+      "reason": "删除已撤销能力的两处展示字典"
+    },
+    {
+      "file": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+      "reason": "删除 Prompt 中已撤销设备列表的描述"
+    },
+    {
+      "file": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+      "reason": "删除 flow.latest hint 的固定对象示例，避免重复描述"
+    },
+    {
+      "file": "docs/capability-routing-architecture-design-2026-12-03.md",
+      "reason": "增加旧新架构基线对照与推进入口，避免模块职责误解"
+    },
+    {
+      "file": "docs/architecture.md",
+      "reason": "补充现行 MDS 数据流和通用路由语义边界，纠正旧 token 预算"
+    },
+    {
+      "file": "docs/api-quickstart.md",
+      "reason": "说明严格转换器与通用路由分类边界"
+    },
+    {
+      "file": "docs/todo.md",
+      "reason": "将后续推进改成模型语义与真实权限两条验收线，集中跟踪范围与能力扩展"
+    },
+    {
+      "file": "docs/mds-assistant-capability-expansion-design-2026-12-02.md",
+      "reason": "明确旧扩展设计为历史快照，保留原始接口和模型结果而消除现行入口冲突"
+    },
+    {
+      "file": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "reason": "保留外部源码统计快照，指向当前20项边界"
+    },
+    {
+      "file": "README.md",
+      "reason": "补充现行业务架构与唯一推进入口"
+    },
+    {
+      "file": "docs/capability-routing-architecture-review-2026-12-03.md",
+      "reason": "保持 Gemini 原文，补充独立复审后的同步记录，消除待复审状态歧义"
+    },
+    {
+      "action": "逐文件备份当前工作区原文、核对 SHA-256 后执行 UTF-8 精确编辑",
+      "reason": "避免覆盖并发改动或无关已修改内容",
+      "artifacts": "samples/mds-assistant/target/architecture-roadmap-20261205/before"
+    },
+    {
+      "action": "格式化 MDS Java，运行相关 Maven、前端和协议/样本校验",
+      "reason": "验证本轮说明与展示减法未破坏现役入口，不冒充真实模型评测",
+      "commands": [
+        "mvn -B -ntp -o -pl samples/mds-assistant spring-javaformat:apply",
+        "mvn -B -ntp -o -pl samples/mds-assistant -am '-Dtest=MdsPlannerContextTest,MdsPlannerRoutingTest,MdsBusinessQueryTest,MdsProposalBoundaryTest,MdsPlannerFixtureExportTest' '-Dmds.export-planner-fixture=true' '-Dsurefire.failIfNoSpecifiedTests=false' test spring-javaformat:validate",
+        "node --test samples/mds-assistant/src/test/js/app.test.js",
+        "python -m unittest discover -s samples/mds-assistant/evals -p test_protocol.py",
+        "python samples/mds-assistant/evals/evaluate.py --validate-only"
+      ]
+    },
+    {
+      "action": "使用 crapper/dryer 和 mutator --scan 检查两个 Java 类",
+      "reason": "覆盖技能要求的复杂度、重复与变异位点检查；文字改动不做无意义变异执行",
+      "mutationExecuted": false
+    },
+    {
+      "action": "审阅本轮独立 diff，分开 API 转换说明与路由示例说明",
+      "reason": "只审本轮增量，避免把严格转换与 Agent 路由混为同一机制"
+    },
+    {
+      "action": "保存操作记录并检查新增链接、编码、diff 和最终工作区状态",
+      "reason": "提供可追溯交付，状态只留 TODO，不提交或推送混合工作区"
+    }
+  ],
+  "results": {
+    "maven": {
+      "tests": 43,
+      "passed": 43,
+      "skipped": 0,
+      "failed": 0
+    },
+    "frontend": {
+      "passed": 7
+    },
+    "pythonProtocol": {
+      "passed": 2
+    },
+    "dataset": {
+      "cases": 32,
+      "model_evaluated": false
+    },
+    "crapper": {
+      "maxCC": 7,
+      "CRAP": null,
+      "coverage": null
+    },
+    "dryer": {
+      "threshold": 0.8,
+      "duplicateCandidates": 0
+    },
+    "modelSemanticsEvaluated": false,
+    "productionPermissionsAccepted": false
+  },
+  "changedFiles": [
+    "samples/mds-assistant/src/main/resources/static/app.js",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+    "docs/capability-routing-architecture-design-2026-12-03.md",
+    "docs/architecture.md",
+    "docs/api-quickstart.md",
+    "docs/todo.md",
+    "docs/mds-assistant-capability-expansion-design-2026-12-02.md",
+    "docs/mds-service-capability-inventory-2026-12-03.md",
+    "README.md",
+    "docs/capability-routing-architecture-review-2026-12-03.md"
+  ]
+}

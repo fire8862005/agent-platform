@@ -1,0 +1,221 @@
+{
+  "date": "2026-12-04",
+  "head": "7f83c43",
+  "designVersion": "v9",
+  "result": "NOT_ACCEPTED",
+  "baseline": {
+    "cases": 2098,
+    "passed": 2098,
+    "failed": 0
+  },
+  "extension": {
+    "cases": 3366,
+    "passed": 2426,
+    "failed": 940
+  },
+  "total": {
+    "cases": 5464,
+    "passed": 4524,
+    "failed": 940
+  },
+  "modelCalls": 0,
+  "realMdsHttpCalls": 0,
+  "unhandledAuditErrors": 0,
+  "issues": {
+    "B-R7": {
+      "status": "OPEN",
+      "layer": "business",
+      "priority": "P1; availability subcases P2",
+      "assertionFailures": 876,
+      "families": [
+        "grammar",
+        "coordinated",
+        "modifiers",
+        "literalIds"
+      ]
+    },
+    "B-R8": {
+      "status": "OPEN",
+      "layer": "business",
+      "priority": "P1; global availability subcases P2",
+      "assertionFailures": 64,
+      "families": [
+        "scopeForms",
+        "scopeHttpForms",
+        "globalControls"
+      ]
+    },
+    "B-R9": {
+      "status": "CLOSED_IN_TESTED_SCOPE",
+      "evidence": "baseline-domainValidation 8/8, domainConfig 280/280"
+    },
+    "B-R10": {
+      "status": "CLOSED_IN_TESTED_SCOPE",
+      "evidence": "baseline-framework 23/23, historyRanking 126/126, historyCatalog 168/168"
+    },
+    "C-1": {
+      "status": "CLOSED_IN_DECLARED_CONSTRAINT_SCOPE",
+      "evidence": "baseline-framework schema enum, length, pattern rejection before credentials"
+    },
+    "B-V1": {
+      "status": "OPEN",
+      "reason": "No live model comparison"
+    }
+  },
+  "families": [
+    {
+      "family": "baseline-types",
+      "cases": 400,
+      "passed": 400,
+      "failed": 0,
+      "exit": 0
+    },
+    {
+      "family": "baseline-forms",
+      "cases": 420,
+      "passed": 420,
+      "failed": 0,
+      "exit": 0
+    },
+    {
+      "family": "baseline-cardinality",
+      "cases": 176,
+      "passed": 176,
+      "failed": 0,
+      "exit": 0
+    },
+    {
+      "family": "baseline-scope",
+      "cases": 24,
+      "passed": 24,
+      "failed": 0,
+      "exit": 0
+    },
+    {
+      "family": "baseline-syntax",
+      "cases": 28,
+      "passed": 28,
+      "failed": 0,
+      "exit": 0
+    },
+    {
+      "family": "baseline-domainValidation",
+      "cases": 8,
+      "passed": 8,
+      "failed": 0,
+      "exit": 0
+    },
+    {
+      "family": "baseline-framework",
+      "cases": 23,
+      "passed": 23,
+      "failed": 0,
+      "exit": 0
+    },
+    {
+      "family": "baseline-scopeHttp",
+      "cases": 12,
+      "passed": 12,
+      "failed": 0,
+      "exit": 0
+    },
+    {
+      "family": "baseline-capabilityBoundary",
+      "cases": 105,
+      "passed": 105,
+      "failed": 0,
+      "exit": 0
+    },
+    {
+      "family": "baseline-stateMatrix",
+      "cases": 902,
+      "passed": 902,
+      "failed": 0,
+      "exit": 0
+    },
+    {
+      "family": "grammar",
+      "cases": 720,
+      "passed": 630,
+      "failed": 90,
+      "exit": 1
+    },
+    {
+      "family": "coordinated",
+      "cases": 960,
+      "passed": 660,
+      "failed": 300,
+      "exit": 1
+    },
+    {
+      "family": "modifiers",
+      "cases": 960,
+      "passed": 480,
+      "failed": 480,
+      "exit": 1
+    },
+    {
+      "family": "scopeForms",
+      "cases": 56,
+      "passed": 28,
+      "failed": 28,
+      "exit": 1
+    },
+    {
+      "family": "literalIds",
+      "cases": 40,
+      "passed": 34,
+      "failed": 6,
+      "exit": 1
+    },
+    {
+      "family": "domainConfig",
+      "cases": 280,
+      "passed": 280,
+      "failed": 0,
+      "exit": 0
+    },
+    {
+      "family": "historyRanking",
+      "cases": 126,
+      "passed": 126,
+      "failed": 0,
+      "exit": 0
+    },
+    {
+      "family": "globalControls",
+      "cases": 20,
+      "passed": 4,
+      "failed": 16,
+      "exit": 1
+    },
+    {
+      "family": "scopeHttpForms",
+      "cases": 36,
+      "passed": 16,
+      "failed": 20,
+      "exit": 1
+    },
+    {
+      "family": "historyCatalog",
+      "cases": 168,
+      "passed": 168,
+      "failed": 0,
+      "exit": 0
+    }
+  ],
+  "sourceSnapshot": {
+    "files": 20,
+    "production": 18,
+    "tests": 2,
+    "allUnchangedBeforeDelivery": true
+  },
+  "limitations": [
+    "Fixed planner proposals; no live model planning quality measurement",
+    "Most business results use mock query handlers; scopeHttpForms uses real MdsQueries with mocked HTTP",
+    "Current 21-entry MDS metadata is not a live MDS or model recall measurement",
+    "Finite grammar and parameter matrix, not exhaustive natural language",
+    "No fresh coverage or executed mutants",
+    "Production source, active tests and configuration unchanged by reviewer"
+  ]
+}

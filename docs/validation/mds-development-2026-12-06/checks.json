@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-06",
+  "status": "passed",
+  "scope": {
+    "applicationOrFrameworkJavaChanged": false,
+    "promptOrSchemaChanged": false,
+    "mdsAclChanged": false,
+    "businessDataChanged": false,
+    "newCode": "development probe and its assertion tests only",
+    "deployed": false,
+    "committed": false,
+    "pushed": false
+  },
+  "liveIdentity": {
+    "checks": 39,
+    "passed": 39,
+    "failed": 0,
+    "report": "identity-warm-20261206.json",
+    "businessCredentialOwnerMismatches": 0,
+    "deniedQueryHistoryChanges": 0,
+    "clearAllIsolation": {
+      "beforeB": 2,
+      "afterB": 2,
+      "beforeC": 1,
+      "afterC": 1,
+      "idsAndHistoryDigestsEqual": true
+    },
+    "appJarSha256": "1a00d78646095a8755c3abaa39bad793f09f30d5e579da09ef5dcbdb37084c2e"
+  },
+  "historicalReports": {
+    "original": {
+      "checks": 40,
+      "passed": 38,
+      "failed": 2,
+      "rerunThisTurn": false,
+      "report": "identity-original-20261205.json",
+      "sha256": "e4d59ec3185dd08ffa3b7df25607e6845a4756a01cf7d6f86e4f510352341cc2"
+    },
+    "coldStart": {
+      "partial": true,
+      "checks": 12,
+      "failedChecks": [
+        "a-equipment",
+        "a-followup"
+      ],
+      "report": "identity-cold-start-20261206.json",
+      "sha256": "151bcfc3d04b0eeb60e4a9f398d00531a57ed55222e0dba4e1a59c9d6c8fe5d8"
+    }
+  },
+  "semanticEvaluation": {
+    "suiteRunThisTurn": false,
+    "liveModelUsedForIdentityProbe": true,
+    "priorReference": {
+      "model": "qwen3:8b",
+      "passed": 28,
+      "total": 32,
+      "referenceThresholdPercent": 80
+    },
+    "notIncludedInNewTestCounts": true
+  },
+  "localAssertions": {
+    "total": 5,
+    "passed": 5,
+    "log": "assertions.log",
+    "command": "node --test samples/mds-assistant/evals/identity-assertions.test.mjs",
+    "redPhase": "Old count predicate produced 2 expected behavioral failures before correction"
+  },
+  "mutations": {
+    "total": 29,
+    "killed": 29,
+    "survived": 0,
+    "log": "mutator.log",
+    "isolatedCopySha256": "0905b7cb9489c337e2c77d14ad5dddc13448c81e56d82eec56be1c390436b653",
+    "copyEqualsSource": true,
+    "command": "mutator --root <isolated run> --no-coverage --test-command \"node --test verification/identity-assertions.test.mjs\" --max-workers 2 <verification/identity-assertions.mjs>"
+  },
+  "crapper": {
+    "maxCyclomaticComplexity": 8,
+    "coverageCollected": false,
+    "crapScore": null,
+    "log": "crapper.log"
+  },
+  "dryer": {
+    "supported": false,
+    "message": "No supported mjs sources; no duplicate-rate conclusion",
+    "log": "dryer.log"
+  },
+  "links": {
+    "mode": "full_document",
+    "documents": 8,
+    "count": 81,
+    "broken": 0,
+    "report": "links.json"
+  },
+  "priorJavaTestsCountedThisTurn": 0,
+  "encodingGuard": {
+    "command": "python C:/Users/roggie/.agents/tools/encoding_guard/encoding_guard.py --check-question-runs <22 current-change files>",
+    "exitCode": 0,
+    "inspected": 15,
+    "skipped": 7,
+    "log": "encoding.log",
+    "explicitEngineCheck": "encoding-explicit.json",
+    "note": "Same global inspect_file engine additionally validates mjs/log files excluded by default extension filter.",
+    "explicitEngineResult": {
+      "inspected": 24,
+      "skipped": 0,
+      "failures": 0,
+      "report": "encoding-explicit.json"
+    }
+  },
+  "diffCheck": {
+    "command": "git diff --check",
+    "exitCode": 0,
+    "log": "diff-check.log"
+  },
+  "restoredOriginalDevelopmentInstanceHealth": "UP"
+}

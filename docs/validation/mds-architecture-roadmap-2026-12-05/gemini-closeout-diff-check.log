@@ -1,0 +1,17 @@
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/api-quickstart.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/architecture.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/capability-routing-architecture-design-2026-12-03.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/capability-routing-architecture-review-2026-12-03.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/identity-and-query-result.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/mds-assistant-capability-expansion-design-2026-12-02.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/mds-assistant-capability-guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/mds-service-capability-inventory-2026-12-03.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/rag-production-gap-analysis-2026-11-30.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/scenarios/06-readonly-business-query.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/scenarios/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/todo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'samples/mds-assistant/src/main/resources/application.yml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'samples/mds-assistant/src/main/resources/static/app.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'samples/mds-assistant/src/main/resources/static/index.html', LF will be replaced by CRLF the next time Git touches it

@@ -1,0 +1,49 @@
+{
+  "mdsFinal": {
+    "tests": 1084,
+    "passed": 1077,
+    "skipped": 7,
+    "failures": 0,
+    "errors": 0
+  },
+  "batch": {
+    "tests": 520,
+    "passed": 520
+  },
+  "targeted": {
+    "tests": 601,
+    "passed": 601
+  },
+  "frontend": {
+    "tests": 7,
+    "passed": 7
+  },
+  "realModel": "not_run",
+  "realMds": "not_run",
+  "scope": "38 registered, 26 single, 11 fixed composites, 1 related query; MCP remains 2; global disabled",
+  "encoding": {
+    "command": "python C:/Users/roggie/.agents/tools/encoding_guard/encoding_guard.py --check-question-runs <encoding-files.json 中的逐个路径>",
+    "exit": 0,
+    "paths": 55,
+    "inspected": 40,
+    "skippedByExtension": 15,
+    "strictUtf8DecodeOfAll55": true
+  },
+  "links": {
+    "localLinksChecked": 178,
+    "broken": 0
+  },
+  "quality": {
+    "maxNewMethodCrap": 4,
+    "lineCoverage": "52/52",
+    "branchCoverage": "12/12",
+    "selectedMutantsKilled": 6,
+    "selectedMutantsSurvived": 0,
+    "otherMutationSitesNotRun": 10
+  },
+  "fixture": {
+    "exportPassed": true,
+    "allTenNewIdsPresent": true,
+    "sha256": "7c48a86c8b1c0149a297b5abcd6797701c2ae64e0e04253946ff1368a1eebd2d"
+  }
+}

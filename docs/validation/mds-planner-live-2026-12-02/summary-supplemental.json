@@ -1,0 +1,8 @@
+{
+  "planPass" : 2,
+  "model" : "qwen3:1.7b",
+  "finalPass" : 3,
+  "time" : "2026-12-02T14:07:26.983285800Z",
+  "results" : "D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\target\\live-model-2026-12-02\\results-supplemental.jsonl",
+  "count" : 8
+}

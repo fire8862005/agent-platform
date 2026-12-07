@@ -1,0 +1,89 @@
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java
+[encoding_guard][skip] samples/mds-assistant/src/main/resources/static/app.js: non-text file
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java
+[encoding_guard][ok] docs/todo.md
+[encoding_guard][ok] docs/scenarios/06-readonly-business-query.md
+[encoding_guard][ok] docs/mds-assistant-capability-guide.md
+[encoding_guard][ok] docs/mds-service-capability-inventory-2026-12-03.md
+[encoding_guard][ok] docs/mds-assistant-capability-expansion-design-2026-12-02.md
+[encoding_guard][ok] docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md
+[encoding_guard][skip] samples/mds-assistant/src/test/js/app.test.js: non-text file
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCnImpactOverviewTest.java
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/action-log.json
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/change.patch: non-text file
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/checks.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/check_delivery.py
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/CnImpactMutationTestRunner.java
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/crap.edn: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/crapper-initial.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/diff-check.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/dry.edn: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/dryer-initial.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/fixture-export.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/full-regression.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/green-candidate.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/green-final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/green.log: non-text file
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/jacoco.xml
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/links.json
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/MdsCnImpactOverview.mutate.edn: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/MdsCnImpactReport.mutate.edn: non-text file
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit-summary.json
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/mutation-baseline.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/mutator-initial-invalid.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/mutator-scan.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/mutator-survivor.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/planner-fixture.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/README.md
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/red-root-type.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/red.log: non-text file
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/run_behavior_tests.py
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/run_delivery_guards.py
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/012a0af5f8804a5e85fdccac088b28ba.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/0e7695c3c9804623adcc04c1d9097b30.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/17ee9dc9415d44be8250ed9770b4eb2c.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/1e91535c230442b7924f1b8e396228f7.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/3a220510d2344f3987a0b60d2e14c27b.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/3ca70b02e5814f96ab50faa71fd74262.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/49dab77eac7e4c1b86e513765e3f79b6.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/52802f4228d440bdb4437e04e9de3294.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/56b6a6a439e7455bb26a0db4d0e8cac7.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/5c28f5f195c2469c8bd96f5a5b12e613.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/5c49082b89b04dc08fd215792b046fde.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/626a58728fb14d0aa177420f25ade2de.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/6695a4992086461e97b9f0155bccdf35.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/6e66bde526a640cebf0ba340106d60c9.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/7395c66abfcd4054a1bbdea9e487f906.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/877cfcfac796440288fc9a2f6f07248d.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/87aa578695634bf49eb70ba76a045681.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/90ee031b0b3941f79064d325b8e3dca5.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/9851a42742414a3b9bfb213a96863f39.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/a180329962dd499c905a4d40aa46f5b2.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/a4d824d28a9b4d84be1f8e2d0d3c01a2.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/b43067746d63492a8706d09e726ac9b3.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/c91e3745b6a04fbb87ef72e04ea5e8ae.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/d56d21662ace4be089627c8005c12d3d.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/d827e55d649642da967377bc1d316048.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/de9c09b56a064fe8b9f48f8c0f50bc86.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/e62ae49c9aa3400aa514a43b7f1de68a.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/e9d8007322a04af8a111b35b08625845.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/fae3cb1292cc427dbf2b9c9de27cd368.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsBusinessQueryTest.txt
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.txt
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsPlannerFixtureExportTest.txt
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsQueryMetricsTest.txt
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsBusinessQueryTest.xml
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.xml
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsPlannerFixtureExportTest.xml
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsQueryMetricsTest.xml
+[encoding_guard][summary] inspected=61 skipped=25 missing=0 recursive=False preset=custom
+
+exit: 0

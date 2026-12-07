@@ -1,0 +1,10 @@
+01 passed tests=57 单轮、结构化与多模态
+02 passed tests=67 HTTP 与 SSE 交付
+03 passed tests=28 本地与 HTTP 工具
+04 passed tests=24 多轮记忆与持久历史
+05 passed tests=63 RAG 知识问答
+06 passed tests=251 实时只读与固定组合查询
+07 passed tests=65 任务、审批与恢复
+08 passed tests=53 委派与有界并行
+09 passed tests=104 MCP 客户端与业务适配
+unique_tests=695 result=D:\code\ai\agent-platform\target\scenario-validation\20261207-022016-6f467f47\result.json

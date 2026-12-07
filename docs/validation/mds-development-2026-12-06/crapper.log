@@ -1,0 +1,27 @@
+CRAP Report
+===========
+Languages: typescript
+
+Function                       Namespace                             CC    Cov%     CRAP
+----------------------------------------------------------------------------------------
+queryPassed                    verification.identity-assertions       8   N/A       N/A
+query                          verification.identity-probe            7   N/A       N/A
+eventResult                    verification.identity-probe            6   N/A       N/A
+login                          verification.identity-probe            6   N/A       N/A
+otherOwners                    verification.identity-probe            4   N/A       N/A
+clearIsolated                  verification.identity-assertions       3   N/A       N/A
+historyMatches                 verification.identity-assertions       3   N/A       N/A
+client                         verification.identity-probe            3   N/A       N/A
+create                         verification.identity-probe            2   N/A       N/A
+parseEvents                    verification.identity-probe            2   N/A       N/A
+api                            verification.identity-probe            1   N/A       N/A
+check                          verification.identity-probe            1   N/A       N/A
+counts                         verification.identity-probe            1   N/A       N/A
+headers                        verification.identity-probe            1   N/A       N/A
+history                        verification.identity-probe            1   N/A       N/A
+list                           verification.identity-probe            1   N/A       N/A
+read                           verification.identity-probe            1   N/A       N/A
+reset                          verification.identity-probe            1   N/A       N/A
+save                           verification.identity-probe            1   N/A       N/A
+saveState                      verification.identity-probe            1   N/A       N/A
+Wrote D:\code\ai\agent-platform\samples\mds-assistant\target\dev-identity-warm-20261206\.metrics\crap.edn

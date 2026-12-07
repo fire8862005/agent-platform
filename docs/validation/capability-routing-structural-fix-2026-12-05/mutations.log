@@ -1,0 +1,8 @@
+baseline PASS
+drop-current-unresolved KILLED
+drop-history-unresolved KILLED
+cross-capability-global KILLED
+skip-global-authorization KILLED
+erase-target-roles KILLED
+skip-ident-authorization KILLED
+drop-unresolved-bindings KILLED

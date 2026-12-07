@@ -1,0 +1,24 @@
+Wrote D:\code\ai\agent-platform\.metrics\crap.edn
+CRAP Report
+===========
+Languages: python
+
+Function                       Namespace                             CC    Cov%     CRAP
+----------------------------------------------------------------------------------------
+main                           scripts.verify-scenarios               8 100.0%      8.0
+validate_scenario              scripts.verify-scenarios               7 100.0%      7.0
+validate_junit_counts          scripts.verify-scenarios               6 100.0%      6.0
+validate_sources               scripts.verify-scenarios               6 100.0%      6.0
+verify_report                  scripts.verify-scenarios               6 100.0%      6.0
+checked_file                   scripts.verify-scenarios               4 100.0%      4.0
+load_scenarios                 scripts.verify-scenarios               4 100.0%      4.0
+scenario_result                scripts.verify-scenarios               4 100.0%      4.0
+select_scenarios               scripts.verify-scenarios               4 100.0%      4.0
+java_checks                    scripts.verify-scenarios               3 100.0%      3.0
+java_identity                  scripts.verify-scenarios               3 100.0%      3.0
+node_checks                    scripts.verify-scenarios               3 100.0%      3.0
+execute_command                scripts.verify-scenarios               2 100.0%      2.0
+maven_command                  scripts.verify-scenarios               2 100.0%      2.0
+run_selection                  scripts.verify-scenarios               2 100.0%      2.0
+validation_lock                scripts.verify-scenarios               2 100.0%      2.0
+sources_for                    scripts.verify-scenarios               1 100.0%      1.0

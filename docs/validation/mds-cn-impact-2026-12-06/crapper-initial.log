@@ -1,0 +1,28 @@
+CRAP Report
+===========
+Languages: java
+
+Function                       Namespace                                           CC    Cov%     CRAP
+------------------------------------------------------------------------------------------------------
+entry                          quick.start.boot.mdsassistant.MdsCnImpactReport      8 100.0%      8.0
+text                           quick.start.boot.mdsassistant.MdsCnImpactOverview    7 100.0%      7.0
+contents                       quick.start.boot.mdsassistant.MdsCnImpactOverview    4 100.0%      4.0
+requireCompleteRecipeIdentity  quick.start.boot.mdsassistant.MdsCnImpactOverview    4 100.0%      4.0
+append                         quick.start.boot.mdsassistant.MdsCnImpactReport      4 100.0%      4.0
+children                       quick.start.boot.mdsassistant.MdsCnImpactReport      4 100.0%      4.0
+flag                           quick.start.boot.mdsassistant.MdsCnImpactReport      4 100.0%      4.0
+Wrote D:\code\ai\agent-platform\.metrics\crap.edn
+content                        quick.start.boot.mdsassistant.MdsCnImpactOverview    3 100.0%      3.0
+references                     quick.start.boot.mdsassistant.MdsCnImpactOverview    3 100.0%      3.0
+assemble                       quick.start.boot.mdsassistant.MdsCnImpactOverview    2 100.0%      2.0
+plan                           quick.start.boot.mdsassistant.MdsCnImpactOverview    2 100.0%      2.0
+reports                        quick.start.boot.mdsassistant.MdsCnImpactOverview    2 100.0%      2.0
+resolve                        quick.start.boot.mdsassistant.MdsCnImpactOverview    2 100.0%      2.0
+section                        quick.start.boot.mdsassistant.MdsCnImpactOverview    2 100.0%      2.0
+parse                          quick.start.boot.mdsassistant.MdsCnImpactReport      2 100.0%      2.0
+requireClass                   quick.start.boot.mdsassistant.MdsCnImpactReport      2 100.0%      2.0
+internal                       quick.start.boot.mdsassistant.MdsCnImpactOverview    1 100.0%      1.0
+invalid                        quick.start.boot.mdsassistant.MdsCnImpactOverview    1 100.0%      1.0
+project                        quick.start.boot.mdsassistant.MdsCnImpactOverview    1 100.0%      1.0
+projectedRow                   quick.start.boot.mdsassistant.MdsCnImpactOverview    1 100.0%      1.0
+typeByName                     quick.start.boot.mdsassistant.MdsCnImpactOverview    1 100.0%      1.0

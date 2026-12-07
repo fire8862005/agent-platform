@@ -1,0 +1,12 @@
+{
+  "automatic_selected": 9,
+  "automatic_killed": 9,
+  "automatic_survived": 0,
+  "semantic_selected": 9,
+  "semantic_killed": 9,
+  "isolated_compiles": 25,
+  "compile_failures": 0,
+  "baseline_passes": 7,
+  "behavior_failures_detected": 18,
+  "scope": "Targeted mutations only; not whole-repository mutation coverage"
+}

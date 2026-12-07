@@ -1,0 +1,78 @@
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/JdbcSchemaSupportTest.java
+[encoding_guard][ok] config/database.properties
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryAuditConfiguration.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcSchemaSupport.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/PgMdsKnowledgeStore.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsKnowledgeConfiguration.java
+[encoding_guard][ok] samples/mds-assistant/src/main/resources/application.yml
+[encoding_guard][ok] samples/mds-assistant/pom.xml
+[encoding_guard][ok] samples/context-rag/pom.xml
+[encoding_guard][ok] agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/config/BookingAssistantConfiguration.java
+[encoding_guard][ok] agent-platform-app/pom.xml
+[encoding_guard][ok] agent-platform-app/src/main/resources/application.yml
+[encoding_guard][ok] agent-platform-app/src/test/resources/application.properties
+[encoding_guard][ok] agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/config/BookingAssistantConfigurationTest.java
+[encoding_guard][ok] samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PgKnowledgeLibrary.java
+[encoding_guard][ok] samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/KnowledgeCommands.java
+[encoding_guard][ok] samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/ContextRagApplication.java
+[encoding_guard][ok] samples/context-rag/src/main/resources/sample-schema.sql
+[encoding_guard][ok] samples/context-rag/src/main/resources/application.properties
+[encoding_guard][ok] samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ContextRagApplicationTest.java
+[encoding_guard][ok] scripts/database/agent-platform.sql
+[encoding_guard][skip] scripts/initialize-agent-database.ps1: non-text file
+[encoding_guard][ok] scripts/database/MigrateJdbc.java
+[encoding_guard][skip] scripts/start-mds-rag.ps1: non-text file
+[encoding_guard][ok] samples/mds-assistant/compose.knowledge.yml
+[encoding_guard][ok] samples/context-rag/compose.yml
+[encoding_guard][skip] samples/mds-assistant/knowledge.properties.example: non-text file
+[encoding_guard][ok] D:/code/java/develop platform/quick-start-boot-framwork/docker/postgres/docker-compose.yml
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPostgresStorageTest.java
+[encoding_guard][ok] samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/PgKnowledgeLibraryTest.java
+[encoding_guard][ok] samples/booking-agent/src/main/java/quick/start/boot/agentplatform/sample/booking/BookingRunDemo.java
+[encoding_guard][ok] samples/booking-agent/src/main/java/quick/start/boot/agentplatform/sample/booking/BookingDemo.java
+[encoding_guard][ok] samples/booking-agent/src/test/java/quick/start/boot/agentplatform/sample/booking/BookingRunFlowTest.java
+[encoding_guard][ok] samples/booking-agent/pom.xml
+[encoding_guard][ok] samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportDemo.java
+[encoding_guard][ok] samples/customer-support-agent/pom.xml
+[encoding_guard][ok] samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/CustomerSupportDemoTest.java
+[encoding_guard][skip] config/database.local.properties.example: non-text file
+[encoding_guard][skip] scripts/run-pg-sample.ps1: non-text file
+[encoding_guard][ok] samples/booking-agent/src/main/java/quick/start/boot/agentplatform/sample/booking/JdbcAirlineSimulator.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcMdsConversationStore.java
+[encoding_guard][ok] docs/database-management.md
+[encoding_guard][ok] docs/mds-assistant-capability-guide.md
+[encoding_guard][ok] samples/context-rag/README.md
+[encoding_guard][ok] samples/booking-agent/README.md
+[encoding_guard][ok] samples/customer-support-agent/README.md
+[encoding_guard][ok] README.md
+[encoding_guard][ok] D:/code/java/develop platform/quick-start-boot-framwork/docker/postgres/README.md
+[encoding_guard][ok] docs/todo.md
+[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/README.md
+[encoding_guard][ok] docs/validation/mds-rag-repair-2026-12-07/README.md
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/actions.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/checks.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/cli-results.json
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/crapper-final.log: non-text file
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/database-state.json
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/encoding-guard.log: non-text file
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/format-validate.log: non-text file
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/migration-apply.log: non-text file
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/migration-fixture-result.json
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/migration-repeat.log: non-text file
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/migration-rollback.json
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/migration-verify.log: non-text file
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/README.md
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/runtime.json
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/schema-error-tests.log: non-text file
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/source-preservation-final.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/test-cleanup.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/test-summary.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/web-acceptance.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/web-after-restart.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/web-old-store-stopped.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/web-refusal.json
+[encoding_guard][ok] docs/validation/mds-rag-repair-2026-12-07/actions.json
+[encoding_guard][ok] docs/validation/mds-rag-repair-2026-12-07/checks.json
+[encoding_guard][summary] inspected=63 skipped=14 missing=0 recursive=False preset=custom

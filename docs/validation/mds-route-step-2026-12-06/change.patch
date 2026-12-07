@@ -1,0 +1,738 @@
+--- before/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java
++++ after/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java
+@@ -200,9 +200,14 @@
+ 
+     AgentQueryResult<MdsDetailProjections.DetailOverview> routeDetail(String token, String ident) {
+         var ref = MdsObjectType.ROUTE.resolve(ident, recipeVersionControl);
+-        return objectDetail(ref, token, MdsCapabilityCatalog.ROUTE_DETAIL,
+-                body -> MdsDetailProjections.projectRouteDetail(toRouteReadModel(body),
+-                        MdsDetailProjections.DEFAULT_SECTION_DISPLAY_LIMIT));
++        return fetchRouteReadModel(ref, token)
++            .map(model -> singleDetail(MdsDetailProjections.projectRouteDetail(model,
++                    MdsDetailProjections.DEFAULT_SECTION_DISPLAY_LIMIT), ROUTE_SOURCE, MdsCapabilityCatalog.ROUTE_DETAIL))
++            .orElseGet(() -> emptyDetail(ROUTE_SOURCE, MdsCapabilityCatalog.ROUTE_DETAIL));
++    }
++
++    AgentQueryResult<MdsDetailProjections.DetailOverview> routeStepOverview(String token, String ident) {
++        return executeComposite(MdsObjectType.ROUTE, ident, token, ref -> MdsRouteStepOverview.plan(this, ref));
+     }
+ 
+     AgentQueryResult<MdsDetailProjections.DetailOverview> recipeDetail(String token, String ident) {
+@@ -221,7 +226,7 @@
+ 
+     private static RouteReadModel toRouteReadModel(JsonNode body) {
+         var operations = detailItems(body, "operationList").stream()
+-            .map(row -> new RouteOperation(field(row, "opeNo"), field(row, "stepIdent"), field(row, "opeDescription"),
++            .map(row -> new RouteOperation(field(row, "opeNo"), optionalReference(row, "stepIdent"), field(row, "opeDescription"),
+                     field(row, "defaultLrcpIdent"), field(row, "defaultEdcPlanIdent"), field(row, "defaultEdcSpecIdent")))
+             .toList();
+         return new RouteReadModel(field(body, "ident"), field(body, "routeId"), field(body, "version"),
+@@ -283,8 +288,7 @@
+     }
+ 
+     AgentQueryResult<MdsDetailProjections.DetailOverview> lrcpEdcOverview(String token, String ident) {
+-        var ref = MdsObjectType.LRCP.resolve(ident, recipeVersionControl);
+-        return executeComposite(MdsLrcpEdcOverview.plan(this, ref), Map.of("ident", ref.rawIdent()), token);
++        return executeComposite(MdsObjectType.LRCP, ident, token, ref -> MdsLrcpEdcOverview.plan(this, ref));
+     }
+ 
+     AgentQueryResult<MdsDetailProjections.DetailOverview> equipmentRecipeOverview(String token, String ident) {
+@@ -325,6 +329,13 @@
+         return executeComposite(edcPlanFormulaOverviewPlan(ref), Map.of("ident", ref.rawIdent()), token);
+     }
+ 
++    private AgentQueryResult<MdsDetailProjections.DetailOverview> executeComposite(MdsObjectType type, String ident,
++            String token, Function<MdsObjectType.ResolvedObjectRef,
++                    BusinessQueryPlanExecutor.Plan<String, MdsDetailProjections.DetailOverview>> planFactory) {
++        var ref = type.resolve(ident, recipeVersionControl);
++        return executeComposite(planFactory.apply(ref), Map.of("ident", ref.rawIdent()), token);
++    }
++
+     private AgentQueryResult<MdsDetailProjections.DetailOverview> executeComposite(
+             BusinessQueryPlanExecutor.Plan<String, MdsDetailProjections.DetailOverview> plan,
+             Map<String, String> arguments, String token) {
+@@ -335,6 +346,10 @@
+     }
+ 
+     // --- Typed Domain Read Methods (complete, untruncated, zero UI labels) ---
++
++    Optional<RouteReadModel> fetchRouteReadModel(MdsObjectType.ResolvedObjectRef ref, String token) {
++        return getObjectInfo(ref, token).map(MdsQueries::toRouteReadModel);
++    }
+ 
+     Optional<EquipmentReadModel> fetchEquipmentReadModel(MdsObjectType.ResolvedObjectRef ref, String token) {
+         return getObjectInfo(ref, token)
+@@ -395,10 +410,23 @@
+             throw new IllegalStateException("MDS returned an invalid step result");
+         }
+         return StreamSupport.stream(body.spliterator(), false)
+-            .filter(candidate -> requested.contains(field(candidate, "ident")))
+-            .map(value -> new StepMaster(field(value, "ident"), field(value, "description"), field(value, "stepName"),
+-                    field(value, "capabilityIdent"), field(value, "stepType"), field(value, "curSetupState")))
++            .map(MdsQueries::toStepMaster)
++            .filter(step -> requested.contains(step.ident()))
+             .toList();
++    }
++
++    private static StepMaster toStepMaster(JsonNode row) {
++        String ident = optionalReference(row, "ident");
++        if (ident.isBlank()) throw new IllegalStateException("MDS returned an invalid step row identifier");
++        return new StepMaster(ident, field(row, "description"), field(row, "stepName"),
++                field(row, "capabilityIdent"), field(row, "stepType"), field(row, "curSetupState"));
++    }
++
++    private static String optionalReference(JsonNode row, String name) {
++        var value = row.path(name);
++        if (value.isMissingNode() || value.isNull()) return "";
++        if (!value.isString()) throw new IllegalStateException("MDS returned a non-string " + name);
++        return value.asString();
+     }
+ 
+     Optional<ChangeNoticeReadModel> fetchChangeNoticeReadModel(MdsObjectType.ResolvedObjectRef ref, String token) {
+--- before/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java
++++ after/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java
+@@ -47,6 +47,8 @@
+ 
+     static final String ROUTE_DETAIL = "route.detail";
+ 
++    static final String ROUTE_STEP_OVERVIEW = "route.step.overview";
++
+     static final String RECIPE_DETAIL = "recipe.detail";
+ 
+     static final String PRODUCT_MASTER = "product.master";
+@@ -94,6 +96,7 @@
+             Map.entry(MdsCapabilityCatalog.EQUIPMENT_RECIPE_OVERVIEW, MdsObjectType.EQUIPMENT),
+             Map.entry(MdsCapabilityCatalog.CN_OVERVIEW, MdsObjectType.CN),
+             Map.entry(ROUTE_DETAIL, MdsObjectType.ROUTE),
++            Map.entry(ROUTE_STEP_OVERVIEW, MdsObjectType.ROUTE),
+             Map.entry(RECIPE_DETAIL, MdsObjectType.RECIPE),
+             Map.entry(MdsCapabilityCatalog.PRODUCT_MASTER, MdsObjectType.PRODUCT),
+             Map.entry(MdsCapabilityCatalog.PRODUCT_PROCESS_OVERVIEW, MdsObjectType.PRODUCT),
+@@ -227,6 +230,11 @@
+                         queries::routeDetail),
+                 KIND_SINGLE, (data, ident) -> summarizeDetailWithSection(data, "路径", "个操作")));
+         entries.add(new Registration(
++                versionedCapability(ROUTE_STEP_OVERVIEW, "组合查询指定 Route 路径版本的操作及关联 Step 主数据、能力、类型和部署状态",
++                        "完整 Route 标识（格式：ID.版本号）", List.of("查询 Route 关联的步骤主数据与状态", "查看路径操作与步骤能力总览"),
++                        queries::routeStepOverview),
++                KIND_COMPOSITE, (data, ident) -> "路径 " + detailIdent(data, ident) + " 的操作与步骤总览见下方。"));
++        entries.add(new Registration(
+                 Capability.singleParameter(RECIPE_DETAIL, "查询指定机台配方（Machine Recipe）详情及配置的设备 ID（不含配方文件或逻辑配方映射）",
+                         parameter("Machine Recipe 标识；保留用户给出的命名空间与版本，如 Fab.RCP.0；RCP.版本号缺少命名空间需澄清",
+                                 true, RELATED_IDENT, 386),
+@@ -340,7 +348,7 @@
+         }
+ 
+         String scopeSummary() {
+-            return "当前可查 MDS 的最新版流程、流程详情与步骤总览、历史版本、部署状态、CPO 流程与操作步骤总览、单台设备主数据、步骤主数据、Route 路径与机台配方详情、产品主数据与默认流程总览、逻辑配方与机台配方映射及部署状态、EDC 计划/规格/公式及关联、变更单（CN）内容及 10 类建模对象关联影响面。";
++            return "当前可查 MDS 的最新版流程、流程详情与步骤总览、历史版本、部署状态、CPO 流程与操作步骤总览、单台设备主数据、步骤主数据、Route 路径详情与步骤总览、机台配方详情、产品主数据与默认流程总览、逻辑配方与机台配方映射及部署状态、EDC 计划/规格/公式及关联、变更单（CN）内容及 10 类建模对象关联影响面。";
+         }
+ 
+     }
+--- before/samples/mds-assistant/src/main/resources/static/app.js
++++ after/samples/mds-assistant/src/main/resources/static/app.js
+@@ -6,6 +6,7 @@
+     "equipment.master": "设备主数据",
+     "step.master": "步骤主数据",
+     "flow.step.overview": "流程步骤总览",
++    "route.step.overview": "路径操作与步骤总览",
+     "cpo.flow.detail": "CPO 流程详情",
+     "cpo.operation.overview": "CPO 操作与步骤总览",
+     "cn.overview": "变更单总览",
+--- before/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java
++++ after/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java
+@@ -47,7 +47,7 @@
+         var reply = business.run("有什么组合能力可以查询的", this::credential, List.of(), null, allowedCapability -> {
+         });
+ 
+-        assertThat(reply.data().total()).isEqualTo(23);
++        assertThat(reply.data().total()).isEqualTo(24);
+         var combined = reply.data()
+             .rows()
+             .stream()
+@@ -282,7 +282,7 @@
+     @Test
+     void businessQueryRuntimeHoldsNoRawCatalogOrHandlerAndExcludesAssistantCapabilitiesFromCatalog() {
+         var metadata = MdsCapabilityCatalog.assemble(queries).metadata();
+-        assertThat(metadata.descriptions()).hasSize(23);
++        assertThat(metadata.descriptions()).hasSize(24);
+         assertThat(metadata.capabilityIds()).doesNotContain("equipment.list");
+         assertThat(metadata.descriptions())
+             .extracting(quick.start.boot.agentplatform.core.BusinessQueryCatalog.CapabilityDescription::id)
+--- before/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java
++++ after/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java
+@@ -155,7 +155,7 @@
+             .stream()
+             .map(BusinessQueryCatalog.CapabilityDescription::id)
+             .collect(Collectors.toUnmodifiableSet());
+-        assertThat(capabilityIds).hasSize(23).isEqualTo(descriptionIds);
++        assertThat(capabilityIds).hasSize(24).isEqualTo(descriptionIds);
+         assertThatThrownBy(() -> capabilityIds.add("forged.capability"))
+             .isInstanceOf(UnsupportedOperationException.class);
+ 
+--- before/docs/todo.md
++++ after/docs/todo.md
+@@ -7,8 +7,8 @@
+ | 方向 | 状态 | 当前实现与缺口 |
+ | --- | --- | --- |
+ | 框架场景支持 | 已有 9 类场景与样例，按复杂度持续补齐 | 以[场景总目录](scenarios/README.md)为支持基线；优先核对每类场景的最小依赖、业务接入点、离线样例和失败行为。复用现有机制，缺口由实际接入与确定性测试证明。 |
+-| MDS 业务覆盖 | 22 项已注册，第一批代码与回归已完成 | Route / Machine Recipe 定向详情已接入；模型与真实权限证据分别见[第一批验证](validation/mds-route-recipe-2026-12-06/README.md)。真实成功读取仍受当前 ACL 阻断；后续推进固定组合、历史与差异等，不自动注册底层接口。 |
+-| MDS 结构化提案与查询边界 | 历史 2A/2B 证据保留；22 项目录本轮重验 | 已删除词法语义路径和旧协议适配；20 项目录时的严格协议与默认拒绝授权通过 [Gemini 六项复审](capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205)。旧 28/32 与 39/39 只代表各自版本；22 项目录本轮为 36/44（新增分组 7/12、协议 44/44），详见[第一批验证](validation/mds-route-recipe-2026-12-06/README.md)。随后 Prompt / 目录候选降至 20/44（新增 5/12），未过冻结门槛并已回撤，见[语义对照实验](validation/mds-planner-semantics-ab-2026-12-06/README.md)；全局执行继续关闭。 |
++| MDS 业务覆盖 | 24 项已注册，单项及两项新固定组合已完成离线验证 | Route / Machine Recipe 详情、LRCP → EDC、[Route → Step](validation/mds-route-step-2026-12-06/README.md)已接入。真实成功读取待独立联调；后续核对 CPO → 配方 / EDC，不自动注册底层接口。 |
++| MDS 结构化提案与查询边界 | 历史 2A/2B 与 22 项目录模型证据保留；现行 24 项做离线验证 | 已删除词法语义路径和旧协议适配；20 项目录时的严格协议与默认拒绝授权通过 [Gemini 六项复审](capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205)。旧 28/32 与 39/39 只代表各自版本；历史 22 项目录为 36/44（新增分组 7/12、协议 44/44），详见[第一批验证](validation/mds-route-recipe-2026-12-06/README.md)。随后 Prompt / 目录候选降至 20/44（新增 5/12），未过冻结门槛并已回撤，见[语义对照实验](validation/mds-planner-semantics-ab-2026-12-06/README.md)；全局执行继续关闭。 |
+ | Stage 0 MCP 目标环境验收 | 按需开展开发联调 | 保持默认关闭，仅保留两项工具；按[实机清单](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md)验证当前边界、每用户凭据、过期竞态及跨入口一致性。MCP 联调不阻塞 Web 业务功能开发。 |
+ | MDS 对话持久化与调用审计 | 新协议多身份、清空与重启复验通过 | 本轮独立测试库实机 39/39 通过；B 的当前 MDS ACL 拒绝符合预期，清空 A 时 B 的两个会话及 C 的会话 ID/历史均保持一致。保留原始 38/40 与本轮首次超时的中断报告，证据见[开发验证记录](validation/mds-development-2026-12-06/README.md)。 |
+ | 可观测性和成本统计 | 框架机制及 MDS 业务聚合完成，成本规则待定义 | Agent 执行已有 Observation/Event 机制，并新增通用执行测量出口和 Micrometer 适配，覆盖耗时、结果状态、工具调用量及 provider 明确返回的 token。MDS 查询指标已按 capability、intent、受控 source_group 和 outcome 聚合；成本核算和预算告警尚未完成。 |
+@@ -37,19 +37,20 @@
+ | 多 Agent 协作、MCP 跨系统接入 | 受控委派、有界并行、MCP 身份与工具 scope | 子任务预算继承、失败传播、凭据隔离；跨进程持久化编排与 provider 切换另行证明需求 |
+ 
+ - [ ] **先核对接入路径。** 按上述复杂度逐类核对现有公共 API / 样例 / 测试：最小依赖、启动与调用入口、业务方必须实现的接口/配置、成功及失败结果、无需真实模型的验证命令、当前不支持的行为。已有指南保留一个权威入口，补实际缺项，不另造统一 DSL 或重写现有机制。
+-- [ ] **用下一批业务验证复用。** 将 MDS 固定组合等具体能力映射到场景，记录“已有机制直接接入、需补公共机制、明确不支持及原因”；模型自然语言选错但提案合法时单独记效果问题，不能把语义正确当作框架保证。 本轮已用 LRCP → EDC 验证场景 06：直接复用既有框架，无新增公共机制；其余场景继续逐类核对，未将全部 9 类标记为本轮完成。
++- [ ] **用下一批业务验证复用。** 将 MDS 固定组合等具体能力映射到场景，记录“已有机制直接接入、需补公共机制、明确不支持及原因”；模型自然语言选错但提案合法时单独记效果问题，不能把语义正确当作框架保证。 本轮已用 LRCP → EDC 与 Route → Step 验证场景 06：直接复用既有框架，无新增公共机制；其余场景继续逐类核对，未将全部 9 类标记为本轮完成。
+ - [ ] 对核实的框架缺口先补失败行为测试，再做最小公共实现和样例接入；MDS 专属字段、权限码、状态含义与查询组合留在业务层。没有缺口则增加业务接入，不另建公共抽象。日常验证使用确定性模型/受控下游，真实模型效果和真实业务联调分别按需运行，不用模拟结果冒充实机证据。
+ 
+ ### MDS 单项与固定组合扩展
+ 
+-当前 23 项是已实现基线（14 单项、8 固定组合、1 横向查询），外部 513 个只读交易组合是候选来源。按照[现行覆盖与候选域](mds-service-capability-inventory-2026-12-03.md#mds-coverage-20261206)持续推进，不等待用户重新提供完整需求清单。源码契约可自行核对；只有资料许可、真实身份/数据或业务规则无法从现有证据确定时，才记录该项缺少的输入，继续其他已明确项。
++当前 24 项是已实现基线（14 单项、9 固定组合、1 横向查询），外部 513 个只读交易组合是候选来源。按照[现行覆盖与候选域](mds-service-capability-inventory-2026-12-03.md#mds-coverage-20261206)持续推进，不等待用户重新提供完整需求清单。源码契约可自行核对；只有资料许可、真实身份/数据或业务规则无法从现有证据确定时，才记录该项缺少的输入，继续其他已明确项。
+ 
+ - [x] **第一批代码与契约回归：Route / Machine Recipe 详情。** `route.detail` / `recipe.detail` 已复用现有 Schema、领域校验、授权和延迟凭据机制接入；新增行为测试 26/26，完整 MDS 回归 184 通过、7 条件跳过、0 失败，runner 测试 4/4。不自动展开关联或扩大 MCP 暴露集，代码与回归证据见[第一批验证](validation/mds-route-recipe-2026-12-06/README.md)。
+ - [ ] **第一批真实成功读取（独立联调项）。** A/B 四次底层读取均被当前 MDS ACL 拒绝，临时会话已回收；待具备既有权限的身份验证两类对象真实成功读取，不扩权。未完成时不能宣称两类对象已通过真实数据联调，但不阻塞第二批代码与契约开发。
+ - [ ] **模型解析效果优化（按需，当前暂停）。** 扩展基线为 36/44、新增 7/12；Prompt / 目录候选 20/44、新增 5/12 已精确回撤，失败输出与[对照证据](validation/mds-planner-semantics-ab-2026-12-06/README.md)保留。`page=null`、对象区分及澄清质量留作效果任务；不继续默认启动慢速模型评测，不用准确率阈值阻塞框架接入和业务契约开发。历史实验的冻结门槛与拒绝结论不变。
+ - [x] **第二批首项代码与离线契约：LRCP → EDC Plan / Spec。** 新增 `lrcp.edc.overview`，复用固定执行器、目录、授权和公开投影；类型＋标识去重，最多 10 个子对象 / 11 次下游调用，共享默认 20 秒整单预算，超限或非法关联在首个子查询前拒绝。父缺失返回空，精确子对象缺失明确提示，权限、畸形响应与超时整单失败。新增 23/23，完整 MDS 207 通过、7 条件跳过、0 失败；接入指南已改为真实代码及离线命令，见[本轮验证](validation/mds-lrcp-edc-2026-12-06/README.md)。
+-- [ ] **第二批真实数据联调（独立项）。** 使用已有权限身份核对 LRCP 与实际 Plan / Spec 读取；本轮未调用真实模型或 MDS，不以离线测试代替权限与数据验证。
+-- [ ] **第二批后续固定组合。** 评估 Route → Step，随后 CPO → 配方 / EDC。继续限定真实关联键、结果语义、去重、最大关联数/调用数/时间预算和缺失/失败行为，不允许模型生成任意执行图。需要展开公式时复用 Plan → Formula 并重新核定整单预算。
++- [x] **第二批 Route → Step 代码与离线契约。** 新增 `route.step.overview`；完整标识去重最多 50 个、最多 2 次读取，共享默认 20 秒预算，保留操作顺序和三类关联状态。新增 44/44 通过；不新增公共框架机制、不扩大 MCP 或授权，见[本轮验证](validation/mds-route-step-2026-12-06/README.md)。
++- [ ] **第二批真实数据联调（独立项）。** 使用已有权限身份核对 LRCP 与实际 Plan / Spec、Route 与 Step 的成功读取；本轮未调用真实模型或 MDS，不以离线测试代替权限与数据验证。
++- [ ] **第二批后续固定组合。** 接着核对 CPO → 配方 / EDC。继续限定真实关联键、结果语义、去重、最大关联数/调用数/时间预算和缺失/失败行为，不允许模型生成任意执行图。需要展开公式时复用 Plan → Formula 并重新核定整单预算。
+ - [ ] **第三批：历史、差异与变更影响面。** 选择已有对象域，逐项核实历史记录、对象比较、历史差异的请求 DTO、字段权限和有界返回；CN 影响面组合核对 class/ident 的白名单映射和扩展上限，不递归遍历所有关联。不同对象契约不一致时分别适配，不以通用原始交易透传代替业务能力。
+ - [ ] **后续业务域覆盖。** 按工艺/产品、设备/配方/EDC、厂务组织、物料/耐用品、基础代码逐域维护“已有、候选、受阻/不适合及原因”；每批优先定向详情和有明确关联的固定组合。列表/搜索先满足服务端分页与权限约束；权限管理、写入和无界全局不因扩覆盖而自动开放。
+ - [ ] **每批完成条件分层记录。** 代码开发以能力契约、适配/投影及结构、授权、范围、预算和失败无副作用的确定性测试为准；真实身份与数据联调单独记录已验证范围及环境阻断，未验证不冒称成功。模型 fixture / 样本按变更维护，真实模型准确率与调优按专门效果任务运行，不作为后续代码开发的依赖。旧 28/32、39/39 和其他分数只代表各自版本；Web 能力扩展不自动扩 MCP 暴露集。
+@@ -158,7 +159,7 @@
+ | 2A（历史 20 项目录） | 真实模型语义验收：[结构化提案与查询边界](#结构化提案与查询边界) | 当前应用 Prompt/Schema/完整目录 fixture 与 32 项冻结评测集 | 80% 逐项通过率参考线；`qwen3:8b` 实测 28/32（87.5%），六字段结构 32/32。保留四项语义失败；硬性执行/协议边界独立由代码与权限测试验证，不用模型分数替代，也不要求穷尽自然语言 |
+ | 2B | 新协议真实身份/数据权限联调及[会话闭环](#mds-对话持久化与审计闭环) | 可信测试身份、当前 MDS ACL、独立测试会话/数据库 | 本轮 39/39 验证 Web 能力与 MDS 数据 ACL 分层、失败历史不变、多身份隔离、清空与重启恢复；B 的实际拒绝按当前 ACL 验证。原始 38/40 与首次超时中断记录保留。 |
+ | 3（已完成） | 收口 2B 开发验证 | 既有真实身份、当前 ACL 与独立测试库 | 本轮实机 39/39；按当前 ACL 拒绝、失败不写历史；清空 A 前后 B 的两个会话及 C 会话 ID/历史一致；重启恢复与清空后重启均通过。[新旧报告分别留存](validation/mds-development-2026-12-06/README.md)。 |
+-| 4A（当前） | [框架场景核对](#框架按场景复杂度推进)与[MDS 第一批单项](#mds-单项与固定组合扩展)共同推进 | 现有 9 类场景、23 项目录与 Route / Recipe 源码契约 | 单项代码与回归已完成；当前先核对各类场景的最小接入、业务扩展点和确定性测试，并推进下一批固定组合。真实成功读取待独立联调；36/44 基线和已回撤的 20/44 候选作为效果记录，不阻塞后续代码开发 |
++| 4A（当前） | [框架场景核对](#框架按场景复杂度推进)与[MDS 第一批单项](#mds-单项与固定组合扩展)共同推进 | 现有 9 类场景、24 项目录与 Route / Recipe 源码契约 | 单项代码与回归已完成；当前先核对各类场景的最小接入、业务扩展点和确定性测试，并推进下一批固定组合。真实成功读取待独立联调；36/44 基线和已回撤的 20/44 候选作为效果记录，不阻塞后续代码开发 |
+ | 4B | MDS 第二批固定组合 | 所需原子查询、真实关联键、组合语义与整单预算明确 | 组合成功/缺失/权限拒绝/超限的确定性用例与清晰接入样例；框架缺口随实际调用验证。真实数据联调与模型效果另记，不等待调参后再开发 |
+ | 4C | MDS 历史、差异及其他业务域分批覆盖 | 每个操作/对象的 DTO、权限、分页或有界返回契约 | 持续更新业务域覆盖与受阻原因，逐项交付；不把候选数量当作完成率或自动暴露依据 |
+ 
+--- before/docs/scenarios/06-readonly-business-query.md
++++ after/docs/scenarios/06-readonly-business-query.md
+@@ -80,6 +80,8 @@
+ 
+ [MdsQueries.lrcpEdcOverview](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java) 通过已有 `executeComposite` 执行该计划，绑定一个默认 20 秒整单预算。关联按“对象类型＋标识”去重，上限 10 个；超过时在首次子查询前拒绝，最多 11 次下游调用。默认设置提供 Plan / Spec，特殊机台设置只提供 Spec；不推断 Plan，也不继续读取 Formula、前置 Plan 或其他引用。保留 LRCP 原始设置；子对象缺失记为明确提示，权限、畸形响应、对象不匹配及超时均使整单失败。每个子表最多展示 50 行，保留真实总数和截断提示。
+ 
++同一接入方式也用于 [MdsRouteStepOverview](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsRouteStepOverview.java)：先读 Route，再仅按实际 `stepIdent` 批量读取 Step。最多 50 个去重完整标识、2 次业务读取，共享默认 20 秒整单预算；保持操作顺序、重复操作和默认配方 / EDC 引用，不继续展开。显示“已关联 / 未配置步骤 / 未返回步骤”，按操作数统计，最多展示 50 行且不截断查询关联集。父缺失返回空；超限、非法关联、权限拒绝、畸形响应和超时整单失败。Route 使用 `Route_Search`，Step 批量端点使用 `Flow_Modelling`，均由下游校验；框架注册不授予权限。[本轮验证](../validation/mds-route-step-2026-12-06/README.md)记录了复用结果及边界。
++
+ ### 步骤 3：向唯一目录注册一个业务能力
+ 
+ [MdsCapabilityCatalog](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java) 用同一 `Registration` 派生参数 Schema、说明、handler 和结果摘要。本轮注册代码为：
+@@ -119,10 +121,10 @@
+ 
+ ~~~powershell
+ . ./scripts/use-jdk25.ps1
+-mvn -o -B -ntp -pl samples/mds-assistant -am '-Dtest=MdsLrcpEdcOverviewTest' '-Dsurefire.failIfNoSpecifiedTests=false' '-Djava.io.tmpdir=target/junit-tmp' test
++mvn -o -B -ntp -pl samples/mds-assistant -am '-Dtest=MdsLrcpEdcOverviewTest,MdsRouteStepOverviewTest' '-Dsurefire.failIfNoSpecifiedTests=false' '-Djava.io.tmpdir=target/junit-tmp' test
+ ~~~
+ 
+-代码入口：[离线接入与失败行为测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java)。以下命令用于扩大回归范围：
++代码入口：[LRCP / EDC 离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java)、[Route / Step 离线测试](../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java)。以下命令用于扩大回归范围：
+ 
+ ~~~powershell
+ . .\scripts\use-jdk25.ps1
+--- before/docs/mds-assistant-capability-guide.md
++++ after/docs/mds-assistant-capability-guide.md
+@@ -1,6 +1,14 @@
+ # MDS 助手能力扩展
+ 
+-新增 MDS 业务能力时，按唯一业务定义、MDS 适配、投影和行为测试逐层接入。底层 513 个只读 class-transaction 组合是源码适配候选规模，不应自动注册为 Planner 能力或 MCP tool；当前 `MdsCapabilityCatalog` 注册 23 项业务能力（14 项单服务/单业务查询、8 项固定组合、1 项横向通用查询），不代表这些能力均已部署或均应公开为 MCP 工具。内部 Planner 生成结构化提案与 MCP 客户端选择工具是两种调用方式；服务器端都必须验证同一业务白名单和认证后的 MDS 用户授权。可选文档问答由独立条件接线提供，使用下述可信身份和知识发布约束。
++新增 MDS 业务能力时，按唯一业务定义、MDS 适配、投影和行为测试逐层接入。底层 513 个只读 class-transaction 组合是源码适配候选规模，不应自动注册为 Planner 能力或 MCP tool；当前 `MdsCapabilityCatalog` 注册 24 项业务能力（14 项单服务/单业务查询、9 项固定组合、1 项横向通用查询），不代表这些能力均已部署或均应公开为 MCP 工具。内部 Planner 生成结构化提案与 MCP 客户端选择工具是两种调用方式；服务器端都必须验证同一业务白名单和认证后的 MDS 用户授权。可选文档问答由独立条件接线提供，使用下述可信身份和知识发布约束。
++
++## Route 关联 Step 的固定组合
++
++`route.step.overview` 接受完整 Route `ID.版本号`，按原始操作顺序关联实际返回的 `stepIdent`。固定两步为 Route 详情与 Step 批量读取；复用既有执行器、参数与领域校验、账号能力授权、延迟凭据和公开投影，无需新增框架扩展点。父查询权限码为 `Route_Search`；Step 的 `/utility/flow/step/searchStepList` 端点由 MDS 校验 `Flow_Modelling`。注册能力不会授予这些下游权限。
++
++Step 标识去除首尾空白、按完整版本去重，最多 50 个，超限或非法关联在批量调用前拒绝。最多 2 次下游业务读取，共享默认 20 秒整单预算（`MDS_COMPOSITE_TIMEOUT`）。保留重复操作、操作配置与默认 LRCP / EDC 引用；不继续展开这些引用。每行分别标记“已关联”“未配置步骤”“未返回步骤”；后者只表示批量未返回，不能推断对象不存在或具体权限原因。三个关联计数按操作数统计；展示最多 50 行，截断不影响完整关联集及真实计数。
++
++父对象精确缺失返回空；权限拒绝、畸形引用/响应、其他错误和超时整单失败。无需真实服务的接入命令见[场景 06](scenarios/06-readonly-business-query.md#5-本地验收与参考源码)，实现与离线证据见[Route → Step 验证](validation/mds-route-step-2026-12-06/README.md)。真实成功读取仍需独立联调，MCP 两项暴露集与账号授权配置保持原样。
+ 
+ ## LRCP 关联 EDC 的固定组合
+ 
+@@ -67,7 +75,7 @@
+ 
+ - `MdsCapabilityCatalog` 集中定义业务查询的能力 ID、说明、参数格式和路由提示，并按流程、主数据、CPO 归类。
+ - `MdsQueries` 调用 MDS 只读接口，将响应投影为助手自己的结果记录。HTTP 路径和请求字段只在适配层定义。
+-- 跨接口查询在 `MdsQueries` 中定义固定执行计划，逐步调用已有适配方法，并在组装阶段关联真实返回值。当前固定组合共 7 项；不让 Planner/MCP 模型生成任意 URL、MDS 交易名、权限码或动态步骤图。
++- 跨接口查询在 `MdsQueries` 中定义固定执行计划，逐步调用已有适配方法，并在组装阶段关联真实返回值。当前固定组合共 9 项；不让 Planner/MCP 模型生成任意 URL、MDS 交易名、权限码或动态步骤图。
+ - `MdsBusinessQuery` 调用 planner 并校验业务查询和 `knowledge.qa` 提案；业务查询执行白名单计划，启用的知识问答委托 `MdsKnowledgeQa`，拒绝缺失可信 Reader 的调用。
+ - [MdsKnowledgeConfiguration](../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsKnowledgeConfiguration.java) 负责条件装配与可选启动导入；`DocxBlockParser` 解析/分块，`PgMdsKnowledgeStore` 是共享仓库薄门面，`MdsKnowledgeQa` 负责检索、预算、拒答和公开引用投影。
+ - `app.js` 按稳定的 `capability` 和 `displayMode` 展示表格或详情。业务查询记录保持明确字段，不让页面依赖原始 MDS JSON。
+--- before/docs/mds-service-capability-inventory-2026-12-03.md
++++ after/docs/mds-service-capability-inventory-2026-12-03.md
+@@ -139,18 +139,18 @@
+ 
+ ### 2026-12-06 现行覆盖与候选域
+ 
+-下表依据现役 23 项注册目录区分业务覆盖；候选不是已注册能力，也不代表实机已经可用。2026-12-03 的 513 个交易组合未重扫。后续任务和完成状态统一在 [TODO 两条主线](todo.md#mds-单项与固定组合扩展)维护。
++下表依据现役 24 项注册目录区分业务覆盖；候选不是已注册能力，也不代表实机已经可用。2026-12-03 的 513 个交易组合未重扫。后续任务和完成状态统一在 [TODO 两条主线](todo.md#mds-单项与固定组合扩展)维护。
+ 
+ | 业务域 | 已有覆盖 | 优先核实的缺口或候选 |
+ | --- | --- | --- |
+-| 工艺流程、Route、Step、CPO | 流程最新/详情/版本/部署状态、Step 主数据、流程步骤组合、CPO 详情与步骤组合、Route 详情（9 项） | Route 步骤组合；CPO 已返回的配方 / EDC 引用可作为组合候选 |
++| 工艺流程、Route、Step、CPO | 流程最新/详情/版本/部署状态、Step 主数据、流程步骤组合、CPO 详情与步骤组合、Route 详情与步骤固定组合（10 项） | CPO 已返回的配方 / EDC 引用可作为组合候选 |
+ | Product | 主数据与默认流程步骤组合（2 项） | 同对象历史 / 比较；产品其他关联域逐项核实，不能从默认流程推导任意下游 |
+ | Equipment、LRCP、Machine Recipe | 设备主数据、LRCP 详情、LRCP / 设备两种配方映射组合、Machine Recipe 详情、LRCP → EDC Plan / Spec 固定组合（6 项） | 继续依据实际 DTO 扩展；特殊配置只含 Spec，不能臆造 Plan |
+ | EDC | Plan / Spec / Formula 单项、Plan → Formula 组合（4 项） | 已作为 LRCP 固定组合的原子查询，CPO 后续核对；Spec 与 Plan 关系由实际 DTO 证明，不能按名称猜配 |
+ | CN 与横向关联 | CN 概览与 10 类对象关联报告（2 项） | 有界变更影响面、已有对象的历史与差异；按返回 class/ident 白名单映射，不递归扩散 |
+-| 厂务组织、物料 / 耐用品、基础代码等其他域 | 当前 22 项目录没有相应专属能力 | 从源码定义筛选定向只读业务意图，逐域核实 DTO / 权限 / 投影；列表先验证分页，写操作和权限管理不自动开放 |
++| 厂务组织、物料 / 耐用品、基础代码等其他域 | 当前 24 项目录没有相应专属能力 | 从源码定义筛选定向只读业务意图，逐域核实 DTO / 权限 / 投影；列表先验证分页，写操作和权限管理不自动开放 |
+ 
+-本轮定向核对外部源码：RouteQueryService（process/service/route）与 RecipeQueryService（eqp/service/rcp）均以 QueryParam 注册 GET_OBJECT_INFO；RouteDTO 含 operationList，RouteOperationDTO 含 stepIdent 及默认配方 / EDC 引用；RecipeDTO 含命名空间、版本与设备列表。两项详情已接入目录并有投影与边界测试；真实 A/B 读取均按当前 ACL 被拒绝，尚无真实成功读取证据，详见[本轮记录](validation/mds-route-recipe-2026-12-06/README.md)。本仓 MdsQueries 的 LogicalRecipeDefaultSet / LogicalRecipeSpecialSet 提供 EDC 关联字段，EdcPlanItem 提供 formulaIdent；组合只沿这些已返回的标识查询。LRCP → EDC 固定组合已实现，按类型和标识去重、最多 10 个关联对象 / 11 次调用，复用默认 20 秒整单预算，代码与离线结果见[本轮记录](validation/mds-lrcp-edc-2026-12-06/README.md)；真实成功读取另行联调。
++本轮定向核对外部源码：RouteQueryService（process/service/route）与 RecipeQueryService（eqp/service/rcp）均以 QueryParam 注册 GET_OBJECT_INFO；RouteDTO 含 operationList，RouteOperationDTO 含 stepIdent 及默认配方 / EDC 引用；RecipeDTO 含命名空间、版本与设备列表。两项详情已接入目录并有投影与边界测试；真实 A/B 读取均按当前 ACL 被拒绝，尚无真实成功读取证据，详见[本轮记录](validation/mds-route-recipe-2026-12-06/README.md)。本仓 MdsQueries 的 LogicalRecipeDefaultSet / LogicalRecipeSpecialSet 提供 EDC 关联字段，EdcPlanItem 提供 formulaIdent；组合只沿这些已返回的标识查询。LRCP → EDC 固定组合已实现，按类型和标识去重、最多 10 个关联对象 / 11 次调用，复用默认 20 秒整单预算，代码与离线结果见[本轮记录](validation/mds-lrcp-edc-2026-12-06/README.md)；真实成功读取另行联调。Route → Step 也已实现：依据 RouteOperationDTO.stepIdent 和 utility StepSearchParam.idents 精确批量关联，最多 50 个去重标识 / 2 次读取，共享默认 20 秒预算；Route 父权限为 Route_Search，Step 批量端点权限为 Flow_Modelling，不因注册而扩权。三类关联状态、完整操作计数与离线边界见[本轮记录](validation/mds-route-step-2026-12-06/README.md)。
+ 
+ ## 6. MCP 服务验收矩阵
+ 
+--- before/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsRouteStepOverview.java
++++ after/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsRouteStepOverview.java
+@@ -0,0 +1,95 @@
++package quick.start.boot.mdsassistant;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import quick.start.boot.agentplatform.core.AgentQueryResult;
++import quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.Plan;
++import quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.Step;
++import quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.ResultContext;
++import static quick.start.boot.mdsassistant.MdsDetailProjections.*;
++
++/** Route 的固定步骤关联查询；不沿默认配方或 EDC 引用继续展开。 */
++final class MdsRouteStepOverview {
++    static final int MAX_STEP_IDENTS = 50;
++    private static final String CAPABILITY = MdsCapabilityCatalog.ROUTE_STEP_OVERVIEW;
++    private static final String SOURCE = MdsQueries.ROUTE_SOURCE + " + " + MdsQueries.STEP_SOURCE;
++
++    private MdsRouteStepOverview() { }
++
++    static Plan<String, DetailOverview> plan(MdsQueries queries, MdsObjectType.ResolvedObjectRef ref) {
++        return new Plan<>(CAPABILITY, List.of(new Step<>("route", Set.of(), context ->
++                internal(queries.fetchRouteReadModel(ref, context.credential()).stream().toList())),
++                new Step<>("steps", Set.of("route"), context -> {
++                    var parent = context.dependency("route");
++                    if (parent.total() == 0) return internal(List.of());
++                    var route = MdsQueries.onlyRow(parent, MdsQueries.RouteReadModel.class);
++                    return internal(queries.fetchStepMasters(context.credential(), stepIdents(route)));
++                })), MdsRouteStepOverview::assemble);
++    }
++
++    private static AgentQueryResult<?> internal(List<?> rows) {
++        return new AgentQueryResult<>(rows.size(), rows, SOURCE, CAPABILITY, "internal");
++    }
++
++    private static List<String> stepIdents(MdsQueries.RouteReadModel route) {
++        var idents = route.operations().stream().map(MdsQueries.RouteOperation::stepIdent).map(String::strip)
++            .filter(ident -> !ident.isBlank()).distinct().toList();
++        if (idents.size() > MAX_STEP_IDENTS) {
++            throw new IllegalStateException("MDS Route step references exceed limit " + MAX_STEP_IDENTS);
++        }
++        idents.forEach(MdsRouteStepOverview::validateStepIdent);
++        return idents;
++    }
++
++    private static void validateStepIdent(String ident) {
++        try {
++            MdsObjectType.STEP.resolve(ident, false);
++        }
++        catch (MdsObjectType.InvalidIdentException error) {
++            throw new IllegalStateException("MDS returned an invalid Route step reference", error);
++        }
++    }
++
++    private static AgentQueryResult<DetailOverview> assemble(ResultContext context) {
++        var parent = context.dependency("route");
++        if (parent.total() == 0) return MdsQueries.emptyDetail(SOURCE, CAPABILITY);
++        var route = MdsQueries.onlyRow(parent, MdsQueries.RouteReadModel.class);
++        var steps = MdsQueries.indexSteps(context.dependency("steps"));
++        return MdsQueries.singleDetail(project(route, steps), SOURCE, CAPABILITY);
++    }
++
++    private static DetailOverview project(MdsQueries.RouteReadModel route, Map<String, MdsQueries.StepMaster> steps) {
++        var joined = route.operations().stream().map(op -> new Joined(op, steps.get(op.stepIdent().strip()))).toList();
++        long linked = joined.stream().filter(item -> item.step() != null).count();
++        long unconfigured = joined.stream().filter(item -> item.operation().stepIdent().isBlank()).count();
++        var base = projectRouteDetail(route, DEFAULT_SECTION_DISPLAY_LIMIT);
++        var fields = new ArrayList<>(base.fields());
++        fields.add(new Field("已关联步骤操作数", String.valueOf(linked)));
++        fields.add(new Field("未配置步骤操作数", String.valueOf(unconfigured)));
++        fields.add(new Field("未返回步骤操作数", String.valueOf(joined.size() - linked - unconfigured)));
++        var columns = List.of(new Column("操作号", "operationNo"), new Column("步骤标识", "stepIdent"),
++                new Column("描述", "description"), new Column("步骤名称", "stepName"), new Column("能力", "capability"),
++                new Column("步骤类型", "stepType"), new Column("步骤部署状态", "state"), new Column("关联状态", "linkStatus"),
++                new Column("Logical Recipe", "logicalRecipe"), new Column("EDC Plan", "edcPlan"), new Column("EDC Spec", "edcSpec"));
++        var section = buildSection("路径操作与步骤主数据", joined, DEFAULT_SECTION_DISPLAY_LIMIT, columns,
++                MdsRouteStepOverview::joinedRow, "该路径暂无操作记录。");
++        return new DetailOverview(route.ident(), fields, List.of(section), List.of());
++    }
++
++    private static Map<String, Object> joinedRow(Joined joined) {
++        var op = joined.operation();
++        var step = joined.step() == null ? new MdsQueries.StepMaster("", "", "", "", "", "") : joined.step();
++        return row("operationNo", op.operationNo(), "stepIdent", op.stepIdent(), "description", op.description(),
++                "stepName", step.stepName(), "capability", step.capability(), "stepType", step.type(), "state", step.state(),
++                "linkStatus", joined.linkStatus(), "logicalRecipe", op.logicalRecipe(), "edcPlan", op.edcPlan(), "edcSpec", op.edcSpec());
++    }
++
++    private record Joined(MdsQueries.RouteOperation operation, MdsQueries.StepMaster step) {
++        String linkStatus() {
++            if (operation.stepIdent().isBlank()) return "未配置步骤";
++            return step == null ? "未返回步骤" : "已关联";
++        }
++    }
++}
+--- before/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java
++++ after/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java
+@@ -0,0 +1,342 @@
++package quick.start.boot.mdsassistant;
++
++import java.time.Clock;
++import java.time.Duration;
++import java.time.Instant;
++import java.time.ZoneId;
++import java.time.ZoneOffset;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.concurrent.atomic.AtomicInteger;
++import java.util.concurrent.atomic.AtomicReference;
++import java.util.stream.IntStream;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.ValueSource;
++import org.springframework.http.HttpStatusCode;
++import org.springframework.http.MediaType;
++import org.springframework.test.web.client.MockRestServiceServer;
++import org.springframework.test.web.client.ResponseCreator;
++import org.springframework.web.client.RestClient;
++import quick.start.boot.agentplatform.core.AgentQueryResult;
++import quick.start.boot.agentplatform.core.BusinessQueryCatalog;
++import quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor;
++import tools.jackson.databind.ObjectMapper;
++import static org.assertj.core.api.Assertions.*;
++import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
++import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
++
++class MdsRouteStepOverviewTest {
++    private static final String CAPABILITY = "route.step.overview";
++    private final RestClient.Builder http = RestClient.builder().baseUrl("http://mds.test");
++    private final MockRestServiceServer server = MockRestServiceServer.bindTo(http).build();
++    private final ObjectMapper json = new ObjectMapper();
++    private final AtomicInteger issued = new AtomicInteger();
++
++    @Test
++    void joinsOnlyReferencedVersionsInOperationOrderAndKeepsConfigurationSeparateFromStepData() {
++        parent(List.of(Map.of("opeNo", "30", "stepIdent", "S2.2", "opeDescription", "route description",
++                        "defaultLrcpIdent", "L.0", "defaultEdcPlanIdent", "PLAN", "defaultEdcSpecIdent", "SPEC"),
++                Map.of("opeNo", "10", "stepIdent", "S1.1"), Map.of("opeNo", "20", "stepIdent", "S2.2"),
++                Map.of("opeNo", "40", "stepIdent", ""), Map.of("opeNo", "50", "stepIdent", "MISSING.3")));
++        batch(List.of("S2.2", "S1.1", "MISSING.3"), List.of(
++                Map.of("ident", "S1.1", "stepName", "first", "curSetupState", "WaitForDeploy"),
++                Map.of("ident", "FOREIGN.1", "stepName", "must-not-leak"),
++                Map.of("ident", "S2.2", "stepName", "second", "capabilityIdent", "CAP", "stepType", "Process",
++                        "curSetupState", "Deployed", "description", "step description", "secret", "hidden")));
++        var data = execute();
++        assertThat(data.capability()).isEqualTo(CAPABILITY);
++        assertThat(data.source()).isEqualTo("/api/PC02/SvcGetObjectInfo + /utility/flow/step/searchStepList");
++        assertThat(data.displayMode()).isEqualTo("detail");
++        assertThat(data.total()).isOne();
++        var detail = detail(data);
++        assertThat(detail.ident()).isEqualTo("ROUTE.2");
++        assertThat(detail.fields()).contains(new MdsDetailProjections.Field("版本", "2"),
++                new MdsDetailProjections.Field("操作总数", "5"), new MdsDetailProjections.Field("已关联步骤操作数", "3"),
++                new MdsDetailProjections.Field("未配置步骤操作数", "1"), new MdsDetailProjections.Field("未返回步骤操作数", "1"));
++        var rows = detail.sections().getFirst().rows();
++        assertThat(rows).extracting(row -> row.get("operationNo")).containsExactly("30", "10", "20", "40", "50");
++        assertThat(rows.getFirst()).containsEntry("stepIdent", "S2.2").containsEntry("stepName", "second")
++            .containsEntry("capability", "CAP").containsEntry("stepType", "Process").containsEntry("state", "Deployed")
++            .containsEntry("description", "route description").containsEntry("logicalRecipe", "L.0")
++            .containsEntry("edcPlan", "PLAN").containsEntry("edcSpec", "SPEC").containsEntry("linkStatus", "已关联");
++        assertThat(rows.get(1)).containsEntry("state", "WaitForDeploy");
++        assertThat(rows.get(3)).containsEntry("linkStatus", "未配置步骤").containsEntry("state", "");
++        assertThat(rows.get(4)).containsEntry("linkStatus", "未返回步骤").containsEntry("stepName", "");
++        assertThat(json.writeValueAsString(data)).doesNotContain("hidden", "secret", "must-not-leak");
++        assertThat(issued).hasValue(1);
++        server.verify();
++    }
++
++    @Test
++    void displayTruncationDoesNotRemoveReferencesOrAlterCounts() {
++        var operations = new ArrayList<Map<String, Object>>(IntStream.range(0, 50)
++                .mapToObj(i -> Map.<String,Object>of("opeNo", String.valueOf(i), "stepIdent", "FIRST.1")).toList());
++        operations.add(Map.of("opeNo", "50", "stepIdent", "LAST.9"));
++        parent(operations);
++        batch(List.of("FIRST.1", "LAST.9"), List.of(Map.of("ident", "FIRST.1"), Map.of("ident", "LAST.9")));
++        var detail = detail(execute());
++        assertThat(detail.fields()).contains(new MdsDetailProjections.Field("操作总数", "51"),
++                new MdsDetailProjections.Field("已关联步骤操作数", "51"));
++        assertThat(detail.sections()).singleElement().satisfies(section -> {
++            assertThat(section.rows()).hasSize(50);
++            assertThat(section.totalCount()).isEqualTo(51);
++            assertThat(section.truncationNote()).contains("51");
++        });
++        server.verify();
++    }
++
++    @Test
++    void fiftyDistinctStepVersionsAreAllowedAndNormalizedDuplicatesDoNotConsumeBudget() {
++        var ids = IntStream.range(0, 50).mapToObj(i -> "S" + i + ".1").toList();
++        var operations = new ArrayList<Map<String, Object>>(ids.stream()
++                .map(id -> Map.<String,Object>of("stepIdent", id)).toList());
++        operations.add(Map.of("stepIdent", " S0.1 "));
++        operations.add(Map.of("stepIdent", "  "));
++        parent(operations);
++        batch(ids, ids.stream().map(id -> Map.of("ident", id)).toList());
++        var detail = detail(execute());
++        assertThat(detail.fields()).contains(new MdsDetailProjections.Field("已关联步骤操作数", "51"),
++                new MdsDetailProjections.Field("未配置步骤操作数", "1"));
++        server.verify();
++    }
++
++    @Test
++    void fiftyOneReferencesRejectBeforeAnyStepReadRatherThanSilentlyDroppingTheLastReference() {
++        parent(IntStream.range(0, 51).mapToObj(i -> Map.of("stepIdent", "S" + i + ".1")).toList());
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class).hasMessageContaining("50");
++        server.verify();
++    }
++
++    @Test
++    void exactMissingParentStopsBeforeStepRead() {
++        parentResponse(withSuccess(json.writeValueAsString(Map.of("code", 400, "message",
++                "Route [ROUTE.2] does not exist")), MediaType.APPLICATION_JSON));
++        assertThat(execute().rows()).isEmpty();
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings = {"absent", "null", "empty", "blank", "missingStep", "nullStep"})
++    void absentOrUnconfiguredStepsDoNotTriggerABatchQuery(String shape) {
++        var body = new HashMap<String,Object>(Map.of("ident", "ROUTE.2"));
++        switch (shape) {
++            case "null" -> body.put("operationList", null);
++            case "empty" -> body.put("operationList", List.of());
++            case "blank" -> body.put("operationList", List.of(Map.of("stepIdent", "  ")));
++            case "missingStep" -> body.put("operationList", List.of(Map.of("opeNo", "1")));
++            case "nullStep" -> body.put("operationList", List.of(java.util.Collections.singletonMap("stepIdent", null)));
++            default -> { }
++        }
++        parentResponse(response(body));
++        var detail = detail(execute());
++        assertThat(detail.fields()).contains(new MdsDetailProjections.Field("已关联步骤操作数", "0"),
++                new MdsDetailProjections.Field("未返回步骤操作数", "0"));
++        assertThat(detail.sections().getFirst().totalCount()).isEqualTo(Set.of("blank", "missingStep", "nullStep").contains(shape) ? 1 : 0);
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings = {"STEP", "STEP.x", "http://other", "../escape"})
++    void invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead(String ident) {
++        parent(List.of(Map.of("stepIdent", "VALID.1"), Map.of("stepIdent", ident)));
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings = {"missing", "unknown", "noVersion", "badVersion"})
++    void invalidInputRejectsBeforeIssuingCredentials(String shape) {
++        Map<String,String> arguments = switch (shape) {
++            case "missing" -> Map.of();
++            case "unknown" -> Map.of("ident", "ROUTE.2", "url", "http://other");
++            case "noVersion" -> Map.of("ident", "ROUTE");
++            default -> Map.of("ident", "ROUTE.x");
++        };
++        assertThatThrownBy(() -> assembly().exposedExecutor(Set.of(CAPABILITY)).execute(
++                new BusinessQueryCatalog.Plan(CAPABILITY, arguments), this::credential))
++            .isInstanceOfAny(BusinessQueryCatalog.InvalidPlan.class, MdsObjectType.InvalidIdentException.class);
++        assertThat(issued).hasValue(0);
++        server.verify();
++    }
++
++    @Test
++    void unexposedCapabilityAndPlannerAuthorizationDenyBeforeCredentialAcquisition() {
++        assertThatThrownBy(() -> assembly().exposedExecutor(Set.of("route.detail")).execute(
++                new BusinessQueryCatalog.Plan(CAPABILITY, Map.of("ident", "ROUTE.2")), this::credential))
++            .isInstanceOf(RuntimeException.class);
++        assertThatThrownBy(() -> business().run("input", this::credential, List.of(), null,
++                id -> { throw new MdsQueries.QueryDenied(); })).isInstanceOf(MdsBusinessQuery.PermissionDenied.class);
++        assertThat(issued).hasValue(0);
++        assertThat(MdsCapabilityCatalog.STAGE_0_MCP_CAPABILITY_IDS).containsExactlyInAnyOrder(
++                "equipment.master", "flow.step.overview");
++        server.verify();
++    }
++
++    @Test
++    void deterministicPlannerUsesTheSamePlanAfterCapabilityAuthorization() {
++        parent(List.of(Map.of("opeNo", "1", "stepIdent", "S.1")));
++        batch(List.of("S.1"), List.of(Map.of("ident", "S.1", "stepName", "step")));
++        var authorized = new AtomicInteger();
++        var reply = business().run("input", this::credential, List.of(), null, id -> {
++            assertThat(id).isEqualTo(CAPABILITY);
++            assertThat(issued).hasValue(0);
++            authorized.incrementAndGet();
++        });
++        assertThat(reply.answer()).contains("ROUTE.2", "步骤");
++        assertThat(reply.data().capability()).isEqualTo(CAPABILITY);
++        assertThat(authorized).hasValue(1);
++        assertThat(issued).hasValue(1);
++        server.verify();
++    }
++
++    @Test
++    void globalScopeRejectsBeforeAuthorizationOrCredentials() {
++        var business = new MdsBusinessQuery(new MdsQueries(http.build()),
++                (catalog, message, history) -> ProposalFixtures.global(CAPABILITY, new MdsBusinessQuery.Page(0, 20)));
++        assertThatThrownBy(() -> business.run("input", this::credential, List.of(), null,
++                id -> fail("authorization must not run"))).isInstanceOf(MdsBusinessQuery.Notice.class)
++            .satisfies(error -> assertThat(((MdsBusinessQuery.Notice) error).code()).isEqualTo("QUERY_SCOPE_DENIED"));
++        assertThat(issued).hasValue(0);
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(ints = {401, 403})
++    void parentHttpDenialStopsThePlan(int status) {
++        parentResponse(withStatus(HttpStatusCode.valueOf(status)));
++        assertThatThrownBy(this::execute).isInstanceOf(MdsQueries.QueryDenied.class);
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(ints = {401, 403, 500})
++    void wrappedChildDenialOrBusinessErrorFailsTheWholeQuery(int code) {
++        parent(List.of(Map.of("stepIdent", "S.1")));
++        batchResponse(withSuccess(json.writeValueAsString(Map.of("code", code)), MediaType.APPLICATION_JSON));
++        assertThatThrownBy(this::execute).isInstanceOfAny(MdsQueries.QueryDenied.class, IllegalStateException.class);
++        server.verify();
++    }
++
++    @Test
++    void emptyBatchPreservesReferencesAndMarksEveryReferencedOperationAsNotReturned() {
++        parent(List.of(Map.of("opeNo", "1", "stepIdent", "S.1"), Map.of("opeNo", "2", "stepIdent", "S.1")));
++        batch(List.of("S.1"), List.of());
++        var detail = detail(execute());
++        assertThat(detail.fields()).contains(new MdsDetailProjections.Field("未返回步骤操作数", "2"));
++        assertThat(detail.sections().getFirst().rows()).allSatisfy(row -> assertThat(row)
++            .containsEntry("stepIdent", "S.1").containsEntry("linkStatus", "未返回步骤").containsEntry("state", ""));
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings = {"wrongIdent", "missingIdent", "invalidOperations", "invalidOperationRow"})
++    void invalidRoutePayloadFailsBeforeAnyStepRead(String shape) {
++        var body = new HashMap<String,Object>();
++        if (!shape.equals("missingIdent")) body.put("ident", shape.equals("wrongIdent") ? "OTHER.2" : "ROUTE.2");
++        if (shape.equals("invalidOperations")) body.put("operationList", "invalid");
++        if (shape.equals("invalidOperationRow")) body.put("operationList", List.of(7));
++        parentResponse(response(body));
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings = {"object", "array"})
++    void nonTextRouteStepReferencesCannotBecomeUnconfiguredOperations(String shape) {
++        Object badReference = shape.equals("object") ? Map.of("ident", "S.1") : List.of("S.1");
++        parent(List.of(Map.of("stepIdent", badReference)));
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings = {"{}", "7", "null"})
++    void nonArrayStepPayloadFailsTheWholeQuery(String payload) {
++        parent(List.of(Map.of("stepIdent", "S.1")));
++        batchResponse(withSuccess("{\"code\":0,\"body\":" + payload + "}", MediaType.APPLICATION_JSON));
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings = {"scalar", "emptyObject", "numericIdent", "blankIdent", "nullRow"})
++    void malformedStepRowsCannotSilentlyBecomeMissingReferences(String shape) {
++        parent(List.of(Map.of("stepIdent", "S.1")));
++        Object row = switch (shape) {
++            case "scalar" -> 7;
++            case "emptyObject" -> Map.of();
++            case "numericIdent" -> Map.of("ident", 7);
++            case "blankIdent" -> Map.of("ident", " ");
++            default -> null;
++        };
++        batchResponse(response(java.util.Collections.singletonList(row)));
++        assertThatThrownBy(this::execute).isInstanceOf(IllegalStateException.class);
++        server.verify();
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings = {"beforeBatch", "afterBatch"})
++    void bothStepsAndFinalAssemblyShareOneDeadline(String stage) {
++        var now = new AtomicReference<>(Instant.EPOCH);
++        var clock = new Clock() {
++            public Instant instant() { return now.get(); }
++            public ZoneId getZone() { return ZoneOffset.UTC; }
++            public Clock withZone(ZoneId zone) { return this; }
++        };
++        var parentOk = response(Map.of("ident", "ROUTE.2", "operationList", List.of(Map.of("stepIdent", "S.1"))));
++        parentResponse(request -> {
++            if (stage.equals("beforeBatch")) now.set(Instant.EPOCH.plusSeconds(21));
++            return parentOk.createResponse(request);
++        });
++        if (stage.equals("afterBatch")) {
++            var batchOk = response(List.of(Map.of("ident", "S.1")));
++            batchResponse(request -> { now.set(Instant.EPOCH.plusSeconds(21)); return batchOk.createResponse(request); });
++        }
++        assertThatThrownBy(() -> execute(new MdsQueries(http.build(), false, Duration.ofSeconds(20), clock)))
++            .isInstanceOf(BusinessQueryPlanExecutor.PlanDeadlineExceededException.class);
++        server.verify();
++    }
++
++    private MdsBusinessQuery business() {
++        return new MdsBusinessQuery(new MdsQueries(http.build()),
++                (catalog, message, history) -> ProposalFixtures.targeted(CAPABILITY, Map.of("ident", "ROUTE.2")));
++    }
++    private MdsCapabilityCatalog.Assembly assembly() { return MdsCapabilityCatalog.assemble(new MdsQueries(http.build())); }
++    private AgentQueryResult<?> execute() { return execute(new MdsQueries(http.build())); }
++    private AgentQueryResult<?> execute(MdsQueries queries) {
++        return MdsCapabilityCatalog.assemble(queries).exposedExecutor(Set.of(CAPABILITY)).execute(
++                new BusinessQueryCatalog.Plan(CAPABILITY, Map.of("ident", "ROUTE.2")), this::credential);
++    }
++    private static MdsDetailProjections.DetailOverview detail(AgentQueryResult<?> result) {
++        return (MdsDetailProjections.DetailOverview) result.rows().getFirst();
++    }
++    private String credential() { issued.incrementAndGet(); return "route-user-token"; }
++    private ResponseCreator response(Object body) {
++        return withSuccess(json.writeValueAsString(Map.of("code", 0, "body", body)), MediaType.APPLICATION_JSON);
++    }
++    private void parent(List<? extends Map<String, ?>> operations) {
++        parentResponse(response(Map.of("ident", "ROUTE.2", "routeId", "ROUTE", "version", "2",
++                "description", "route", "curSetupState", "Deployed", "operationList", operations)));
++    }
++    private void parentResponse(ResponseCreator response) {
++        server.expect(requestTo("http://mds.test/api/PC02/SvcGetObjectInfo"))
++            .andExpect(header("Authorization", "Bearer route-user-token"))
++            .andExpect(header("MPERM_OP_ID", "Route_Search"))
++            .andExpect(content().json(json.writeValueAsString(Map.of("ident", "ROUTE.2", "productionDataFlag", false))))
++            .andRespond(response);
++    }
++    private void batch(List<String> ids, Object rows) {
++        server.expect(requestTo("http://mds.test/utility/flow/step/searchStepList"))
++            .andExpect(header("Authorization", "Bearer route-user-token"))
++            .andExpect(content().json(json.writeValueAsString(Map.of("idents", ids, "productionDataFlag", false))))
++            .andRespond(response(rows));
++    }
++    private void batchResponse(ResponseCreator response) {
++        server.expect(requestTo("http://mds.test/utility/flow/step/searchStepList"))
++            .andExpect(header("Authorization", "Bearer route-user-token")).andRespond(response);
++    }
++}

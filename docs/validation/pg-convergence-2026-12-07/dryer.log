@@ -1,0 +1,20 @@
+Wrote D:\code\ai\agent-platform\.metrics\dry.edn
+DUPLICATE score=1.00
+  agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/config/BookingAssistantConfiguration.java:53-59
+  agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/config/BookingAssistantConfiguration.java:61-67
+
+DUPLICATE score=1.00
+  agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/config/BookingAssistantConfiguration.java:69-72
+  agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/config/BookingAssistantConfiguration.java:74-77
+
+DUPLICATE score=1.00
+  samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PgKnowledgeLibrary.java:100-104
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/PgMdsKnowledgeStore.java:94-98
+
+DUPLICATE score=1.00
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryAuditConfiguration.java:23-29
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryAuditConfiguration.java:31-37
+
+DUPLICATE score=0.89
+  samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PgKnowledgeLibrary.java:112-115
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/PgMdsKnowledgeStore.java:100-104

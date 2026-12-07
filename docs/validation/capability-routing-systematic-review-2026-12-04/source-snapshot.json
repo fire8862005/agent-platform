@@ -1,0 +1,18 @@
+{
+  "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/CapabilityCandidateSelector.java": "05d840c56db846f2bf912e735b2149381a62c2ecbba61017be5dd264fe675397",
+  "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/CapabilityRouter.java": "73b53837e4f909211c18244829103b21630958ef6868e5542cb90c431576e593",
+  "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/CapabilityRoutingMode.java": "ce9f2ade67f60cae07618f2775b29fafdb35f4a447b615a6409b13f70af9fe6a",
+  "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/FallbackReason.java": "918d1f6f73a0cddbbc722db46d73b7f707eb7ab8e9eea9004cb8d4328933d9fb",
+  "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/LexicalCapabilityCandidateSelector.java": "7202f72598052ed097da6e88d1550aa617504772c19f0d8634875fdceb028529",
+  "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/SelectionRequest.java": "14cfbe7cf25cb6b20f854bc2434d2403bde91fba187cadf1318e19a803dcc548",
+  "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/SelectionResult.java": "2e1152363d167c851042d8facfcfd68bfa7e951dffa2d08c8f3c20c49dbc9eb1",
+  "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/SelectionStatus.java": "7c6810dc50038be9b7229f60ef84e9e2b76169fc53a45062b20ec097402227c4",
+  "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/CapabilityPromptRenderer.java": "df85b096408137d1f6c770103bcd73d446021b271409f74076ba7c385fbf0725",
+  "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java": "e4c27ef6856798e124a480d6b6cf7c31aa04e9508b54f85877a1debe1fe50254",
+  "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java": "8e45a4ce2a68c33c40c4038a8119f594c551fd58979702675364d32ba3e56bcf",
+  "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java": "995d764ca0c6eef554c8e70798f2604addf05c1f24a58ea6bfa79369d2064dbc",
+  "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsTurnContext.java": "eae203f5fa46a8e0d5df1e27e901c817a4aab4b5e8d8d5578f0f26c34300d628",
+  "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java": "b1ecbb71a28088d9b88add0ff824eb9d33ccd84ddf48361732eaec71397a0be4",
+  "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "8541799487003f8879132c69cd11b1977a623d1ebe7e269b5ee253b992769202",
+  "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "3d51953b3afc46ecfb2714480298d9443b2d78ed1b4673e7c1341995be44cb21"
+}

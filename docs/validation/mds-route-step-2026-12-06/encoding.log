@@ -1,0 +1,36 @@
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java
+[encoding_guard][skip] samples/mds-assistant/src/main/resources/static/app.js: non-text file
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java
+[encoding_guard][ok] docs/todo.md
+[encoding_guard][ok] docs/scenarios/06-readonly-business-query.md
+[encoding_guard][ok] docs/mds-assistant-capability-guide.md
+[encoding_guard][ok] docs/mds-service-capability-inventory-2026-12-03.md
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsRouteStepOverview.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java
+[encoding_guard][ok] docs/validation/mds-route-step-2026-12-06/action-log.json
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/change.patch: non-text file
+[encoding_guard][ok] docs/validation/mds-route-step-2026-12-06/checks.json
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/diff-check.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/dryer-initial.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/fixture-export.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/full-regression-final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/green-malformed.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/green.log: non-text file
+[encoding_guard][ok] docs/validation/mds-route-step-2026-12-06/jacoco.xml
+[encoding_guard][ok] docs/validation/mds-route-step-2026-12-06/links.json
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/mutations.edn: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/mutations.Joined.edn: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/mutator-scan.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/mds-route-step-2026-12-06/planner-fixture.json
+[encoding_guard][ok] docs/validation/mds-route-step-2026-12-06/README.md
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/red-malformed.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/red.log: non-text file
+[encoding_guard][ok] docs/validation/mds-route-step-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.txt
+[encoding_guard][ok] docs/validation/mds-route-step-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.xml
+[encoding_guard][summary] inspected=18 skipped=17 missing=0 recursive=False preset=custom

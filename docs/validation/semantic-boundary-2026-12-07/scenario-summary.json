@@ -1,0 +1,64 @@
+{
+  "status": "passed",
+  "unique_tests": 756,
+  "java_tests": 746,
+  "node_tests": 10,
+  "scenarios": [
+    {
+      "id": "01",
+      "name": "单轮、结构化与多模态",
+      "status": "passed",
+      "tests": 57
+    },
+    {
+      "id": "02",
+      "name": "HTTP 与 SSE 交付",
+      "status": "passed",
+      "tests": 67
+    },
+    {
+      "id": "03",
+      "name": "本地与 HTTP 工具",
+      "status": "passed",
+      "tests": 37
+    },
+    {
+      "id": "04",
+      "name": "多轮记忆与持久历史",
+      "status": "passed",
+      "tests": 24
+    },
+    {
+      "id": "05",
+      "name": "RAG 知识问答",
+      "status": "passed",
+      "tests": 95
+    },
+    {
+      "id": "06",
+      "name": "实时只读与固定组合查询",
+      "status": "passed",
+      "tests": 260
+    },
+    {
+      "id": "07",
+      "name": "任务、审批与恢复",
+      "status": "passed",
+      "tests": 76
+    },
+    {
+      "id": "08",
+      "name": "委派与有界并行",
+      "status": "passed",
+      "tests": 53
+    },
+    {
+      "id": "09",
+      "name": "MCP 客户端与业务适配",
+      "status": "passed",
+      "tests": 104
+    }
+  ],
+  "raw_result": "target/scenario-validation/20261207-141913-2a9a1d4b/result.json",
+  "initial_failed_result": "target/scenario-validation/20261207-141428-59cf4838/result.json"
+}

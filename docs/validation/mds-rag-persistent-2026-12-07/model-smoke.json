@@ -1,0 +1,9 @@
+{
+  "model": "qwen3:1.7b",
+  "httpStatus": 200,
+  "elapsedMs": 6175,
+  "passed": true,
+  "done": true,
+  "error": null,
+  "scope": "Direct model availability only; not MDS RAG acceptance"
+}

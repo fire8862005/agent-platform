@@ -1,0 +1,6 @@
+event:start
+data:{"executionId":"c2377eef-b2a0-4687-98f7-32c3b192987c","text":null,"result":null,"notice":"正在识别查询条件。","format":"PLAIN_TEXT","interaction":null,"code":null}
+
+event:error
+data:{"executionId":"c2377eef-b2a0-4687-98f7-32c3b192987c","text":null,"result":null,"notice":"查询计划生成响应超时，请稍后重试。","format":"PLAIN_TEXT","interaction":null,"code":"QUERY_PLANNER_TIMEOUT"}
+

@@ -1,0 +1,429 @@
+{
+  "mode": "full_document",
+  "documents": [
+    "docs/mds-service-capability-inventory-2026-12-03.md",
+    "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+    "docs/mds-assistant-capability-guide.md",
+    "docs/todo.md",
+    "docs/validation/mds-architecture-roadmap-2026-12-05/README.md"
+  ],
+  "scope": "全文本地 Markdown 链接及片段；读取目标锚点，不递归检查目标出链",
+  "localOccurrences": 59,
+  "externalLinks": [],
+  "links": [
+    {
+      "from": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "line": 5,
+      "target": "capability-routing-architecture-design-2026-12-03.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "line": 5,
+      "target": "mds-assistant-capability-guide.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "line": 5,
+      "target": "todo.md#结构化提案与查询边界",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "line": 110,
+      "target": "mds-assistant-capability-guide.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "line": 110,
+      "target": "mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#当前基线与执行顺序",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "line": 122,
+      "target": "mds-assistant-capability-guide.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "line": 122,
+      "target": "mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "line": 126,
+      "target": "todo.md#推进顺序与验收门槛",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "line": 131,
+      "target": "mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#当前基线与执行顺序",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "line": 148,
+      "target": "capability-routing-architecture-design-2026-12-03.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "line": 148,
+      "target": "todo.md#推进顺序与验收门槛",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "line": 3,
+      "target": "capability-routing-architecture-design-2026-12-03.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "line": 3,
+      "target": "todo.md#stage-0-mcp-目标环境验收",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "line": 86,
+      "target": "validation/mds-stage0-environment-2026-12-04/README.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "line": 86,
+      "target": "validation/mds-stage0-environment-2026-12-04/summary.json",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "line": 106,
+      "target": "validation/mds-stage0-retest-2026-12-04/README.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "line": 128,
+      "target": "validation/mds-stage0-retest-2026-12-04/consistency-results.json",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-guide.md",
+      "line": 6,
+      "target": "capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-guide.md",
+      "line": 6,
+      "target": "mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#当前基线与执行顺序",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-guide.md",
+      "line": 17,
+      "target": "capability-routing-architecture-design-2026-12-03.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-guide.md",
+      "line": 23,
+      "target": "../agent-platform-knowledge-pgvector/README.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-guide.md",
+      "line": 37,
+      "target": "../agent-platform-knowledge-pgvector/README.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-guide.md",
+      "line": 43,
+      "target": "todo.md#基于真实-mds-资料的-rag",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-guide.md",
+      "line": 51,
+      "target": "../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsKnowledgeConfiguration.java",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-guide.md",
+      "line": 53,
+      "target": "../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsProposalProtocol.java",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-guide.md",
+      "line": 53,
+      "target": "../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsProposalBoundaryTest.java",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-guide.md",
+      "line": 54,
+      "target": "../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryAuthorizationTest.java",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-guide.md",
+      "line": 54,
+      "target": "../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerContextTest.java",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-guide.md",
+      "line": 77,
+      "target": "todo.md#推进顺序与验收门槛",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-guide.md",
+      "line": 79,
+      "target": "mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#当前基线与执行顺序",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-guide.md",
+      "line": 81,
+      "target": "capability-routing-architecture-design-2026-12-03.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-guide.md",
+      "line": 82,
+      "target": "mds-service-capability-inventory-2026-12-03.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-guide.md",
+      "line": 83,
+      "target": "mds-assistant-capability-expansion-design-2026-12-02.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/todo.md",
+      "line": 9,
+      "target": "capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/todo.md",
+      "line": 10,
+      "target": "mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/todo.md",
+      "line": 13,
+      "target": "mds-assistant-capability-guide.md#可选知识问答",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/todo.md",
+      "line": 19,
+      "target": "execution-hooks.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/todo.md",
+      "line": 26,
+      "target": "capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/todo.md",
+      "line": 57,
+      "target": "mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#当前基线与执行顺序",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/todo.md",
+      "line": 70,
+      "target": "mds-assistant-capability-guide.md#可选知识问答",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/todo.md",
+      "line": 118,
+      "target": "validation/mds-architecture-roadmap-2026-12-05/README.md#gemini-roadmap-closeout-20261205",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/todo.md",
+      "line": 124,
+      "target": "#结构化提案与查询边界",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/todo.md",
+      "line": 125,
+      "target": "#结构化提案与查询边界",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/todo.md",
+      "line": 126,
+      "target": "#mds-对话持久化与审计闭环",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/todo.md",
+      "line": 130,
+      "target": "#stage-0-mcp-目标环境验收",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "line": 11,
+      "target": "action-log.json",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "line": 11,
+      "target": "checks.json",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "line": 11,
+      "target": "encoding.log",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "line": 12,
+      "target": "roadmap-sync-checks.json",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "line": 12,
+      "target": "roadmap-sync-encoding.log",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "line": 13,
+      "target": "gemini-closeout-actions.json",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "line": 13,
+      "target": "gemini-closeout-checks.json",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "line": 13,
+      "target": "gemini-closeout-encoding.log",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "line": 13,
+      "target": "gemini-closeout-diff-check.log",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "line": 17,
+      "target": "../../capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "line": 32,
+      "target": "../../todo.md#结构化提案与查询边界",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "line": 42,
+      "target": "action-log.json",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "line": 52,
+      "target": "roadmap-sync-checks.json",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "line": 52,
+      "target": "roadmap-sync-encoding.log",
+      "exists": true,
+      "anchorFound": true
+    }
+  ],
+  "brokenLinks": []
+}

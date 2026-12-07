@@ -1,0 +1,8 @@
+{:entries [
+  {:name "text", :namespace "quick.start.boot.mdsassistant.MdsFabDetail", :complexity 4, :coverage 100.0, :crap 4.0}
+  {:name "requireIdentity", :namespace "quick.start.boot.mdsassistant.MdsFabDetail", :complexity 3, :coverage 100.0, :crap 3.0}
+  {:name "invalid", :namespace "quick.start.boot.mdsassistant.MdsFabDetail", :complexity 1, :coverage 100.0, :crap 1.0}
+  {:name "parse", :namespace "quick.start.boot.mdsassistant.MdsFabDetail", :complexity 1, :coverage 100.0, :crap 1.0}
+  {:name "project", :namespace "quick.start.boot.mdsassistant.MdsFabDetail", :complexity 1, :coverage 100.0, :crap 1.0}
+  {:name "read", :namespace "quick.start.boot.mdsassistant.MdsFabDetail", :complexity 1, :coverage 100.0, :crap 1.0}
+]}

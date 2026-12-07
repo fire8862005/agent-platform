@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-04",
+  "task": "按上轮系统审核方式复核 Gemini 更新并同步文档",
+  "scope": {
+    "productionEdits": false,
+    "activeTestEdits": false,
+    "configurationEdits": false,
+    "commitOrPush": false,
+    "modelCalls": 0,
+    "realMdsHttpCalls": 0,
+    "realBrokerCalls": 0
+  },
+  "actions": [
+    {
+      "action": "读取用户提供 ub-mode、cn-repo-guardrails、codegraph 与最新设计/审核自验",
+      "reason": "延续 Gemini 更新后的实现与验证边界，不重用过期结论"
+    },
+    {
+      "action": "尝试 CodeGraph MCP，Transport closed 后执行 CLI 并定向核对源码",
+      "reason": "索引未覆盖当前符号时以当前源码为准；未重建索引"
+    },
+    {
+      "action": "保存两文档基线及 20 文件 SHA-256",
+      "reason": "区分既有实现和本轮文档编辑，检测并发改动"
+    },
+    {
+      "action": "执行 Maven 离线测试和格式验证",
+      "reason": "9 模块成功，469 运行/461 通过/8 跳过；RoutingTest 17/17"
+    },
+    {
+      "action": "独立编译旧审核驱动，重放十组 2,098 条矩阵",
+      "reason": "验证 Gemini 自验结果，原有反例当前全部通过，不否认具体修复有效"
+    },
+    {
+      "action": "构造类型语法、前置/后置并列、格式/数量修饰、裸 ID 范围与字面 ID 矩阵",
+      "reason": "围绕修复机制的漏识别/过识别两端扩展，防止原矩阵全绿造成过度关闭"
+    },
+    {
+      "action": "增加真实查询过滤+模拟 HTTP、全局请求反向对照、领域版本开关矩阵",
+      "reason": "确认最终返回范围与零凭据拒绝，区分安全性和可用性；不触发真实 MDS/broker"
+    },
+    {
+      "action": "补充合成历史排序与当前 21 项 MDS 元数据的排序契约对照",
+      "reason": "覆盖阈值、K=1/2/6、历史开关；不把选择器性质当模型准确率"
+    },
+    {
+      "action": "复核所有失败的实际上下文、提案、scope、凭据/handler/HTTP 计数",
+      "reason": "按根因归并 B-R7 的 876 条与 B-R8 的 64 条，不按失败行数新增编号"
+    },
+    {
+      "action": "按已验证范围关闭 B-R9/B-R10/C-1，保持 B-R7/B-R8/B-V1 和生产门槛打开",
+      "reason": "保持证据强度，不能将回归或原矩阵全绿等同整体正确"
+    },
+    {
+      "action": "对 18 个生产文件运行 crapper --no-coverage、dryer --threshold 0.8、mutator --scan",
+      "reason": "记录 CC、重复候选与扫描限制；未采集新覆盖率或执行变异体"
+    },
+    {
+      "action": "格式化扩展驱动，编译重跑，将基线、扩展 JSON、日志、快照和说明长期归档",
+      "reason": "审核证据可追溯且不依赖 target；保留上轮原始失败归档不改"
+    },
+    {
+      "action": "实际执行本轮 run-audit.ps1 -SkipBuild",
+      "reason": "复验入口产生相同 20 组计数，exit 1 正确反映七组失败，而非运行异常"
+    },
+    {
+      "action": "更新设计顶部与 §8.2、审核顶部并追加 R2 结论",
+      "reason": "同步未关闭根因、具体失败、关闭标准及能力层级归因；v9 不升版、保留历史"
+    },
+    {
+      "action": "交付检查快照、链接、UTF-8、encoding_guard、diff 和暂存区",
+      "reason": "确认本轮授权范围与文档完整性；实际结果记录于 deliveryChecks"
+    }
+  ],
+  "deliveryChecks": {
+    "sourceChanges": [],
+    "sourceFilesUnchanged": 20,
+    "linkErrors": [],
+    "historyPreserved": true,
+    "strictUtf8Errors": [],
+    "nulFiles": [],
+    "newAuthoredWhitespaceErrors": [],
+    "runner": {
+      "exit": 1,
+      "familyCountsMatched": true,
+      "matrices": 20
+    },
+    "encodingGuard": {
+      "exit": 0,
+      "inspected": 29,
+      "skippedByExtension": 6,
+      "missing": 0,
+      "scope": "two documents and all 33 R2 archive files",
+      "skippedFilesCheckedWithStrictUtf8AndNoNul": true
+    },
+    "gitDiffCheck": {
+      "exit": 0,
+      "scope": "tracked current documents; new authored files checked separately for trailing whitespace"
+    },
+    "stagedFiles": []
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-05",
+  "source": "当前聊天中用户转述的 Gemini 独立复核：有条件通过，2项P1/3项P2",
+  "status": "已修订并自查；待Gemini确认，未声明无条件通过",
+  "scope": "仅规划文档及验证索引，不修改生产代码或测试，不执行部署、提交或推送",
+  "actions": [
+    {
+      "action": "读取ub-mode与cn-repo-guardrails，保存已有工作区状态和本轮文档原文",
+      "reason": "遵守授权范围，保护用户已有修改"
+    },
+    {
+      "action": "核对四份规划文档及当前验证索引，逐条核实用户提供的五项发现",
+      "reason": "只修复已明确的文档差异，区分实现与历史"
+    },
+    {
+      "file": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "reason": "P1-1：移除验收矩阵的旧词法/裁剪指标，显式分隔2026-12-03快照与2026-12-05实现"
+    },
+    {
+      "file": "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "reason": "P1-2：补齐L-14准入前提与两份独立报告，增加L-03领域格式零调用用例，区分L-02注册状态"
+    },
+    {
+      "file": "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "reason": "细化L-03领域用例的构造条件，不猜测目标标识格式"
+    },
+    {
+      "file": "docs/mds-assistant-capability-guide.md",
+      "reason": "P2-1：补统一执行顺序，改用现行显式复审锚点，列出核心协议/边界实现和测试入口"
+    },
+    {
+      "file": "docs/todo.md",
+      "reason": "P2-2与P1-2交叉项：分开硬性底线/业务阈值，把运维核验移到发布步骤，历史联调改注记，并同步L-14前提"
+    },
+    {
+      "file": "docs/todo.md",
+      "reason": "记录有条件通过与修订自查状态，不把前轮代码复审等同规划通过"
+    },
+    {
+      "file": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "reason": "P2-3：分开三轮验证索引，注明旧检查只覆盖增量，本轮改为指定文档全量链接检查并记录逐项处置"
+    },
+    {
+      "file": "docs/validation/mds-architecture-roadmap-2026-12-05/checks.json",
+      "reason": "P2-3：给历史检查结果补充轮次与增量覆盖元数据，保留原始结果"
+    },
+    {
+      "file": "docs/validation/mds-architecture-roadmap-2026-12-05/roadmap-sync-checks.json",
+      "reason": "P2-3：给历史检查结果补充轮次与增量覆盖元数据，保留原始结果"
+    },
+    {
+      "action": "补写并保存UTF-8精确编辑和全文链接检查脚本；比对原文SHA-256后写入",
+      "reason": "避免并发覆盖，中文正文不经PowerShell管道或stdin回写"
+    },
+    {
+      "action": "对四份文档做全文链接/锚点基线检查",
+      "reason": "区别旧增量检查与本轮全文检查",
+      "result": {
+        "documents": 4,
+        "links": 33,
+        "broken": 0
+      }
+    },
+    {
+      "action": "对四份文档及验证索引做最终全文链接/锚点、编码和diff检查",
+      "reason": "验证当前收口结果，不重复计入前轮测试"
+    }
+  ],
+  "findings": {
+    "P1-1": "现行矩阵无候选Recall@K/includedIds/FULL指标；4.2/4.3显式历史/现行时间线",
+    "P1-2": "L-02注册状态、L-03领域格式零调用、L-14Web准入与独立模型报告已明确",
+    "P2-1": "指南统一Schema/strip→领域格式→授权/凭据，现行显式锚点及核心类/测试入口",
+    "P2-2": "硬性底线/业务阈值分开，备份保留核验在步骤3，旧联调不再为完成复选框",
+    "P2-3": "三轮记录索引、旧增量覆盖元数据、本次全文检查明确"
+  },
+  "commands": {
+    "linkCheck": "python samples/mds-assistant/target/gemini-roadmap-closeout-20261205/check_links.py --root D:/code/ai/agent-platform --output docs/validation/mds-architecture-roadmap-2026-12-05/gemini-closeout-links.json <四份规划文档及验证README>",
+    "encoding": "python C:/Users/roggie/.agents/tools/encoding_guard/encoding_guard.py --check-question-runs <本轮修改文件及新记录>",
+    "diff": "git diff --check"
+  },
+  "runtimeTestsExecuted": false,
+  "modelEvaluated": false,
+  "deployed": false,
+  "committed": false,
+  "pushed": false
+}

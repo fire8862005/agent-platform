@@ -1,0 +1,86 @@
+[
+  {
+    "path": "docs/todo.md",
+    "added": false,
+    "beforeSha256": "ea2b28661717a3d86e60cbf64f6895eade4b41ef55010f12db2291d703f3fbe4",
+    "afterSha256": "394227855219e4a52784820ce82170c61870e146d020e2aa0f128f24128a0f09"
+  },
+  {
+    "path": "docs/scenarios/README.md",
+    "added": false,
+    "beforeSha256": "c5ff08cc3e0471a73867de6f3594311778057a6c1167fb2cf5ca6c2528d8d831",
+    "afterSha256": "04ac6189b90a4220040677ac2b1d0213a86524c5a30b04ed6237bbbfd945b3d2"
+  },
+  {
+    "path": "docs/scenarios/01-basic-structured-multimodal.md",
+    "added": false,
+    "beforeSha256": "3c5f0a50a311cd5a16e56c2b7783f3614757cd3607a44de6032770cef82d3028",
+    "afterSha256": "ebb2d0f5802b48747c38cd6dc222a23a5658a613fd6c0e5293c068641a744405"
+  },
+  {
+    "path": "docs/scenarios/02-http-sse-delivery.md",
+    "added": false,
+    "beforeSha256": "c18a773cfa508ef1f7c612288fe3523f8b894e3f460b3e204b4d46e115edf7f9",
+    "afterSha256": "93537100928f7a680d72235a429c11e3f3b9404030dec2670d83c0ef17d97686"
+  },
+  {
+    "path": "docs/scenarios/03-local-and-http-tools.md",
+    "added": false,
+    "beforeSha256": "c0dba47a7b8db83a9e212c39159baab784320731f15f02a0be6d8e1a8ccafc7e",
+    "afterSha256": "072c99459699b1c02f062c924a843c345aac8f9d7996b08d8d4674449d153b60"
+  },
+  {
+    "path": "docs/scenarios/04-conversations-and-history.md",
+    "added": false,
+    "beforeSha256": "fe58b5f2625c2a50a8d9ae62423e669c6cde6ceade6b76b9700c15cf4d00749a",
+    "afterSha256": "41fd345a5bbd2609c751d1d4fe7d1bd505fbca0cd322b51ec53cb729fffba5bb"
+  },
+  {
+    "path": "docs/scenarios/05-rag-knowledge-qa.md",
+    "added": false,
+    "beforeSha256": "86b2979c77f1e545339407ef96b90ec0a519b7d15667bd9d15f872f32b2f9508",
+    "afterSha256": "1c07526868b038c3691be39820cd69b1f0cac696f80df4ae7015d1f8b57bcd6b"
+  },
+  {
+    "path": "docs/scenarios/06-readonly-business-query.md",
+    "added": false,
+    "beforeSha256": "47f33057b884b7419b9d051f3f51bf16f9d59cf6e4d99d5c48e984290e703b70",
+    "afterSha256": "79e72bbfc87e602c758eace27915ba9c5231348118f6dac4493c22f203541612"
+  },
+  {
+    "path": "docs/scenarios/07-task-state-approval-recovery.md",
+    "added": false,
+    "beforeSha256": "d5bc96e58e609fce3448b2f7ef0284d4d0bf52a684287dd87dce5bce44a24ac6",
+    "afterSha256": "4772798b5cdfabc65635d06d8a2c3e3809d9e4e7ecd733af2fb80df5be982c09"
+  },
+  {
+    "path": "docs/scenarios/08-multi-agent-delegation.md",
+    "added": false,
+    "beforeSha256": "f526ebbe1f1a8f07ee3c71b9d495d7b8a4f20d891cdf2099d7165acb59cec2df",
+    "afterSha256": "4b895ccd50b163ce5aea41eb3e2dd626ce6c679c8b26d4a712520dd4bc261bda"
+  },
+  {
+    "path": "docs/scenarios/09-mcp-client-and-adapter.md",
+    "added": false,
+    "beforeSha256": "eaba7e3aa2b996761a139936bbd0946abbc127934c127b2b8ec2581608a486db",
+    "afterSha256": "fd02c2b41c164ef3f6d15a0033269c6308ded26528ec1477683323092ec02eee"
+  },
+  {
+    "path": "scripts/scenarios.json",
+    "added": true,
+    "beforeSha256": null,
+    "afterSha256": "1e043115aee2a0873a6467ea6f6fdee7566db2a30399d13950eef68340a5ab62"
+  },
+  {
+    "path": "scripts/verify-scenarios.py",
+    "added": true,
+    "beforeSha256": null,
+    "afterSha256": "1f63e7e718182ffeefecff9a6ca203c99bf96e4db6dfee4777017526bd7a56f3"
+  },
+  {
+    "path": "scripts/test_verify_scenarios.py",
+    "added": true,
+    "beforeSha256": null,
+    "afterSha256": "0bd201f380b8b4481870d7afc96a54b2884dce8c703cb6b80bf842301dff5277"
+  }
+]

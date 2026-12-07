@@ -1,0 +1,338 @@
+**Exploration: MdsTurnContext MdsBusinessQuery resolveIdent**
+
+Found 15 symbols across 3 files.
+
+> **Not in the index:** `MdsTurnContext`. No indexed symbol, file, signature or comment uses this name, so the code below matches the query's other words, not it. If it is defined in this project, the file defining it is not indexed: `codegraph status` shows what is. If it lives in a folder skipped by default, like `build/` or `dist/`, the user can include that folder by adding a re-include such as `!/build/` to `.gitignore`.
+
+**Blast radius — what depends on these (update/verify before editing)**
+
+- `resolve` (agent-platform-mcp-adapter/src/main/java/quick/start/boot/agentplatform/mcp/BusinessCredentialResolver.java:9) — 1 caller in `agent-platform-mcp-adapter/src/main/java/quick/start/boot/agentplatform/mcp/McpSpringSecurityConfiguration.java`; no tests found within 3 caller hops
+- `resolve` (agent-platform-mcp-adapter/src/main/java/quick/start/boot/agentplatform/mcp/HttpBusinessCredentialResolver.java:29) — 3 callers in `agent-platform-mcp-adapter/src/main/java/quick/start/boot/agentplatform/mcp/BusinessCredentialResolver.java`; tests: `agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/BusinessDelegationDiagnosticsTest.java`
+- `resolve` (agent-platform-web/src/main/java/quick/start/boot/agentplatform/web/TaskOwnerResolver.java:12) — 1 caller in `agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingAssistantController.java`; tested via callers: `agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingAssistantControllerTest.java`
+- `resolve` (agent-platform-identity/src/main/java/quick/start/boot/agentplatform/identity/BusinessIdentityResolver.java:6) — 6 callers in `agent-platform-identity/src/main/java/quick/start/boot/agentplatform/identity/session/OidcBusinessSessions.java`; tests: `agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpAuthenticationBoundaryTest.java`, `agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/DemoProfilesTest.java`, `agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentToolGroupResolverTest.java`
+
+**Relationships**
+
+**instantiates:**
+- runsDeclaredDependenciesWithOneCredentialAndAssemblesTheBusinessResult → Step
+- assemblerExceedingDeadlineFailsClosedBeforeReturningResult → Step
+- invalidDependencyGraphsAreRejectedWhenThePlanIsDeclared → Step
+- lrcpEquipmentOverviewPlan → Step
+- edcPlanFormulaOverviewPlan → Step
+- cnOverviewPlan → Step
+- cpoOperationOverviewPlan → Step
+- failedStepsStopThePlanBeforeLaterQueriesRun → Step
+- propagatesShrinkingRemainingBudgetAcrossStepsAndFailsClosedWhenDeadlineExpires → Step
+- productProcessOverviewPlan → Step
+- ... and 26 more
+
+**references:**
+- validateSteps → Step
+- lrcpEquipmentOverviewPlan → BusinessQueryPlanExecutor
+- edcPlanFormulaOverviewPlan → BusinessQueryPlanExecutor
+- cnOverviewPlan → BusinessQueryPlanExecutor
+- cpoOperationOverviewPlan → BusinessQueryPlanExecutor
+- productProcessOverviewPlan → BusinessQueryPlanExecutor
+- equipmentRecipeOverviewPlan → BusinessQueryPlanExecutor
+- flowStepOverviewPlan → BusinessQueryPlanExecutor
+- resolve → BusinessCredentials
+- resolver → BusinessCredentialResolver
+- ... and 49 more
+
+**calls:**
+- resolve → resolve
+- mcpRequestAuthenticator → resolve
+- resolve → snapshot
+- resolve → validateResponse
+- resolve → request
+- resolve → identity
+- resolve → completed
+- resolve → credentials
+- distinctFailuresKeepSafeCategoriesTimingsAndIndependentReferences → resolve
+- unverifiedOrIncompleteIdentityNeverCallsBroker → resolve
+- ... and 29 more
+
+**implements:**
+- HttpBusinessCredentialResolver → BusinessCredentialResolver
+- OidcAgentIdentityResolver → BusinessIdentityResolver
+- AgentToolGroupResolver → AgentToolResolver
+- DefaultAgentToolResolver → AgentToolResolver
+
+**imports:**
+- quick.start.boot.agentplatform.demo.config → TaskOwnerResolver
+- quick.start.boot.agentplatform.demo → TaskOwnerResolver
+- quick.start.boot.agentplatform.demo → TaskKey
+- quick.start.boot.agentplatform.sample.legal → TaskKey
+- quick.start.boot.agentplatform.sample.booking → TaskKey
+- quick.start.boot.agentplatform.web → TaskKey
+- quick.start.boot.agentplatform.demo.config → TaskKey
+- quick.start.boot.agentplatform.demo → TaskKey
+- quick.start.boot.agentplatform.identity.oidc → BusinessIdentityResolver
+- quick.start.boot.agentplatform.identity.session → BusinessIdentityResolver
+- ... and 7 more
+
+**Source Code**
+
+> The code below is the **verbatim, current on-disk source** of these files — re-read from disk on this call and line-numbered, byte-for-byte identical to what the Read tool returns. It is NOT a summary, outline, or stale cache. Treat each block as a Read you have already performed: do not Read a file shown here. (Exception: files flagged "⚠ changed on disk" below drifted from the index after their last sync — their source is omitted rather than risk a mis-sliced block; Read those specific files.)
+
+**`agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/PlannerBusinessQueryExecutor.java`** — PlannerBusinessQueryExecutor(interface)
+
+```java
+1	package quick.start.boot.agentplatform.core;
+2	
+3	import java.util.function.Supplier;
+4	
+5	/** Planner 路径受控执行器：每次执行必须绑定框架预算渲染产生的 {@link RenderedCandidates}。 */
+6	public interface PlannerBusinessQueryExecutor<C> {
+7	
+8	    AgentQueryResult<?> execute(BusinessQueryCatalog.Plan plan, RenderedCandidates rendered, Supplier<C> credential);
+9	
+10	}
+```
+
+**`samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java`** — ⚠ changed on disk after the last index sync — source omitted (indexed line ranges no longer match, so a slice could show the wrong code). Read this file directly for current content; the change is picked up on that project's next index sync.
+
+**`samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java`** — ⚠ changed on disk after the last index sync — source omitted (indexed line ranges no longer match, so a slice could show the wrong code). Read this file directly for current content; the change is picked up on that project's next index sync.
+
+**`samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcMdsConversationStore.java`** — Turn(class)
+
+```java
+214	        }
+215	    }
+216	
+217	    record Turn(String question, String answer, Instant occurredAt) {
+218	    }
+219	
+220	    record Snapshot(String generation, long revision, List<Turn> turns) {
+221	        Snapshot {
+```
+
+**`agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutor.java`** — query(method), Step(class), Step(method), dependencies(method), id(method), BusinessQueryPlanExecutor(class), validateSteps(method), ResultContext(class), Plan(class), PlanDeadlineExceededException(class), +2 more
+
+```java
+1	package quick.start.boot.agentplatform.core;
+2	
+3	import java.time.Clock;
+4	import java.time.Duration;
+5	import java.time.Instant;
+6	import java.util.LinkedHashMap;
+7	import java.util.LinkedHashSet;
+8	import java.util.List;
+9	import java.util.Map;
+10	import java.util.Objects;
+11	import java.util.Optional;
+12	import java.util.Set;
+13	import java.util.function.Function;
+14	import java.util.function.Supplier;
+15	
+16	/**
+17	 * Executes application-declared read plans whose steps exchange structured query results.
+18	 */
+19	public final class BusinessQueryPlanExecutor<C> {
+20	
+21	    private final Clock clock;
+22	
+23	    public BusinessQueryPlanExecutor() {
+24	        this(Clock.systemUTC());
+25	    }
+26	
+27	    public BusinessQueryPlanExecutor(Clock clock) {
+28	        this.clock = Objects.requireNonNull(clock, "clock");
+29	    }
+30	
+31	    public <R> AgentQueryResult<R> execute(Plan<C, R> plan, Map<String, String> arguments, Supplier<C> credential) {
+32	        return executeInternal(plan, arguments, credential, null);
+33	    }
+34	
+35	    public <R> AgentQueryResult<R> execute(Plan<C, R> plan, Map<String, String> arguments, Supplier<C> credential,
+36	            Duration timeout) {
+37	        Objects.requireNonNull(timeout, "timeout");
+38	        if (timeout.isZero() || timeout.isNegative()) {
+39	            throw new IllegalArgumentException("plan timeout must be positive");
+40	        }
+41	        return execute(plan, arguments, credential, clock.instant().plus(timeout));
+42	    }
+43	
+44	    public <R> AgentQueryResult<R> execute(Plan<C, R> plan, Map<String, String> arguments, Supplier<C> credential,
+45	            Instant deadline) {
+46	        Objects.requireNonNull(deadline, "deadline");
+47	        return executeInternal(plan, arguments, credential, deadline);
+48	    }
+49	
+50	    private <R> AgentQueryResult<R> executeInternal(Plan<C, R> plan, Map<String, String> arguments,
+51	            Supplier<C> credential, Instant deadline) {
+52	        Objects.requireNonNull(plan, "plan");
+53	        var input = Map.copyOf(Objects.requireNonNull(arguments, "arguments"));
+54	        Objects.requireNonNull(credential, "credential");
+55	        checkDeadline(plan.id(), null, deadline);
+56	        C currentCredential = credential.get();
+57	        var completed = new LinkedHashMap<String, AgentQueryResult<?>>();
+58	        for (var step : plan.steps()) {
+59	            checkDeadline(plan.id(), step.id(), deadline);
+60	            var dependencies = new LinkedHashMap<String, AgentQueryResult<?>>();
+61	            step.dependencies().forEach(id -> dependencies.put(id, completed.get(id)));
+62	            var context = new StepContext<>(currentCredential, input, Map.copyOf(dependencies), deadline, clock);
+63	            var result = Objects.requireNonNull(step.query().apply(context), "query step returned null");
+64	            checkDeadline(plan.id(), step.id(), deadline);
+65	            completed.put(step.id(), result);
+66	        }
+67	        var results = new ResultContext(plan.id(), input, Map.copyOf(completed));
+68	        var assembled = Objects.requireNonNull(plan.assembler().apply(results), "result assembler returned null");
+69	        checkDeadline(plan.id(), "assembler", deadline);
+70	        return assembled;
+71	    }
+72	
+73	    private void checkDeadline(String planId, String stepId, Instant deadline) {
+74	        if (deadline != null && !clock.instant().isBefore(deadline)) {
+75	            throw new PlanDeadlineExceededException(planId, stepId, deadline);
+76	        }
+77	    }
+78	
+79	    public record Plan<C, R>(String id, List<Step<C>> steps, Function<ResultContext, AgentQueryResult<R>> assembler) {
+80	
+81	        public Plan {
+82	            if (id == null || id.isBlank()) {
+83	                throw new IllegalArgumentException("plan id must not be blank");
+84	            }
+85	            steps = List.copyOf(Objects.requireNonNull(steps, "steps"));
+86	            Objects.requireNonNull(assembler, "assembler");
+87	            validateSteps(steps);
+88	        }
+89	
+90	        private static void validateSteps(List<? extends Step<?>> steps) {
+91	            if (steps.isEmpty()) {
+92	                throw new IllegalArgumentException("plan must contain at least one step");
+93	            }
+94	            var available = new LinkedHashSet<String>();
+95	            for (var step : steps) {
+96	                if (available.contains(step.id())) {
+97	                    throw new IllegalArgumentException("duplicate plan step: " + step.id());
+98	                }
+99	                if (!available.containsAll(step.dependencies())) {
+100	                    var unresolved = new LinkedHashSet<>(step.dependencies());
+101	                    unresolved.removeAll(available);
+102	                    throw new IllegalArgumentException("plan step has unresolved dependencies: " + unresolved);
+103	                }
+104	                available.add(step.id());
+105	            }
+106	        }
+107	
+108	    }
+109	
+110	    public record Step<C>(String id, Set<String> dependencies, Function<StepContext<C>, AgentQueryResult<?>> query) {
+111	
+112	        public Step {
+113	            if (id == null || id.isBlank()) {
+114	                throw new IllegalArgumentException("step id must not be blank");
+115	            }
+116	            dependencies = Set.copyOf(Objects.requireNonNull(dependencies, "dependencies"));
+117	            Objects.requireNonNull(query, "query");
+118	        }
+119	
+120	    }
+121	
+122	    public record StepContext<C>(C credential, Map<String, String> arguments,
+123	            Map<String, AgentQueryResult<?>> dependencies, Instant deadline, Clock clock) {
+124	
+125	        public StepContext {
+126	            arguments = Map.copyOf(Objects.requireNonNull(arguments, "arguments"));
+127	            dependencies = Map.copyOf(Objects.requireNonNull(dependencies, "dependencies"));
+128	            clock = clock == null ? Clock.systemUTC() : clock;
+129	        }
+130	
+131	        public StepContext(C credential, Map<String, String> arguments, Map<String, AgentQueryResult<?>> dependencies) {
+132	            this(credential, arguments, dependencies, null, Clock.systemUTC());
+133	        }
+134	
+135	        public AgentQueryResult<?> dependency(String id) {
+136	            return requireResult(dependencies, id, "step dependency");
+137	        }
+138	
+139	        public Optional<Duration> remainingTime() {
+140	            if (deadline == null) {
+141	                return Optional.empty();
+142	            }
+143	            var remaining = Duration.between(clock.instant(), deadline);
+144	            return Optional.of(remaining.isNegative() ? Duration.ZERO : remaining);
+145	        }
+146	
+147	    }
+148	
+149	    public record ResultContext(String planId, Map<String, String> arguments,
+150	            Map<String, AgentQueryResult<?>> results) {
+151	
+152	        public ResultContext {
+153	            if (planId == null || planId.isBlank()) {
+154	                throw new IllegalArgumentException("plan id must not be blank");
+155	            }
+156	            arguments = Map.copyOf(Objects.requireNonNull(arguments, "arguments"));
+157	            results = Map.copyOf(Objects.requireNonNull(results, "results"));
+158	        }
+159	
+160	        public AgentQueryResult<?> dependency(String id) {
+161	            return requireResult(results, id, "plan result");
+162	        }
+163	
+164	    }
+165	
+166	    public static final class PlanDeadlineExceededException extends RuntimeException {
+167	
+168	        private final String planId;
+169	
+170	        private final String stepId;
+171	
+172	        private final Instant deadline;
+173	
+174	        public PlanDeadlineExceededException(String planId, String stepId, Instant deadline) {
+175	            super("Query plan " + planId + (stepId == null ? "" : " step " + stepId) + " exceeded deadline "
+176	                    + deadline);
+177	            this.planId = planId;
+178	            this.stepId = stepId;
+179	            this.deadline = deadline;
+180	        }
+181	
+182	        public String planId() {
+183	            return planId;
+184	        }
+185	
+186	        public String stepId() {
+187	            return stepId;
+188	        }
+189	
+190	        public Instant deadline() {
+191	            return deadline;
+192	        }
+193	
+194	    }
+195	
+196	    private static AgentQueryResult<?> requireResult(Map<String, AgentQueryResult<?>> map, String id, String label) {
+197	        var result = map.get(id);
+198	        if (result == null) {
+199	            throw new IllegalArgumentException(label + " is unavailable: " + id);
+200	        }
+201	        return result;
+202	    }
+203	
+204	}
+```
+
+
+> ⚠ Changed on disk after the last index sync: samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java, samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java. Line numbers referencing these files elsewhere in this response (flow steps, blast radius, symbol lists) may be shifted until that project's next sync re-indexes them.
+**Not shown above — explore these names for their source**
+
+- agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/CapabilityRouter.java: CapabilityRouter:11
+- agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/CapabilityPromptRenderer.java: CapabilityPromptRenderer:13
+- samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java: lrcpEquipmentOverviewPlan:658, edcPlanFormulaOverviewPlan:732, cnOverviewPlan:566, cpoOperationOverviewPlan:533, productProcessOverviewPlan:601, equipmentRecipeOverviewPlan:695, +2 more
+- samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java: Metadata:273, MdsCapabilityCatalog:24, Assembly:303
+- samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsKnowledgeQa.java: MdsKnowledgeQa:45
+- agent-platform-mcp-adapter/src/main/java/quick/start/boot/agentplatform/mcp/HttpBusinessCredentialResolver.java: resolve:29, HttpBusinessCredentialResolver:13, validateResponse:73, request:63, identity:54, completed:81, +4 more
+- agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentToolResolver.java: resolve:12, AgentToolResolver:9, quick.start.boot.agentplatform.springai:1
+- agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentToolGroupResolver.java: resolve:27, AgentToolGroupResolver:8, byContext:19, AgentToolGroupResolver:14, quick.start.boot.agentplatform.springai:1
+- agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentToolRequest.java: AgentToolRequest:8, message:8, context:8, AgentToolRequest:10, quick.start.boot.agentplatform.springai:1
+- agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/DefaultAgentToolResolver.java: resolve:16, DefaultAgentToolResolver:8, DefaultAgentToolResolver:12, quick.start.boot.agentplatform.springai:1
+- ... and 37 more files
+
+---
+> **Complete source for 3 files is included above — do NOT re-read them.** If your question also needs files/symbols listed under "Not shown above" (or any area this call didn't cover), make ANOTHER codegraph_explore targeting those names — it returns the same source with line numbers and is cheaper and more complete than reading.
+
+> **Exploration guidance — advisory only, NOT a quota: this project (~504 files indexed) is usually covered in ≈2 focused explore calls, and extra calls are never rejected or rate-limited.** If the response above does not fully cover your question, run another codegraph_explore on the uncovered symbols — it is cheaper and more complete than Read. Only stop exploring when the response actually covers the flow you asked about.

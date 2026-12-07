@@ -1,0 +1,465 @@
+{
+  "guard": "C:\\Users\\roggie\\.agents\\tools\\encoding_guard\\encoding_guard.py",
+  "command": [
+    "C:\\Users\\roggie\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "C:\\Users\\roggie\\.agents\\tools\\encoding_guard\\encoding_guard.py",
+    "--check-question-runs",
+    "README.md",
+    "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java",
+    "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryCatalogTest.java",
+    "agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentClient.java",
+    "docs/api-quickstart.md",
+    "docs/architecture.md",
+    "docs/capability-routing-architecture-design-2026-12-03.md",
+    "docs/identity-and-query-result.md",
+    "docs/mds-assistant-capability-expansion-design-2026-12-02.md",
+    "docs/mds-assistant-capability-guide.md",
+    "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+    "docs/mds-service-capability-inventory-2026-12-03.md",
+    "docs/scenarios/06-readonly-business-query.md",
+    "docs/scenarios/README.md",
+    "docs/todo.md",
+    "docs/validation/capability-routing-structural-fix-2026-12-05/AuthorizationContractRunner.java",
+    "docs/validation/capability-routing-structural-fix-2026-12-05/BoundaryRoutingAudit.java",
+    "docs/validation/capability-routing-structural-fix-2026-12-05/ExtendedRoutingAudit.java",
+    "docs/validation/capability-routing-structural-fix-2026-12-05/SystematicRoutingAudit.java",
+    "docs/validation/capability-routing-systematic-review-2026-12-04/SystematicRoutingAudit.java",
+    "docs/validation/capability-routing-systematic-review-r2-2026-12-04/ExtendedRoutingAudit.java",
+    "docs/validation/capability-routing-systematic-review-r2-2026-12-04/SystematicRoutingAudit.java",
+    "docs/validation/capability-routing-systematic-review-r3-2026-12-05/BoundaryRoutingAudit.java",
+    "docs/validation/capability-routing-systematic-review-r3-2026-12-05/ExtendedRoutingAudit.java",
+    "docs/validation/capability-routing-systematic-review-r3-2026-12-05/SystematicRoutingAudit.java",
+    "docs/validation/mds-planner-live-2026-12-02/LivePlannerProbe.java",
+    "docs/validation/mds-route-recipe-2026-12-06/README.md",
+    "docs/validation/mds-route-recipe-2026-12-06/action-log.json",
+    "docs/validation/mds-route-recipe-2026-12-06/checks.json",
+    "docs/validation/mds-route-recipe-2026-12-06/diff-check.log",
+    "docs/validation/mds-route-recipe-2026-12-06/encoding-explicit.json",
+    "docs/validation/mds-route-recipe-2026-12-06/encoding.log",
+    "docs/validation/mds-route-recipe-2026-12-06/links.json",
+    "docs/validation/mds-route-recipe-2026-12-06/live-acl.json",
+    "docs/validation/mds-route-recipe-2026-12-06/model-consistency.json",
+    "docs/validation/mds-route-recipe-2026-12-06/model-final-report.json",
+    "docs/validation/mds-route-recipe-2026-12-06/model-interrupted.json",
+    "docs/validation/mds-route-recipe-2026-12-06/model-report.json",
+    "docs/validation/mds-route-recipe-2026-12-06/model-transport-retry.json",
+    "docs/validation/mds-route-recipe-2026-12-06/planner-fixture.json",
+    "docs/validation/mds-route-recipe-2026-12-06/python-tests.log",
+    "docs/validation/mds-route-recipe-2026-12-06/runner-mutations.json",
+    "docs/validation/mds-route-recipe-2026-12-06/transport-retry-cases.jsonl",
+    "samples/mds-assistant/evals/README.md",
+    "samples/mds-assistant/evals/business-proposals.jsonl",
+    "samples/mds-assistant/evals/evaluate.py",
+    "samples/mds-assistant/evals/proposals.jsonl",
+    "samples/mds-assistant/evals/route-recipe-proposals.jsonl",
+    "samples/mds-assistant/evals/test_protocol.py",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsDetailProjections.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsProposalProtocol.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsSessions.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsWeb.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MicrometerMdsQueryMetrics.java",
+    "samples/mds-assistant/src/main/resources/mds-proposal-schema.json",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsConversationWebTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeWebTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsObjectDetailsTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerContextTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerFixtureExportTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerRoutingTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerSafetyTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsProposalBoundaryTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueriesTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryAuthorizationTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsSessionsTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsWebAuthorizationTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/ProposalFixtures.java"
+  ],
+  "cliExitCode": 0,
+  "explicitEngine": "encoding_guard.inspect_file",
+  "rewrite": false,
+  "count": 75,
+  "failures": 0,
+  "checks": [
+    {
+      "path": "README.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryCatalogTest.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentClient.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/api-quickstart.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/architecture.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/capability-routing-architecture-design-2026-12-03.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/identity-and-query-result.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/mds-assistant-capability-expansion-design-2026-12-02.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/mds-assistant-capability-guide.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/scenarios/06-readonly-business-query.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/scenarios/README.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/todo.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/capability-routing-structural-fix-2026-12-05/AuthorizationContractRunner.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/capability-routing-structural-fix-2026-12-05/BoundaryRoutingAudit.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/capability-routing-structural-fix-2026-12-05/ExtendedRoutingAudit.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/capability-routing-structural-fix-2026-12-05/SystematicRoutingAudit.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/capability-routing-systematic-review-2026-12-04/SystematicRoutingAudit.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/ExtendedRoutingAudit.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/SystematicRoutingAudit.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/BoundaryRoutingAudit.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/ExtendedRoutingAudit.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/SystematicRoutingAudit.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-live-2026-12-02/LivePlannerProbe.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/README.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/action-log.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/checks.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/diff-check.log",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/encoding-explicit.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/encoding.log",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/links.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/live-acl.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/model-consistency.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/model-final-report.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/model-interrupted.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/model-report.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/model-transport-retry.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/planner-fixture.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/python-tests.log",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/runner-mutations.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-route-recipe-2026-12-06/transport-retry-cases.jsonl",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/evals/README.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/evals/business-proposals.jsonl",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/evals/evaluate.py",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/evals/proposals.jsonl",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/evals/route-recipe-proposals.jsonl",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/evals/test_protocol.py",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsDetailProjections.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsProposalProtocol.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsSessions.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsWeb.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MicrometerMdsQueryMetrics.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/main/resources/mds-proposal-schema.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsConversationWebTest.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeWebTest.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsObjectDetailsTest.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerContextTest.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerFixtureExportTest.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerRoutingTest.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerSafetyTest.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsProposalBoundaryTest.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueriesTest.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryAuthorizationTest.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsSessionsTest.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsWebAuthorizationTest.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/ProposalFixtures.java",
+      "issues": [],
+      "passed": true
+    }
+  ]
+}

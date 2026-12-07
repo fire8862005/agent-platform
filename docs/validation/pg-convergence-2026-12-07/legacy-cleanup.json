@@ -1,0 +1,175 @@
+{
+  "completedAt": "2026-12-07T04:10:35.814Z",
+  "authorization": "用户要求：确认迁移完成后删除旧库数据",
+  "verification": {
+    "mode": "read-only original-row containment; target-only rows allowed",
+    "tables": 13,
+    "originalRows": 985,
+    "fingerprintsMatchPrecutover": true,
+    "log": "legacy-preserved-rows.log"
+  },
+  "deletion": {
+    "startedAt": "2026-12-07T04:09:22.3702923Z",
+    "status": "completed",
+    "filesRemoved": [
+      "samples/mds-assistant/target/strong-model-identity-20261205/web-conversations.mv.db",
+      "samples/mds-assistant/target/strong-model-identity-20261205/web-conversations.trace.db",
+      "samples/mds-assistant/target/strong-model-identity-20261205/web-audit.mv.db",
+      "agent-platform-app/target/booking-assistant/tasks.mv.db",
+      "agent-platform-app/target/booking-assistant/tasks.trace.db",
+      "agent-platform-app/target/booking-assistant/airline.mv.db",
+      "target/customer-support-history.mv.db",
+      ".local/postgres-migration/airline.mv.db",
+      ".local/postgres-migration/application-before.properties",
+      ".local/postgres-migration/audit.mv.db",
+      ".local/postgres-migration/conversation.mv.db",
+      ".local/postgres-migration/knowledge-before.properties",
+      ".local/postgres-migration/knowledge-schema.sql",
+      ".local/postgres-migration/sources.properties",
+      ".local/postgres-migration/support.mv.db",
+      ".local/postgres-migration/task.mv.db"
+    ],
+    "containerRemoved": true,
+    "volumeRemoved": true,
+    "migrationDirectoryRemoved": true,
+    "finishedAt": "2026-12-07T04:09:22.7971150Z",
+    "files": [
+      {
+        "path": "samples/mds-assistant/target/strong-model-identity-20261205/web-conversations.mv.db",
+        "kind": "migrated-original-h2",
+        "bytes": 57344,
+        "sha256": "81210c6cbea53eeaea823a0af53601fbe485df0b917d859bd993bf3014813bf3",
+        "existsAfter": false
+      },
+      {
+        "path": "samples/mds-assistant/target/strong-model-identity-20261205/web-conversations.trace.db",
+        "kind": "retired-h2-trace",
+        "bytes": 126480,
+        "sha256": "f6045cffb5565789e0b38568e8daee98a9d819eeaa1412df9b399d83a3c2049b",
+        "existsAfter": false
+      },
+      {
+        "path": "samples/mds-assistant/target/strong-model-identity-20261205/web-audit.mv.db",
+        "kind": "migrated-original-h2",
+        "bytes": 32768,
+        "sha256": "de007bbadd6639eebe2ee3886cc933ae714fea650d616e38626e31828bd5cc6b",
+        "existsAfter": false
+      },
+      {
+        "path": "agent-platform-app/target/booking-assistant/tasks.mv.db",
+        "kind": "migrated-original-h2",
+        "bytes": 36864,
+        "sha256": "8da82c115f51f87d0e7ed35e8c86f3eee27a144600310d3f7c3fe23c06b92e36",
+        "existsAfter": false
+      },
+      {
+        "path": "agent-platform-app/target/booking-assistant/tasks.trace.db",
+        "kind": "retired-h2-trace",
+        "bytes": 318644,
+        "sha256": "1c130a15d1ce61df74be0e0954a85fc8286543d4a1b738f34068c7c5ebd7daa8",
+        "existsAfter": false
+      },
+      {
+        "path": "agent-platform-app/target/booking-assistant/airline.mv.db",
+        "kind": "migrated-original-h2",
+        "bytes": 28672,
+        "sha256": "e93eb47c41989b8d07be0a3f9b8ffd7f62dac0811f482a2bb77cb8c84c77a0d6",
+        "existsAfter": false
+      },
+      {
+        "path": "target/customer-support-history.mv.db",
+        "kind": "migrated-original-h2",
+        "bytes": 45056,
+        "sha256": "56de513a0b5194a4e023445516003f915f63d7f940c617f9aeba224b9065403e",
+        "existsAfter": false
+      },
+      {
+        "path": ".local/postgres-migration/airline.mv.db",
+        "kind": "verified-migration-copy",
+        "bytes": 28672,
+        "sha256": "e93eb47c41989b8d07be0a3f9b8ffd7f62dac0811f482a2bb77cb8c84c77a0d6",
+        "existsAfter": false
+      },
+      {
+        "path": ".local/postgres-migration/application-before.properties",
+        "kind": "retired-migration-config",
+        "bytes": 1471,
+        "sha256": "46da2865b80be4867b3e39de0c6b63e05abd9f5edcd99744ec84e87258b3c736",
+        "existsAfter": false
+      },
+      {
+        "path": ".local/postgres-migration/audit.mv.db",
+        "kind": "verified-migration-copy",
+        "bytes": 32768,
+        "sha256": "de007bbadd6639eebe2ee3886cc933ae714fea650d616e38626e31828bd5cc6b",
+        "existsAfter": false
+      },
+      {
+        "path": ".local/postgres-migration/conversation.mv.db",
+        "kind": "verified-migration-copy",
+        "bytes": 57344,
+        "sha256": "81210c6cbea53eeaea823a0af53601fbe485df0b917d859bd993bf3014813bf3",
+        "existsAfter": false
+      },
+      {
+        "path": ".local/postgres-migration/knowledge-before.properties",
+        "kind": "retired-migration-config",
+        "bytes": 599,
+        "sha256": "89da8a4ba988d0b75b58287c0eaae4e2530c198afe30fe7549af4adf1c864077",
+        "existsAfter": false
+      },
+      {
+        "path": ".local/postgres-migration/knowledge-schema.sql",
+        "kind": "retired-migration-config",
+        "bytes": 2698,
+        "sha256": "78ae532001f2d6087e3d645802524687fd8952ca775b6d0a89395c018d19f9ba",
+        "existsAfter": false
+      },
+      {
+        "path": ".local/postgres-migration/sources.properties",
+        "kind": "retired-migration-config",
+        "bytes": 2025,
+        "sha256": "48e7447d32e7272fe5441adc898f307d674f96a5655aee391fbf8cd23ae8d3b6",
+        "existsAfter": false
+      },
+      {
+        "path": ".local/postgres-migration/support.mv.db",
+        "kind": "verified-migration-copy",
+        "bytes": 45056,
+        "sha256": "56de513a0b5194a4e023445516003f915f63d7f940c617f9aeba224b9065403e",
+        "existsAfter": false
+      },
+      {
+        "path": ".local/postgres-migration/task.mv.db",
+        "kind": "verified-migration-copy",
+        "bytes": 36864,
+        "sha256": "8da82c115f51f87d0e7ed35e8c86f3eee27a144600310d3f7c3fe23c06b92e36",
+        "existsAfter": false
+      }
+    ],
+    "container": "agent-platform-mds-rag-postgres-1",
+    "containerExistsAfter": false,
+    "volume": "agent-platform-mds-rag_knowledge-data",
+    "volumeExistsAfter": false
+  },
+  "currentDatabase": {
+    "container": "postgres-standalone-container",
+    "status": "running",
+    "database": "quick_ai_local",
+    "chunks": 926,
+    "activeVersion": "mes-sdd-v2.4-20261207",
+    "schemaCount": 12
+  },
+  "notDeleted": "未纳入迁移验收的其他历史测试库；现役公共PG与现存MDS/MaxKey业务数据",
+  "postDeletion": {
+    "health": "UP",
+    "webChecks": 6,
+    "webPassed": true,
+    "webReport": "web-after-legacy-deletion.json",
+    "encodingGuardPassed": true,
+    "encodingSummary": "[encoding_guard][summary] inspected=10 skipped=1 missing=0 recursive=False preset=custom",
+    "strictUtf8Files": 11,
+    "linksPassed": true,
+    "gitDiffCheckPassed": true
+  }
+}

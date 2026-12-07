@@ -1,0 +1,14 @@
+GROUP guards
+[encoding_guard][summary] inspected=3 skipped=0 missing=0 recursive=False preset=staged
+
+GROUP framework
+[encoding_guard][summary] inspected=7 skipped=0 missing=0 recursive=False preset=staged
+
+GROUP samples
+[encoding_guard][summary] inspected=41 skipped=4 missing=0 recursive=False preset=staged
+
+GROUP mds
+[encoding_guard][summary] inspected=71 skipped=10 missing=0 recursive=False preset=staged
+
+GROUP guides
+[encoding_guard][summary] inspected=27 skipped=0 missing=0 recursive=False preset=staged

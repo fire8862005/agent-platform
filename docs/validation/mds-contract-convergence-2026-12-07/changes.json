@@ -1,0 +1,70 @@
+{
+  "files": [
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+      "before_sha256": "53657037aaaea6eb5b5d13efe7865fb9d2db67f37000a63164b95d84e8d84669",
+      "after_sha256": "e24a28693daee35fffa6b04fe143b2109e04374117371e5ba459dc6a4bfaeb60",
+      "bytes": 25543
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java",
+      "before_sha256": "cbde2e0f2572b894e1d63e08377b50cd156baefa45b9e501eb4e827e59cba9dc",
+      "after_sha256": "f53f047f1e037f6d61499af311e14abf10ef989d4019f61d85d22c3c5eabd514",
+      "bytes": 12333
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java",
+      "before_sha256": "4a96d0aeb6473940c2a8c0d9f12aa90d9a8c9b18cd4fb0b544bfbf31ca87579b",
+      "after_sha256": "7786d66d0320df62f9b2f43c988f9e12a5fc1dc950bf4a8ff31e68c22430f170",
+      "bytes": 5604
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java",
+      "before_sha256": null,
+      "after_sha256": "4460ddf4075918104a26c588d9d052efddb7cc45eb14ce368b527d19103b0a34",
+      "bytes": 6632
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryContractCompatibilityTest.java",
+      "before_sha256": null,
+      "after_sha256": "714be60191bc4b10ca3dec074a2886b3e82d56f93ba3cf88dfaac7f3a22f659b",
+      "bytes": 4724
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryContractTest.java",
+      "before_sha256": null,
+      "after_sha256": "e2672562b3a06821da82d5d2cd0bd0ee13879143e163bd14c1aa34366536eaf6",
+      "bytes": 11254
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsObjectTypeRecipeTest.java",
+      "before_sha256": null,
+      "after_sha256": "c083ad4566661bb965fb9d53ab02c386626e89d28c76a1af689bd5321d110838",
+      "bytes": 3022
+    },
+    {
+      "path": "samples/mds-assistant/src/test/resources/mds-query-contract-baseline.json",
+      "before_sha256": null,
+      "after_sha256": "d6a5a01e0091f048ce9b28d5b1379280d22bfb6c1be78cd18f5ea6126973e7c6",
+      "bytes": 20708
+    },
+    {
+      "path": "docs/mds-assistant-capability-guide.md",
+      "before_sha256": "f421cfcb28f086f355a9ecbe610fb8b73f8d923d9f555b87dcc488092aa3ebfc",
+      "after_sha256": "1b8a36257585690620b3c053f712789ada14d24f4877387c50d0a7f3a04ef728",
+      "bytes": 28356
+    },
+    {
+      "path": "docs/scenarios/06-readonly-business-query.md",
+      "before_sha256": "fe1a129f82cf11041a3a696dca4ac61e61db8e81ee98c584cd06eb5920019781",
+      "after_sha256": "47f33057b884b7419b9d051f3f51bf16f9d59cf6e4d99d5c48e984290e703b70",
+      "bytes": 14897
+    },
+    {
+      "path": "docs/todo.md",
+      "before_sha256": "7a3fa92ff2033705a2931539112b02413c6987f4867284aba16ed6a90f71b06b",
+      "after_sha256": "e1b0f23209507ce55ef301edb303f93acf07abd87cb2d97361a965d724b5980f",
+      "bytes": 34905
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "audits": 6,
+  "baseline": 1,
+  "killed": 5,
+  "compileErrors": 0,
+  "allStarted62": true,
+  "strictUtf8Diagnostics": true,
+  "scanned": 5,
+  "selected": 5,
+  "unexecuted": 0,
+  "baselineSourceSha256": {
+    "samples\\mds-assistant\\src\\main\\java\\quick\\start\\boot\\mdsassistant\\MdsFabDetail.java": "97e21be7d3b1f1cccf0a677bb62241c68b203e453fe22f2b07b36ab72d0d8659"
+  }
+}

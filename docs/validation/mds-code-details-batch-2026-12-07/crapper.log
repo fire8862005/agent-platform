@@ -1,0 +1,38 @@
+Wrote D:\code\ai\agent-platform\.metrics\crap.edn
+CRAP Report
+===========
+Languages: java
+
+Function                       Namespace                                                CC    Cov%     CRAP
+-----------------------------------------------------------------------------------------------------------
+resolve                        quick.start.boot.mdsassistant.MdsObjectType               8 100.0%      8.0
+resolveLrcp                    quick.start.boot.mdsassistant.MdsObjectType               7  93.8%      7.0
+resolveVersionedRecipe         quick.start.boot.mdsassistant.MdsObjectType               7 100.0%      7.0
+resolveNamespacedRecipe        quick.start.boot.mdsassistant.MdsObjectType               5 100.0%      5.0
+resolveRecipe                  quick.start.boot.mdsassistant.MdsObjectType               5 100.0%      5.0
+text                           quick.start.boot.mdsassistant.MdsMasterData               4 100.0%      4.0
+requireIdentity                quick.start.boot.mdsassistant.MdsMasterData               3 100.0%      3.0
+requireRelatedType             quick.start.boot.mdsassistant.MdsObjectType               3 100.0%      3.0
+resolveBareRecipe              quick.start.boot.mdsassistant.MdsObjectType               3 100.0%      3.0
+inputDescription               quick.start.boot.mdsassistant.MdsMasterData.Identity      2 100.0%      2.0
+publicFields                   quick.start.boot.mdsassistant.MdsMasterData.Identity      2 100.0%      2.0
+validate                       quick.start.boot.mdsassistant.MdsMasterData.Identity      2 100.0%      2.0
+resolveCompound                quick.start.boot.mdsassistant.MdsObjectType               2 100.0%      2.0
+resolvePlain                   quick.start.boot.mdsassistant.MdsObjectType               2 100.0%      2.0
+resolveVersioned               quick.start.boot.mdsassistant.MdsObjectType               2 100.0%      2.0
+contracts                      quick.start.boot.mdsassistant.MdsMasterData               1 100.0%      1.0
+definition                     quick.start.boot.mdsassistant.MdsMasterData               1 100.0%      1.0
+definition                     quick.start.boot.mdsassistant.MdsMasterData               1 100.0%      1.0
+field                          quick.start.boot.mdsassistant.MdsMasterData               1 100.0%      1.0
+invalid                        quick.start.boot.mdsassistant.MdsMasterData               1 100.0%      1.0
+capabilityId                   quick.start.boot.mdsassistant.MdsMasterData.Definition    1 100.0%      1.0
+contract                       quick.start.boot.mdsassistant.MdsMasterData.Definition    1 100.0%      1.0
+description                    quick.start.boot.mdsassistant.MdsMasterData.Definition    1 100.0%      1.0
+project                        quick.start.boot.mdsassistant.MdsMasterData.Definition    1 100.0%      1.0
+read                           quick.start.boot.mdsassistant.MdsMasterData.Definition    1 100.0%      1.0
+classId                        quick.start.boot.mdsassistant.MdsObjectType               1 100.0%      1.0
+identSyntax                    quick.start.boot.mdsassistant.MdsObjectType               1 100.0%      1.0
+key                            quick.start.boot.mdsassistant.MdsObjectType               1 100.0%      1.0
+mdsClassName                   quick.start.boot.mdsassistant.MdsObjectType               1 100.0%      1.0
+reportPermOpId                 quick.start.boot.mdsassistant.MdsObjectType               1 100.0%      1.0
+searchPermOpId                 quick.start.boot.mdsassistant.MdsObjectType               1 100.0%      1.0

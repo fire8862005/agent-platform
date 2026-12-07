@@ -1,0 +1,23 @@
+{:entries [
+  {:name "entry", :namespace "quick.start.boot.mdsassistant.MdsCnImpactReport", :complexity 8, :coverage 100.0, :crap 8.0}
+  {:name "text", :namespace "quick.start.boot.mdsassistant.MdsCnImpactOverview", :complexity 7, :coverage 100.0, :crap 7.0}
+  {:name "content", :namespace "quick.start.boot.mdsassistant.MdsCnImpactOverview", :complexity 4, :coverage 100.0, :crap 4.0}
+  {:name "contents", :namespace "quick.start.boot.mdsassistant.MdsCnImpactOverview", :complexity 4, :coverage 100.0, :crap 4.0}
+  {:name "requireCompleteRecipeIdentity", :namespace "quick.start.boot.mdsassistant.MdsCnImpactOverview", :complexity 4, :coverage 100.0, :crap 4.0}
+  {:name "append", :namespace "quick.start.boot.mdsassistant.MdsCnImpactReport", :complexity 4, :coverage 100.0, :crap 4.0}
+  {:name "children", :namespace "quick.start.boot.mdsassistant.MdsCnImpactReport", :complexity 4, :coverage 100.0, :crap 4.0}
+  {:name "flag", :namespace "quick.start.boot.mdsassistant.MdsCnImpactReport", :complexity 4, :coverage 100.0, :crap 4.0}
+  {:name "references", :namespace "quick.start.boot.mdsassistant.MdsCnImpactOverview", :complexity 3, :coverage 100.0, :crap 3.0}
+  {:name "assemble", :namespace "quick.start.boot.mdsassistant.MdsCnImpactOverview", :complexity 2, :coverage 100.0, :crap 2.0}
+  {:name "plan", :namespace "quick.start.boot.mdsassistant.MdsCnImpactOverview", :complexity 2, :coverage 100.0, :crap 2.0}
+  {:name "reports", :namespace "quick.start.boot.mdsassistant.MdsCnImpactOverview", :complexity 2, :coverage 100.0, :crap 2.0}
+  {:name "resolve", :namespace "quick.start.boot.mdsassistant.MdsCnImpactOverview", :complexity 2, :coverage 100.0, :crap 2.0}
+  {:name "section", :namespace "quick.start.boot.mdsassistant.MdsCnImpactOverview", :complexity 2, :coverage 100.0, :crap 2.0}
+  {:name "parse", :namespace "quick.start.boot.mdsassistant.MdsCnImpactReport", :complexity 2, :coverage 100.0, :crap 2.0}
+  {:name "requireClass", :namespace "quick.start.boot.mdsassistant.MdsCnImpactReport", :complexity 2, :coverage 100.0, :crap 2.0}
+  {:name "internal", :namespace "quick.start.boot.mdsassistant.MdsCnImpactOverview", :complexity 1, :coverage 100.0, :crap 1.0}
+  {:name "invalid", :namespace "quick.start.boot.mdsassistant.MdsCnImpactOverview", :complexity 1, :coverage 100.0, :crap 1.0}
+  {:name "project", :namespace "quick.start.boot.mdsassistant.MdsCnImpactOverview", :complexity 1, :coverage 100.0, :crap 1.0}
+  {:name "projectedRow", :namespace "quick.start.boot.mdsassistant.MdsCnImpactOverview", :complexity 1, :coverage 100.0, :crap 1.0}
+  {:name "typeByName", :namespace "quick.start.boot.mdsassistant.MdsCnImpactOverview", :complexity 1, :coverage 100.0, :crap 1.0}
+]}

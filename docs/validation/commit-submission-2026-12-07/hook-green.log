@@ -1,0 +1,3 @@
+PASS: mvn verify 拦截格式错误且不改写源码
+PASS: 提交钩子格式化 main/test 暂存版本，未暂存修改没有混入提交；独立 Java 脚本原样保留
+PASS: 修正格式后的暂存版本通过 mvn verify

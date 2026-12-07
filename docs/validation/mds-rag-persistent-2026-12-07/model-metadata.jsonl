@@ -1,0 +1,9 @@
+{"at":"2026-12-07T00:40:03.368Z","listening":true,"port":11435}
+{"at":"2026-12-07T00:40:15.862Z","id":1,"path":"/api/chat","model":"qwen3:1.7b","options":{"num_thread":4,"temperature":0,"num_predict":384,"num_ctx":8192},"think":false,"stream":false,"messageCount":2,"messageLengths":[{"role":"system","length":1305},{"role":"user","length":8276}]}
+{"at":"2026-12-07T00:42:30.647Z","id":1,"elapsedMs":134816,"status":200,"done":true,"doneReason":"stop","model":"qwen3:1.7b","totalDuration":134683672365,"loadDuration":6915774347,"promptEvalCount":4203,"promptEvalDuration":118592403853,"evalCount":72,"evalDuration":8965645123,"answerLength":214}
+{"at":"2026-12-07T00:42:58.486Z","id":2,"path":"/api/chat","model":"qwen3:1.7b","options":{"num_thread":4,"temperature":0,"num_predict":384,"num_ctx":8192},"think":false,"stream":false,"messageCount":2,"messageLengths":[{"role":"system","length":1305},{"role":"user","length":8276}]}
+{"at":"2026-12-07T00:43:08.447Z","id":2,"elapsedMs":9965,"status":200,"done":true,"doneReason":"stop","model":"qwen3:1.7b","totalDuration":9960335308,"loadDuration":350303183,"promptEvalCount":4203,"promptEvalDuration":524301461,"evalCount":72,"evalDuration":8948825913,"answerLength":214}
+{"at":"2026-12-07T00:44:16.527Z","listening":true,"port":11435}
+{"at":"2026-12-07T00:44:29.798Z","id":1,"path":"/api/chat","model":"qwen3:1.7b","options":{"temperature":0,"num_predict":384,"num_ctx":8192},"think":false,"stream":false,"messageCount":2,"messageLengths":[{"role":"system","length":1305},{"role":"user","length":8276}]}
+{"at":"2026-12-07T00:45:31.400Z","listening":true,"port":11435}
+{"at":"2026-12-07T00:45:43.347Z","id":1,"path":"/api/chat","model":"qwen3:1.7b","options":{"num_thread":8,"temperature":0,"num_predict":384,"num_ctx":8192},"think":false,"stream":false,"messageCount":2,"messageLengths":[{"role":"system","length":1305},{"role":"user","length":8276}]}

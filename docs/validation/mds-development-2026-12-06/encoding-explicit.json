@@ -1,0 +1,8 @@
+{
+  "engine": "global encoding_guard.inspect_file",
+  "check_question_runs": true,
+  "question_run_min_length": 3,
+  "mode": "explicit current-change files including mjs/log omitted by default extension filter",
+  "inspected": 24,
+  "failures": []
+}

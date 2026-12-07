@@ -1,0 +1,191 @@
+{
+  "checks": [
+    {
+      "phase": "repair-initial",
+      "id": "real-oidc-login",
+      "passed": true
+    },
+    {
+      "phase": "repair-initial",
+      "id": "planner-routes-to-persistent-rag",
+      "passed": true,
+      "capability": "knowledge.qa",
+      "eventTypes": [
+        "start",
+        "mds-result",
+        "complete"
+      ],
+      "elapsedMs": 42034
+    },
+    {
+      "phase": "repair-initial",
+      "id": "answer-has-verified-citations",
+      "passed": true,
+      "referenceCount": 1,
+      "answerSha256": "530305ff8613031dc42840aa30e86fa7c73b5bf026877ef2915150bf248ee1e5"
+    },
+    {
+      "phase": "repair-initial",
+      "id": "grounded-answer-persists",
+      "passed": true
+    },
+    {
+      "phase": "repair-initial",
+      "id": "anonymous-access-denied",
+      "passed": true,
+      "httpStatus": 302
+    },
+    {
+      "phase": "after-restart",
+      "id": "real-oidc-login",
+      "passed": true
+    },
+    {
+      "phase": "after-restart",
+      "id": "conversation-survives-restart",
+      "passed": true
+    },
+    {
+      "phase": "after-restart",
+      "id": "planner-routes-to-persistent-rag",
+      "passed": true,
+      "capability": "knowledge.qa",
+      "eventTypes": [
+        "start",
+        "mds-result",
+        "complete"
+      ],
+      "elapsedMs": 41728
+    },
+    {
+      "phase": "after-restart",
+      "id": "answer-has-verified-citations",
+      "passed": true,
+      "referenceCount": 1,
+      "answerSha256": "530305ff8613031dc42840aa30e86fa7c73b5bf026877ef2915150bf248ee1e5"
+    },
+    {
+      "phase": "after-restart",
+      "id": "grounded-answer-persists",
+      "passed": true
+    },
+    {
+      "phase": "after-restart",
+      "id": "anonymous-access-denied",
+      "passed": true,
+      "httpStatus": 302
+    },
+    {
+      "phase": "refusal",
+      "id": "real-oidc-login",
+      "passed": true
+    },
+    {
+      "phase": "refusal",
+      "id": "no-evidence-refusal",
+      "passed": false,
+      "eventTypes": [
+        "start",
+        "mds-result",
+        "complete"
+      ],
+      "elapsedMs": 24397
+    },
+    {
+      "phase": "refusal",
+      "id": "real-oidc-login",
+      "passed": true
+    },
+    {
+      "phase": "refusal",
+      "id": "no-evidence-refusal",
+      "passed": true,
+      "code": "KNOWLEDGE_NO_EVIDENCE",
+      "eventTypes": [
+        "start",
+        "mds-notice"
+      ],
+      "elapsedMs": 34253
+    },
+    {
+      "phase": "refusal",
+      "id": "refusal-does-not-persist-answer",
+      "passed": true
+    },
+    {
+      "phase": "repair-final",
+      "id": "real-oidc-login",
+      "passed": true
+    },
+    {
+      "phase": "repair-final",
+      "id": "planner-routes-to-persistent-rag",
+      "passed": true,
+      "capability": "knowledge.qa",
+      "eventTypes": [
+        "start",
+        "mds-result",
+        "complete"
+      ],
+      "elapsedMs": 38297
+    },
+    {
+      "phase": "repair-final",
+      "id": "answer-has-verified-citations",
+      "passed": true,
+      "referenceCount": 1,
+      "answerSha256": "c55288077a6ba62246a8d486c3f018554f2cfeb3183bebbe30cb763606b35922"
+    },
+    {
+      "phase": "repair-final",
+      "id": "grounded-answer-persists",
+      "passed": true
+    },
+    {
+      "phase": "repair-final",
+      "id": "anonymous-access-denied",
+      "passed": true,
+      "httpStatus": 302
+    },
+    {
+      "phase": "after-restart",
+      "id": "real-oidc-login",
+      "passed": true
+    },
+    {
+      "phase": "after-restart",
+      "id": "conversation-survives-restart",
+      "passed": true
+    },
+    {
+      "phase": "after-restart",
+      "id": "planner-routes-to-persistent-rag",
+      "passed": true,
+      "capability": "knowledge.qa",
+      "eventTypes": [
+        "start",
+        "mds-result",
+        "complete"
+      ],
+      "elapsedMs": 31741
+    },
+    {
+      "phase": "after-restart",
+      "id": "answer-has-verified-citations",
+      "passed": true,
+      "referenceCount": 1,
+      "answerSha256": "c55288077a6ba62246a8d486c3f018554f2cfeb3183bebbe30cb763606b35922"
+    },
+    {
+      "phase": "after-restart",
+      "id": "grounded-answer-persists",
+      "passed": true
+    },
+    {
+      "phase": "after-restart",
+      "id": "anonymous-access-denied",
+      "passed": true,
+      "httpStatus": 302
+    }
+  ]
+}

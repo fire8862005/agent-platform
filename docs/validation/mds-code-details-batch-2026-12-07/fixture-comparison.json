@@ -1,0 +1,10 @@
+{
+  "capabilities": 41,
+  "discovery": true,
+  "additions": [
+    "reason_code.detail",
+    "message_code.detail",
+    "cda_code.detail"
+  ],
+  "previous38Unchanged": true
+}

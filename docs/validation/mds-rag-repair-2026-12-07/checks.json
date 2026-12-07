@@ -1,0 +1,19 @@
+{
+  "status": "historical-superseded",
+  "currentAcceptance": "../pg-convergence-2026-12-07/checks.json",
+  "source": "target/mds-rag-repair-2026-12-07/full-regression-with-refusal.log",
+  "historicalRegression": {
+    "tests": 1912,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 10
+  },
+  "historicalPostgresTests": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "source": "target/mds-rag-repair-2026-12-07/postgres-tests-final.log"
+  },
+  "note": "本文件在单库迁移收尾时补齐。上列仅从现存旧日志核对，未重新执行旧快照；前轮缺失的编码交付结果不追认。当前版本格式、编码和运行状态以 currentAcceptance 为准。"
+}

@@ -1,0 +1,8 @@
+{:candidates [
+ {:score 1.0
+  :language "java"
+  :left {:file "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java", :start-line 125, :end-line 130}
+  :right {:file "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java", :start-line 132, :end-line 137}
+  :left-nodes 75
+  :right-nodes 75}
+]}

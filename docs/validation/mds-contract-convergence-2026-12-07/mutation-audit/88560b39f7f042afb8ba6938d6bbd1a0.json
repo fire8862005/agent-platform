@@ -1,0 +1,13 @@
+{
+  "cwd": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-b19d3308-7b0f-4289-a301-8c3568968d41\\worker-0",
+  "expected_suite_size": 934,
+  "compile_exit": 1,
+  "test_exit": null,
+  "source_sha256": {
+    "MdsQueryContract.java": "00a94259aeb80d7f0e17cf41305bc2d80e41d2f2dcb4c44adeb4999f23288998",
+    "MdsCapabilityCatalog.java": "e24a28693daee35fffa6b04fe143b2109e04374117371e5ba459dc6a4bfaeb60",
+    "MdsObjectType.java": "f53f047f1e037f6d61499af311e14abf10ef989d4019f61d85d22c3c5eabd514",
+    "MdsMasterData.java": "7786d66d0320df62f9b2f43c988f9e12a5fc1dc950bf4a8ff31e68c22430f170"
+  },
+  "output": "D:\\code\\ai\\agent-platform\\target\\mutation-workers\\run-b19d3308-7b0f-4289-a301-8c3568968d41\\worker-0\\samples\\mds-assistant\\src\\main\\java\\quick\\start\\boot\\mdsassistant\\MdsQueryContract.java:169: 错误: 二元运算符 '-' 的操作数类型错误\n                ParameterSchema.string(\"^\" + syntax.format() - \"$\", 1, syntax.maxLength()));\n                                                             ^\n  第一个类型:  String\n  第二个类型: String\n1 个错误\n"
+}

@@ -1,0 +1,49 @@
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCnImpactOverview.edn
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java:65 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java:65 || -> &&
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java:65 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java:71 || -> &&
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java:73 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java:121 == -> !=
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java:121 1 -> 0
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java:125 == -> !=
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java:125 1 -> 0
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCnImpactReport.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.Reference.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsFabDetail.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsLrcpEdcOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsLrcpEdcOverview.Reference.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsMasterData.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsMasterData.Definition.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsMasterData.Identity.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsObjectType.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueries.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.IdentifierTarget.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.ObjectTarget.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.RelatedTarget.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.Shape.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteHistory.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteStepOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteStepOverview.Joined.edn
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java:133 0 -> 1
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java:133 < -> <=
+Function         Namespace                                               Killed  Survived  Uncovered  Sites   Score
+-------------------------------------------------------------------------------------------------------------------
+capabilityId     quick.start.boot.mdsassistant.MdsMasterData.Definition       0         0          0      1    n/a
+contract         quick.start.boot.mdsassistant.MdsMasterData.Definition       0         0          0      7    n/a
+contracts        quick.start.boot.mdsassistant.MdsMasterData                  0         0          0      0    n/a
+definition       quick.start.boot.mdsassistant.MdsMasterData                  0         0          0      1    n/a
+description      quick.start.boot.mdsassistant.MdsMasterData.Definition       0         0          0      8    n/a
+field            quick.start.boot.mdsassistant.MdsMasterData                  0         0          0      0    n/a
+invalid          quick.start.boot.mdsassistant.MdsMasterData                  0         0          0      0    n/a
+project          quick.start.boot.mdsassistant.MdsMasterData.Definition       0         0          0      1    n/a
+read             quick.start.boot.mdsassistant.MdsMasterData.Definition       0         0          0      0    n/a
+inputDescription quick.start.boot.mdsassistant.MdsMasterData.Identity         2         0          0      6 100.0%
+publicFields     quick.start.boot.mdsassistant.MdsMasterData.Identity         2         0          0      2 100.0%
+requireIdentity  quick.start.boot.mdsassistant.MdsMasterData                  3         0          0      3 100.0%
+text             quick.start.boot.mdsassistant.MdsMasterData                  2         0          0      2 100.0%
+validate         quick.start.boot.mdsassistant.MdsMasterData.Identity         2         0          0      4 100.0%
+-------------------------------------------------------------------------------------------------------------------
+Total                                                                        11         0          0     35  100.0%

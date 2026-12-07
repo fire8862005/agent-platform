@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-04",
+  "task": "改进审核方式，尽可能多地发现并同步对应文档",
+  "scope": {
+    "productionEdits": false,
+    "activeTestEdits": false,
+    "configurationEdits": false,
+    "commitOrPush": false,
+    "realModelCalls": 0,
+    "realMdsCalls": 0
+  },
+  "actions": [
+    {
+      "action": "读取 ub-mode、cn-repo-guardrails、codegraph 与当前设计/审核记录",
+      "reason": "保持用户授权、编码与本地审核约定；延续当前实现状态"
+    },
+    {
+      "action": "保存文档基线及 16 个生产文件 SHA-256",
+      "reason": "区分既有改动与本轮编辑，防止把并发修改纳入错误结论"
+    },
+    {
+      "action": "查询 CodeGraph 并核对定向源码",
+      "reason": "索引未覆盖当前符号时以源码为准；不初始化或重建索引"
+    },
+    {
+      "action": "执行离线 Maven 回归和 spring-javaformat:validate",
+      "reason": "建立现役回归基线；9 模块成功，465 运行/457 通过/8 跳过"
+    },
+    {
+      "action": "以六条不变量设计十组矩阵，固定正确/错误 Planner 提案",
+      "reason": "同时验证声明类型、表达形式、数量、历史、范围与副作用，而非首个反例即停止"
+    },
+    {
+      "action": "使用真实 MdsQueries 和 MockRestServiceServer 验证过滤结果及领域拒绝顺序",
+      "reason": "区分 mock handler 观察与真实查询实现行为；不调用真实模型/MDS/会话"
+    },
+    {
+      "action": "将失败按 B-R7/B-R8/B-R9/B-R10 根因归并，C-1 单列条件性风险",
+      "reason": "避免失败行数冒充缺陷数量，区分模型质量、框架机制与业务授权责任"
+    },
+    {
+      "action": "对 17 个生产文件运行 crapper --no-coverage、dryer --threshold 0.8、mutator --scan",
+      "reason": "记录复杂度及重复候选；不以扫描冒充覆盖率或变异执行通过"
+    },
+    {
+      "action": "使用 Spring Java Formatter 格式化独立驱动、重编译并重跑，另实跑 PowerShell 复验入口",
+      "reason": "归档工具可读且可运行，退出码能反映未满足预期的断言"
+    },
+    {
+      "action": "修正 scopeHttp 驱动对合法零副作用拒绝的支持并重跑该矩阵",
+      "reason": "关闭标准同时允许可信补全与安全澄清，正确参数正例仍必须执行"
+    },
+    {
+      "action": "将驱动、JSON、快照、日志、summary 和复验说明归档至 docs/validation",
+      "reason": "长期保留证据，避免 target clean 丢失；不改生产源码或现役测试"
+    },
+    {
+      "action": "回写设计状态、§8 实现描述与 §8.2，审核顶部状态并追加根因/矩阵/关闭条件",
+      "reason": "文档的当前结论一致，v9 未升版，保留既有历史和未关闭门槛"
+    },
+    {
+      "action": "复核 mutator 日志，发现以 target 为 --root 会跳过仓库外源文件，改用仓库根 --scan 重跑",
+      "reason": "避免把工具 exit 0 误报为实际扫描；最终归档为真实变异点枚举，仍未执行变异体"
+    },
+    {
+      "action": "交付前检查源文件快照、文档链接、全局 encoding_guard、diff 与暂存区",
+      "reason": "确认本轮编辑范围和 UTF-8 安全；结果在 deliveryChecks 记录"
+    }
+  ],
+  "deliveryChecks": {
+    "sourceFilesUnchanged": 16,
+    "sourceChanges": [],
+    "linkErrors": [],
+    "independentAudit": {
+      "cases": 2098,
+      "passed": 1822,
+      "failed": 276
+    },
+    "confirmedContractFailures": 273,
+    "syntheticSchemaRisks": 3,
+    "runner": {
+      "tested": true,
+      "exit": 1,
+      "countsMatched": true
+    },
+    "scopeHttpFinal": {
+      "passed": 4,
+      "failed": 8
+    },
+    "encodingGuard": {
+      "exit": 0,
+      "inspected": 17,
+      "skippedByExtension": 6,
+      "missing": 0,
+      "scope": "two current documents and all 21 archive files",
+      "skippedFilesStrictUtf8AndNulChecked": true
+    },
+    "gitDiffCheck": {
+      "exit": 0,
+      "scope": "tracked current documents; authored new files additionally checked for trailing whitespace"
+    },
+    "stagedFiles": [],
+    "strictUtf8All23Files": true,
+    "newAuthoredWhitespaceErrors": [],
+    "historyBodyPreserved": true,
+    "mutatorScanRootCorrected": true,
+    "productionSourceSnapshotUnchanged": true
+  }
+}

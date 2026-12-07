@@ -1,0 +1,16 @@
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java
+[encoding_guard][skip] samples/mds-assistant/src/main/resources/static/app.js: non-text file
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java
+[encoding_guard][ok] docs/todo.md
+[encoding_guard][ok] docs/scenarios/06-readonly-business-query.md
+[encoding_guard][ok] docs/mds-assistant-capability-guide.md
+[encoding_guard][ok] docs/mds-service-capability-inventory-2026-12-03.md
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverview.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java
+[encoding_guard][ok] docs/validation/mds-lrcp-edc-2026-12-06/README.md
+[encoding_guard][ok] docs/validation/mds-lrcp-edc-2026-12-06/action-log.json
+[encoding_guard][ok] docs/validation/mds-lrcp-edc-2026-12-06/checks.json
+[encoding_guard][ok] docs/validation/mds-lrcp-edc-2026-12-06/links.json
+[encoding_guard][summary] inspected=14 skipped=1 missing=0 recursive=False preset=custom

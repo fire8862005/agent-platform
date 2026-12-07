@@ -1,0 +1,83 @@
+[
+  {
+    "action": "scope",
+    "reason": "按用户授权先修复summarizeRelated质量欠账，再沿既定路线推进一个有界历史/差异业务能力；不运行真实模型或MDS，不扩权、不提交。保留已有工作区。",
+    "baselineSha256": {
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "2af30b5f76bc0eee48910fa6705a890eb6487d31cd313b355f488e1aa2b5b6ae",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "55d3acc9014009c25ff232e261727bbe0d0eb4982ea013aba30fd031b4793bbb",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java": "b1ecbb71a28088d9b88add0ff824eb9d33ccd84ddf48361732eaec71397a0be4",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsDetailProjections.java": "162a7c5f3635703cb0e09d1e6f4f2ba206f37d2eaa338d717a1c6e41dfddb682",
+      "samples/mds-assistant/src/main/resources/static/app.js": "4494569a8b68909fcde6b9bfc58d9dff034d015f81c0ac2c5ad0a28ebbc62713",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "d9327e9e9919a84620c0014889367eb0e7f090ffaeb48fe16668a6197e9eb497",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "f5eeed832770a054b71e88da6cf059068009d98832283a69f313cfa2e4bdc370",
+      "docs/todo.md": "d56c2d8c8d97a67d807b4a62eb83e5b67f4d478ff06272946792f2bb0feaae2b",
+      "docs/scenarios/06-readonly-business-query.md": "dba4f7f6dc373983671459684e48240cc3f9fca7c143781638e1f14b939e81b5",
+      "docs/mds-assistant-capability-guide.md": "831903fae0bcec2bc07fe891edbb0de80649c5417ebb8b23fb72effb7461e843",
+      "docs/mds-service-capability-inventory-2026-12-03.md": "d9e8c93f8f803aaa0a01e4aa383d631ec29f3193ddddcdbe0a4831e1652a7cb3"
+    }
+  },
+  {
+    "action": "summarizer-quality-red",
+    "reason": "使用既有JaCoCo重现summarizeRelated CC7/覆盖0%/CRAP56质量红灯；源码未发现行为缺陷，新增9项经目录元数据入口的行为测试覆盖空/异型行、0/1/2/3节、真实总数及不证明对象存在，不为制造功能红灯更改正确代码。"
+  },
+  {
+    "action": "summarizer-and-history-implementation",
+    "reason": "summarizeRelated旧语义保持不变；新增9项数据形状/零节/部分节/多节行为测试并获得100%指令覆盖，CRAP=7。Route History源契约基于ObjectHistoryListService/HistoryQueryParam与Route_History种子权限：固定只请求page1/pageSize20，回包校验PC02及refIdent与请求一致、分页与日期结构；仅投影4类历史摘要字段，拒绝畸形/不匹配、不翻页、不读快照/操作人/historyId；MCP集合未变。"
+  },
+  {
+    "action": "targeted-regression-and-quality",
+    "reason": "107项定向Java测试（MdsBusinessQueryTest 13、MdsQueryMetricsTest 6、MdsRelatedSummaryTest 9、MdsRouteHistoryTest 79）0失败；新增类全部方法CRAP<10，summarizeRelated CRAP7；Catalog本文件质量报告无阈值超标；3个目标生产文件dryer无>=0.8重复候选；前端Node 7/7。首次集成候选的81项历史测试中有2项假阴性样例假设不符合分页契约（有效部分页/合法两条返回），据服务分页实际语义删除，随后79项全过；一处Java字面量编译错误仅在test harness，不进入产品。"
+  },
+  {
+    "action": "continue-closeout-scope",
+    "reason": "延续既有授权，完成完整离线 MDS 回归、当前目录 fixture 导出及文档、编码、链接检查；先保存接手时 14 个相关文件的指纹与副本，保留其他未提交改动，不调用真实模型或真实 MDS，不暂存、提交、推送或部署。",
+    "baselineSha256": {
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "9db491f69609b43ae3df82b424e200b07ae0e5b9876b90da7575a89d77865566",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "6a2415579a9d508b8efe2b781a58017c6cce8a97876ebd6a2cad6d963f443b46",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsRouteHistory.java": "444efe52ec52cc429b00be68835abe854b2e29b3e1e91334347e6731d465dfe3",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java": "b1ecbb71a28088d9b88add0ff824eb9d33ccd84ddf48361732eaec71397a0be4",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsDetailProjections.java": "162a7c5f3635703cb0e09d1e6f4f2ba206f37d2eaa338d717a1c6e41dfddb682",
+      "samples/mds-assistant/src/main/resources/static/app.js": "40b6283dde2aefb1e62961c6b57d869e6eb1f99ec9001a8ed0db36faa283a2d6",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRelatedSummaryTest.java": "89f97a30b56c65297e5440fe845330632fdd3165b2a306b02a719301b4df79f8",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteHistoryTest.java": "d0ef5261ae02e064f331d76748549984a08c057eac779a5fe422ab5080a6b415",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "4572e1694dc7edf07cbb5022033d045c7310c3a781e28d41006fa1f5bdff223f",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "b468fb326447c86ab2287d61aa6f74509eda33570d3abade58a3d8f13bba3114",
+      "docs/todo.md": "ce5d6da0d7aed1d8350998c5b7f47f1f55c3894df51abc6f781ed91098a2baba",
+      "docs/scenarios/06-readonly-business-query.md": "27aa94965dadc4a33953b638bb5d06de2900fa1a682bfdd3654c35228c787138",
+      "docs/mds-assistant-capability-guide.md": "cc243d0003d971057f8612bf74d08cbaa92e010ac6d952d62e83a1aa2128b0f5",
+      "docs/mds-service-capability-inventory-2026-12-03.md": "ce2303905f24830ec9dda347626b8d8c3fadd2683e0e91ae8784123d741fe50a",
+      "docs/mds-assistant-capability-expansion-design-2026-12-02.md": "16c1ca7de26674393b9cf21a6596420f5918ee3fc9d7f2fd8a1bddc523aaabc1",
+      "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md": "4d8f3414150bcdb5578f74e773a0a5b6d6790e90da8a0843a943fe9f327aec6d"
+    }
+  },
+  {
+    "action": "full-regression-fixture-and-quality",
+    "reason": "JDK 25 完整 Maven reactor 成功；MDS 398 项中 391 通过、7 条件跳过、0 失败/错误，耗时 1 分 32 秒。显式 fixture 导出 1/1；26 项业务能力另加独立发现入口。前端 7/7；crapper 两个相关生产文件阈值 10 返回 0，最高 7；dryer 三个相关生产文件阈值 0.8 无候选。继承既有 mutator 26 KILLED/49 扫描证据，未重复执行，其 UTF-8 字节偏移与当前源码全部匹配。"
+  },
+  {
+    "action": "final-docs-and-evidence",
+    "reason": "仅精确更新 TODO、场景 06 接入命令及两份现行入口文档的目录计数，保留历史结果；保存 fixture、JaCoCo、行为测试/质量/变异原始证据，不改生产代码与测试。",
+    "changedFiles": [
+      "docs/todo.md",
+      "docs/scenarios/06-readonly-business-query.md",
+      "docs/mds-assistant-capability-expansion-design-2026-12-02.md",
+      "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md"
+    ],
+    "fixtureSha256": "afd37c16fe0cb5e3f665503a78e9317aaaa78779649c1620e2a8187cf1cfa99f"
+  },
+  {
+    "action": "delivery-checker-generation-order-fix",
+    "reason": "首次交付检查在自身输出文件生成之前检查报告链接，出现 5 个尚未生成产物的缺失链接；仅修正检查脚本的生成顺序依赖，明确延后确认四类本脚本生成文件的存在，仍在结尾验证它们实际已落盘。产品代码与测试不受影响。"
+  },
+  {
+    "action": "closeout-delivery-checks",
+    "reason": "检查脚本复核完整回归、fixture 指纹、CRAP/JaCoCo、dryer 与继承变异的源码字节偏移，核对 7 份文档本地文件/锚点和本次收口差异；10 个相关源码及测试保持接手时内容。运行全局 encoding_guard，所有证据另做严格 UTF-8 解码；不删除有未提交工作的目录。",
+    "linksChecked": 188,
+    "changedDocs": [
+      "docs/todo.md",
+      "docs/scenarios/06-readonly-business-query.md",
+      "docs/mds-assistant-capability-expansion-design-2026-12-02.md",
+      "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md"
+    ]
+  }
+]

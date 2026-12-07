@@ -1,0 +1,67 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/D:/ProgramFiles/apache-maven-3.8.9/lib/jansi-2.4.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/D:/ProgramFiles/apache-maven-3.8.9/lib/guava-25.1-android.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO]
+[INFO] quick-start-boot-agent-booking-sample                              [jar]
+[INFO] quick-start-boot-demo-app                                          [jar]
+[INFO] mds-assistant                                                      [jar]
+[INFO] quick-start-boot-agent-context-rag-sample                          [jar]
+[INFO] quick-start-boot-agent-customer-support-sample                     [jar]
+[INFO]
+[INFO] ------------< org.dw:quick-start-boot-agent-booking-sample >------------
+[INFO] Building quick-start-boot-agent-booking-sample 0.2.0-SNAPSHOT      [1/5]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spring-javaformat-maven-plugin:0.0.41:validate (default-cli) @ quick-start-boot-agent-booking-sample ---
+[INFO]
+[INFO] ------------------< org.dw:quick-start-boot-demo-app >------------------
+[INFO] Building quick-start-boot-demo-app 0.2.0-SNAPSHOT                  [2/5]
+[INFO]   from ..\..\agent-platform-app\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spring-javaformat-maven-plugin:0.0.41:validate (default-cli) @ quick-start-boot-demo-app ---
+[INFO]
+[INFO] ------------------------< org.dw:mds-assistant >------------------------
+[INFO] Building mds-assistant 0.2.0-SNAPSHOT                              [3/5]
+[INFO]   from ..\mds-assistant\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spring-javaformat-maven-plugin:0.0.41:validate (default-cli) @ mds-assistant ---
+[INFO]
+[INFO] ----------< org.dw:quick-start-boot-agent-context-rag-sample >----------
+[INFO] Building quick-start-boot-agent-context-rag-sample 0.2.0-SNAPSHOT  [4/5]
+[INFO]   from ..\context-rag\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spring-javaformat-maven-plugin:0.0.41:validate (default-cli) @ quick-start-boot-agent-context-rag-sample ---
+[INFO]
+[INFO] -------< org.dw:quick-start-boot-agent-customer-support-sample >--------
+[INFO] Building quick-start-boot-agent-customer-support-sample 0.2.0-SNAPSHOT [5/5]
+[INFO]   from ..\customer-support-agent\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spring-javaformat-maven-plugin:0.0.41:validate (default-cli) @ quick-start-boot-agent-customer-support-sample ---
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for quick-start-boot-agent-booking-sample 0.2.0-SNAPSHOT:
+[INFO]
+[INFO] quick-start-boot-agent-booking-sample .............. SUCCESS [  0.442 s]
+[INFO] quick-start-boot-demo-app .......................... SUCCESS [  0.036 s]
+[INFO] mds-assistant ...................................... SUCCESS [  0.069 s]
+[INFO] quick-start-boot-agent-context-rag-sample .......... SUCCESS [  0.053 s]
+[INFO] quick-start-boot-agent-customer-support-sample ..... SUCCESS [  0.020 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.998 s
+[INFO] Finished at: 2026-12-07T11:41:18+08:00
+[INFO] ------------------------------------------------------------------------

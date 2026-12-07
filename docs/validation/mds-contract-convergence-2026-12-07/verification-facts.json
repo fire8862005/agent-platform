@@ -1,0 +1,151 @@
+{
+  "mds_tests": 1277,
+  "passed": 1270,
+  "skipped": 7,
+  "new_tests": 193,
+  "frontend_passed": 7,
+  "fixture_identical": true,
+  "fixture_sha256": "7c48a86c8b1c0149a297b5abcd6797701c2ae64e0e04253946ff1368a1eebd2d",
+  "coverage": [
+    {
+      "file": "MdsMasterData.java",
+      "counters": [
+        {
+          "type": "INSTRUCTION",
+          "missed": "0",
+          "covered": "465"
+        },
+        {
+          "type": "BRANCH",
+          "missed": "0",
+          "covered": "10"
+        },
+        {
+          "type": "LINE",
+          "missed": "0",
+          "covered": "53"
+        },
+        {
+          "type": "COMPLEXITY",
+          "missed": "0",
+          "covered": "26"
+        },
+        {
+          "type": "METHOD",
+          "missed": "0",
+          "covered": "21"
+        },
+        {
+          "type": "CLASS",
+          "missed": "0",
+          "covered": "3"
+        }
+      ]
+    },
+    {
+      "file": "MdsObjectType.java",
+      "counters": [
+        {
+          "type": "INSTRUCTION",
+          "missed": "22",
+          "covered": "826"
+        },
+        {
+          "type": "BRANCH",
+          "missed": "8",
+          "covered": "60"
+        },
+        {
+          "type": "LINE",
+          "missed": "4",
+          "covered": "126"
+        },
+        {
+          "type": "COMPLEXITY",
+          "missed": "8",
+          "covered": "53"
+        },
+        {
+          "type": "METHOD",
+          "missed": "0",
+          "covered": "25"
+        },
+        {
+          "type": "CLASS",
+          "missed": "0",
+          "covered": "5"
+        }
+      ]
+    },
+    {
+      "file": "MdsCapabilityCatalog.java",
+      "counters": [
+        {
+          "type": "INSTRUCTION",
+          "missed": "48",
+          "covered": "957"
+        },
+        {
+          "type": "BRANCH",
+          "missed": "7",
+          "covered": "21"
+        },
+        {
+          "type": "LINE",
+          "missed": "9",
+          "covered": "156"
+        },
+        {
+          "type": "COMPLEXITY",
+          "missed": "13",
+          "covered": "50"
+        },
+        {
+          "type": "METHOD",
+          "missed": "6",
+          "covered": "43"
+        },
+        {
+          "type": "CLASS",
+          "missed": "0",
+          "covered": "4"
+        }
+      ]
+    },
+    {
+      "file": "MdsQueryContract.java",
+      "counters": [
+        {
+          "type": "INSTRUCTION",
+          "missed": "0",
+          "covered": "298"
+        },
+        {
+          "type": "BRANCH",
+          "missed": "0",
+          "covered": "6"
+        },
+        {
+          "type": "LINE",
+          "missed": "0",
+          "covered": "57"
+        },
+        {
+          "type": "COMPLEXITY",
+          "missed": "0",
+          "covered": "29"
+        },
+        {
+          "type": "METHOD",
+          "missed": "0",
+          "covered": "26"
+        },
+        {
+          "type": "CLASS",
+          "missed": "0",
+          "covered": "5"
+        }
+      ]
+    }
+  ]
+}

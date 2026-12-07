@@ -1,0 +1,1322 @@
+{
+  "status": "passed",
+  "checked": 263,
+  "missing": [],
+  "links": [
+    {
+      "source": "docs/todo.md",
+      "target": "scenarios/README.md#全场景离线验收",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-route-step-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-cpo-config-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-history-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-route-recipe-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-development-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "mds-assistant-capability-guide.md#可选知识问答",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "execution-hooks.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "scenarios/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "scenarios/README.md#全场景离线验收",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/framework-scenarios-2026-12-07/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "mds-service-capability-inventory-2026-12-03.md#mds-coverage-20261206",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-route-recipe-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-lrcp-edc-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-route-step-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-cpo-config-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-history-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-cn-impact-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-fab-detail-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-master-data-batch-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-contract-convergence-2026-12-07/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-code-details-batch-2026-12-07/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-proposal-eval-2026-12-05/README.md#qwen3-8b-expanded-eval-20261206",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-development-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-development-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#当前基线与执行顺序",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "mds-assistant-capability-guide.md#可选知识问答",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-architecture-roadmap-2026-12-05/README.md#gemini-roadmap-closeout-20261205",
+      "exists": true
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-development-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../todo.md#框架按场景复杂度推进",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "01-basic-structured-multimodal.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "03-local-and-http-tools.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "06-readonly-business-query.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "06-readonly-business-query.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "04-conversations-and-history.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "05-rag-knowledge-qa.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "07-task-state-approval-recovery.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "08-multi-agent-delegation.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../api-quickstart.md#1-验证接入",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../todo.md#框架按场景复杂度推进",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../scripts/scenarios.json",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../validation/framework-scenarios-2026-12-07/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "01-basic-structured-multimodal.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "02-http-sse-delivery.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "03-local-and-http-tools.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "04-conversations-and-history.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "05-rag-knowledge-qa.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "06-readonly-business-query.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "07-task-state-approval-recovery.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "08-multi-agent-delegation.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "09-mcp-client-and-adapter.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "01-basic-structured-multimodal.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/NativeAgentService.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "02-http-sse-delivery.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/AgentChatController.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/DemoSseEventMapper.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "03-local-and-http-tools.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/local-sample/src/main/java/quick/start/boot/agentplatform/sample/local/LocalCustomerTool.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/remote-sample/src/main/java/quick/start/boot/agentplatform/sample/remote/RemoteCustomerClient.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "04-conversations-and-history.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../conversation-history.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/customer-support-agent/README.md#持久多轮--rag--sse",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "05-rag-knowledge-qa.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/customer-support-agent/README.md#持久多轮--rag--sse",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../agent-platform-knowledge-pgvector/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/context-rag/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "06-readonly-business-query.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "07-task-state-approval-recovery.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/legal-agent/src/main/java/quick/start/boot/agentplatform/sample/legal/LegalCaseAgent.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingAssistantService.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "08-multi-agent-delegation.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/ResearchHandoff.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "09-mcp-client-and-adapter.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/ruoyi-mcp-adapter/src/main/java/quick/start/boot/agentplatform/sample/ruoyi/RuoyiDepartmentTools.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../architecture.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../execution-hooks.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../api-quickstart.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../identity-and-query-result.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../todo.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/01-basic-structured-multimodal.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/config/AgentProperties.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/01-basic-structured-multimodal.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentClient.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/01-basic-structured-multimodal.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentRuntime.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/01-basic-structured-multimodal.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/NativeAgentService.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/01-basic-structured-multimodal.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/NativeAgentService.java#L55-L75",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/01-basic-structured-multimodal.md",
+      "target": "../todo.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/01-basic-structured-multimodal.md",
+      "target": "README.md#全场景离线验收",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/01-basic-structured-multimodal.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/config/AgentAutoConfiguration.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/01-basic-structured-multimodal.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/NativeAgentService.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/01-basic-structured-multimodal.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/RuntimeExamplesController.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/02-http-sse-delivery.md",
+      "target": "../../agent-platform-web/src/main/java/quick/start/boot/agentplatform/web/config/AgentSseProperties.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/02-http-sse-delivery.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/AgentChatController.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/02-http-sse-delivery.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/ApiExceptionHandler.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/02-http-sse-delivery.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/DemoSseEventMapper.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/02-http-sse-delivery.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/GovernanceExamplesController.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/02-http-sse-delivery.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsWeb.java#L392-L452",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/02-http-sse-delivery.md",
+      "target": "07-task-state-approval-recovery.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/02-http-sse-delivery.md",
+      "target": "README.md#全场景离线验收",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/02-http-sse-delivery.md",
+      "target": "../../agent-platform-web/src/main/java/quick/start/boot/agentplatform/web/AgentSseSupport.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/02-http-sse-delivery.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/AgentChatController.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/02-http-sse-delivery.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/DemoSseEventMapper.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/03-local-and-http-tools.md",
+      "target": "../../samples/local-sample/src/main/java/quick/start/boot/agentplatform/sample/local/LocalCustomerTool.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/03-local-and-http-tools.md",
+      "target": "../../samples/remote-sample/src/main/java/quick/start/boot/agentplatform/sample/remote/RemoteCustomerClient.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/03-local-and-http-tools.md",
+      "target": "../../samples/local-sample/src/main/java/quick/start/boot/agentplatform/sample/local/LocalToolConfiguration.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/03-local-and-http-tools.md",
+      "target": "../../samples/remote-sample/src/main/java/quick/start/boot/agentplatform/sample/remote/RemoteToolConfiguration.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/03-local-and-http-tools.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/tool/GuardedToolCallback.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/03-local-and-http-tools.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentToolGroupRegistry.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/03-local-and-http-tools.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentToolGroupResolver.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/03-local-and-http-tools.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/NativeAgentService.java#L77-L110",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/03-local-and-http-tools.md",
+      "target": "07-task-state-approval-recovery.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/03-local-and-http-tools.md",
+      "target": "README.md#全场景离线验收",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/03-local-and-http-tools.md",
+      "target": "../../samples/local-sample/src/main/java/quick/start/boot/agentplatform/sample/local/LocalCustomerTool.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/03-local-and-http-tools.md",
+      "target": "../../samples/remote-sample/src/main/java/quick/start/boot/agentplatform/sample/remote/RemoteCustomerClient.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/03-local-and-http-tools.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/tool/GuardedToolCallback.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/03-local-and-http-tools.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentToolGroupRegistry.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/04-conversations-and-history.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentConversations.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/04-conversations-and-history.md",
+      "target": "../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PersistentConversation.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/04-conversations-and-history.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcMdsConversationStore.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/04-conversations-and-history.md",
+      "target": "../conversation-history.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/04-conversations-and-history.md",
+      "target": "../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PersistentConversation.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/04-conversations-and-history.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcMdsConversationStore.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/04-conversations-and-history.md",
+      "target": "README.md#全场景离线验收",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/04-conversations-and-history.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentConversations.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/04-conversations-and-history.md",
+      "target": "../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PersistentConversation.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/04-conversations-and-history.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcMdsConversationStore.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/CustomerSupportAgent.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PgKnowledgeLibrary.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversation.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../samples/customer-support-agent/README.md#持久多轮--rag--sse",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/CustomerSupportAgent.java#L104-L108",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../samples/legal-agent/src/main/java/quick/start/boot/agentplatform/sample/legal/LegalCaseAgent.java#L103-L104",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/CustomerSupportAgent.java#L71-L88",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/CustomerSupportAgent.java#L90-L115",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../agent-platform-knowledge-pgvector/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PgKnowledgeLibrary.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../api-quickstart.md#可选postgresql-版本化知识发布",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "README.md#全场景离线验收",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/rag/HybridDocumentRetriever.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/rag/RrfDocumentJoiner.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/rag/CitedQueryAugmenter.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/rag/CitationVerifier.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/rag/ResilientDocumentPostProcessor.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/rag/ResilientQueryTransformer.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/rag/SynonymQueryTransformer.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/rag/StructuredChunker.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversation.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversationTest.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/CustomerSupportAgent.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/SupportKnowledge.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PgKnowledgeLibrary.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/05-rag-knowledge-qa.md",
+      "target": "../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/KnowledgeFiles.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsSessions.java#L46-L58",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutor.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverview.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsRouteStepOverview.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../validation/mds-route-step-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../validation/mds-cpo-config-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../validation/mds-history-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../validation/mds-contract-convergence-2026-12-07/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../capability-routing-architecture-design-2026-12-03.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../todo.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "README.md#全场景离线验收",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverviewTest.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteHistoryTest.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRelatedSummaryTest.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../validation/mds-history-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCnImpactOverviewTest.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../validation/mds-cn-impact-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsFabDetailTest.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../validation/mds-fab-detail-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMasterDataBatchTest.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../validation/mds-master-data-batch-2026-12-06/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../identity-and-query-result.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../mds-assistant-capability-guide.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsSessions.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/06-readonly-business-query.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/07-task-state-approval-recovery.md",
+      "target": "../../samples/legal-agent/src/main/java/quick/start/boot/agentplatform/sample/legal/LegalCaseAgent.java#L88-L113",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/07-task-state-approval-recovery.md",
+      "target": "../../samples/legal-agent/src/main/java/quick/start/boot/agentplatform/sample/legal/LegalCasePatchTool.java#L32-L37",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/07-task-state-approval-recovery.md",
+      "target": "../../samples/legal-agent/src/main/java/quick/start/boot/agentplatform/sample/legal/LegalCaseTaskFlow.java#L67-L75",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/07-task-state-approval-recovery.md",
+      "target": "../../samples/booking-agent/src/main/java/quick/start/boot/agentplatform/sample/booking/BookingPatchTool.java#L32-L41",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/07-task-state-approval-recovery.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingAssistantService.java#L103-L126",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/07-task-state-approval-recovery.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingAssistantController.java#L65-L72",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/07-task-state-approval-recovery.md",
+      "target": "../../samples/booking-agent/src/main/java/quick/start/boot/agentplatform/sample/booking/BookingRunDemo.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/07-task-state-approval-recovery.md",
+      "target": "README.md#全场景离线验收",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/07-task-state-approval-recovery.md",
+      "target": "../../samples/legal-agent/src/main/java/quick/start/boot/agentplatform/sample/legal/LegalCaseAgent.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/07-task-state-approval-recovery.md",
+      "target": "../../samples/legal-agent/src/main/java/quick/start/boot/agentplatform/sample/legal/LegalCaseTaskFlow.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/07-task-state-approval-recovery.md",
+      "target": "../../samples/booking-agent/src/main/java/quick/start/boot/agentplatform/sample/booking/BookingPatchTool.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/07-task-state-approval-recovery.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingAssistantService.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/07-task-state-approval-recovery.md",
+      "target": "../../agent-platform-task-state/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/08-multi-agent-delegation.md",
+      "target": "../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/ResearchHandoff.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/08-multi-agent-delegation.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/CustomerAgentDelegationTool.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/08-multi-agent-delegation.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentRequestContext.java#L215-L219",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/08-multi-agent-delegation.md",
+      "target": "../../agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ParallelAgentTest.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/08-multi-agent-delegation.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentExecutionScope.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/08-multi-agent-delegation.md",
+      "target": "../../agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BoundedExecutionLoop.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/08-multi-agent-delegation.md",
+      "target": "../../agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ExecutionScopeTest.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/08-multi-agent-delegation.md",
+      "target": "07-task-state-approval-recovery.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/08-multi-agent-delegation.md",
+      "target": "README.md#全场景离线验收",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/08-multi-agent-delegation.md",
+      "target": "../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/ResearchHandoff.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/08-multi-agent-delegation.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/CustomerAgentDelegationTool.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/08-multi-agent-delegation.md",
+      "target": "../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentExecutionScope.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/08-multi-agent-delegation.md",
+      "target": "../../agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BoundedExecutionLoop.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/09-mcp-client-and-adapter.md",
+      "target": "../../agent-platform-mcp-client/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/09-mcp-client-and-adapter.md",
+      "target": "../../agent-platform-mcp-client/src/main/java/quick/start/boot/agentplatform/mcp/client/McpTokenResolver.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/09-mcp-client-and-adapter.md",
+      "target": "../../samples/ruoyi-mcp-adapter/src/main/java/quick/start/boot/agentplatform/sample/ruoyi/RuoyiDepartmentTools.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/09-mcp-client-and-adapter.md",
+      "target": "../../agent-platform-mcp-adapter/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/09-mcp-client-and-adapter.md",
+      "target": "../../samples/ruoyi-mcp-adapter/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/09-mcp-client-and-adapter.md",
+      "target": "README.md#全场景离线验收",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/09-mcp-client-and-adapter.md",
+      "target": "../../agent-platform-mcp-client/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/09-mcp-client-and-adapter.md",
+      "target": "../../agent-platform-mcp-adapter/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/09-mcp-client-and-adapter.md",
+      "target": "../../samples/ruoyi-mcp-adapter/README.md",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/09-mcp-client-and-adapter.md",
+      "target": "../../agent-platform-mcp-client/src/main/java/quick/start/boot/agentplatform/mcp/client/McpAgentTools.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/09-mcp-client-and-adapter.md",
+      "target": "../../agent-platform-mcp-client/src/main/java/quick/start/boot/agentplatform/mcp/client/DefaultMcpClientFactory.java",
+      "exists": true
+    },
+    {
+      "source": "docs/scenarios/09-mcp-client-and-adapter.md",
+      "target": "../../samples/ruoyi-mcp-adapter/src/main/java/quick/start/boot/agentplatform/sample/ruoyi/RuoyiDepartmentTools.java",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "../../todo.md#框架按场景复杂度推进",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "../../scenarios/README.md#全场景离线验收",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "../../../scripts/scenarios.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "../../../scripts/verify-scenarios.py",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "scenario-result.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "scenario-maven.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "scenario-run-final.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "scenario-suite-summary.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "full-reactor-baseline.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "documented-command-red.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "documented-command-green.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "documented-command-fixes.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "../../../scripts/test_verify_scenarios.py",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "runner-final.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "runner-tdd-red.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "runner-tdd-green.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "runner-hardening-red.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "runner-hardening-green.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "crapper.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "coverage.lcov",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "dryer.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "mutator-round2.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "mutator.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "mutation-audit-summary.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "quality-dependency.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "action-log.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "source-change.patch",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "changes.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "patch-check.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "links.json",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "encoding.log",
+      "exists": true
+    },
+    {
+      "source": "docs/validation/framework-scenarios-2026-12-07/README.md",
+      "target": "../mds-code-details-batch-2026-12-07/README.md",
+      "exists": true
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+baseline PASS
+file:///D:/code/ai/agent-platform/docs/validation/capability-routing-structural-fix-2026-12-05/run-mutations.mjs:37
+ if(contracts.length!==9)throw new Error('Runner did not execute all contracts: '+mutation.id);
+                               ^
+
+Error: Runner did not execute all contracts: drop-current-unresolved
+    at file:///D:/code/ai/agent-platform/docs/validation/capability-routing-structural-fix-2026-12-05/run-mutations.mjs:37:32
+
+Node.js v24.12.0

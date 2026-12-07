@@ -1,0 +1,21 @@
+Baseline failed for samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryContract.java: python D:/code/ai/agent-platform/target/mds-contract-convergence-2026-12-07/run_behavior_tests.py
+       net.bytebuddy.TypeCache$WithInlineExpunction.findOrInsert(TypeCache.java:403)
+       [...]
+     Caused by: java.lang.NoClassDefFoundError: quick/start/boot/mdsassistant/MdsQueries$CpoFlowReadModel
+       java.base/java.lang.Class.getDeclaredMethods0(Native Method)
+       java.base/java.lang.Class.privateGetDeclaredMethods(Class.java:3010)
+       java.base/java.lang.Class.getDeclaredMethods(Class.java:2329)
+       net.bytebuddy.description.method.MethodList$ForLoadedMethods.<init>(MethodList.java:152)
+       net.bytebuddy.description.type.TypeDescription$ForLoadedType.getDeclaredMethods(TypeDescription.java:9104)
+       [...]
+     Caused by: java.lang.ClassNotFoundException: quick.start.boot.mdsassistant.MdsQueries$CpoFlowReadModel
+       java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:580)
+       java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:490)
+       [...]
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (D:\m2\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+

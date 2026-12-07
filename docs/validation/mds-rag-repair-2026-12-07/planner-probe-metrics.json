@@ -1,0 +1,28 @@
+{
+  "kind": "single-pair-diagnostic-not-controlled-benchmark",
+  "model": "qwen3:1.7b",
+  "metrics": [
+    {
+      "probe": "full-registered-catalogue-json-mode",
+      "elapsedMs": 131266,
+      "httpStatus": 200,
+      "total_duration": 131217787428,
+      "load_duration": 5834677435,
+      "prompt_eval_count": 4203,
+      "prompt_eval_duration": 117666606893,
+      "eval_count": 67,
+      "eval_duration": 7580345754
+    },
+    {
+      "probe": "trusted-grants-native-schema",
+      "elapsedMs": 23292,
+      "httpStatus": 200,
+      "total_duration": 23358849544,
+      "load_duration": 5929071820,
+      "prompt_eval_count": 840,
+      "prompt_eval_duration": 11209801383,
+      "eval_count": 61,
+      "eval_duration": 6003674131
+    }
+  ]
+}

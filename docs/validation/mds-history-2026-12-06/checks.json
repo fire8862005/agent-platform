@@ -1,0 +1,462 @@
+{
+  "mds_regression": {
+    "tests": 398,
+    "passed": 391,
+    "skipped": 7,
+    "failures": 0,
+    "errors": 0
+  },
+  "mds_suites": [
+    {
+      "name": "quick.start.boot.mdsassistant.DocxBlockParserTest",
+      "tests": 5,
+      "passed": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.JdbcMdsConversationStoreMySqlTest",
+      "tests": 1,
+      "passed": 0,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.JdbcMdsConversationStoreTest",
+      "tests": 5,
+      "passed": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MaxKeyTokenResponseTest",
+      "tests": 1,
+      "passed": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsBusinessQueryTest",
+      "tests": 13,
+      "passed": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsConversationWebTest",
+      "tests": 3,
+      "passed": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsCpoConfiguredOverviewTest",
+      "tests": 52,
+      "passed": 52,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsKnowledgeBaselineTest",
+      "tests": 2,
+      "passed": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsKnowledgeConfigurationTest",
+      "tests": 2,
+      "passed": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsKnowledgeQaTest",
+      "tests": 6,
+      "passed": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsKnowledgeWebTest",
+      "tests": 3,
+      "passed": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsLrcpEdcOverviewTest",
+      "tests": 23,
+      "passed": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsMcpToolAdapterTest",
+      "tests": 9,
+      "passed": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsMcpVerticalSliceTest",
+      "tests": 4,
+      "passed": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsObjectDetailsTest",
+      "tests": 26,
+      "passed": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsPlannerContextTest",
+      "tests": 24,
+      "passed": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsPlannerFixtureExportTest",
+      "tests": 1,
+      "passed": 0,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsPlannerRoutingTest",
+      "tests": 3,
+      "passed": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsPlannerSafetyTest",
+      "tests": 18,
+      "passed": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsProposalBoundaryTest",
+      "tests": 2,
+      "passed": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsQueriesTest",
+      "tests": 26,
+      "passed": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsQueryAuditStoreTest",
+      "tests": 1,
+      "passed": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsQueryAuthorizationTest",
+      "tests": 7,
+      "passed": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsQueryMetricsTest",
+      "tests": 6,
+      "passed": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsRelatedSummaryTest",
+      "tests": 9,
+      "passed": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsRouteHistoryTest",
+      "tests": 79,
+      "passed": 79,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsRouteStepOverviewTest",
+      "tests": 44,
+      "passed": 44,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsSessionsTest",
+      "tests": 2,
+      "passed": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsWebAuthorizationTest",
+      "tests": 12,
+      "passed": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.MdsWebSecurityTest",
+      "tests": 5,
+      "passed": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "quick.start.boot.mdsassistant.PgMdsKnowledgeStoreTest",
+      "tests": 4,
+      "passed": 0,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4
+    }
+  ],
+  "related_summary_tests": 9,
+  "route_history_tests": 79,
+  "frontend_passed": 7,
+  "fixture_export_passed": 1,
+  "fixture_business_capability_count": 26,
+  "fixture_business_ids": [
+    "flow.latest",
+    "flow.detail",
+    "flow.step.overview",
+    "flow.versions",
+    "flow.deployment",
+    "equipment.master",
+    "step.master",
+    "cpo.flow.detail",
+    "cpo.lrcp.edc.overview",
+    "cpo.operation.overview",
+    "cn.overview",
+    "object.related",
+    "product.master",
+    "product.process.overview",
+    "lrcp.detail",
+    "lrcp.edc.overview",
+    "lrcp.equipment.overview",
+    "equipment.recipe.overview",
+    "edc.plan.detail",
+    "edc.spec.detail",
+    "edc.formula.detail",
+    "edc.plan.formula.overview",
+    "route.detail",
+    "route.history",
+    "route.step.overview",
+    "recipe.detail"
+  ],
+  "fixture_sha256": "afd37c16fe0cb5e3f665503a78e9317aaaa78779649c1620e2a8187cf1cfa99f",
+  "quality": {
+    "threshold": 10,
+    "maximum_crap": 7.0,
+    "summarize_related": {
+      "method": "summarizeRelated",
+      "namespace": "quick.start.boot.mdsassistant.MdsCapabilityCatalog",
+      "complexity": 7,
+      "coverage": 100.0,
+      "crap": 7.0
+    },
+    "history_methods": [
+      {
+        "method": "text",
+        "namespace": "quick.start.boot.mdsassistant.MdsRouteHistory",
+        "complexity": 7,
+        "coverage": 100.0,
+        "crap": 7.0
+      },
+      {
+        "method": "entry",
+        "namespace": "quick.start.boot.mdsassistant.MdsRouteHistory",
+        "complexity": 5,
+        "coverage": 100.0,
+        "crap": 5.0
+      },
+      {
+        "method": "optionalBoolean",
+        "namespace": "quick.start.boot.mdsassistant.MdsRouteHistory",
+        "complexity": 5,
+        "coverage": 100.0,
+        "crap": 5.0
+      },
+      {
+        "method": "validatePageHeader",
+        "namespace": "quick.start.boot.mdsassistant.MdsRouteHistory",
+        "complexity": 5,
+        "coverage": 100.0,
+        "crap": 5.0
+      },
+      {
+        "method": "integer",
+        "namespace": "quick.start.boot.mdsassistant.MdsRouteHistory",
+        "complexity": 4,
+        "coverage": 100.0,
+        "crap": 4.0
+      },
+      {
+        "method": "validateContent",
+        "namespace": "quick.start.boot.mdsassistant.MdsRouteHistory",
+        "complexity": 4,
+        "coverage": 100.0,
+        "crap": 4.0
+      },
+      {
+        "method": "page",
+        "namespace": "quick.start.boot.mdsassistant.MdsRouteHistory",
+        "complexity": 3,
+        "coverage": 100.0,
+        "crap": 3.0
+      },
+      {
+        "method": "read",
+        "namespace": "quick.start.boot.mdsassistant.MdsRouteHistory",
+        "complexity": 3,
+        "coverage": 100.0,
+        "crap": 3.0
+      },
+      {
+        "method": "invalid",
+        "namespace": "quick.start.boot.mdsassistant.MdsRouteHistory",
+        "complexity": 1,
+        "coverage": 100.0,
+        "crap": 1.0
+      },
+      {
+        "method": "project",
+        "namespace": "quick.start.boot.mdsassistant.MdsRouteHistory",
+        "complexity": 1,
+        "coverage": 100.0,
+        "crap": 1.0
+      }
+    ],
+    "history_coverage": {
+      "INSTRUCTION": {
+        "missed": 0,
+        "covered": 396
+      },
+      "BRANCH": {
+        "missed": 0,
+        "covered": 54
+      },
+      "LINE": {
+        "missed": 0,
+        "covered": 53
+      },
+      "COMPLEXITY": {
+        "missed": 0,
+        "covered": 37
+      },
+      "METHOD": {
+        "missed": 0,
+        "covered": 10
+      },
+      "CLASS": {
+        "missed": 0,
+        "covered": 1
+      }
+    },
+    "dryer_threshold": 0.8,
+    "duplicate_candidates": 0
+  },
+  "mutation": {
+    "scanned": 49,
+    "executed": 26,
+    "killed": 26,
+    "not_executed": 23,
+    "rerun_in_closeout": false,
+    "byte_offsets_match_current_source": true
+  },
+  "links_checked": 188,
+  "link_failures": [],
+  "closeout_changed_docs": [
+    "docs/todo.md",
+    "docs/scenarios/06-readonly-business-query.md",
+    "docs/mds-assistant-capability-expansion-design-2026-12-02.md",
+    "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md"
+  ],
+  "source_and_test_files_unchanged": [
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsRouteHistory.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsDetailProjections.java",
+    "samples/mds-assistant/src/main/resources/static/app.js",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRelatedSummaryTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteHistoryTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java"
+  ],
+  "source_sha256": {
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "9db491f69609b43ae3df82b424e200b07ae0e5b9876b90da7575a89d77865566",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "6a2415579a9d508b8efe2b781a58017c6cce8a97876ebd6a2cad6d963f443b46",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsRouteHistory.java": "444efe52ec52cc429b00be68835abe854b2e29b3e1e91334347e6731d465dfe3",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java": "b1ecbb71a28088d9b88add0ff824eb9d33ccd84ddf48361732eaec71397a0be4",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsDetailProjections.java": "162a7c5f3635703cb0e09d1e6f4f2ba206f37d2eaa338d717a1c6e41dfddb682",
+    "samples/mds-assistant/src/main/resources/static/app.js": "40b6283dde2aefb1e62961c6b57d869e6eb1f99ec9001a8ed0db36faa283a2d6",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRelatedSummaryTest.java": "89f97a30b56c65297e5440fe845330632fdd3165b2a306b02a719301b4df79f8",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteHistoryTest.java": "d0ef5261ae02e064f331d76748549984a08c057eac779a5fe422ab5080a6b415",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "4572e1694dc7edf07cbb5022033d045c7310c3a781e28d41006fa1f5bdff223f",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "b468fb326447c86ab2287d61aa6f74509eda33570d3abade58a3d8f13bba3114"
+  },
+  "checked_docs_sha256": {
+    "docs/todo.md": "37ed5defb48cff69362df0a1496b8babc3cbe8238f1c991544c0859cf73e9a0d",
+    "docs/scenarios/06-readonly-business-query.md": "5d3496cb35eb1dd21ac563d27cf9615468a3acc8e071cac7f2ff35a2e34bfe04",
+    "docs/mds-assistant-capability-guide.md": "cc243d0003d971057f8612bf74d08cbaa92e010ac6d952d62e83a1aa2128b0f5",
+    "docs/mds-service-capability-inventory-2026-12-03.md": "ce2303905f24830ec9dda347626b8d8c3fadd2683e0e91ae8784123d741fe50a",
+    "docs/mds-assistant-capability-expansion-design-2026-12-02.md": "991d1212157783c97b25f1e83504a9a3025043a8903ccffae50614de282e7a1c",
+    "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md": "d936374bb1e1a516aa6eb2a350f17721a411e2c3bc4b68cef65acaab55cf0913",
+    "docs/validation/mds-history-2026-12-06/README.md": "f6e8e8195d9f35189b506cb5cb493d7f011b291b3198e2841c88c242892beb0a"
+  },
+  "real_model_requested": false,
+  "real_mds_requested": false,
+  "staged": false,
+  "committed": false,
+  "pushed": false,
+  "deployed": false,
+  "utf8_strict_file_count": 32,
+  "encoding_guard_exit": 0,
+  "git_diff_check_exit": 0
+}

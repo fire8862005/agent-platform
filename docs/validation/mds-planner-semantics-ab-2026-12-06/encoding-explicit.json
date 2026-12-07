@@ -1,0 +1,248 @@
+{
+  "guard": "C:\\Users\\roggie\\.agents\\tools\\encoding_guard\\encoding_guard.py",
+  "command": [
+    "C:\\Users\\roggie\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "C:\\Users\\roggie\\.agents\\tools\\encoding_guard\\encoding_guard.py",
+    "--check-question-runs",
+    "docs/todo.md",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/actions.json",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/baseline-model-final-report.json",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/baseline-planner-fixture.json",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/baseline-red.json",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/before.json",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/candidate-final-report.json",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/candidate-fixture.json",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/candidate-report.json",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/candidate-transport-retry.json",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/cases.jsonl",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/comparison.json",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/coverage-run-failures/TEST-quick.start.boot.mdsassistant.MdsMcpToolAdapterTest.xml",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/coverage-run-failures/quick.start.boot.mdsassistant.MdsMcpToolAdapterTest.txt",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/evidence-verification.json",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/failure-analysis.json",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/links.json",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/candidate-eval.log",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/candidate-transport-retry.log",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/comparison-run.log",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/crapper-valid.log",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/dryer-valid.log",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/mutator-scan-valid.log",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/python-tests.log",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/regression-after-restore.log",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/regression-coverage-recheck.log",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/regression-without-agent.log",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/regression.log",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/quality-summary.json",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/regression-summary.json",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/source-change.patch",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/transport-retry-cases.jsonl",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/verify-comparison.py",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/workspace-before.json",
+    "samples/mds-assistant/evals/README.md",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java"
+  ],
+  "cliExitCode": 0,
+  "explicitEngine": "encoding_guard.inspect_file",
+  "rewrite": false,
+  "count": 39,
+  "failures": 0,
+  "checks": [
+    {
+      "path": "docs/todo.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/actions.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/baseline-model-final-report.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/baseline-planner-fixture.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/baseline-red.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/before.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/candidate-final-report.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/candidate-fixture.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/candidate-report.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/candidate-transport-retry.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/cases.jsonl",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/comparison.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/coverage-run-failures/TEST-quick.start.boot.mdsassistant.MdsMcpToolAdapterTest.xml",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/coverage-run-failures/quick.start.boot.mdsassistant.MdsMcpToolAdapterTest.txt",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/encoding.log",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/evidence-verification.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/failure-analysis.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/links.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/candidate-eval.log",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/candidate-transport-retry.log",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/comparison-run.log",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/crapper-valid.log",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/dryer-valid.log",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/mutator-scan-valid.log",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/python-tests.log",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/regression-after-restore.log",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/regression-coverage-recheck.log",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/regression-without-agent.log",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/logs/regression.log",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/quality-summary.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/regression-summary.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/source-change.patch",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/transport-retry-cases.jsonl",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/verify-comparison.py",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "docs/validation/mds-planner-semantics-ab-2026-12-06/workspace-before.json",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/evals/README.md",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+      "issues": [],
+      "passed": true
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+      "issues": [],
+      "passed": true
+    }
+  ]
+}

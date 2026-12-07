@@ -1,0 +1,63 @@
+CRAP Report
+===========
+Languages: java
+
+Function                       Namespace                                                           CC    Cov%     CRAP
+----------------------------------------------------------------------------------------------------------------------
+resolveRecipe                  quick.start.boot.mdsassistant.MdsObjectType                         16  90.7%     16.2
+resolve                        quick.start.boot.mdsassistant.MdsObjectType                          7  76.9%      7.6
+resolveLrcp                    quick.start.boot.mdsassistant.MdsObjectType                          7  93.8%      7.0
+summarizeRelated               quick.start.boot.mdsassistant.MdsCapabilityCatalog                   7 100.0%      7.0
+summarizeDetailWithSection     quick.start.boot.mdsassistant.MdsCapabilityCatalog                   4  89.2%      4.0
+summarizeRouteHistory          quick.start.boot.mdsassistant.MdsCapabilityCatalog                   4  91.1%      4.0
+text                           quick.start.boot.mdsassistant.MdsMasterData                          4 100.0%      4.0
+summarizeDeployment            quick.start.boot.mdsassistant.MdsCapabilityCatalog                   3  86.2%      3.0
+detailIdent                    quick.start.boot.mdsassistant.MdsQueryContract                       3  89.5%      3.0
+requireIdentity                quick.start.boot.mdsassistant.MdsMasterData                          3 100.0%      3.0
+requireRelatedType             quick.start.boot.mdsassistant.MdsObjectType                          3 100.0%      3.0
+resolvePlain                   quick.start.boot.mdsassistant.MdsObjectType                          2 100.0%      2.0
+resolveVersioned               quick.start.boot.mdsassistant.MdsObjectType                          2 100.0%      2.0
+targeted                       quick.start.boot.mdsassistant.MdsQueryContract                       2 100.0%      2.0
+assemble                       quick.start.boot.mdsassistant.MdsCapabilityCatalog                   1 100.0%      1.0
+exposedExecutor                quick.start.boot.mdsassistant.MdsCapabilityCatalog.Assembly          1 100.0%      1.0
+metadata                       quick.start.boot.mdsassistant.MdsCapabilityCatalog.Assembly          1 100.0%      1.0
+plannerExecutor                quick.start.boot.mdsassistant.MdsCapabilityCatalog.Assembly          1 100.0%      1.0
+kind                           quick.start.boot.mdsassistant.MdsCapabilityCatalog.CapabilityMeta    1 100.0%      1.0
+capabilityIds                  quick.start.boot.mdsassistant.MdsCapabilityCatalog.Metadata          1 100.0%      1.0
+descriptions                   quick.start.boot.mdsassistant.MdsCapabilityCatalog.Metadata          1 100.0%      1.0
+meta                           quick.start.boot.mdsassistant.MdsCapabilityCatalog.Metadata          1 100.0%      1.0
+scopeSummary                   quick.start.boot.mdsassistant.MdsCapabilityCatalog.Metadata          1 100.0%      1.0
+contracts                      quick.start.boot.mdsassistant.MdsMasterData                          1 100.0%      1.0
+definition                     quick.start.boot.mdsassistant.MdsMasterData                          1 100.0%      1.0
+field                          quick.start.boot.mdsassistant.MdsMasterData                          1 100.0%      1.0
+invalid                        quick.start.boot.mdsassistant.MdsMasterData                          1 100.0%      1.0
+capabilityId                   quick.start.boot.mdsassistant.MdsMasterData.Definition               1 100.0%      1.0
+contract                       quick.start.boot.mdsassistant.MdsMasterData.Definition               1 100.0%      1.0
+description                    quick.start.boot.mdsassistant.MdsMasterData.Definition               1 100.0%      1.0
+project                        quick.start.boot.mdsassistant.MdsMasterData.Definition               1 100.0%      1.0
+read                           quick.start.boot.mdsassistant.MdsMasterData.Definition               1 100.0%      1.0
+classId                        quick.start.boot.mdsassistant.MdsObjectType                          1 100.0%      1.0
+identSyntax                    quick.start.boot.mdsassistant.MdsObjectType                          1 100.0%      1.0
+Wrote D:\code\ai\agent-platform\.metrics\crap.edn
+key                            quick.start.boot.mdsassistant.MdsObjectType                          1 100.0%      1.0
+mdsClassName                   quick.start.boot.mdsassistant.MdsObjectType                          1 100.0%      1.0
+reportPermOpId                 quick.start.boot.mdsassistant.MdsObjectType                          1 100.0%      1.0
+searchPermOpId                 quick.start.boot.mdsassistant.MdsObjectType                          1 100.0%      1.0
+capability                     quick.start.boot.mdsassistant.MdsQueryContract                       1 100.0%      1.0
+id                             quick.start.boot.mdsassistant.MdsQueryContract                       1 100.0%      1.0
+CRAP threshold exceeded: 16.2 > 10.0
+identifier                     quick.start.boot.mdsassistant.MdsQueryContract                       1 100.0%      1.0
+object                         quick.start.boot.mdsassistant.MdsQueryContract                       1 100.0%      1.0
+parameter                      quick.start.boot.mdsassistant.MdsQueryContract                       1 100.0%      1.0
+related                        quick.start.boot.mdsassistant.MdsQueryContract                       1 100.0%      1.0
+relatedTarget                  quick.start.boot.mdsassistant.MdsQueryContract                       1 100.0%      1.0
+shape                          quick.start.boot.mdsassistant.MdsQueryContract                       1 100.0%      1.0
+summarizer                     quick.start.boot.mdsassistant.MdsQueryContract                       1 100.0%      1.0
+validate                       quick.start.boot.mdsassistant.MdsQueryContract                       1 100.0%      1.0
+parameters                     quick.start.boot.mdsassistant.MdsQueryContract.IdentifierTarget      1 100.0%      1.0
+validate                       quick.start.boot.mdsassistant.MdsQueryContract.IdentifierTarget      1 100.0%      1.0
+parameters                     quick.start.boot.mdsassistant.MdsQueryContract.ObjectTarget          1 100.0%      1.0
+validate                       quick.start.boot.mdsassistant.MdsQueryContract.ObjectTarget          1 100.0%      1.0
+parameters                     quick.start.boot.mdsassistant.MdsQueryContract.RelatedTarget         1 100.0%      1.0
+validate                       quick.start.boot.mdsassistant.MdsQueryContract.RelatedTarget         1 100.0%      1.0
+kind                           quick.start.boot.mdsassistant.MdsQueryContract.Shape                 1 100.0%      1.0

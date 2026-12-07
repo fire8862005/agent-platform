@@ -1,0 +1,32 @@
+
+Family                      Cases Passed Failed Exit
+------                      ----- ------ ------ ----
+baseline-types                400    400      0    0
+baseline-forms                420    420      0    0
+baseline-cardinality          176    176      0    0
+baseline-scope                 24     24      0    0
+baseline-syntax                28     28      0    0
+baseline-domainValidation       8      8      0    0
+baseline-framework             23     23      0    0
+baseline-scopeHttp             12     12      0    0
+baseline-capabilityBoundary   105    105      0    0
+baseline-stateMatrix          902    902      0    0
+grammar                       720    720      0    0
+coordinated                   960    960      0    0
+modifiers                     960    960      0    0
+scopeForms                     56     56      0    0
+literalIds                     40     40      0    0
+domainConfig                  280    280      0    0
+historyRanking                126    126      0    0
+globalControls                 20     20      0    0
+scopeHttpForms                 36     36      0    0
+historyCatalog                168    168      0    0
+keywordTargets                594    198    396    1
+malformedTargets               48     12     36    1
+malformedMultiplicity         480    120    360    1
+versionedModifiers            306     66    240    1
+dismissedTargets              264    132    132    1
+scopeBoundaryHttp              45     24     21    1
+
+Reports: D:\code\ai\agent-platform\samples\mds-assistant\target\codex-systematic-routing-r3-20261205
+Exit 1 means unmet audit assertions. Inspect JSON for contract failures; baseline and extensions are reported separately.

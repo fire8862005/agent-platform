@@ -1,0 +1,7 @@
+{
+  "name": "coverage",
+  "version": "7.10.7",
+  "installation": "target/scenario-quality-tools",
+  "sha256": "cac0fdca17b036af3881a9d2729a850b76553f3f716ccb0360ad4dbc06b3b843",
+  "reason": "simple index 响应两次截断，使用单版本元数据核实的 wheel 与 SHA256 直接安装；未修改全局环境"
+}

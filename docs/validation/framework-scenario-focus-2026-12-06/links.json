@@ -1,0 +1,741 @@
+{
+  "mode": "full_document_local_links_and_anchors",
+  "documents": [
+    "docs/todo.md",
+    "docs/scenarios/README.md",
+    "docs/api-quickstart.md",
+    "docs/validation/framework-scenario-focus-2026-12-06/README.md"
+  ],
+  "recursive_target_links": false,
+  "count": 121,
+  "broken": 0,
+  "skipped_external": [],
+  "checks": [
+    {
+      "source": "docs/todo.md",
+      "target": "scenarios/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-route-recipe-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-route-recipe-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-development-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "mds-assistant-capability-guide.md#可选知识问答",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "execution-hooks.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "scenarios/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "mds-service-capability-inventory-2026-12-03.md#mds-coverage-20261206",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-route-recipe-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-proposal-eval-2026-12-05/README.md#qwen3-8b-expanded-eval-20261206",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-development-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "#mds-单项与固定组合扩展",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-development-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#当前基线与执行顺序",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "mds-assistant-capability-guide.md#可选知识问答",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-architecture-roadmap-2026-12-05/README.md#gemini-roadmap-closeout-20261205",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "#结构化提案与查询边界",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "#结构化提案与查询边界",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "#mds-对话持久化与审计闭环",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-development-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "#框架按场景复杂度推进",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "#mds-单项与固定组合扩展",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "#stage-0-mcp-目标环境验收",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../todo.md#框架按场景复杂度推进",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "01-basic-structured-multimodal.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "03-local-and-http-tools.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "06-readonly-business-query.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "06-readonly-business-query.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "04-conversations-and-history.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "05-rag-knowledge-qa.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "07-task-state-approval-recovery.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "08-multi-agent-delegation.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../api-quickstart.md#1-验证接入",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../todo.md#框架按场景复杂度推进",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "01-basic-structured-multimodal.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/NativeAgentService.java",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "02-http-sse-delivery.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/AgentChatController.java",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/DemoSseEventMapper.java",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "03-local-and-http-tools.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/local-sample/src/main/java/quick/start/boot/agentplatform/sample/local/LocalCustomerTool.java",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/remote-sample/src/main/java/quick/start/boot/agentplatform/sample/remote/RemoteCustomerClient.java",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "04-conversations-and-history.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../conversation-history.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/customer-support-agent/README.md#持久多轮--rag--sse",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "05-rag-knowledge-qa.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/customer-support-agent/README.md#持久多轮--rag--sse",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../agent-platform-knowledge-pgvector/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/context-rag/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "06-readonly-business-query.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "07-task-state-approval-recovery.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/legal-agent/src/main/java/quick/start/boot/agentplatform/sample/legal/LegalCaseAgent.java",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingAssistantService.java",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "08-multi-agent-delegation.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/ResearchHandoff.java",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "09-mcp-client-and-adapter.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../../samples/ruoyi-mcp-adapter/src/main/java/quick/start/boot/agentplatform/sample/ruoyi/RuoyiDepartmentTools.java",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../architecture.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../execution-hooks.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../api-quickstart.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../identity-and-query-result.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/scenarios/README.md",
+      "target": "../todo.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "#切换大模型",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "scenarios/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "#5-按需运行示例",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "architecture.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "scenarios/README.md#接入时的最小选择与职责",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "../agent-platform-app/README.md#启动与请求",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "capability-routing-architecture-design-2026-12-03.md#提案协议",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "../agent-platform-web/README.md#默认接入",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingAssistantService.java",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "scenarios/01-basic-structured-multimodal.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "#2-接入-spring-boot-应用",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "scenarios/02-http-sse-delivery.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "scenarios/03-local-and-http-tools.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "scenarios/04-conversations-and-history.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "conversation-history.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "scenarios/05-rag-knowledge-qa.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "scenarios/06-readonly-business-query.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "scenarios/07-task-state-approval-recovery.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "scenarios/08-multi-agent-delegation.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "scenarios/09-mcp-client-and-adapter.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "../agent-platform-app/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "../samples/booking-agent/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "../samples/customer-support-agent/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "../samples/legal-agent/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "identity-and-query-result.md#按业务能力接入只读查询",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "mds-assistant-capability-guide.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "identity-and-query-result.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "todo.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "capability-routing-architecture-design-2026-12-03.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "mds-assistant-capability-guide.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "mds-assistant-capability-guide.md#可选知识问答",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "#可选postgresql-版本化知识发布",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "todo.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "../samples/context-rag/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "../samples/local-sample/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "../samples/remote-sample/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "../agent-platform-mcp-client/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "../samples/ruoyi-mcp-adapter/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "../agent-platform-mcp-adapter/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "identity-and-query-result.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "../agent-platform-knowledge-pgvector/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/api-quickstart.md",
+      "target": "../samples/context-rag/README.md#导入发布与问答",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/framework-scenario-focus-2026-12-06/README.md",
+      "target": "../../todo.md#框架按场景复杂度推进",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/framework-scenario-focus-2026-12-06/README.md",
+      "target": "../../scenarios/README.md#接入时的最小选择与职责",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/framework-scenario-focus-2026-12-06/README.md",
+      "target": "../../api-quickstart.md#1-验证接入",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/framework-scenario-focus-2026-12-06/README.md",
+      "target": "onboarding-smoke.log",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/framework-scenario-focus-2026-12-06/README.md",
+      "target": "action-log.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/framework-scenario-focus-2026-12-06/README.md",
+      "target": "checks.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/framework-scenario-focus-2026-12-06/README.md",
+      "target": "links.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/framework-scenario-focus-2026-12-06/README.md",
+      "target": "encoding-explicit.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/framework-scenario-focus-2026-12-06/README.md",
+      "target": "document-change.patch",
+      "passed": true,
+      "reason": null
+    }
+  ]
+}

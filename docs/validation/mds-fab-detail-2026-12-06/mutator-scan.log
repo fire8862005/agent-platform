@@ -1,0 +1,6 @@
+Scan: 5 mutation sites in samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java:30 delete !  [defn-/requireIdentity]
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java:30 || -> &&  [defn-/requireIdentity]
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java:30 delete !  [defn-/requireIdentity]
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java:35 || -> &&  [defn-/text]
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java:36 delete !  [defn-/text]

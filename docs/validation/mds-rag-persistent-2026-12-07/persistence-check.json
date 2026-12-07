@@ -1,0 +1,44 @@
+{
+  "before": {
+    "containerId": "95cb8558c90057a0b0c0c4ac0dcf36afae6c7971d26f66654edb0c9bfb89b82b",
+    "volume": "agent-platform-mds-rag_knowledge-data",
+    "metadata": {
+      "versions": [
+        "mes-sdd-v2.4-20261207"
+      ],
+      "activeVersions": [
+        "mes-sdd-v2.4-20261207"
+      ],
+      "chunks": 926,
+      "profiles": [
+        "qwen3-embedding:0.6b:1024"
+      ]
+    }
+  },
+  "firstColdRequest": {
+    "errorCode": "QUERY_PLANNER_TIMEOUT",
+    "elapsedMs": 90144,
+    "preserved": true
+  },
+  "after": {
+    "containerId": "5a8c6cdf61ac8f3a5efc01febd46d4d908523ccf3778701f305644be43414bc5",
+    "volume": "agent-platform-mds-rag_knowledge-data",
+    "metadata": {
+      "versions": [
+        "mes-sdd-v2.4-20261207"
+      ],
+      "activeVersions": [
+        "mes-sdd-v2.4-20261207"
+      ],
+      "chunks": 926,
+      "profiles": [
+        "qwen3-embedding:0.6b:1024"
+      ]
+    }
+  },
+  "checks": {
+    "containerChanged": true,
+    "sameVolume": true,
+    "sameMetadata": true
+  }
+}

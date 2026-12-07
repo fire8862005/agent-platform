@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-05",
+  "maven": {
+    "command": "mvn -B -ntp -o -pl samples/mds-assistant -am spring-javaformat:apply test spring-javaformat:validate",
+    "reactor_modules": 9,
+    "records": 462,
+    "passed": 453,
+    "skipped": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped_reasons": "8 environment conditions plus 1 opt-in fixture exporter"
+  },
+  "after_full": {
+    "scope": "MdsQueries processFlows deduplication",
+    "tests": 26,
+    "passed": 26,
+    "format": "passed"
+  },
+  "frontend": {
+    "tests": 7,
+    "passed": 7
+  },
+  "python": {
+    "tests": 2,
+    "passed": 2,
+    "shared_invalid_protocol_cases": 21,
+    "dataset_cases": 32,
+    "model_evaluated": false
+  },
+  "fixture_export": {
+    "explicit": true,
+    "tests": 1,
+    "passed": 1
+  },
+  "quality": {
+    "max_cc": 9,
+    "coverage": null,
+    "crap": null,
+    "duplicate_threshold": 0.8,
+    "remaining": "pre-existing MdsWeb launchMds/launchAssistant structural similarity only"
+  },
+  "mutation": {
+    "scanned_sites": 19,
+    "executed": 2,
+    "killed": 2,
+    "survived": 0,
+    "scope": "MdsProposalProtocol type and required-field checks"
+  },
+  "limitations": [
+    "Real-model semantic evaluation not run",
+    "Production MDS/MaxKey authorization and MCP gates not accepted",
+    "Global execution remains closed until bounded server pagination is verified"
+  ]
+}

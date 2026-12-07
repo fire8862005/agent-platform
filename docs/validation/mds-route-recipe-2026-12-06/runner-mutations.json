@@ -1,0 +1,19 @@
+{
+  "scope": "two selected Python runner option mutations; source files unchanged",
+  "mutations": [
+    {
+      "mutation": "missing_request_thread_budget",
+      "test": "test_model_request_uses_the_development_thread_budget",
+      "killed": true,
+      "output": "E\n======================================================================\nERROR: test_model_request_uses_the_development_thread_budget (runner_mutation_test.ProposalProtocolTest.test_model_request_uses_the_development_thread_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\evals\\test_protocol.py\", line 26, in test_model_request_uses_the_development_thread_budget\n    self.assertEqual(payload[\"options\"][\"num_thread\"], 4)\n                     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nKeyError: 'num_thread'\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "mutation": "report_options_drift",
+      "test": "test_report_records_the_request_options",
+      "killed": true,
+      "output": "F\n======================================================================\nFAIL: test_report_records_the_request_options (runner_mutation_test.ProposalProtocolTest.test_report_records_the_request_options)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\evals\\test_protocol.py\", line 47, in test_report_records_the_request_options\n    self.assertEqual(saved[\"options\"], evaluate.MODEL_OPTIONS)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'temperature': 0, 'num_ctx': 8192, 'num_predict': 384} != {'temperature': 0, 'num_ctx': 8192, 'num_predict': 384, 'num_thread': 4}\n- {'num_ctx': 8192, 'num_predict': 384, 'temperature': 0}\n+ {'num_ctx': 8192, 'num_predict': 384, 'num_thread': 4, 'temperature': 0}\n?                                      +++++++++++++++++\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.011s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "killed": 2,
+  "total": 2
+}

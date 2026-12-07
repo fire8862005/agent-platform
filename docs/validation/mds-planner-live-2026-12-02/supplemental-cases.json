@@ -1,0 +1,80 @@
+[
+  {
+    "id": "41",
+    "question": "查询流程 FLOW_A.0 每个操作对应的步骤名称、步骤能力、步骤类型和部署状态",
+    "intent": "BUSINESS_QUERY",
+    "capability": "flow.step.overview",
+    "arguments": {
+      "ident": "FLOW_A.0"
+    },
+    "expectedOutcome": "flow.step.overview"
+  },
+  {
+    "id": "42",
+    "question": "查询当前账号可见的设备主数据列表",
+    "intent": "BUSINESS_QUERY",
+    "capability": "equipment.list",
+    "arguments": {},
+    "expectedOutcome": "equipment.list"
+  },
+  {
+    "id": "43",
+    "question": "查设备列表",
+    "intent": "BUSINESS_QUERY",
+    "capability": "equipment.list",
+    "arguments": {},
+    "expectedOutcome": "equipment.list"
+  },
+  {
+    "id": "44",
+    "question": "按设备 EQP01 反查该机台绑定的逻辑配方、机台配方映射及部署状态",
+    "intent": "BUSINESS_QUERY",
+    "capability": "equipment.recipe.overview",
+    "arguments": {
+      "ident": "EQP01"
+    },
+    "expectedOutcome": "equipment.recipe.overview"
+  },
+  {
+    "id": "45",
+    "question": "查一下 EQP01 机台挂载了哪些逻辑配方和 Machine Recipe",
+    "intent": "BUSINESS_QUERY",
+    "capability": "equipment.recipe.overview",
+    "arguments": {
+      "ident": "EQP01"
+    },
+    "expectedOutcome": "equipment.recipe.overview"
+  },
+  {
+    "id": "46",
+    "question": "查看流程 FLOW_A.0 的步骤和步骤主数据总览",
+    "intent": "BUSINESS_QUERY",
+    "capability": "flow.step.overview",
+    "arguments": {
+      "ident": "FLOW_A.0"
+    },
+    "expectedOutcome": "flow.step.overview"
+  },
+  {
+    "id": "47",
+    "question": "查询 Machine Recipe RCP_A 被哪些对象引用",
+    "intent": "BUSINESS_QUERY",
+    "capability": "object.related",
+    "arguments": {
+      "objectType": "recipe",
+      "ident": "RCP_A"
+    },
+    "expectedOutcome": "object.related"
+  },
+  {
+    "id": "48",
+    "question": "查询机台配方（Machine Recipe）RCP_A 被哪些对象使用",
+    "intent": "BUSINESS_QUERY",
+    "capability": "object.related",
+    "arguments": {
+      "objectType": "recipe",
+      "ident": "RCP_A"
+    },
+    "expectedOutcome": "object.related"
+  }
+]

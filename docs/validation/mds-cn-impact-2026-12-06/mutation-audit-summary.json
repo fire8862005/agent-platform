@@ -1,0 +1,31 @@
+{
+  "audits": 29,
+  "baseline": 1,
+  "killed": 28,
+  "compileErrors": 0,
+  "allStarted104": true,
+  "strictUtf8Diagnostics": true,
+  "scanned": 57,
+  "selected": 28,
+  "unexecuted": 29,
+  "selectionLines": [
+    25,
+    34,
+    43,
+    45,
+    49,
+    52,
+    53,
+    59,
+    68,
+    80,
+    95,
+    104,
+    127
+  ],
+  "harness": "run_behavior_tests.py",
+  "baselineSourceSha256": {
+    "samples\\mds-assistant\\src\\main\\java\\quick\\start\\boot\\mdsassistant\\MdsCnImpactOverview.java": "7701a91427975b0c51cccfbfc3c253e94957e520fe4358c822bc1ec848a4076f",
+    "samples\\mds-assistant\\src\\main\\java\\quick\\start\\boot\\mdsassistant\\MdsCnImpactReport.java": "2fe0b98d8e4d5801e278462978846e6f8d92d41e5a5db3f9160c8dbe0fdd6ece"
+  }
+}

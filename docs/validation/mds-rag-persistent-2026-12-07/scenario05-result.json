@@ -1,0 +1,155 @@
+{
+  "status": "passed",
+  "maven_exit_code": 0,
+  "started_ns": 1796600851085517300,
+  "unique_tests": 92,
+  "commands": [
+    [
+      "D:\\ProgramFiles\\apache-maven-3.8.9\\bin\\mvn.CMD",
+      "-o",
+      "-B",
+      "-ntp",
+      "-pl",
+      "agent-platform-spring-ai,samples/customer-support-agent,samples/context-rag,samples/mds-assistant,agent-platform-knowledge-pgvector",
+      "-am",
+      "-Dtest=quick.start.boot.agentplatform.springai.rag.CitationVerifierTest,quick.start.boot.agentplatform.springai.rag.CitedQueryAugmenterTest,quick.start.boot.agentplatform.springai.rag.HybridDocumentRetrieverTest,quick.start.boot.agentplatform.springai.rag.ResilientDocumentPostProcessorTest,quick.start.boot.agentplatform.springai.rag.ResilientQueryTransformerTest,quick.start.boot.agentplatform.springai.rag.RrfDocumentJoinerTest,quick.start.boot.agentplatform.springai.rag.StructuredChunkerTest,quick.start.boot.agentplatform.springai.rag.SynonymQueryTransformerTest,quick.start.boot.agentplatform.sample.customersupport.CustomerSupportAgentTest,quick.start.boot.agentplatform.sample.customersupport.PersistentSupportConversationTest,quick.start.boot.agentplatform.sample.context.ContextRagApplicationTest,quick.start.boot.agentplatform.sample.context.KnowledgeIndexTest,quick.start.boot.mdsassistant.MdsKnowledgeConfigurationTest,quick.start.boot.mdsassistant.MdsKnowledgeQaTest,quick.start.boot.mdsassistant.MdsKnowledgeWebTest,quick.start.boot.mdsassistant.MdsKnowledgeBaselineTest,quick.start.boot.agentplatform.knowledge.pgvector.KnowledgeReleaseRepositoryContractTest",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-DskipTests=false",
+      "-Dmaven.test.skip=false",
+      "-Dmaven.test.failure.ignore=false",
+      "-Djava.io.tmpdir=target/junit-tmp",
+      "test"
+    ]
+  ],
+  "scenarios": [
+    {
+      "id": "05",
+      "name": "RAG 知识问答",
+      "status": "passed",
+      "tests": 92,
+      "sources": [
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/CitationVerifierTest.java",
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/CitedQueryAugmenterTest.java",
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/HybridDocumentRetrieverTest.java",
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/ResilientDocumentPostProcessorTest.java",
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/ResilientQueryTransformerTest.java",
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/RrfDocumentJoinerTest.java",
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/StructuredChunkerTest.java",
+        "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/SynonymQueryTransformerTest.java",
+        "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/CustomerSupportAgentTest.java",
+        "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversationTest.java",
+        "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ContextRagApplicationTest.java",
+        "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/KnowledgeIndexTest.java",
+        "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeConfigurationTest.java",
+        "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeQaTest.java",
+        "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeWebTest.java",
+        "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeBaselineTest.java",
+        "agent-platform-knowledge-pgvector/src/test/java/quick/start/boot/agentplatform/knowledge/pgvector/KnowledgeReleaseRepositoryContractTest.java"
+      ]
+    }
+  ],
+  "checks": {
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/CitationVerifierTest.java": {
+      "ok": true,
+      "tests": 8,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\agent-platform-spring-ai\\TEST-quick.start.boot.agentplatform.springai.rag.CitationVerifierTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.rag.CitationVerifierTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/CitedQueryAugmenterTest.java": {
+      "ok": true,
+      "tests": 4,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\agent-platform-spring-ai\\TEST-quick.start.boot.agentplatform.springai.rag.CitedQueryAugmenterTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.rag.CitedQueryAugmenterTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/HybridDocumentRetrieverTest.java": {
+      "ok": true,
+      "tests": 5,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\agent-platform-spring-ai\\TEST-quick.start.boot.agentplatform.springai.rag.HybridDocumentRetrieverTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.rag.HybridDocumentRetrieverTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/ResilientDocumentPostProcessorTest.java": {
+      "ok": true,
+      "tests": 7,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\agent-platform-spring-ai\\TEST-quick.start.boot.agentplatform.springai.rag.ResilientDocumentPostProcessorTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.rag.ResilientDocumentPostProcessorTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/ResilientQueryTransformerTest.java": {
+      "ok": true,
+      "tests": 5,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\agent-platform-spring-ai\\TEST-quick.start.boot.agentplatform.springai.rag.ResilientQueryTransformerTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.rag.ResilientQueryTransformerTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/RrfDocumentJoinerTest.java": {
+      "ok": true,
+      "tests": 3,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\agent-platform-spring-ai\\TEST-quick.start.boot.agentplatform.springai.rag.RrfDocumentJoinerTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.rag.RrfDocumentJoinerTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/StructuredChunkerTest.java": {
+      "ok": true,
+      "tests": 6,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\agent-platform-spring-ai\\TEST-quick.start.boot.agentplatform.springai.rag.StructuredChunkerTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.rag.StructuredChunkerTest.xml"
+    },
+    "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/SynonymQueryTransformerTest.java": {
+      "ok": true,
+      "tests": 3,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\agent-platform-spring-ai\\TEST-quick.start.boot.agentplatform.springai.rag.SynonymQueryTransformerTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\agent-platform-spring-ai\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.springai.rag.SynonymQueryTransformerTest.xml"
+    },
+    "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/CustomerSupportAgentTest.java": {
+      "ok": true,
+      "tests": 6,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\samples\\customer-support-agent\\TEST-quick.start.boot.agentplatform.sample.customersupport.CustomerSupportAgentTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\samples\\customer-support-agent\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.customersupport.CustomerSupportAgentTest.xml"
+    },
+    "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversationTest.java": {
+      "ok": true,
+      "tests": 7,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\samples\\customer-support-agent\\TEST-quick.start.boot.agentplatform.sample.customersupport.PersistentSupportConversationTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\samples\\customer-support-agent\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.customersupport.PersistentSupportConversationTest.xml"
+    },
+    "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ContextRagApplicationTest.java": {
+      "ok": true,
+      "tests": 4,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\samples\\context-rag\\TEST-quick.start.boot.agentplatform.sample.context.ContextRagApplicationTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\samples\\context-rag\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.context.ContextRagApplicationTest.xml"
+    },
+    "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/KnowledgeIndexTest.java": {
+      "ok": true,
+      "tests": 5,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\samples\\context-rag\\TEST-quick.start.boot.agentplatform.sample.context.KnowledgeIndexTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\samples\\context-rag\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.sample.context.KnowledgeIndexTest.xml"
+    },
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeConfigurationTest.java": {
+      "ok": true,
+      "tests": 8,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\samples\\mds-assistant\\TEST-quick.start.boot.mdsassistant.MdsKnowledgeConfigurationTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\target\\surefire-reports\\TEST-quick.start.boot.mdsassistant.MdsKnowledgeConfigurationTest.xml"
+    },
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeQaTest.java": {
+      "ok": true,
+      "tests": 6,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\samples\\mds-assistant\\TEST-quick.start.boot.mdsassistant.MdsKnowledgeQaTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\target\\surefire-reports\\TEST-quick.start.boot.mdsassistant.MdsKnowledgeQaTest.xml"
+    },
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeWebTest.java": {
+      "ok": true,
+      "tests": 3,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\samples\\mds-assistant\\TEST-quick.start.boot.mdsassistant.MdsKnowledgeWebTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\target\\surefire-reports\\TEST-quick.start.boot.mdsassistant.MdsKnowledgeWebTest.xml"
+    },
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeBaselineTest.java": {
+      "ok": true,
+      "tests": 2,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\samples\\mds-assistant\\TEST-quick.start.boot.mdsassistant.MdsKnowledgeBaselineTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\samples\\mds-assistant\\target\\surefire-reports\\TEST-quick.start.boot.mdsassistant.MdsKnowledgeBaselineTest.xml"
+    },
+    "agent-platform-knowledge-pgvector/src/test/java/quick/start/boot/agentplatform/knowledge/pgvector/KnowledgeReleaseRepositoryContractTest.java": {
+      "ok": true,
+      "tests": 10,
+      "report": "D:\\code\\ai\\agent-platform\\target\\scenario-validation\\20261207-074731-df3a4739\\java\\agent-platform-knowledge-pgvector\\TEST-quick.start.boot.agentplatform.knowledge.pgvector.KnowledgeReleaseRepositoryContractTest.xml",
+      "source_report": "D:\\code\\ai\\agent-platform\\agent-platform-knowledge-pgvector\\target\\surefire-reports\\TEST-quick.start.boot.agentplatform.knowledge.pgvector.KnowledgeReleaseRepositoryContractTest.xml"
+    }
+  }
+}

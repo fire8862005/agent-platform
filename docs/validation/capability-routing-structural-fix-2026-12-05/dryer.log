@@ -1,0 +1,8 @@
+Wrote D:\code\ai\agent-platform\samples\mds-assistant\target\codex-routing-structural-fix-20261205\.metrics\dry.edn
+DUPLICATE score=1.00
+  D:/code/ai/agent-platform/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java:124-129
+  D:/code/ai/agent-platform/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java:131-136
+
+DUPLICATE score=1.00
+  D:/code/ai/agent-platform/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsTurnContext.java:424-427
+  D:/code/ai/agent-platform/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsTurnContext.java:445-448

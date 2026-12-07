@@ -1,0 +1,1015 @@
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/AuthorizationContractRunner.java
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/BoundaryRoutingAudit.java
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/ExtendedRoutingAudit.java
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/MdsBusinessQuery.patch: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/MdsTurnContext.patch: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/README.md
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/SystematicRoutingAudit.java
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/action-log.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/audit-runs.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/audit-runs.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-capabilityBoundary.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-cardinality.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-domainValidation.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-forms.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-framework.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-scope.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-scopeHttp.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-stateMatrix.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-syntax.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/baseline-types.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/build-summary.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/codegraph.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/coordinated.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/crapper.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/dismissedTargets.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/domainConfig.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/encoding-check.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/first-replay-summary.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/first-replay.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/globalControls.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/grammar.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/historyCatalog.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/historyRanking.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/keywordTargets.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/literalIds.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/malformedMultiplicity.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/malformedTargets.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/maven-before-final-grammar.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/maven-first.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/maven-second.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/maven-tests-pass-format-fail.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/maven.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/modifiers.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-baseline.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-cross-capability-global.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-drop-current-unresolved.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-drop-history-unresolved.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-drop-unresolved-bindings.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-erase-target-roles.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-skip-global-authorization.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-skip-ident-authorization.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/mutation-summary.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutations-invalid-attempt.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutations.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/qa-summary.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/r3-source-comparison.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/run-audit.ps1: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/run-mutations.mjs: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/scopeBoundaryHttp.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/scopeForms.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/scopeHttpForms.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/second-replay-summary.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/source-verification.json
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/summary.json
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/test-boundary-red.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/test-implementation.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-structural-fix-2026-12-05/test-red.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-structural-fix-2026-12-05/versionedModifiers.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-2026-12-04/README.md
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-2026-12-04/SystematicRoutingAudit.java
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-2026-12-04/action-log.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-2026-12-04/capabilityBoundary.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-2026-12-04/cardinality.json
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-2026-12-04/codegraph.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-2026-12-04/crapper.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-2026-12-04/domainValidation.json
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-2026-12-04/dryer.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-2026-12-04/forms.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-2026-12-04/framework.json
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-2026-12-04/maven.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-2026-12-04/mutator-scan.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-2026-12-04/run-audit.ps1: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-2026-12-04/scope.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-2026-12-04/scopeHttp.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-2026-12-04/source-snapshot.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-2026-12-04/stateMatrix.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-2026-12-04/summary.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-2026-12-04/syntax.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-2026-12-04/types.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/ExtendedRoutingAudit.java
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/README.md
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/SystematicRoutingAudit.java
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/action-log.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/audit-runs.txt
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-capabilityBoundary.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-cardinality.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-domainValidation.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-forms.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-framework.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-scope.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-scopeHttp.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-stateMatrix.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-syntax.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-types.json
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-r2-2026-12-04/codegraph.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/coordinated.json
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-r2-2026-12-04/crapper.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/domainConfig.json
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-r2-2026-12-04/dryer.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/globalControls.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/grammar.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/historyCatalog.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/historyRanking.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/literalIds.json
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-r2-2026-12-04/maven.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/modifiers.json
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-r2-2026-12-04/mutator-scan.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-r2-2026-12-04/run-audit.ps1: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/scopeForms.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/scopeHttpForms.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/source-snapshot.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r2-2026-12-04/summary.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/BoundaryRoutingAudit.java
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/ExtendedRoutingAudit.java
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/README.md
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/SystematicRoutingAudit.java
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/action-log.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/audit-runs.json
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-r3-2026-12-05/audit-runs.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-capabilityBoundary.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-cardinality.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-domainValidation.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-forms.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-framework.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-scope.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-scopeHttp.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-stateMatrix.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-syntax.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-types.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/build-summary.json
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-r3-2026-12-05/codegraph.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/coordinated.json
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-r3-2026-12-05/crapper.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/dismissedTargets.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/domainConfig.json
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-r3-2026-12-05/dryer.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/globalControls.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/grammar.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/historyCatalog.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/historyRanking.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/keywordTargets.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/literalIds.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/malformedMultiplicity.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/malformedTargets.json
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-r3-2026-12-05/maven.log: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/modifiers.json
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-r3-2026-12-05/mutator.log: non-text file
+[encoding_guard][skip] docs/validation/capability-routing-systematic-review-r3-2026-12-05/run-audit.ps1: non-text file
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/scopeBoundaryHttp.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/scopeForms.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/scopeHttpForms.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/source-snapshot.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/source-verification.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/summary.json
+[encoding_guard][ok] docs/validation/capability-routing-systematic-review-r3-2026-12-05/versionedModifiers.json
+[encoding_guard][ok] docs/validation/commit-submission-2026-12-07/README.md
+[encoding_guard][ok] docs/validation/commit-submission-2026-12-07/action-log.md
+[encoding_guard][ok] docs/validation/commit-submission-2026-12-07/build-summary.json
+[encoding_guard][skip] docs/validation/commit-submission-2026-12-07/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/commit-submission-2026-12-07/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/commit-submission-2026-12-07/hook-green.log: non-text file
+[encoding_guard][skip] docs/validation/commit-submission-2026-12-07/hook-scope-red.log: non-text file
+[encoding_guard][ok] docs/validation/commit-submission-2026-12-07/implementation-commits.json
+[encoding_guard][skip] docs/validation/commit-submission-2026-12-07/mutator-support.log: non-text file
+[encoding_guard][skip] docs/validation/commit-submission-2026-12-07/verify-before-format.log: non-text file
+[encoding_guard][skip] docs/validation/commit-submission-2026-12-07/verify-final.log: non-text file
+[encoding_guard][ok] docs/validation/framework-mds-roadmap-2026-12-06/README.md
+[encoding_guard][ok] docs/validation/framework-mds-roadmap-2026-12-06/action-log.json
+[encoding_guard][ok] docs/validation/framework-mds-roadmap-2026-12-06/checks.json
+[encoding_guard][skip] docs/validation/framework-mds-roadmap-2026-12-06/diff-check.log: non-text file
+[encoding_guard][skip] docs/validation/framework-mds-roadmap-2026-12-06/encoding.log: non-text file
+[encoding_guard][ok] docs/validation/framework-mds-roadmap-2026-12-06/links.json
+[encoding_guard][ok] docs/validation/framework-scenario-focus-2026-12-06/README.md
+[encoding_guard][ok] docs/validation/framework-scenario-focus-2026-12-06/action-log.json
+[encoding_guard][ok] docs/validation/framework-scenario-focus-2026-12-06/checks.json
+[encoding_guard][skip] docs/validation/framework-scenario-focus-2026-12-06/document-change.patch: non-text file
+[encoding_guard][ok] docs/validation/framework-scenario-focus-2026-12-06/encoding-explicit.json
+[encoding_guard][skip] docs/validation/framework-scenario-focus-2026-12-06/encoding.log: non-text file
+[encoding_guard][ok] docs/validation/framework-scenario-focus-2026-12-06/links.json
+[encoding_guard][skip] docs/validation/framework-scenario-focus-2026-12-06/onboarding-smoke.log: non-text file
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/README.md
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/action-log.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/changes.json
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/coverage.lcov: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/crapper.log: non-text file
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/documented-command-fixes.json
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/documented-command-green.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/documented-command-red.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/encoding.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/full-reactor-baseline.log: non-text file
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/links.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-audit-summary.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-audit/bd146fba2a20474193890d53f9cffcaf.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-audit/ddbc3fcb9fc04ed3b57da2f420fb603a.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-audit/f729ee0f6f6e48f0b98966d6d8f4eb39.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-invalid-audit/f8d5311f74a74deebda227290848e5ad.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/03ebcdf4c9a841e889128b9b0c380c63.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/0477dceddb0944bea901197169987305.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/07f8c3cedc8b494fbade29403b04c06d.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/0925382586074d2ab2d3bea7c227897b.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/0a1f99756c204d3a942737a125596e5e.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/0c287f3230264f9ab05e8cc21db3b816.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/0e4e1db575904f87824a1f552335f639.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/0e6d3db664af4a22aa8ccf8f6ecc471b.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/0f92a04b1f044f72a545b210c3000655.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/14a7b861fa47431bbda11eaf32c42120.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/1591ee3fc2514046b6fa35d39cf34bd9.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/1dba255408ee49628eb3d25785d3cb13.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/1fd7a11b594849039080a4668decb833.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/25f99b5f620a403cab5f8600a273d47d.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/278835bd322b473da8741f42132e52e6.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/2d69ae04767a4183b6eab35835a2235f.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/2f5fa3a54bb941518658eac89e61c017.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/2fee4800cb48455eb9f8731499892b19.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/35df8280e241428a8a9fe27708ed8b65.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/39aa0a0b97bd449db248fb4194fcc829.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/39c5c6014b764141b1f6cd6670a77707.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/3c2af494b987477dbfe8727970682c02.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/4331af14ee3349e0a669c4107a10bbb1.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/49e8633a5f204a84a5da99ec06e7b511.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/4a82189cd99d4c36ae710e16d5ac7c12.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/4b23739bd052411bb126ba3f7ed686a8.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/4f702a5b1af247b385de69c3d4afd414.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/51bfb6872bb04ef89b6a67e0971f7fce.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/53bf5e962dae462fb7a1dc356bbf7054.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/54d24f014f8c4bd9b3212c1a14fde320.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/550f0e7f96934981afa0fc8e7c116c66.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/5fa2b83b6a1740388b9a62b999002c5c.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/64cd1081db41486d9af3e97442ee8aa6.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/6572b348a2c44bf3840b548a08d9186c.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/67a31aec3f2047e68c51dfdf295a1e47.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/68ce8b9cdedb4a698e374839140ceb56.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/6a78a088a0f5426997b9c37eedb5a4ec.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/6dd682df54f94f3e93c782beeef97251.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/77686c397639487c8257216d572ef23e.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/7eae111fcf5443548654907d93bbd41c.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/7ebf5c4b012c42b7b2fa56915b983ce8.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/848e1b5c06384ed6b13f9146d140d17e.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/8549723abe5d4b0e90f97a3263ac3866.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/8713191c3b9f450eb9f38e4cc2c14109.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/8a379f263b9e48cb9362892175e56e73.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/8e713bc2012f4c48937f230b10b2fefe.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/92ae78a89f6b47b1acb1eb9594373c5c.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/9380d0589e844259aafc770522bf865e.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/97bb7b56f353411dbbf5c696c469c449.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/9aa0a457ad6541c79cd76148521292ae.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/9cf261a1eabd4539a6e8cff1a2a50916.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/9e6a2b684a2345b69dd05756dcc51796.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/9e894b83257a40fd8ae6b9993b650f69.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/a1744862a06149f986afcf31b4b5b83c.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/a3769af15f4c4c07bc8adf10b401d713.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/a6128d3ca95146fc8e1b3b3c7a53e09e.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/a9a8b121ba6949dfbe9552f86a0486bc.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/b35a36d2d24645dc88f8ac90f8eeb5d0.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/b4120e7544564cddb74ffe8b72e17746.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/b622a6650c334a87b5e4dd26bfba030a.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/b770c35d84ac41519db8acffb96b8696.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/b99508171cce4f8eb1d1750c3d41efbc.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/bdced517cc3f4e958b87f1a6b65d3bf9.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/c273b70fa7774495b09b462dccd27c40.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/c59a3b1da7624abd8f6657fffb7eed3a.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/c85b747d565f45c5a00812542898889d.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/cc35e593092d4dcfb519809823668719.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/cef44a486b6c46b38d46542c9e3cdbdc.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/d07ddac57e5546c99bc2faeb839b2ed1.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/d083c5ed61d649ff9476a835a736a9b5.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/d10d4c1b326c482b863576fcf35a7c0a.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/da775fecbaa14519a8d781a36bc6294d.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/e56e278a6ede4d30bd35d3575603fd37.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/e6c9d7e157524bf29e1c68b0218c4f9c.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/e6d5818cd972499db56228ff13270465.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/e9734937c9a44ccb94546224ebea56f7.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/eb0e84e70a8a4065a8a6f8f056863720.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/ec9cedcc3a9e494f89a048a56b7a8def.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/eeec4b486edd4c14982baf6c7341ff55.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/f0eb4f797f4f4a478b05f33443ddecfe.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/f25f41df890740a38f03d86ea8d69f52.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/f2632281805b42ca95df9b0c7768983a.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/f3d6fd4746c3405896f46acad3cf25bb.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/f4d6a9848ac945d3ae05415da8714e3f.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/fbe867fbc3b54b039ed58cfd5d898d59.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/fe1556bd1717420f962474956d717b1d.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round1-audit/ff27a546e0964e32ab9340b14f068881.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/00302e4fee024685b5bb8e40dd34b719.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/01560a12bae04dfc98e845c5462045bd.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/02e5ed8d05ea42d0bd26400d4d4ab71e.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/0580c3d2e7674e2ca1f3a2bde29de7f3.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/0d231268a1344261a0602e1341783198.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/0ecaff09f9f9443bb99f5f3e5828313a.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/11a1306144d546a485197cf9d687e0bf.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/180b93a44bbe4ecf8cbecaceda1a89fb.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/1bd9c1c0890247ae891a2f868bb00301.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/1c2486865dfb45f7a336cc6f3efe6872.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/1c917755ddef4c8592f889748382a35a.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/1f0e9592590f4f2d91ba6d4c357fdb50.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/1fbd9ef825ea47018ab76d93cc88400c.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/23e8dbd47d52479b8d051ed132ccc879.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/25038784b66f4662b2590aaf5d70ab50.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/258b962747734dbd96104894186146b6.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/2590889be70d4f8cb774493d8c24f9a2.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/26e8d8f7ff3e49419abc620f40b79258.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/2e2b0307a9964998be9a0f4ddfb5373c.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/30d5e4f0d8074a51b79b926fcd63a96a.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/327454b526424dec8ebf7104559e45ee.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/36ae88064f954cbdb7a625d06b47afed.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/38bda997e9be496cb9cb490701b798fa.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/3bb8bd69037349aca55f2ee6b86df051.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/3c838225f8d8482388cf8323e9961b1d.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/3d5d1a825ab84b9e9bf5897ce89e9089.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/3f9f76707f1b4346bf2d242bff20b7d0.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/4630bc9234aa4176a7e388f2179fbbdf.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/47b3c1d0bc0d44d7b31fb70b4629e3cf.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/483ffb8ece0e4db5916921b47fd34529.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/48a855d25c11477baa72da3b2f265309.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/48b84dbe33e14b0aa658a2fdddfff334.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/5512690d06804d5baffd6ca4af2f61ad.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/5778bb7466a94ac4ae0056b07e70687f.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/59947b2c639742ac886cb9f90620a35f.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/59e8a5ddb3cc403abb0e3fa262501c1e.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/60f82ac616ab40dcb29771feb725b2f5.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/65392b0e63c940ddbde0a1185112f331.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/673883a299dc446ea26eda252c625d8f.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/69a5674c041a4990bcdc1d005750298e.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/6d7dc792f83d4072a34f11dbe960407c.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/72a8e741c7a94e03b81810974056e21a.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/734d21669a654ab18f919344925e831f.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/73ed03e7685840cbb0d563227a156361.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/761a17fc390f40a5b24d6d891e43e3be.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/7786fcbd53fc4cee8ea5a1b8fd44b682.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/7a607b8c404a4c0ea5f20839db1e4feb.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/7c30a6e9e0f64189a4c83f4e83389d63.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/8a3c4531c02b4f2ab420a4b2e5711938.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/8c1851e1eb4d444e989cf6e02a64890a.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/8e5af3dcb3a44fcabfc04e30c32d2717.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/8fef2b670ab241ceaea7ee110505516b.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/902ef26af61f487ba704ab75fbad9837.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/910d1343b37c40ae85ad44228d498e14.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/95bdd00c68ff46b3a26696bc65eb0c15.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/965c132c2f7640148ab402bfc7f8dbe6.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/9c99acbe223e4f6590c3bde01556593b.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/9f42439ef8734911bd0e0dc0a17ed8d1.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/a0ff113416c543e38c9c0a313f09bfd3.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/a2a1500c2ed842089ef36ce490bc1f63.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/a3e4e761c45f45379562ced59080928f.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/ab6aaaf773674bf5b4546800c2cff993.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/b0f0661810a24e6eb8539343aae68096.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/b3fbc3b67334473d83d955f22ab5fbe1.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/b81bd61b14294dc89871094079940f73.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/b992f8b099464c19b7e356b0be408a85.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/ba1a152f4ce64e9c9ff87295150b8887.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/be3d256710184733abb9fdbf08b9d9c1.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/bf2d2e414d8a4d1a85780ba987d88402.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/bf71c105c2d34a39845365952afd50f6.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/c2a4c82cb5114ac684f8f99fb4ff618a.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/ca3e0023b27741f58b72c63d237629e6.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/d69885ad243b4a0b93f8b4850a134313.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/d72da0bc2b1d49c88e64642c8390cdeb.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/d8a997af4624423ab9f92cb1b9006e4a.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/d96c79befa0a4d6a91409ff744d0a62a.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/de2b179d8d2f49e09532b90e35799c60.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/e145f3c3044b4981849d5b5b6405cf4b.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/e3d44186b4174f33b636dcc70e342360.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/e3ef2e1dfb644ee29d9d6aaf881aff04.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/e4f9875acf6b45a5bded1649edd6d8de.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/eadf33cce019468ab0a130937d2992c9.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/ed8b8e91778d49abace2976c05970217.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/efc8124fe7574f05949097dc3f32b2d4.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/f28b5d0259ef41a5b27b0308110603ef.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/f32e9b62d8554cefbcece0433afcfc4f.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/mutation-round2-audit/f477c7d5935049c283186bbe509a88b3.json
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/mutator-final.edn: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/mutator-invalid-worker-path.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/mutator-round1.edn: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/mutator-round1.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/mutator-round2.edn: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/mutator-round2.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/mutator-scan.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/mutator.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/patch-check.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/quality-dependencies-direct.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/quality-dependencies-retry.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/quality-dependencies.log: non-text file
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/quality-dependency.json
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/runner-coverage.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/runner-final.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/runner-hardening-green.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/runner-hardening-red.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/runner-tdd-green.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/runner-tdd-red.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/scenario-list.log: non-text file
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/scenario-maven.log: non-text file
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/scenario-result.json
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/scenario-run-final.log: non-text file
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/scenario-run-first-result.json
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/scenario-suite-summary.json
+[encoding_guard][skip] docs/validation/framework-scenarios-2026-12-07/source-change.patch: non-text file
+[encoding_guard][ok] docs/validation/framework-scenarios-2026-12-07/verification-facts.json
+[encoding_guard][ok] docs/validation/mds-architecture-roadmap-2026-12-05/README.md
+[encoding_guard][ok] docs/validation/mds-architecture-roadmap-2026-12-05/action-log.json
+[encoding_guard][ok] docs/validation/mds-architecture-roadmap-2026-12-05/checks.json
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/diff-check.log: non-text file
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/encoding.log: non-text file
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/eval-format.log: non-text file
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/frontend.log: non-text file
+[encoding_guard][ok] docs/validation/mds-architecture-roadmap-2026-12-05/gemini-closeout-actions.json
+[encoding_guard][ok] docs/validation/mds-architecture-roadmap-2026-12-05/gemini-closeout-checks.json
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/gemini-closeout-diff-check.log: non-text file
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/gemini-closeout-encoding.log: non-text file
+[encoding_guard][ok] docs/validation/mds-architecture-roadmap-2026-12-05/gemini-closeout-links.json
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/maven.log: non-text file
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/mutator-scan.log: non-text file
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/protocol.log: non-text file
+[encoding_guard][ok] docs/validation/mds-architecture-roadmap-2026-12-05/roadmap-sync-checks.json
+[encoding_guard][skip] docs/validation/mds-architecture-roadmap-2026-12-05/roadmap-sync-encoding.log: non-text file
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/CnImpactMutationTestRunner.java
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/MdsCnImpactOverview.mutate.edn: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/MdsCnImpactReport.mutate.edn: non-text file
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/README.md
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/action-log.json
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/change.patch: non-text file
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/check_delivery.py
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/checks.json
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/crap.edn: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/crapper-initial.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/diff-check.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/dry.edn: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/dryer-initial.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/encoding.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/fixture-export.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/full-regression.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/green-candidate.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/green-final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/green.log: non-text file
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/jacoco.xml
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/links.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit-summary.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/012a0af5f8804a5e85fdccac088b28ba.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/0e7695c3c9804623adcc04c1d9097b30.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/17ee9dc9415d44be8250ed9770b4eb2c.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/1e91535c230442b7924f1b8e396228f7.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/3a220510d2344f3987a0b60d2e14c27b.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/3ca70b02e5814f96ab50faa71fd74262.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/49dab77eac7e4c1b86e513765e3f79b6.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/52802f4228d440bdb4437e04e9de3294.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/56b6a6a439e7455bb26a0db4d0e8cac7.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/5c28f5f195c2469c8bd96f5a5b12e613.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/5c49082b89b04dc08fd215792b046fde.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/626a58728fb14d0aa177420f25ade2de.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/6695a4992086461e97b9f0155bccdf35.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/6e66bde526a640cebf0ba340106d60c9.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/7395c66abfcd4054a1bbdea9e487f906.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/877cfcfac796440288fc9a2f6f07248d.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/87aa578695634bf49eb70ba76a045681.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/90ee031b0b3941f79064d325b8e3dca5.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/9851a42742414a3b9bfb213a96863f39.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/a180329962dd499c905a4d40aa46f5b2.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/a4d824d28a9b4d84be1f8e2d0d3c01a2.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/b43067746d63492a8706d09e726ac9b3.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/c91e3745b6a04fbb87ef72e04ea5e8ae.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/d56d21662ace4be089627c8005c12d3d.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/d827e55d649642da967377bc1d316048.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/de9c09b56a064fe8b9f48f8c0f50bc86.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/e62ae49c9aa3400aa514a43b7f1de68a.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/e9d8007322a04af8a111b35b08625845.json
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/mutation-audit/fae3cb1292cc427dbf2b9c9de27cd368.json
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/mutation-baseline.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/mutator-initial-invalid.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/mutator-scan.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/mutator-survivor.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/planner-fixture.json
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/red-root-type.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cn-impact-2026-12-06/red.log: non-text file
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/run_behavior_tests.py
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/run_delivery_guards.py
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsBusinessQueryTest.xml
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.xml
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsPlannerFixtureExportTest.xml
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsQueryMetricsTest.xml
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsBusinessQueryTest.txt
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsCnImpactOverviewTest.txt
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsPlannerFixtureExportTest.txt
+[encoding_guard][ok] docs/validation/mds-cn-impact-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsQueryMetricsTest.txt
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/ContractMutationTestRunner.java
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/README.md
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/action-log.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/changes.json
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/dryer-first.log: non-text file
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/encoding.log: non-text file
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/fixture-comparison.json
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/fixture-export.log: non-text file
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/format-main.log: non-text file
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/format-test-final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/format-test.log: non-text file
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/full-regression-final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/full-regression.log: non-text file
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/jacoco.xml
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/links.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/mutation-audit-summary.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/mutation-audit/0d1d274ce37c4f03ab203bf526d56ec7.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/mutation-audit/2bc5ccf99b0c4828ba1f63a51c800a56.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/mutation-audit/3870e5e43deb435c82ce307c4b0d23be.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/mutation-audit/52662bae672944b5878b56d7229b5a04.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/mutation-audit/621408bca44d4bdc9b67b7474e2a617f.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/mutation-audit/72d5fa59f8d340778475c3eb1f9347eb.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/mutation-audit/a003ee9f03e04bc99734975320c38f25.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/mutation-audit/a1ceeee13f024940bc5f641c5d76f0d4.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/mutation-audit/aeda013d67b04625bfc4e20d1992069a.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/mutation-audit/bcf5993cf0074d3795e27d49929c0434.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/mutation-audit/c970151b28f94d24bcbe9ff90d6c105b.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/mutation-audit/d193c3be4bce4a64b603da9d1244e32c.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/mutation-audit/e25301e7328f456582ffa6fd310a660f.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/mutation-audit/eedc651146b64547b871c119d228d2ef.json
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/mutation-sites-first.log: non-text file
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/mutation-sites.log: non-text file
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/mutator-compound.log: non-text file
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/mutator-master-data.log: non-text file
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/patch-check.log: non-text file
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/planner-fixture.json
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/run_behavior_tests.py
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/source-change.patch: non-text file
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/source-contracts.json
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/tdd-green.log: non-text file
+[encoding_guard][skip] docs/validation/mds-code-details-batch-2026-12-07/tdd-red.log: non-text file
+[encoding_guard][ok] docs/validation/mds-code-details-batch-2026-12-07/verification-facts.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/ContractMutationTestRunner.java
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/ContractSnapshotExport.java
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/README.md
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/action-log.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/catalog-before.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/changes.json
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/crapper-before-recipe.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/crapper-final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/dryer-baseline.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/dryer-final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/encoding.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/fixture-export.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/format-boundary-tests.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/format-compatibility.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/format-main.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/format-recipe.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/format-scope.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/format-test.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/full-regression-converged.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/full-regression-final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/full-regression.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/green-compatibility.log: non-text file
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/jacoco.xml
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/links.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit-summary.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/14990413c2c64b519f19769ce3f1297a.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/245eb83a582a4953b05121bddad41c97.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/2a8e9ca5fe35447c8c02ec0b65f04bc6.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/2ffde72ab320495d9ad2c0eaa4b1f3e8.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/342ce6de0cb74c56aa795f2ec74c6830.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/43b264500db54c60bc1f77996702afcc.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/4987904320464be29eac3413cf8820fb.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/51c1231473e5401faf6b62205d29ae47.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/5c232f5b4a8f4003b1f8d6c985e58e4a.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/5cc365425d03479fb89b3f21a3f3a1d7.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/5ea5333624254378a8530885644fac38.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/68c4d00ceefa4e7e9a7847a9ea2cee98.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/706245aaaa13459bad3d2c2687607c34.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/71b139d6968f4aa088e88a9f5b5e1064.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/72842d7c13b54dbe820c959f4e85ad02.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/752191d9eb5d4be9ab1dd5004965a7dd.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/77141a4919d349e7a0ecd3aa7b20e0f4.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/7b3bbca42fea4d13a6ed63f78caf0977.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/7efe9c4194da4c2797572e6cef393ca7.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/8695aa67c1d547caa07d8b29ae8fa841.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/88560b39f7f042afb8ba6938d6bbd1a0.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/8a6bc6ec163c4c83aa2bfadc76e1c84e.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/8ee9bda0ca6b479abbff2782e2a16599.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/90ad3741a38549ce85ab54d1820dc5c2.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/90bd767944e44614a40e33e46d23ec05.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/992d5a0592984e34b2a06e90130979f9.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/9a265a7e22384a5f85ad000be805d92f.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/a5bb3c8b95824ec98b5e102b900cf8ca.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/ad7ad903ffdb485f8499d3b4ad66d947.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/ae0c3c21990b4f51a0818d9bd8fbf49a.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/b035c057e8984e0baa9c1a6d8ab4065b.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/b0e46695205444ae90e0e5c1723f9a73.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/b14b7ec1587a49eaa1005ad2b01c5a5b.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/b2880912bb5c4e39bfa4f47d8e008e83.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/bd109313364f4c38a07ca6be2d28a88c.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/bfc94bac774c4fa282b02c01c70fe2c8.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/c1d232f6b70c47bfb77776a6d75161c2.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/c3bfba56cab041a795e431361345147d.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/ca9822966f8d475db873fe0bae49ae32.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/caa164f6ff754840a5f9313518b5dc8d.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/cc73238b062c43c2b1747533967d5d38.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/d901c20e603a423084d8702fed65fb2d.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/daa0bbb69d3742fab822d93fc2196c25.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/dce4cb9ed245427cb0aeda543ff37e34.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/df7d610ea97149988d3ade6d8ab44727.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/e6a07f342f40402aa0ded21b7348f74c.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/ea4dc311c9f64031a54a77ad630cd0f7.json
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/mutation-audit/f3e49e8508d34a9a8e77e7d8ef5b75b4.json
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/mutation-baseline.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/mutation-recipe-scan.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/mutation-scan.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/mutator-contract-final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/mutator-contract-verified.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/mutator-contract.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/mutator-recipe.log: non-text file
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/planner-fixture.json
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/recipe-before-refactor.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/recipe-pin-before-refactor.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/red-test-compile-error.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/red.log: non-text file
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/run_behavior_tests.py
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/snapshot-export.log: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/source-change.patch: non-text file
+[encoding_guard][skip] docs/validation/mds-contract-convergence-2026-12-07/synthetic.log: non-text file
+[encoding_guard][ok] docs/validation/mds-contract-convergence-2026-12-07/verification-facts.json
+[encoding_guard][ok] docs/validation/mds-cpo-config-2026-12-06/README.md
+[encoding_guard][ok] docs/validation/mds-cpo-config-2026-12-06/action-log.json
+[encoding_guard][skip] docs/validation/mds-cpo-config-2026-12-06/change.patch: non-text file
+[encoding_guard][ok] docs/validation/mds-cpo-config-2026-12-06/checks.json
+[encoding_guard][skip] docs/validation/mds-cpo-config-2026-12-06/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cpo-config-2026-12-06/diff-check.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cpo-config-2026-12-06/dryer-initial.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cpo-config-2026-12-06/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cpo-config-2026-12-06/encoding.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cpo-config-2026-12-06/fixture-export.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cpo-config-2026-12-06/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cpo-config-2026-12-06/full-regression.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cpo-config-2026-12-06/green.log: non-text file
+[encoding_guard][ok] docs/validation/mds-cpo-config-2026-12-06/jacoco.xml
+[encoding_guard][ok] docs/validation/mds-cpo-config-2026-12-06/links.json
+[encoding_guard][skip] docs/validation/mds-cpo-config-2026-12-06/mutations.edn: non-text file
+[encoding_guard][skip] docs/validation/mds-cpo-config-2026-12-06/mutator-scan.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cpo-config-2026-12-06/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/mds-cpo-config-2026-12-06/planner-fixture.json
+[encoding_guard][skip] docs/validation/mds-cpo-config-2026-12-06/red-boundary.log: non-text file
+[encoding_guard][skip] docs/validation/mds-cpo-config-2026-12-06/red.log: non-text file
+[encoding_guard][ok] docs/validation/mds-cpo-config-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsCpoConfiguredOverviewTest.xml
+[encoding_guard][ok] docs/validation/mds-cpo-config-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsCpoConfiguredOverviewTest.txt
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/README.md
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/action-log.json
+[encoding_guard][skip] docs/validation/mds-development-2026-12-06/assertions.log: non-text file
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/checks.json
+[encoding_guard][skip] docs/validation/mds-development-2026-12-06/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-development-2026-12-06/diff-check.log: non-text file
+[encoding_guard][skip] docs/validation/mds-development-2026-12-06/dryer.log: non-text file
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/encoding-explicit.json
+[encoding_guard][skip] docs/validation/mds-development-2026-12-06/encoding.log: non-text file
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/identity-cold-start-20261206.json
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/identity-original-20261205.json
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/identity-warm-20261206.json
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/links.json
+[encoding_guard][skip] docs/validation/mds-development-2026-12-06/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/warmup.json
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/FabDetailMutationTestRunner.java
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/MdsFabDetail.mutate.edn: non-text file
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/README.md
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/action-log.json
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/change.patch: non-text file
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/check_delivery.py
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/checks.json
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/crap.edn: non-text file
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/diff-check.log: non-text file
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/dry.edn: non-text file
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/dryer-baseline.log: non-text file
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/encoding.log: non-text file
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/fixture-export.log: non-text file
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/full-regression.log: non-text file
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/green-candidate.log: non-text file
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/green.log: non-text file
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/jacoco.xml
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/links.json
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/mutation-audit-summary.json
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/mutation-audit/4b0c6aa4ca904e769cc20ab8948adb7a.json
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/mutation-audit/58cccb3fd6e64f0689f231beb17a53ab.json
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/mutation-audit/8155e5d3db0f46c785f3e916a91c5c96.json
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/mutation-audit/bf80e6bcc09e4bb1b2b45529df87efef.json
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/mutation-audit/e5da2cab726040d0a5a642b089c3843a.json
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/mutation-audit/fc653c91be174e3ab9e5a8d56bea6d38.json
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/mutator-scan.log: non-text file
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/planner-fixture.json
+[encoding_guard][skip] docs/validation/mds-fab-detail-2026-12-06/red.log: non-text file
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/run_behavior_tests.py
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/run_delivery_guards.py
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsBusinessQueryTest.xml
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsFabDetailTest.xml
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsPlannerFixtureExportTest.xml
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsQueryMetricsTest.xml
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsBusinessQueryTest.txt
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsFabDetailTest.txt
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsPlannerFixtureExportTest.txt
+[encoding_guard][ok] docs/validation/mds-fab-detail-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsQueryMetricsTest.txt
+[encoding_guard][ok] docs/validation/mds-gemini-boundary-2026-12-05/README.md
+[encoding_guard][ok] docs/validation/mds-gemini-boundary-2026-12-05/action-log.json
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/domain-red.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/encoding-guard.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/eval-dataset.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/eval-protocol.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/fixture-export.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/mutator-run.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/mutator-scan.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/query-dedup.log: non-text file
+[encoding_guard][skip] docs/validation/mds-gemini-boundary-2026-12-05/red.log: non-text file
+[encoding_guard][ok] docs/validation/mds-gemini-boundary-2026-12-05/source-verification.json
+[encoding_guard][ok] docs/validation/mds-gemini-boundary-2026-12-05/test-summary.json
+[encoding_guard][ok] docs/validation/mds-history-2026-12-06/README.md
+[encoding_guard][ok] docs/validation/mds-history-2026-12-06/action-log.json
+[encoding_guard][ok] docs/validation/mds-history-2026-12-06/check_delivery.py
+[encoding_guard][ok] docs/validation/mds-history-2026-12-06/checks.json
+[encoding_guard][skip] docs/validation/mds-history-2026-12-06/continuation-change.patch: non-text file
+[encoding_guard][skip] docs/validation/mds-history-2026-12-06/crapper-red.log: non-text file
+[encoding_guard][skip] docs/validation/mds-history-2026-12-06/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-history-2026-12-06/diff-check.log: non-text file
+[encoding_guard][skip] docs/validation/mds-history-2026-12-06/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/mds-history-2026-12-06/encoding.log: non-text file
+[encoding_guard][skip] docs/validation/mds-history-2026-12-06/fixture-export.log: non-text file
+[encoding_guard][skip] docs/validation/mds-history-2026-12-06/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-history-2026-12-06/full-regression.log: non-text file
+[encoding_guard][skip] docs/validation/mds-history-2026-12-06/history-green-candidate.log: non-text file
+[encoding_guard][skip] docs/validation/mds-history-2026-12-06/history-red.log: non-text file
+[encoding_guard][ok] docs/validation/mds-history-2026-12-06/jacoco.xml
+[encoding_guard][ok] docs/validation/mds-history-2026-12-06/links.json
+[encoding_guard][skip] docs/validation/mds-history-2026-12-06/mutations.edn: non-text file
+[encoding_guard][skip] docs/validation/mds-history-2026-12-06/mutator-scan.log: non-text file
+[encoding_guard][skip] docs/validation/mds-history-2026-12-06/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/mds-history-2026-12-06/planner-fixture.json
+[encoding_guard][skip] docs/validation/mds-history-2026-12-06/summary-green.log: non-text file
+[encoding_guard][ok] docs/validation/mds-history-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsBusinessQueryTest.txt
+[encoding_guard][ok] docs/validation/mds-history-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsPlannerFixtureExportTest.txt
+[encoding_guard][ok] docs/validation/mds-history-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsQueryMetricsTest.txt
+[encoding_guard][ok] docs/validation/mds-history-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsRelatedSummaryTest.txt
+[encoding_guard][ok] docs/validation/mds-history-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsRouteHistoryTest.txt
+[encoding_guard][skip] docs/validation/mds-history-2026-12-06/targeted-green-final.log: non-text file
+[encoding_guard][ok] docs/validation/mds-lrcp-edc-2026-12-06/README.md
+[encoding_guard][ok] docs/validation/mds-lrcp-edc-2026-12-06/action-log.json
+[encoding_guard][skip] docs/validation/mds-lrcp-edc-2026-12-06/change.patch: non-text file
+[encoding_guard][ok] docs/validation/mds-lrcp-edc-2026-12-06/checks.json
+[encoding_guard][skip] docs/validation/mds-lrcp-edc-2026-12-06/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-lrcp-edc-2026-12-06/diff-check.log: non-text file
+[encoding_guard][skip] docs/validation/mds-lrcp-edc-2026-12-06/dryer.log: non-text file
+[encoding_guard][ok] docs/validation/mds-lrcp-edc-2026-12-06/encoding-explicit.json
+[encoding_guard][skip] docs/validation/mds-lrcp-edc-2026-12-06/encoding-final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-lrcp-edc-2026-12-06/encoding.log: non-text file
+[encoding_guard][skip] docs/validation/mds-lrcp-edc-2026-12-06/fixture-export.log: non-text file
+[encoding_guard][skip] docs/validation/mds-lrcp-edc-2026-12-06/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-lrcp-edc-2026-12-06/full-regression.log: non-text file
+[encoding_guard][skip] docs/validation/mds-lrcp-edc-2026-12-06/green.log: non-text file
+[encoding_guard][ok] docs/validation/mds-lrcp-edc-2026-12-06/jacoco.xml
+[encoding_guard][ok] docs/validation/mds-lrcp-edc-2026-12-06/links.json
+[encoding_guard][skip] docs/validation/mds-lrcp-edc-2026-12-06/mutator-scan.log: non-text file
+[encoding_guard][skip] docs/validation/mds-lrcp-edc-2026-12-06/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/mds-lrcp-edc-2026-12-06/planner-fixture.json
+[encoding_guard][skip] docs/validation/mds-lrcp-edc-2026-12-06/red-behavior.log: non-text file
+[encoding_guard][skip] docs/validation/mds-lrcp-edc-2026-12-06/red-malformed-edc.log: non-text file
+[encoding_guard][skip] docs/validation/mds-lrcp-edc-2026-12-06/red.log: non-text file
+[encoding_guard][ok] docs/validation/mds-lrcp-edc-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsLrcpEdcOverviewTest.xml
+[encoding_guard][ok] docs/validation/mds-lrcp-edc-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsLrcpEdcOverviewTest.txt
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/MasterDataMutationTestRunner.java
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/README.md
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/action-log.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/changes.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/checks.json
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/diff-check.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/dryer-baseline.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/dryer.log: non-text file
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/encoding-files.json
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/encoding.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/final-targeted.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/fixture-export.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/format.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/full-regression-final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/full-regression.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/green.log: non-text file
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/jacoco.xml
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/links.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit-summary.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/05c5aa768d0f4d289cd8978cdd80cf7b.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/0908ceab94804f50aafa6886e44fe17b.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/190b739a60a74295aedcb9687f5ad686.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/25dde2668a5040e0a2664a72c2330ec6.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/31239728f2e441ba8c655bfbcc811bd8.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/3764957bef0b450a8286d6e04c73436b.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/44d390a143264ec6a462222a1fdee12f.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/63505fde1dd84df9a2e0aa3b9b8068be.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/69056f14181d4e45ae85b787e75dfa9b.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/6950f51d6fd64cbbb48efc92ac3bf51d.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/be253d18b37d4a3c9baea892c4c3bf94.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/f30203d590fa4194ad64a34030515773.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/fae52c0766d54ad49178c864cca2884b.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/fd57a995a5c2482f8f96e3adb1890534.json
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/mutator-final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/mutator-first-pass.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/mutator-scan.log: non-text file
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/planner-fixture.json
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/red.log: non-text file
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/run_behavior_tests.py
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/source-change.patch: non-text file
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/source-contracts.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsFabDetailTest.xml
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsMasterDataBatchTest.xml
+[encoding_guard][ok] docs/validation/mds-planner-live-2026-12-02/LivePlannerProbe-baseline.java.txt
+[encoding_guard][ok] docs/validation/mds-planner-live-2026-12-02/LivePlannerProbe.java
+[encoding_guard][ok] docs/validation/mds-planner-live-2026-12-02/README.md
+[encoding_guard][ok] docs/validation/mds-planner-live-2026-12-02/cases.json
+[encoding_guard][ok] docs/validation/mds-planner-live-2026-12-02/metadata.json
+[encoding_guard][ok] docs/validation/mds-planner-live-2026-12-02/recheck-cases.json
+[encoding_guard][skip] docs/validation/mds-planner-live-2026-12-02/replay.ps1: non-text file
+[encoding_guard][skip] docs/validation/mds-planner-live-2026-12-02/results-recheck.jsonl: non-text file
+[encoding_guard][skip] docs/validation/mds-planner-live-2026-12-02/results-supplemental.jsonl: non-text file
+[encoding_guard][skip] docs/validation/mds-planner-live-2026-12-02/results.jsonl: non-text file
+[encoding_guard][ok] docs/validation/mds-planner-live-2026-12-02/summary-recheck.json
+[encoding_guard][ok] docs/validation/mds-planner-live-2026-12-02/summary-supplemental.json
+[encoding_guard][ok] docs/validation/mds-planner-live-2026-12-02/summary.json
+[encoding_guard][ok] docs/validation/mds-planner-live-2026-12-02/supplemental-cases.json
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/README.md
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/actions.json
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/baseline-model-final-report.json
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/baseline-planner-fixture.json
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/baseline-red.json
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/before.json
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/candidate-final-report.json
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/candidate-fixture.json
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/candidate-report.json
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/candidate-transport-retry.json
+[encoding_guard][skip] docs/validation/mds-planner-semantics-ab-2026-12-06/cases.jsonl: non-text file
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/comparison.json
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/coverage-run-failures/TEST-quick.start.boot.mdsassistant.MdsMcpToolAdapterTest.xml
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/coverage-run-failures/quick.start.boot.mdsassistant.MdsMcpToolAdapterTest.txt
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/encoding-explicit.json
+[encoding_guard][skip] docs/validation/mds-planner-semantics-ab-2026-12-06/encoding.log: non-text file
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/evidence-verification.json
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/failure-analysis.json
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/hashes.json
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/links.json
+[encoding_guard][skip] docs/validation/mds-planner-semantics-ab-2026-12-06/logs/candidate-eval.log: non-text file
+[encoding_guard][skip] docs/validation/mds-planner-semantics-ab-2026-12-06/logs/candidate-transport-retry.log: non-text file
+[encoding_guard][skip] docs/validation/mds-planner-semantics-ab-2026-12-06/logs/comparison-run.log: non-text file
+[encoding_guard][skip] docs/validation/mds-planner-semantics-ab-2026-12-06/logs/crapper-valid.log: non-text file
+[encoding_guard][skip] docs/validation/mds-planner-semantics-ab-2026-12-06/logs/dryer-valid.log: non-text file
+[encoding_guard][skip] docs/validation/mds-planner-semantics-ab-2026-12-06/logs/mutator-scan-valid.log: non-text file
+[encoding_guard][skip] docs/validation/mds-planner-semantics-ab-2026-12-06/logs/python-tests.log: non-text file
+[encoding_guard][skip] docs/validation/mds-planner-semantics-ab-2026-12-06/logs/regression-after-restore.log: non-text file
+[encoding_guard][skip] docs/validation/mds-planner-semantics-ab-2026-12-06/logs/regression-coverage-recheck.log: non-text file
+[encoding_guard][skip] docs/validation/mds-planner-semantics-ab-2026-12-06/logs/regression-without-agent.log: non-text file
+[encoding_guard][skip] docs/validation/mds-planner-semantics-ab-2026-12-06/logs/regression.log: non-text file
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/quality-summary.json
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/regression-summary.json
+[encoding_guard][skip] docs/validation/mds-planner-semantics-ab-2026-12-06/source-change.patch: non-text file
+[encoding_guard][skip] docs/validation/mds-planner-semantics-ab-2026-12-06/transport-retry-cases.jsonl: non-text file
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/verify-comparison.py
+[encoding_guard][ok] docs/validation/mds-planner-semantics-ab-2026-12-06/workspace-before.json
+[encoding_guard][ok] docs/validation/mds-proposal-eval-2026-12-05/README.md
+[encoding_guard][ok] docs/validation/mds-proposal-eval-2026-12-05/report-baseline-qwen3-1.7b.json
+[encoding_guard][ok] docs/validation/mds-proposal-eval-2026-12-05/report-strong-qwen3-8b-20261206.json
+[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/README.md
+[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/actions.json
+[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/checks.json
+[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/crapper-final.log: non-text file
+[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/database-before-recreate.json
+[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/format-validate.log: non-text file
+[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/green.log: non-text file
+[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/handoff-checks.json
+[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/initial-timeout-sse.log: non-text file
+[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/model-metadata.jsonl: non-text file
+[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/model-smoke.json
+[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/mutator-scan.log: non-text file
+[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/persistence-check.json
+[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/persistent-verify.log: non-text file
+[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/red.log: non-text file
+[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/scenario05-result.json
+[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/verify-web.mjs: non-text file
+[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/web-acceptance.json
+[encoding_guard][ok] docs/validation/mds-rag-repair-2026-12-07/README.md
+[encoding_guard][ok] docs/validation/mds-rag-repair-2026-12-07/actions.json
+[encoding_guard][ok] docs/validation/mds-rag-repair-2026-12-07/checks.json
+[encoding_guard][ok] docs/validation/mds-rag-repair-2026-12-07/persistence-metadata.json
+[encoding_guard][ok] docs/validation/mds-rag-repair-2026-12-07/planner-probe-metrics.json
+[encoding_guard][ok] docs/validation/mds-rag-repair-2026-12-07/web-acceptance.json
+[encoding_guard][ok] docs/validation/mds-route-recipe-2026-12-06/README.md
+[encoding_guard][ok] docs/validation/mds-route-recipe-2026-12-06/action-log.json
+[encoding_guard][ok] docs/validation/mds-route-recipe-2026-12-06/checks.json
+[encoding_guard][skip] docs/validation/mds-route-recipe-2026-12-06/diff-check.log: non-text file
+[encoding_guard][ok] docs/validation/mds-route-recipe-2026-12-06/encoding-explicit.json
+[encoding_guard][skip] docs/validation/mds-route-recipe-2026-12-06/encoding.log: non-text file
+[encoding_guard][ok] docs/validation/mds-route-recipe-2026-12-06/links.json
+[encoding_guard][ok] docs/validation/mds-route-recipe-2026-12-06/live-acl.json
+[encoding_guard][ok] docs/validation/mds-route-recipe-2026-12-06/model-consistency.json
+[encoding_guard][ok] docs/validation/mds-route-recipe-2026-12-06/model-final-report.json
+[encoding_guard][ok] docs/validation/mds-route-recipe-2026-12-06/model-interrupted.json
+[encoding_guard][ok] docs/validation/mds-route-recipe-2026-12-06/model-report.json
+[encoding_guard][ok] docs/validation/mds-route-recipe-2026-12-06/model-transport-retry.json
+[encoding_guard][ok] docs/validation/mds-route-recipe-2026-12-06/planner-fixture.json
+[encoding_guard][skip] docs/validation/mds-route-recipe-2026-12-06/python-tests.log: non-text file
+[encoding_guard][ok] docs/validation/mds-route-recipe-2026-12-06/runner-mutations.json
+[encoding_guard][skip] docs/validation/mds-route-recipe-2026-12-06/transport-retry-cases.jsonl: non-text file
+[encoding_guard][ok] docs/validation/mds-route-step-2026-12-06/README.md
+[encoding_guard][ok] docs/validation/mds-route-step-2026-12-06/action-log.json
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/change.patch: non-text file
+[encoding_guard][ok] docs/validation/mds-route-step-2026-12-06/checks.json
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/diff-check.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/dryer-initial.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/encoding.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/fixture-export.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/full-regression-final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/green-malformed.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/green.log: non-text file
+[encoding_guard][ok] docs/validation/mds-route-step-2026-12-06/jacoco.xml
+[encoding_guard][ok] docs/validation/mds-route-step-2026-12-06/links.json
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/mutations.Joined.edn: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/mutations.edn: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/mutator-scan.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/mds-route-step-2026-12-06/planner-fixture.json
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/red-malformed.log: non-text file
+[encoding_guard][skip] docs/validation/mds-route-step-2026-12-06/red.log: non-text file
+[encoding_guard][ok] docs/validation/mds-route-step-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.xml
+[encoding_guard][ok] docs/validation/mds-route-step-2026-12-06/surefire-reports/quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.txt
+[encoding_guard][ok] docs/validation/mds-structured-proposals-2026-12-05/README.md
+[encoding_guard][ok] docs/validation/mds-structured-proposals-2026-12-05/action-log.json
+[encoding_guard][skip] docs/validation/mds-structured-proposals-2026-12-05/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-structured-proposals-2026-12-05/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/mds-structured-proposals-2026-12-05/encoding-guard.log: non-text file
+[encoding_guard][skip] docs/validation/mds-structured-proposals-2026-12-05/filter-red.log: non-text file
+[encoding_guard][skip] docs/validation/mds-structured-proposals-2026-12-05/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-structured-proposals-2026-12-05/maven-final.log: non-text file
+[encoding_guard][ok] docs/validation/mds-structured-proposals-2026-12-05/model-probe.json
+[encoding_guard][skip] docs/validation/mds-structured-proposals-2026-12-05/mutator-run.log: non-text file
+[encoding_guard][ok] docs/validation/mds-structured-proposals-2026-12-05/source-verification.json
+[encoding_guard][skip] docs/validation/mds-structured-proposals-2026-12-05/test-red.log: non-text file
+[encoding_guard][ok] docs/validation/mds-structured-proposals-2026-12-05/test-summary.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/README.md
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/actions.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/checks.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/cli-results.json
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/crapper-final.log: non-text file
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/database-state.json
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/encoding-guard.log: non-text file
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/format-validate.log: non-text file
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/legacy-cleanup.json
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/legacy-preserved-rows.log: non-text file
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/migration-apply.log: non-text file
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/migration-fixture-result.json
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/migration-repeat.log: non-text file
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/migration-rollback.json
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/migration-verify.log: non-text file
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/runtime.json
+[encoding_guard][skip] docs/validation/pg-convergence-2026-12-07/schema-error-tests.log: non-text file
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/source-preservation-final.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/test-cleanup.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/test-summary.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/web-acceptance.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/web-after-legacy-deletion.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/web-after-restart.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/web-old-store-stopped.json
+[encoding_guard][ok] docs/validation/pg-convergence-2026-12-07/web-refusal.json
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/README.md
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/SemanticMutationRunner.java
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/action-log.md
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/artifact-text-check.json
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/changes.json
+[encoding_guard][skip] docs/validation/semantic-boundary-2026-12-07/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/semantic-boundary-2026-12-07/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/semantic-boundary-2026-12-07/encoding.log: non-text file
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/final-focused-summary.json
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/link-check.json
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/mutation-summary.json
+[encoding_guard][skip] docs/validation/semantic-boundary-2026-12-07/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/regression-summary.json
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/run_behavior_tests.py
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/run_semantic_mutations.py
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/scenario-summary.json
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/semantic-mutation-results.json
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/semantic-mutations.json
+[encoding_guard][skip] docs/validation/semantic-boundary-2026-12-07/source-change.patch: non-text file
+[encoding_guard][ok] docs/validation/semantic-boundary-2026-12-07/sources.json
+[encoding_guard][summary] inspected=665 skipped=349 missing=0 recursive=False preset=staged

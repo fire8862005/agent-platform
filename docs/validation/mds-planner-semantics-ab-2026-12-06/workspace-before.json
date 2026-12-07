@@ -1,0 +1,1310 @@
+[
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/AuthorizationContractRunner.java",
+    "sha256": "998a64c244cd6fd033dc0a6892f19d08df9b265ee68f7836c6c648b8565b00c9"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/BoundaryRoutingAudit.java",
+    "sha256": "7c4a7f8114ab64e56d4962095efb9f53081ec3d6da1460b6d01079b88f1f5da3"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/ExtendedRoutingAudit.java",
+    "sha256": "2f2041fc8524d55ee22ff8eecc155acc85d84bcfcf2d92c95d1e51f0070c868b"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/MdsBusinessQuery.patch",
+    "sha256": "904fa597cd5e0ee30c2088869cec2a956a88fc132dec57c4700d7ec27d4f8d01"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/MdsTurnContext.patch",
+    "sha256": "de9336c02b2e78614708e6cfe7d845d3c885c2adeb989a0afaa1188e1028001a"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/README.md",
+    "sha256": "51ff6c207fefe5f4476ffce6beda56d7d03b4d8d52b9e16268894f936e783a6e"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/SystematicRoutingAudit.java",
+    "sha256": "47dc5952c28c09cd136eb0b948487e7baf07096a1391c33c1314a532d1f2f30e"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/action-log.json",
+    "sha256": "66772f6ef2cf688233cb71c46f561077cec237126729e846785f6908ab7cbc9f"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/audit-runs.json",
+    "sha256": "40aa82d1bb28dd24531c587972d9ce650e3785aa4ba2d34f2b9f949edf7f0e8b"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/audit-runs.log",
+    "sha256": "fb9c3cf701829822ba3da301ba1804ce67add45fd4d4b9cff9222395ff7990e9"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/baseline-capabilityBoundary.json",
+    "sha256": "398985368fde9159139b331e838e39c965a3933896cd62a96081791f88854fc6"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/baseline-cardinality.json",
+    "sha256": "1573a3fa812cd972c960946207a1233387e0a2dbc6ab65ae7d0bee1784d78365"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/baseline-domainValidation.json",
+    "sha256": "985538297dc23f82606e57661d9d16a9a223dc6149036785297ec22d0734e4f3"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/baseline-forms.json",
+    "sha256": "458ad3a8de3487e7043bbc4064163c90d9db37fc27e03f262205a0c872a4d982"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/baseline-framework.json",
+    "sha256": "0c530045fa2efba1223b33f70523a5ed12671d13b51d7193db1b2d78882b3c6f"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/baseline-scope.json",
+    "sha256": "0e26d2832e040b6c66bb1150fcb3e46e58ae1b17b3ab7d3631c206d55249246b"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/baseline-scopeHttp.json",
+    "sha256": "bb38e1d5d4212298bbd1d207a51ca4e7dcdaa77b9f3e9bc10f742df45ed3cfc9"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/baseline-stateMatrix.json",
+    "sha256": "ee1da09914877e4f58b456ca49d0ae519876bf722a8ae3e04f4f02113d453d62"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/baseline-syntax.json",
+    "sha256": "5fe84ca204d1c60a3dc3fe24a090de5873ff76ff26b652e71af66fe5cb392c8a"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/baseline-types.json",
+    "sha256": "a3e7d9baa7ad9642881dc6c501265aed4feac8b83d18959d2623128a0c77aff5"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/build-summary.json",
+    "sha256": "4ea3a76e3354f2b64c8b69e187caceaec5eacb7be5c4cbf939f778ebb175c685"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/codegraph.log",
+    "sha256": "a21204ecfabb94ab6a60b43bb5c9525e753421269c940f2551f32287d7f3972c"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/coordinated.json",
+    "sha256": "a8f161476c2d473b1b690ac6535db9d01d2b9a557c4070a87a1119860836213a"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/crapper.log",
+    "sha256": "001e13a7b66e3b92ef69e5eb7ad7a9ebc4097222cb48ce81a9a0c5300e243f66"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/dismissedTargets.json",
+    "sha256": "6f35be7cbdb589a5f3d889536397d594f9c47c0e548ffa798cd5558be7acacb4"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/domainConfig.json",
+    "sha256": "4690e14ba51f908ed7083be8e891d729be8a284358c8dc6ea73f959ca03af1c5"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/dryer.log",
+    "sha256": "98402c45a03a6c3050b630370ee1068af6d4c6f483a5857975b87af0760e17f1"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/encoding-check.log",
+    "sha256": "d93e0ac7f41cbc3a14ac6b32cc8b82b43325d7e00f54970339cb3b61af72470d"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/first-replay-summary.json",
+    "sha256": "32b2a6093272da0cb0768c76d66243539ad93b2da2fd2ed1f6ec3c77aa16f09a"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/first-replay.log",
+    "sha256": "fc9494da9510a0c5b2a68cbfa7d7c25fd5cd8f900f1eaa2f6db3e46f413c5157"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/globalControls.json",
+    "sha256": "c43dc2c6bb64741a3244d54c894d4f2ad6c99720a75c23f262cc8351bd966e28"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/grammar.json",
+    "sha256": "5a50e5501c6ffe2868150b789080baa45a285e95796f3f23a568d363965cb622"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/historyCatalog.json",
+    "sha256": "8ec567387b1ddb876a722f560f7021d7ef23328331ad1ae0dba60dca0c656599"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/historyRanking.json",
+    "sha256": "ff4b226775921cc9b2c8eb06b92103899186b84cc9a8bd3b9aa7297083d1e3e6"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/keywordTargets.json",
+    "sha256": "6326ce7a35a4a995d31dddcfeef8568c91d372b8099af75967a7f169326c1712"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/literalIds.json",
+    "sha256": "6561cc521f0f3b16605d30831b09915df128d954e046ec4992ceb3dcd90319de"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/malformedMultiplicity.json",
+    "sha256": "8a3357bb6076c45064c4d7161915a16b08fa066a4760cad9ff91ad848edd38c5"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/malformedTargets.json",
+    "sha256": "339f35564c5019cd74930eac0a8fc1b29c774a0a14fff5c7899e523419154f08"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/maven-before-final-grammar.log",
+    "sha256": "26b5f0fc1eaa2cd18c2ffbeb0d7e5324198d5636e679e4bbd0ebafd5a61bdfd2"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/maven-first.log",
+    "sha256": "8e1e7cadaf80a11e6a9103e7886b5604d3370e79ab348e59abdb68d185ed24c3"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/maven-second.log",
+    "sha256": "d7f3746789569eb8ac3cc14614ec4ec2e70c4691e26fb6b63591fc3dc9e42a2c"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/maven-tests-pass-format-fail.log",
+    "sha256": "7a47da354168c673281139d3f03b0852cb1eafeb7e41cd492743e65dba603d40"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/maven.log",
+    "sha256": "698a3659c5e0c29bda46c65e40b0b98c6df5d14d41ac6cf865ca8a2dc7e3b3dd"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/modifiers.json",
+    "sha256": "0c81757ab53e5ed76bbdc6ae8912671f3b56fc35e8a43e0e1ab78e27b8596ecb"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/mutation-baseline.log",
+    "sha256": "068388f8e28dea4efe2ee62c6499637859fc8deb07580be5f62972813ce01d86"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/mutation-cross-capability-global.log",
+    "sha256": "7cbc8ea59bb88d1b966b93a92e214f8046fe5326fc28c340ed34ab1f129908b9"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/mutation-drop-current-unresolved.log",
+    "sha256": "1a73f55b34bec884d776a2569b7e827c9ded26fac0f4c6e7ea30c4b518d5189b"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/mutation-drop-history-unresolved.log",
+    "sha256": "a21d0e25df02407f814dfadd5d37e0dbbb03091b8cde261cb9f280bcdd61e16f"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/mutation-drop-unresolved-bindings.log",
+    "sha256": "f3e5432e6f0687fe295d249804f5622c1e5db9a4917750af65a2fe7e8de684b9"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/mutation-erase-target-roles.log",
+    "sha256": "b021791c0359e4584a8818da023c4cc8ab3deda9580bd00ff544e45ba748e2de"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/mutation-skip-global-authorization.log",
+    "sha256": "6ca7aa8689736ff7db3cb5ee2b85e6a96776ec5a818343081f35d2ea28c8af32"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/mutation-skip-ident-authorization.log",
+    "sha256": "170d7067cb90b60a7adc4bcdaa985b15cb4aeafc7f4d28c609d4bd7d92efd522"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/mutation-summary.json",
+    "sha256": "9ed2e390d56339a0e507a92c1e27bb4e4d4df37160eea4e8db9b45797e4c746e"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/mutations-invalid-attempt.log",
+    "sha256": "d78fc3b4229ab226bb9a1be994e17031bc98c424f5c264b24ba9bdb1bb81af4c"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/mutations.log",
+    "sha256": "eb19a82672816fbec3e28223768bc62c8cdf9f31ccc0148164ff671c23d51ac8"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/mutator.log",
+    "sha256": "ba3ccb89857537abf21fcd1d9993bb317c977c050937584cfedf9a06d98178b1"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/qa-summary.json",
+    "sha256": "9f3bf75df7bb72b5df0daa55202de93b80c088548c06c15b271d71023f23b543"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/r3-source-comparison.json",
+    "sha256": "70da6d11c2903f43de77176329e050d791a383bcad26ec6e3b8f2e831095a24e"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/run-audit.ps1",
+    "sha256": "321df70270c1bef05afa1edbbd94c9845d7e1165bd22f36bee4ee767df08f15c"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/run-mutations.mjs",
+    "sha256": "031f8067d0311f01983f8839300b670f9ced2a77355198a312083ce0a6836930"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/scopeBoundaryHttp.json",
+    "sha256": "eacce60a28b592b63e8ec0a3b50236843622cfd63a763c2f98bb4669cd3010ca"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/scopeForms.json",
+    "sha256": "e0745081e451b79c949f14379e8f54f04d7d8605db6a03362b11bd1426d5f7d0"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/scopeHttpForms.json",
+    "sha256": "88dd173691b716592e9ed93b8914b92c0a32aeb49f673125fbbc53b56a43e56d"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/second-replay-summary.json",
+    "sha256": "47efb79015d06734c97f8ca8da8d930a02155d26b5bd7f8e93a7b3b7d59d8bda"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/source-verification.json",
+    "sha256": "7e7d793b96d73f07d88abf00880982e860cfbdbe2502178db1e373cdb5e17209"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/summary.json",
+    "sha256": "309fb32f5ce62e9e8a53953e57fd5abfc8f66c181e0cd1fcf128ab0bcf28cfb2"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/test-boundary-red.log",
+    "sha256": "e67d3862bc2cf344f6b8a79396051929a96ed842164b2a800a1bc40719fb47d3"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/test-implementation.log",
+    "sha256": "e9d5063267b1b63668badac6f80d1efa8e512e6f39a957d7a71ec64e98211c8f"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/test-red.log",
+    "sha256": "5f6bae82a13e9f66f037fe0cd1b2a01aabe86c872c03ae44886e1208b0e83224"
+  },
+  {
+    "path": "docs/validation/capability-routing-structural-fix-2026-12-05/versionedModifiers.json",
+    "sha256": "63224af2e1d8cf9c6b27203670d135b2f98cbf77f2d89006aa070bd01c94950b"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/README.md",
+    "sha256": "28c2a07e44bcc3cfe3811c74d81f5086b796c42a6a120b72b61f6db032b73908"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/SystematicRoutingAudit.java",
+    "sha256": "47dc5952c28c09cd136eb0b948487e7baf07096a1391c33c1314a532d1f2f30e"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/action-log.json",
+    "sha256": "5172f5216e466ff1eaa730d64af7080849c1ba063990ecfbbff71396d81359cc"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/capabilityBoundary.json",
+    "sha256": "398985368fde9159139b331e838e39c965a3933896cd62a96081791f88854fc6"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/cardinality.json",
+    "sha256": "023ee16123f49b9d01ac62e46d60ff31b35835e06dc9648dcd58470d3519a935"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/codegraph.log",
+    "sha256": "f0ee5b728671221a5d29c98cda57ffd734e25ba774eab26c8d01b249d2240dd3"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/crapper.log",
+    "sha256": "5cb3e6efbd0b19b26d3e03e91cebac7c8bd0e2ab82a74aed5b6030f2c398c0e5"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/domainValidation.json",
+    "sha256": "366333b5f40831f88e7cb7c1dbbec6278da7f502a1d2d50a8516ed56838bd6ed"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/dryer.log",
+    "sha256": "744fe540deff6cc3d8ba11f47a0648c07481e99f631ed5aa8ceda0e76e417e27"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/forms.json",
+    "sha256": "4d4ba4f901fb1ea9468cf923d8403827b5fad8923f96b660ef5571cd898956bb"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/framework.json",
+    "sha256": "d62a46c74e5a0d792a4e9a25288f51924f176131c33429cc38cea206a06f14be"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/maven.log",
+    "sha256": "375b1d05fb9a7b1fc79bbb5919dd11c95e18926ce47584d051379fc279561793"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/mutator-scan.log",
+    "sha256": "ccd553ad02bcd74728e9bf69b52499ca5ed6b1a75228e87fa2d9042a294101c6"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/run-audit.ps1",
+    "sha256": "f04f88dc221377aeda9ddc73259aa1e06b3ef25b0f4a5f40389322b5d0944bfe"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/scope.json",
+    "sha256": "1930149c5ed1a59bc2786edba88cd6017386c9b7d0993d572441b693ca24311d"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/scopeHttp.json",
+    "sha256": "e9a8eca650cfc2b45c81858b7bc003bb3e7e10c0523c0deb75c0ea607f0e8776"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/source-snapshot.json",
+    "sha256": "0dd8dc002e8a8c1e4f8e79336fa392a3bc5bfde9b4557254b3b6a977ef4613de"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/stateMatrix.json",
+    "sha256": "ee1da09914877e4f58b456ca49d0ae519876bf722a8ae3e04f4f02113d453d62"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/summary.json",
+    "sha256": "1a07b11819a662be892589f46b35a9b95b01c99d3df88f8b80131ce46456034d"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/syntax.json",
+    "sha256": "14828397430b18e608156cc43bbcf3067d5239aecbb038a390b3ddf5ba9efc38"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-2026-12-04/types.json",
+    "sha256": "75e60e54fadbb8c8fdb89f1bf03f096019e1be5302290826c507c534ec9a9f4b"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/ExtendedRoutingAudit.java",
+    "sha256": "2f2041fc8524d55ee22ff8eecc155acc85d84bcfcf2d92c95d1e51f0070c868b"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/README.md",
+    "sha256": "91d83788b0fc08c35454a7df7466bbc0821923377c7e3a658e382137daeb3f36"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/SystematicRoutingAudit.java",
+    "sha256": "47dc5952c28c09cd136eb0b948487e7baf07096a1391c33c1314a532d1f2f30e"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/action-log.json",
+    "sha256": "b4e92545a44ecdadfaf636cf12c3ad493467037e1746632be07fc951c874fb48"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/audit-runs.txt",
+    "sha256": "81e414c3d86c97a8db710ee3692cf67db1b6a7551d4b713f7c98f990b45e5116"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-capabilityBoundary.json",
+    "sha256": "398985368fde9159139b331e838e39c965a3933896cd62a96081791f88854fc6"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-cardinality.json",
+    "sha256": "be7b152fddf818efc543f5b939dd27d807b6ae66e80ed19b056373a1060aeaab"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-domainValidation.json",
+    "sha256": "985538297dc23f82606e57661d9d16a9a223dc6149036785297ec22d0734e4f3"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-forms.json",
+    "sha256": "9cf226586988c4762be17a3dae8531f08731b39669bb34cc3db3d50f9c61f77b"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-framework.json",
+    "sha256": "0c530045fa2efba1223b33f70523a5ed12671d13b51d7193db1b2d78882b3c6f"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-scope.json",
+    "sha256": "2cb4db3462db3bc7843529882af9e2177982f70c77fdef53e454e7749b3a6236"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-scopeHttp.json",
+    "sha256": "bb38e1d5d4212298bbd1d207a51ca4e7dcdaa77b9f3e9bc10f742df45ed3cfc9"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-stateMatrix.json",
+    "sha256": "ee1da09914877e4f58b456ca49d0ae519876bf722a8ae3e04f4f02113d453d62"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-syntax.json",
+    "sha256": "d629fd4189198d49e22e1a89dce8da1c6cc4b051931fa699d0ad7c2e64bd7c66"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/baseline-types.json",
+    "sha256": "0bd28bcef53a3efbfa4818106947d3297a5b863d35bf7ec8ff15c12d96c697b5"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/codegraph.log",
+    "sha256": "f71391903230f10973b12867b3833610e97e5939ca6f6f7c5052405080fe7a65"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/coordinated.json",
+    "sha256": "77a54c3d5443ac21b56f32f3ff26dcb37c716a9ebed3a500d316db6056397726"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/crapper.log",
+    "sha256": "99d83dc7c89279ebce1a6edb203a7c720681d3a3e768d0f8a3377a9ae7e7f697"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/domainConfig.json",
+    "sha256": "4690e14ba51f908ed7083be8e891d729be8a284358c8dc6ea73f959ca03af1c5"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/dryer.log",
+    "sha256": "10f3ddb900eccde2d2f3b408cbc091d6aec3792de8a383114602fd1afff9f34b"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/globalControls.json",
+    "sha256": "085f3e162f093718cc8e048a800f52b2037cfc45b25a9516733b01333327c307"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/grammar.json",
+    "sha256": "55819953f5e6f957af5125ebdc07122014913969df8e49026d067d81460babae"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/historyCatalog.json",
+    "sha256": "8ec567387b1ddb876a722f560f7021d7ef23328331ad1ae0dba60dca0c656599"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/historyRanking.json",
+    "sha256": "ff4b226775921cc9b2c8eb06b92103899186b84cc9a8bd3b9aa7297083d1e3e6"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/literalIds.json",
+    "sha256": "59d111bb92a8b22580704c4e8a9605b3f29f29e3c136dd0ccfca52ec4152dfea"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/maven.log",
+    "sha256": "5241f71c9771a2eb2a517a7a43f64ee5c99b084a798b57ad6ce39c8cc41135c1"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/modifiers.json",
+    "sha256": "966927ed681c1c0fbf52086f5808291f1b60d211719d61c7f5733e81eabd88a7"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/mutator-scan.log",
+    "sha256": "ca7d02e45ce94e3aa7fdb4a10df8ad4d9117dace9c874f6b171a44e9f8d3e909"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/run-audit.ps1",
+    "sha256": "9ccd77ccf455da1109f09bf1a47a42994ac4fb6f197d2cd0b5fa687055019d81"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/scopeForms.json",
+    "sha256": "f2df2344840f6ec7bda6287fee1a384b2aa081a43591f1682b3d195bd513ef65"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/scopeHttpForms.json",
+    "sha256": "c485db2b8fc57f85a3dec2b861b1959a94273adf32164d80f3c6ec7fe489cba8"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/source-snapshot.json",
+    "sha256": "fdbbc04dd03eb16885c5a076f81b108079d54c9084db998ed0e097dc48a741ca"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r2-2026-12-04/summary.json",
+    "sha256": "a417a3540742c266d9185a66646fd3380aa276a92e328d88c4c7d794891b4cd8"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/BoundaryRoutingAudit.java",
+    "sha256": "7c4a7f8114ab64e56d4962095efb9f53081ec3d6da1460b6d01079b88f1f5da3"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/ExtendedRoutingAudit.java",
+    "sha256": "2f2041fc8524d55ee22ff8eecc155acc85d84bcfcf2d92c95d1e51f0070c868b"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/README.md",
+    "sha256": "52eb4352fa636bb203bb00e3cf9acaf1cd62d1890bcb6334e7e3a2e2e7fb5acb"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/SystematicRoutingAudit.java",
+    "sha256": "47dc5952c28c09cd136eb0b948487e7baf07096a1391c33c1314a532d1f2f30e"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/action-log.json",
+    "sha256": "e0be910a13cfd71ea499c883709009355bf704edb21d188b4152ffa93dc3950e"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/audit-runs.json",
+    "sha256": "4eaf6465e5bae56802911370f394e79d99e04be0569283eca82b4fddea7d4310"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/audit-runs.log",
+    "sha256": "64f802f2d0e780c5cd4aa1aaa2c69dd35f9f75977fa48de2af2e465a6bd09820"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-capabilityBoundary.json",
+    "sha256": "398985368fde9159139b331e838e39c965a3933896cd62a96081791f88854fc6"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-cardinality.json",
+    "sha256": "b2f4371ffc697e03366560a4e03d08994732150d01c50f50e073e0afcc19ea7a"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-domainValidation.json",
+    "sha256": "985538297dc23f82606e57661d9d16a9a223dc6149036785297ec22d0734e4f3"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-forms.json",
+    "sha256": "9192bd698de00bde77820673cc59ee76c22fd0597e87a4a195f609237e07d5db"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-framework.json",
+    "sha256": "0c530045fa2efba1223b33f70523a5ed12671d13b51d7193db1b2d78882b3c6f"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-scope.json",
+    "sha256": "7a556001ae5ba9b0ace225189e15111824e24403e2cdbf7e2ce5c8517031eb64"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-scopeHttp.json",
+    "sha256": "bb38e1d5d4212298bbd1d207a51ca4e7dcdaa77b9f3e9bc10f742df45ed3cfc9"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-stateMatrix.json",
+    "sha256": "ee1da09914877e4f58b456ca49d0ae519876bf722a8ae3e04f4f02113d453d62"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-syntax.json",
+    "sha256": "659c8e5b721161dd662af2cf89c3c0f04e17cff255b5c3277721a263d18bfbb1"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/baseline-types.json",
+    "sha256": "5035d7700e02ff0961565dcbdfb8851d932610c3a31d1ff4ee0fd31d859e05ac"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/build-summary.json",
+    "sha256": "c60525afe8335c43134cdd22acf3ab99fcc0712ce0855f7d83238e085a823343"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/codegraph.log",
+    "sha256": "a21204ecfabb94ab6a60b43bb5c9525e753421269c940f2551f32287d7f3972c"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/coordinated.json",
+    "sha256": "39eab1d8f45b5ff7645ca8e66e996047f2285e7bcff87926c14df5b7563f1a5b"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/crapper.log",
+    "sha256": "011133771036258ab486dc9741cda83b4759cf6cb13779441a70f8852f1c6911"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/dismissedTargets.json",
+    "sha256": "a19042aee8289db3f2e683d39db5c007bbba59fb8820ddab4cfa88eb26092d42"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/domainConfig.json",
+    "sha256": "4690e14ba51f908ed7083be8e891d729be8a284358c8dc6ea73f959ca03af1c5"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/dryer.log",
+    "sha256": "d693b45e33a2eeb603e2dd5e2cee24898d0e97fe4366a5bcbc4b2f595976a666"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/globalControls.json",
+    "sha256": "3441de32a12b9bafb20fbcde67a0409ecc096ff1efa2c42db287496cf063aa25"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/grammar.json",
+    "sha256": "6b278b40fb52362223b39f93c2426dc5737147a3f0c21e976be84689d50f904d"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/historyCatalog.json",
+    "sha256": "8ec567387b1ddb876a722f560f7021d7ef23328331ad1ae0dba60dca0c656599"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/historyRanking.json",
+    "sha256": "ff4b226775921cc9b2c8eb06b92103899186b84cc9a8bd3b9aa7297083d1e3e6"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/keywordTargets.json",
+    "sha256": "49bd67b37f7cbc691881139be806362f5b9ad3799dbfeaa41dccb5257d82eaf4"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/literalIds.json",
+    "sha256": "c57baa2bb9b7a56beff98e080244f9530eb77fffe6ff1f2b0930831c86b07a41"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/malformedMultiplicity.json",
+    "sha256": "5e5128b14ac5916e6e5748d8b984119b7d2fb4f660f8031ff36d4a35246b2778"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/malformedTargets.json",
+    "sha256": "6aca4b36ff29b3dd0e4691f069c110fa6d5f9df2fda435258f03409ef8f505bd"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/maven.log",
+    "sha256": "1cec9c067659c0ac9fac842824163bcf04ad071b3f72c470a1b51f0886ed258c"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/modifiers.json",
+    "sha256": "a0e9cac7a4404702dfe261b8abf780052f45786295fe2e1836d57b61a689d3dc"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/mutator.log",
+    "sha256": "855f6b1566b7ffe95c02f37c561c2282b8b175a2678ca2ad069fa7f624ebe6e7"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/run-audit.ps1",
+    "sha256": "452ee49e71a816afac131fbfc79b703f2d15290029cefa6ce48b3388009f4c9a"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/scopeBoundaryHttp.json",
+    "sha256": "b38e2fbffc0226d08cc6bcacde27c728e21ee3b5db6bb768bd4ebcd260d23673"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/scopeForms.json",
+    "sha256": "bfb6d79f49036b222c61443896cb8651f0ad8efae2c68b1b9abc70bd25addd98"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/scopeHttpForms.json",
+    "sha256": "88dd173691b716592e9ed93b8914b92c0a32aeb49f673125fbbc53b56a43e56d"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/source-snapshot.json",
+    "sha256": "9f3d1f401ec480d7b8482a05a2ca03dfe296e79647e71914445318a56fd80b8b"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/source-verification.json",
+    "sha256": "c928b1ab3d6567b260ee3682e9150796b45543d7a23dbf9e74d8476d3b1b1c96"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/summary.json",
+    "sha256": "7e037bf5148247db45ae25c1696d1ed9d9ce1ac299568176aa0f81bdc5883cbe"
+  },
+  {
+    "path": "docs/validation/capability-routing-systematic-review-r3-2026-12-05/versionedModifiers.json",
+    "sha256": "cd2be1eefaf35439b2d6b48c5a7b2f8e06b0cec5550579f923a199f7fe944c4a"
+  },
+  {
+    "path": "docs/validation/framework-mds-roadmap-2026-12-06/README.md",
+    "sha256": "ed10a01c86c2f136f20bf4662e75456a3088cf2fd4495907fd0c66d305f1b359"
+  },
+  {
+    "path": "docs/validation/framework-mds-roadmap-2026-12-06/action-log.json",
+    "sha256": "50c339f4a98566a06363e49fd11de227fb732a22389c20a0961299cd564acc93"
+  },
+  {
+    "path": "docs/validation/framework-mds-roadmap-2026-12-06/checks.json",
+    "sha256": "f41fcea542aff0bcb5010dc8ea0812ec4781f39fb9554ed846738f6a810b53ac"
+  },
+  {
+    "path": "docs/validation/framework-mds-roadmap-2026-12-06/diff-check.log",
+    "sha256": "16e3edbe92d848d09637b5ec0801d01a735a0deb44c99bc4c374f0865de6acd8"
+  },
+  {
+    "path": "docs/validation/framework-mds-roadmap-2026-12-06/encoding.log",
+    "sha256": "ed6299e8b1a2761ee292d27d92c65725fefc50ef7efada9edbd4622408a1807f"
+  },
+  {
+    "path": "docs/validation/framework-mds-roadmap-2026-12-06/links.json",
+    "sha256": "a228f0f4898d78651e9ddf6391fef8a7a4f3c4601ee0abad9c760da350f688d2"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+    "sha256": "2b36e970fa03cc8b85039bb4aa30c01f5c172cb2f7ca54f5e5eebaaffafa0a7b"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/action-log.json",
+    "sha256": "ae300780f6d21f877d55ab8337c06cd93f4e6837470d32cfdc78b364a4090be5"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/checks.json",
+    "sha256": "adda76b433b968b0f18c0c878c0df874821366ca66a6a511c728b329e05feb45"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/crapper.log",
+    "sha256": "2a449d9c6d2f7223e64a4c1bb78919fdfb5992b1a908b94ce41cb7ef5c758e5f"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/diff-check.log",
+    "sha256": "2b07c04ba01eef2fe5f32693ed436919b2942e8d80db4d665ecefc8af59e9271"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/dryer.log",
+    "sha256": "06dcb668eab8a6efac7c079de25a0c2f47c1de0b698b275440cc2e9664cd8db1"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/encoding.log",
+    "sha256": "c1ed8465aa207b457ad8c85efb7037e00d74fea08cdfe765d3c1f0c1a6ced894"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/eval-format.log",
+    "sha256": "daaeaac417aebf827e03518d4a45556d1125e4332cee25865b1172c261a5a2a4"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/frontend.log",
+    "sha256": "152882da682e44ba16684cda8ddf424e29b7700431c440aa7c26aa3f6bc1d81b"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/gemini-closeout-actions.json",
+    "sha256": "a05017d595cc938cab381dc43ea5145892069e38bf6cf9bb585000ed676f947f"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/gemini-closeout-checks.json",
+    "sha256": "ad7be9ffd42be35cf1a0945edc35810918a1b61c797a6f1634bf0d5c192c5dae"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/gemini-closeout-diff-check.log",
+    "sha256": "c436b92425307a19fe438b7702ba600563b565eda971175220d2934b23e3466f"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/gemini-closeout-encoding.log",
+    "sha256": "3db2970862339fb436977c36d51c100cceca1cc2783ea0f652464700f4737ee7"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/gemini-closeout-links.json",
+    "sha256": "851f2b1642d3894f47c33cd0aa392ffad3fcdf79be6cb0c245f5991aeaf31d8a"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/maven.log",
+    "sha256": "fefe164616da5b2ad5a339a92950be2b55c9dd3aef162b992e0283f44e30f8b4"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/mutator-scan.log",
+    "sha256": "6a827b22143eab51390526648be4872dbdd763ce22967e28718582147cd4c738"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/protocol.log",
+    "sha256": "6db5414056f12ab722eda33f0dbe6e60d33e9778d8f882a7dfcf8ecfb9e4c93b"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/roadmap-sync-checks.json",
+    "sha256": "b8e26857838b11c89ab21fb42d9f69e4bd9234bace61cb3ac22e0edb537fe94c"
+  },
+  {
+    "path": "docs/validation/mds-architecture-roadmap-2026-12-05/roadmap-sync-encoding.log",
+    "sha256": "a9c2f25b6054f6633247302821f0843fb421e7782dbbe2acbe13b15da21bee29"
+  },
+  {
+    "path": "docs/validation/mds-development-2026-12-06/README.md",
+    "sha256": "ce268ba882d50f449ad97a1651da584837000a6ed8566c0d74adb69459f742a5"
+  },
+  {
+    "path": "docs/validation/mds-development-2026-12-06/action-log.json",
+    "sha256": "b5d704f2d0ce2ebdebfac549de56b301a1d4175ee31cbd207119d5faaeaa78ea"
+  },
+  {
+    "path": "docs/validation/mds-development-2026-12-06/assertions.log",
+    "sha256": "3beaf4ffe4709767754f8c8f6a7f200d1b84780049267a51d59de9a232d5247a"
+  },
+  {
+    "path": "docs/validation/mds-development-2026-12-06/checks.json",
+    "sha256": "1783863d309eda46b336a30d123aacc8e8b48a87672ea31ef3a424eef74a3fb2"
+  },
+  {
+    "path": "docs/validation/mds-development-2026-12-06/crapper.log",
+    "sha256": "4856f3f113fb88d3411c97595059cd6bbc2b7411482175de67d3da11540e7170"
+  },
+  {
+    "path": "docs/validation/mds-development-2026-12-06/diff-check.log",
+    "sha256": "c436b92425307a19fe438b7702ba600563b565eda971175220d2934b23e3466f"
+  },
+  {
+    "path": "docs/validation/mds-development-2026-12-06/dryer.log",
+    "sha256": "9a16df44312c6b77225b4eee2075d398c51aca1a2451d4c1de69cd12dc376535"
+  },
+  {
+    "path": "docs/validation/mds-development-2026-12-06/encoding-explicit.json",
+    "sha256": "db287b38c239f9329891eb2f0d4d8952153b2bbad95b09741cda775dad401ce0"
+  },
+  {
+    "path": "docs/validation/mds-development-2026-12-06/encoding.log",
+    "sha256": "ba67c6ad358919d2d3c530006837b369895b1efc24dbd08d0a1d25398522dd68"
+  },
+  {
+    "path": "docs/validation/mds-development-2026-12-06/identity-cold-start-20261206.json",
+    "sha256": "151bcfc3d04b0eeb60e4a9f398d00531a57ed55222e0dba4e1a59c9d6c8fe5d8"
+  },
+  {
+    "path": "docs/validation/mds-development-2026-12-06/identity-original-20261205.json",
+    "sha256": "e4d59ec3185dd08ffa3b7df25607e6845a4756a01cf7d6f86e4f510352341cc2"
+  },
+  {
+    "path": "docs/validation/mds-development-2026-12-06/identity-warm-20261206.json",
+    "sha256": "27c6a87cbe0d7b522dd99e9b644d3827bb2bc5d5ed14e11c8a8f88c5fb975a9e"
+  },
+  {
+    "path": "docs/validation/mds-development-2026-12-06/links.json",
+    "sha256": "384c822dc5c641d02b50a44fea9eee306f560dc0ca5498af0f8380cafd121306"
+  },
+  {
+    "path": "docs/validation/mds-development-2026-12-06/mutator.log",
+    "sha256": "e66c8275af149649533972e23fcb55e1284afb46bfcbbc703873e3b01240cd27"
+  },
+  {
+    "path": "docs/validation/mds-development-2026-12-06/warmup.json",
+    "sha256": "2f70a02b8c075f97ca5d0677799bf6eb5010cda7dc814d73808a5b9bd7278f38"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/README.md",
+    "sha256": "24d00e1536ffeaa276e07a5851318e8429679497bc5e07c4e73c6705e58c586a"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/action-log.json",
+    "sha256": "b1c591ed72143c31d7caa3fcd0d0765b2d4e5de1b09b78c67c311027aae5b786"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/crapper.log",
+    "sha256": "1bf46c1ac0003e2a50498a58a3c31f4f57b861255c1653bbc3ac18eb1310b737"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/domain-red.log",
+    "sha256": "d0b05d9caf974ef5407bc3377bfea4a53798ba9f854a82215b133ea279977dec"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/dryer.log",
+    "sha256": "10e74f2b226a2caefc7c531effeb618cd8d3d0fe8ef884f94f1ac2bff7d8168d"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/encoding-guard.log",
+    "sha256": "6dc9c4c350887b4583cc8603ef4f9727edfaf5923487aa30ef1db336d5c2d9f6"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/eval-dataset.log",
+    "sha256": "daaeaac417aebf827e03518d4a45556d1125e4332cee25865b1172c261a5a2a4"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/eval-protocol.log",
+    "sha256": "76e2a774080456784342a29fa6016b20375c4b3130500fe02af4a28ee318018a"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/final.log",
+    "sha256": "359ba4d879ecae7b07089eecb8eb7509295bf5aa83a20a4ee9e20bf0fe184224"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/fixture-export.log",
+    "sha256": "5de65c6eab26ec2e2616456ed688d498f6c80ff3fd38d4e7d3de52025e990bdc"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/frontend.log",
+    "sha256": "54ee5fe0fb55f3f11e6eb5e18796c926e416dc8a447975bfbad2e980fbca98f8"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/mutator-run.log",
+    "sha256": "d146c2aabe9b1a1b9b3dca313babe4550ee30e7ae06b2dc806a337fad74eae27"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/mutator-scan.log",
+    "sha256": "95cbeb3bd7978a344ea4ccaa72b71949273a6cd07b264647bc9efd1c47a648c9"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/query-dedup.log",
+    "sha256": "478f9c81b0cd87a641df21fad6b9a11286f582551673acddfbef56ab1b897a96"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/red.log",
+    "sha256": "fa6ac806a675abfdc18739f979a15aa142c1bc322feec9a7d5614827ca9d7933"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/source-verification.json",
+    "sha256": "901608ba12e7eba9980df2eda08f861f69460ee05dc4fc57491b2ac9095f5e74"
+  },
+  {
+    "path": "docs/validation/mds-gemini-boundary-2026-12-05/test-summary.json",
+    "sha256": "66e0415ddde621850ea17e324ca5e48b97805f07bb0ba543871b527bbb295129"
+  },
+  {
+    "path": "docs/validation/mds-planner-live-2026-12-02/LivePlannerProbe-baseline.java.txt",
+    "sha256": "b620a4efd31a484fedca3641c321c10af3f4d57f5d5d3a20638202c25b622565"
+  },
+  {
+    "path": "docs/validation/mds-planner-live-2026-12-02/LivePlannerProbe.java",
+    "sha256": "0d5c46d42dc8781b9089c32abf4b9ea133e8282b0fbe59538c3337db33570783"
+  },
+  {
+    "path": "docs/validation/mds-planner-live-2026-12-02/README.md",
+    "sha256": "15a5ff5ec811cbed519874eab7e54d267ce7dd241e9a8153f9ee5183c18777cc"
+  },
+  {
+    "path": "docs/validation/mds-planner-live-2026-12-02/cases.json",
+    "sha256": "23fabd8159887a350da082610427473fa754879eabebddf2ef6f1b7beffc7ab8"
+  },
+  {
+    "path": "docs/validation/mds-planner-live-2026-12-02/metadata.json",
+    "sha256": "c3ae7a810194df0fb02ce2a4893a4e87d30b70bc198caf6b4e982bdf4a2515c8"
+  },
+  {
+    "path": "docs/validation/mds-planner-live-2026-12-02/recheck-cases.json",
+    "sha256": "d44557d0cb30a3633a59c0dffa7e34b0b7c404ed50f6b25193d382e82116625c"
+  },
+  {
+    "path": "docs/validation/mds-planner-live-2026-12-02/replay.ps1",
+    "sha256": "d895cdd4497d1b121401a914dbb06ecdcb1a7c221b0620e2e9f7999eaa51affe"
+  },
+  {
+    "path": "docs/validation/mds-planner-live-2026-12-02/results-recheck.jsonl",
+    "sha256": "a740ca3ae122a50509379611ad404a3a0db6a771a24aa5355085d2cab1d5eb94"
+  },
+  {
+    "path": "docs/validation/mds-planner-live-2026-12-02/results-supplemental.jsonl",
+    "sha256": "fe808d195225ba0f5d98242210d4a7ebb44adb2abc84b8eed4cd33d8dbd4ca97"
+  },
+  {
+    "path": "docs/validation/mds-planner-live-2026-12-02/results.jsonl",
+    "sha256": "55393260add2689299baa76c24fbfcb3818848f892d7342205dc7c72000ef3f2"
+  },
+  {
+    "path": "docs/validation/mds-planner-live-2026-12-02/summary-recheck.json",
+    "sha256": "a5cbb4dc38db581db83a0d36c7a67c3ef92bab3ca0136ae67771427666c84d2d"
+  },
+  {
+    "path": "docs/validation/mds-planner-live-2026-12-02/summary-supplemental.json",
+    "sha256": "5b817c90fef25f1f52ff50daa4e77aa51dfc9af8b70a61d5f2fef5069e1fdcfa"
+  },
+  {
+    "path": "docs/validation/mds-planner-live-2026-12-02/summary.json",
+    "sha256": "b4cecbf058f6b511b91d1161c38fd32a5abdcea1a53714f613aee426822a3407"
+  },
+  {
+    "path": "docs/validation/mds-planner-live-2026-12-02/supplemental-cases.json",
+    "sha256": "893ba3e491139c9da8b10a18b968710f9efba99e8a1bbb55fada86ee460041a9"
+  },
+  {
+    "path": "docs/validation/mds-proposal-eval-2026-12-05/README.md",
+    "sha256": "2cb45db1c5f8a65e3003dcdbae1684bca0397a293a9896a751d832a1563d24af"
+  },
+  {
+    "path": "docs/validation/mds-proposal-eval-2026-12-05/report-baseline-qwen3-1.7b.json",
+    "sha256": "4f27f04bc6cf05b3cbb36fbc28f2015b3dd237ea0c8da5afef797c59216aa61b"
+  },
+  {
+    "path": "docs/validation/mds-proposal-eval-2026-12-05/report-strong-qwen3-8b-20261206.json",
+    "sha256": "8fdf4bcc5965afa02561c67c2c771d98cde4fe7edc3db6b52c790a4fc2db8347"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/README.md",
+    "sha256": "067d3d8fd0b81332de9cc16dbbcd96b0e1bb9a538eda980e06ee3b04f7593330"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/action-log.json",
+    "sha256": "78ecbb365bf6c5db8de9f6e81f81891a0e8130d487909c0d9d95607df6454f07"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/checks.json",
+    "sha256": "e60b5f58fc6f08ebe0cdf80091e6bb1e1d1d43ddc6fa7a41e82a8e14b8cb11af"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/diff-check.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/encoding-explicit.json",
+    "sha256": "ed02a022fb6424d4eba13bef640113283bde9af2709050f8e8123934b5bef4db"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/encoding.log",
+    "sha256": "a1ddb1f143b4c53baa7c2d27fa90bba334c5edba0c75fb2df10a2d1bfce30e92"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/links.json",
+    "sha256": "d10e65929dd38054a01c9d258e1752d6bc4531c7918e476682fd9c05762804f0"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/live-acl.json",
+    "sha256": "c46242f97899971b4eee35ca871a6e655ee858dfa1a79b3b40cbe30c875cb012"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/model-consistency.json",
+    "sha256": "57933f90575d940e14f08000d22fb56167e10ce1a96dfa4b18c2014a5a79af7a"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/model-final-report.json",
+    "sha256": "cc7f9d029573b875ec5412a13516c807ae19a5b14959230da235bb50bf621fdd"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/model-interrupted.json",
+    "sha256": "38ef2ff4e5de7667aaae200edc5f430ce5ab6873ba5f02ce0ae299f01dcaeb0e"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/model-report.json",
+    "sha256": "5408574b2d3d51011320b6ae672d4c91733622c879e244241a9b2adbff4df3db"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/model-transport-retry.json",
+    "sha256": "68ddfc12af54bdfedcacf9ee2f7d6b943f2d95bf43aeaa26880822c63a848485"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/planner-fixture.json",
+    "sha256": "d8e7dc1cd150698b62a8f8a3c77dd7575029c4326e754458add90ef01c245df8"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/python-tests.log",
+    "sha256": "d0c0f2c46d636a11c3f2294fde484bbeebe5f55c2d245381d6e48fa6efb755da"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/runner-mutations.json",
+    "sha256": "999404c670a271c0ad41da70598ffb5928fb6e88b3279a01a472051340245a11"
+  },
+  {
+    "path": "docs/validation/mds-route-recipe-2026-12-06/transport-retry-cases.jsonl",
+    "sha256": "ad0d1d31619ce0dd63da3d2065c81d1a4ef3ec932a3977df3776c3587efe39ae"
+  },
+  {
+    "path": "docs/validation/mds-structured-proposals-2026-12-05/README.md",
+    "sha256": "615542c5eaaad4eed8a05ed5f9c8fb454312f4d9713d46acb4cef6d7f487bfc9"
+  },
+  {
+    "path": "docs/validation/mds-structured-proposals-2026-12-05/action-log.json",
+    "sha256": "547ec1000d89c4f8355ff356357e6e4b697d6a1ce2f6a240b192b1f987627c7f"
+  },
+  {
+    "path": "docs/validation/mds-structured-proposals-2026-12-05/crapper.log",
+    "sha256": "7f8ac496e0b82c1c7522977a019f77a17a50c39cef5c49f1b086adf4a71a1cd5"
+  },
+  {
+    "path": "docs/validation/mds-structured-proposals-2026-12-05/dryer.log",
+    "sha256": "d5cf208c64e96e7729634164415da1d496ca135fcd6593279b16b097840250e4"
+  },
+  {
+    "path": "docs/validation/mds-structured-proposals-2026-12-05/encoding-guard.log",
+    "sha256": "305b5aa2a2fccce69448490d71e2bc8340086e9e291fa4149dc6deb0cf26c085"
+  },
+  {
+    "path": "docs/validation/mds-structured-proposals-2026-12-05/filter-red.log",
+    "sha256": "50b3fc86efce34ab8be5d070031b35de1b63f799b2d2e9f938abddba730d168a"
+  },
+  {
+    "path": "docs/validation/mds-structured-proposals-2026-12-05/frontend.log",
+    "sha256": "20cfaa8275c336dc6e659388c7a636842f92c26ba4ad6627edab06f46d3a423d"
+  },
+  {
+    "path": "docs/validation/mds-structured-proposals-2026-12-05/maven-final.log",
+    "sha256": "c9f942464bf24a9db25c97a2507c5b2f9170ec0cd41ff218a8e2ec5db70a0358"
+  },
+  {
+    "path": "docs/validation/mds-structured-proposals-2026-12-05/model-probe.json",
+    "sha256": "4533ef271528dbe6b64698d4ab372709322b75076cd6fb674e23a2d952d38bff"
+  },
+  {
+    "path": "docs/validation/mds-structured-proposals-2026-12-05/mutator-run.log",
+    "sha256": "e28d9497f86c008b69181b81517197a4fe6460bd32f2780cd3ac65bdfd9627e2"
+  },
+  {
+    "path": "docs/validation/mds-structured-proposals-2026-12-05/source-verification.json",
+    "sha256": "a22889dd9710de6007982f9fd9fc690073be48e9f9ed513928528a9ae795e4d3"
+  },
+  {
+    "path": "docs/validation/mds-structured-proposals-2026-12-05/test-red.log",
+    "sha256": "e41f2bdd5ea826eccf644692c5d641d7937d909b73f181b1a21576f2a3ec93a9"
+  },
+  {
+    "path": "docs/validation/mds-structured-proposals-2026-12-05/test-summary.json",
+    "sha256": "03dddca1ef6e0db1f2bbb4b4c1fdcc5f7189790e9f289a51edf43ab4be9c64ad"
+  },
+  {
+    "path": "samples/mds-assistant/evals/README.md",
+    "sha256": "8f329c679097383ec5edf7f5f19ffb48dcfe272b8be82b64c7917c92946ed06d"
+  },
+  {
+    "path": "samples/mds-assistant/evals/business-proposals.jsonl",
+    "sha256": "70b79b0a7d880ac19c8c47a22b32111e66e29cf07db2673a8a407af181fc613a"
+  },
+  {
+    "path": "samples/mds-assistant/evals/evaluate.py",
+    "sha256": "edecf21e04565fd75c50d2f7826573d211f74470b375fd13ea71403cf54228ad"
+  },
+  {
+    "path": "samples/mds-assistant/evals/identity-assertions.mjs",
+    "sha256": "0905b7cb9489c337e2c77d14ad5dddc13448c81e56d82eec56be1c390436b653"
+  },
+  {
+    "path": "samples/mds-assistant/evals/identity-assertions.test.mjs",
+    "sha256": "559672d884edd12040e0418a9369abf8c57406f31b3dcd0f636b5f467f340e94"
+  },
+  {
+    "path": "samples/mds-assistant/evals/identity-probe.mjs",
+    "sha256": "03eec8c1a51742a57001318d93736a69d461f7f45f5f287f9e11c3495d8c3595"
+  },
+  {
+    "path": "samples/mds-assistant/evals/proposals.jsonl",
+    "sha256": "19f8f0736fe4d8e6f6652aef50218db00052ade05e9d781a7c940b8e42dae57d"
+  },
+  {
+    "path": "samples/mds-assistant/evals/route-recipe-proposals.jsonl",
+    "sha256": "db4e333d0d9c0a97d1fe75b3639f04b55d0a248f6d73707eb905b744ef5f3436"
+  },
+  {
+    "path": "samples/mds-assistant/evals/test_protocol.py",
+    "sha256": "cd783cb44628c4926132f144f2577dba8ae8b78ba557a00551bb08a9842fba71"
+  },
+  {
+    "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsProposalProtocol.java",
+    "sha256": "404f7550ee2fcf1530fea97119847d6f3e21fe6aa7d0009dcdd32f14457d82a7"
+  },
+  {
+    "path": "samples/mds-assistant/src/main/resources/mds-proposal-schema.json",
+    "sha256": "679169c4d6a0f253a4cb48ba45c3758d09190aac6c9f920ecd5caa257b116cf6"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsObjectDetailsTest.java",
+    "sha256": "60c6c4671f9b27ad237ad1c28fa5301343dc3693a1f414cfc24cfd05995a3667"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerFixtureExportTest.java",
+    "sha256": "8d4b32026f4b653687f221afc0c4268a5f775259d93f6d23e35be0fe34ccff1b"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerRoutingTest.java",
+    "sha256": "25fd4762cd9819c5a4066281de5eb1ac0b18ec7c4ca6ded27ac752e25ba7d743"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsProposalBoundaryTest.java",
+    "sha256": "e9c3641c981e21ee2976e61f54a88f6a8ce77a7267d226e9051485c018bc88ab"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryAuthorizationTest.java",
+    "sha256": "d21e9cdd19aff0760f9bd2637612c19efe893d5f4c5b887a6aa42b32fce30765"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/ProposalFixtures.java",
+    "sha256": "cff801bef1ba654fba730248901aad7160af96b38376b5fcb63fe9202e710425"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/resources/mds-proposal-invalid.json",
+    "sha256": "5f6b30ae74e33cf10d6ae718db240e7d63d4b03036aa1a58923ad302cca1d6f3"
+  },
+  {
+    "path": "README.md",
+    "sha256": "891faf8c272b96f885a4adbb702848ae767d3f28ba165a15b2597704701ee9b8"
+  },
+  {
+    "path": "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BusinessQueryCatalog.java",
+    "sha256": "53fa314765f01782f10adc51c5d760163f769c22b0f9277a88d143bc518b30c9"
+  },
+  {
+    "path": "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryCatalogTest.java",
+    "sha256": "628e040867915778202e5186ea300de31df1c67123b63d8177e739865e04e57a"
+  },
+  {
+    "path": "agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentClient.java",
+    "sha256": "6a137cdb6db0c0fcf49424a1a2b06e82b6c2df4b18e493053744cf6c8ef703e6"
+  },
+  {
+    "path": "docs/api-quickstart.md",
+    "sha256": "5e359b893ddfb10a86c98408800c41679034b0871af97bf0aedf65f6d760639b"
+  },
+  {
+    "path": "docs/architecture.md",
+    "sha256": "3c8734f98418ce77232d1d5518f6b6b7dd96ec29e969c8e85966b6fbf01615b5"
+  },
+  {
+    "path": "docs/capability-routing-architecture-design-2026-12-03.md",
+    "sha256": "1be5ed9a99df1bd694aea125587e225653311c8c0bac9204e090816d76e0209b"
+  },
+  {
+    "path": "docs/capability-routing-architecture-review-2026-12-03.md",
+    "sha256": "1f0c475675cc56d665c5accb3db825efa6126abde71f441128cd6ef81b00904b"
+  },
+  {
+    "path": "docs/identity-and-query-result.md",
+    "sha256": "ae7f0854973d115f48b3f7457e4e2a662a2bb185677bd87ec16fbe3b170760b2"
+  },
+  {
+    "path": "docs/mds-assistant-capability-expansion-design-2026-12-02.md",
+    "sha256": "16c1ca7de26674393b9cf21a6596420f5918ee3fc9d7f2fd8a1bddc523aaabc1"
+  },
+  {
+    "path": "docs/mds-assistant-capability-guide.md",
+    "sha256": "830b2d81a8b8d41af770171a3122a89618a91d50aa0e64040a02cd051bee2b3c"
+  },
+  {
+    "path": "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+    "sha256": "4d8f3414150bcdb5578f74e773a0a5b6d6790e90da8a0843a943fe9f327aec6d"
+  },
+  {
+    "path": "docs/mds-service-capability-inventory-2026-12-03.md",
+    "sha256": "3017b8d567824558d95c6498ffd6a2ac38825723769485a5a31d6e67f7d7c4d5"
+  },
+  {
+    "path": "docs/rag-production-gap-analysis-2026-11-30.md",
+    "sha256": "fe9c614fc841f6664ffae404dca32b6f6de256657eea9a7e1dc2e26221199028"
+  },
+  {
+    "path": "docs/scenarios/06-readonly-business-query.md",
+    "sha256": "55b2a9f049461581a8a4f5db0df302250ae533460524df1274bce81eb3592ff5"
+  },
+  {
+    "path": "docs/scenarios/README.md",
+    "sha256": "1b6725d59c0ef1f284a4689ea1ba2bc0cb35330af2edbf0d43d29b7a1086f6ad"
+  },
+  {
+    "path": "docs/todo.md",
+    "sha256": "06d7c27321f54267e2b3d160a2e7ed8f45cc76da09d4a12217e8e227cdef0d27"
+  },
+  {
+    "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+    "sha256": "c9737fb570d3eb1831142803fa8871bf7b944132316d2676d01a9fc53c2ed9a9"
+  },
+  {
+    "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java",
+    "sha256": "8d9a8e652a89d9293bdea324a83446464b033497c33c0b1883b83ee101f2903b"
+  },
+  {
+    "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+    "sha256": "eea9033557681c3694ceb96af0c8cb2bec412929f304aab4eb90216541b831e4"
+  },
+  {
+    "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsDetailProjections.java",
+    "sha256": "602de792fdf0a9556d65df8a56a0b67c43f66cbf3b2440e6951a32533072809e"
+  },
+  {
+    "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java",
+    "sha256": "5a7a1ac19206d95a90c7a0176c0fb19a1746592f117439145e67196e3823fe43"
+  },
+  {
+    "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsSessions.java",
+    "sha256": "c3606521d011c426a8fe445e1aa4cdc118ed4c7159b5aab9487be9f583aaa9bf"
+  },
+  {
+    "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsWeb.java",
+    "sha256": "7a9d5c92c99aa5512fe58b0f38d7beff2bb68ccbcfcc7f1c1702015678bc1bf0"
+  },
+  {
+    "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MicrometerMdsQueryMetrics.java",
+    "sha256": "8b52d0a98cc39e1de65c7f014f5f3205a2c949633aabc3d9be487433af582ad5"
+  },
+  {
+    "path": "samples/mds-assistant/src/main/resources/application.yml",
+    "sha256": "2a56fb66d93b50f9b50f4d620e14b9e58dd5a170f7641586a0544e6e922d9dc3"
+  },
+  {
+    "path": "samples/mds-assistant/src/main/resources/static/app.js",
+    "sha256": "612625ca162a23ffaf0b3e69d30b497a7d0213c0e4e633042ca4da31f4ffb323"
+  },
+  {
+    "path": "samples/mds-assistant/src/main/resources/static/index.html",
+    "sha256": "a4434b2ae4d7f54f9f1be3b8c5156396540bb01e275a7a7ccd7d226935926388"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java",
+    "sha256": "371379180d0f46882d40eb486670667484c7f356251ad2dcf09d358c3e44a016"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsConversationWebTest.java",
+    "sha256": "08c995eb12f34d9f6bbe3067a9a5c72e70dc30712738f0f4e3a3c092a96aa91f"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeWebTest.java",
+    "sha256": "9538ab6311ffa91ff095163cf421c83e4af5813d167646ee7c309192b3ac7714"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java",
+    "sha256": "dbe13355db20f3dc4d7837c6147b312238bcac750e52d6085bcd202278311040"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerContextTest.java",
+    "sha256": "3fd94f9c0fc120f9c85a4beceab77e29487bf290c0191184949a0a6f00722145"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerSafetyTest.java",
+    "sha256": "0d099a061ff9c3600977abc298893cdca886f0f54c5555013c1d85c7f60e39e5"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueriesTest.java",
+    "sha256": "9c7e68b9f45b042475e0ba0e092acbf747d6c0c81a81acd5b513f55e0d271ea0"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java",
+    "sha256": "6b8fe48177399d5f749209c6aaefe357baf366c15d539065ccd2e037d602354b"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsSessionsTest.java",
+    "sha256": "f4d96e7242eafbc453604410ea6da185c739eabb3102ca69400624d97bfbd319"
+  },
+  {
+    "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsWebAuthorizationTest.java",
+    "sha256": "f1c5ef232c5b672c16bb5852218d92cd34af4c26919e59da64101f26a7a3ea6a"
+  }
+]

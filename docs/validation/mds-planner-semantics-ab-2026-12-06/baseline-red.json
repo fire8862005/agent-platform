@@ -1,0 +1,7 @@
+{
+  "mode": "replay_existing_real_model_baseline",
+  "baseline_passed": 36,
+  "baseline_added_passed": 7,
+  "required_added_passed": 10,
+  "gate_passed": false
+}

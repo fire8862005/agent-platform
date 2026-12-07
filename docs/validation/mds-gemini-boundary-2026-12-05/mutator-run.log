@@ -1,0 +1,14 @@
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsProposalProtocol.java:61 delete !
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsProposalProtocol.java:85 delete !
+Function       Namespace                                          Killed  Survived  Uncovered  Sites   Score
+------------------------------------------------------------------------------------------------------------
+convert        quick.start.boot.mdsassistant.MdsProposalProtocol       0         0          0      0    n/a
+getFormat      quick.start.boot.mdsassistant.MdsProposalProtocol       0         0          0      1    n/a
+loadSchema     quick.start.boot.mdsassistant.MdsProposalProtocol       0         0          0      1    n/a
+matchesType    quick.start.boot.mdsassistant.MdsProposalProtocol       0         0          0      4    n/a
+nullableString quick.start.boot.mdsassistant.MdsProposalProtocol       0         0          0      0    n/a
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsProposalProtocol.edn
+validate       quick.start.boot.mdsassistant.MdsProposalProtocol       1         0          0      5 100.0%
+validateObject quick.start.boot.mdsassistant.MdsProposalProtocol       1         0          0      8 100.0%
+------------------------------------------------------------------------------------------------------------
+Total                                                                  2         0          0     19  100.0%

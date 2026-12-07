@@ -1,0 +1,47 @@
+{
+  "final": {
+    "sites": 86,
+    "killed": 86,
+    "survived": 0,
+    "uncovered": 0
+  },
+  "actualRounds": {
+    "mutation-round1-audit": {
+      "runs": 87,
+      "counts": {
+        "21": 87
+      },
+      "success": 12,
+      "failed": 75
+    },
+    "mutation-round2-audit": {
+      "runs": 87,
+      "counts": {
+        "26": 87
+      },
+      "success": 3,
+      "failed": 84
+    },
+    "mutation-audit": {
+      "runs": 3,
+      "counts": {
+        "26": 3
+      },
+      "success": 1,
+      "failed": 2
+    },
+    "mutation-invalid-audit": {
+      "runs": 1,
+      "counts": {
+        "21": 1
+      },
+      "success": 1,
+      "failed": 0
+    }
+  },
+  "notes": [
+    "mutation-round2-audit 含1次基线和86次位点执行，每次实际26项测试；84个检出、2个幸存",
+    "mutation-audit 含1次基线和2次幸存位点重跑，每次实际26项测试，2个检出",
+    "mutation-invalid-audit 仅baseline实际运行，worker缺入口的标记不计入有效结果"
+  ]
+}

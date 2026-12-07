@@ -1,0 +1,133 @@
++ (D:\code\ai\agent-platform) python D:/code/ai/agent-platform/target/framework-scenarios-2026-12-07/mutation_test.py
+scripts/verify-scenarios.py:152 True -> False
+scripts/verify-scenarios.py:152 True -> False
++ (D:\code\ai\agent-platform\target\mutation-workers\run-e7c9eead-4254-45a1-918c-1c2ed4f6fbd2\worker-0) python D:/code/ai/agent-platform/target/framework-scenarios-2026-12-07/mutation_test.py
++ (D:\code\ai\agent-platform\target\mutation-workers\run-e7c9eead-4254-45a1-918c-1c2ed4f6fbd2\worker-1) python D:/code/ai/agent-platform/target/framework-scenarios-2026-12-07/mutation_test.py
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCnImpactOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCnImpactReport.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.Reference.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsFabDetail.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsLrcpEdcOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsLrcpEdcOverview.Reference.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsMasterData.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsMasterData.Definition.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsMasterData.Identity.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsObjectType.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueries.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.IdentifierTarget.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.ObjectTarget.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.RelatedTarget.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueryContract.Shape.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteHistory.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteStepOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteStepOverview.Joined.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/scripts.verify-scenarios.edn
+KILLED    scripts/verify-scenarios.py:19 delete not
+KILLED    scripts/verify-scenarios.py:21 / -> *
+KILLED    scripts/verify-scenarios.py:22 delete not
+KILLED    scripts/verify-scenarios.py:22 or -> and
+KILLED    scripts/verify-scenarios.py:22 delete not
+KILLED    scripts/verify-scenarios.py:29 delete not
+KILLED    scripts/verify-scenarios.py:29 or -> and
+KILLED    scripts/verify-scenarios.py:29 delete not
+KILLED    scripts/verify-scenarios.py:31 delete -
+KILLED    scripts/verify-scenarios.py:36 delete not
+KILLED    scripts/verify-scenarios.py:36 or -> and
+KILLED    scripts/verify-scenarios.py:36 delete not
+KILLED    scripts/verify-scenarios.py:38 != -> ==
+KILLED    scripts/verify-scenarios.py:42 == -> !=
+KILLED    scripts/verify-scenarios.py:44 + -> -
+KILLED    scripts/verify-scenarios.py:49 delete not
+KILLED    scripts/verify-scenarios.py:51 delete not
+KILLED    scripts/verify-scenarios.py:51 or -> and
+KILLED    scripts/verify-scenarios.py:51 delete not
+KILLED    scripts/verify-scenarios.py:53 delete not
+KILLED    scripts/verify-scenarios.py:53 or -> and
+KILLED    scripts/verify-scenarios.py:53 delete not
+KILLED    scripts/verify-scenarios.py:57 delete not
+KILLED    scripts/verify-scenarios.py:64 delete not
+KILLED    scripts/verify-scenarios.py:64 or -> and
+KILLED    scripts/verify-scenarios.py:64 delete not
+KILLED    scripts/verify-scenarios.py:67 != -> ==
+KILLED    scripts/verify-scenarios.py:73 - -> +
+KILLED    scripts/verify-scenarios.py:76 delete not
+KILLED    scripts/verify-scenarios.py:76 or -> and
+KILLED    scripts/verify-scenarios.py:88 + -> -
+KILLED    scripts/verify-scenarios.py:98 and -> or
+KILLED    scripts/verify-scenarios.py:98 != -> ==
+KILLED    scripts/verify-scenarios.py:100 != -> ==
+KILLED    scripts/verify-scenarios.py:100 0 -> 1
+KILLED    scripts/verify-scenarios.py:105 0 -> 1
+KILLED    scripts/verify-scenarios.py:107 < -> <=
+KILLED    scripts/verify-scenarios.py:111 or -> and
+KILLED    scripts/verify-scenarios.py:111 == -> !=
+KILLED    scripts/verify-scenarios.py:111 0 -> 1
+KILLED    scripts/verify-scenarios.py:116 True -> False
+KILLED    scripts/verify-scenarios.py:118 False -> True
+KILLED    scripts/verify-scenarios.py:125 False -> True
+KILLED    scripts/verify-scenarios.py:135 / -> *
+KILLED    scripts/verify-scenarios.py:135 / -> *
+KILLED    scripts/verify-scenarios.py:135 / -> *
+KILLED    scripts/verify-scenarios.py:138 / -> *
+KILLED    scripts/verify-scenarios.py:138 / -> *
+KILLED    scripts/verify-scenarios.py:138 / -> *
+KILLED    scripts/verify-scenarios.py:139 True -> False
+KILLED    scripts/verify-scenarios.py:139 True -> False
+KILLED    scripts/verify-scenarios.py:151 / -> *
+KILLED    scripts/verify-scenarios.py:151 / -> *
+KILLED    scripts/verify-scenarios.py:151 + -> -
+KILLED    scripts/verify-scenarios.py:152 True -> False
+KILLED    scripts/verify-scenarios.py:152 True -> False
+KILLED    scripts/verify-scenarios.py:156 and -> or
+KILLED    scripts/verify-scenarios.py:156 == -> !=
+KILLED    scripts/verify-scenarios.py:156 0 -> 1
+KILLED    scripts/verify-scenarios.py:162 + -> -
+KILLED    scripts/verify-scenarios.py:164 and -> or
+KILLED    scripts/verify-scenarios.py:164 delete not
+KILLED    scripts/verify-scenarios.py:164 or -> and
+KILLED    scripts/verify-scenarios.py:164 == -> !=
+KILLED    scripts/verify-scenarios.py:164 0 -> 1
+KILLED    scripts/verify-scenarios.py:170 True -> False
+KILLED    scripts/verify-scenarios.py:170 False -> True
+KILLED    scripts/verify-scenarios.py:173 / -> *
+KILLED    scripts/verify-scenarios.py:178 == -> !=
+KILLED    scripts/verify-scenarios.py:182 / -> *
+KILLED    scripts/verify-scenarios.py:182 False -> True
+KILLED    scripts/verify-scenarios.py:182 + -> -
+KILLED    scripts/verify-scenarios.py:189 True -> False
+KILLED    scripts/verify-scenarios.py:189 True -> False
+KILLED    scripts/verify-scenarios.py:211 0 -> 1
+KILLED    scripts/verify-scenarios.py:212 / -> *
+KILLED    scripts/verify-scenarios.py:213 + -> -
+KILLED    scripts/verify-scenarios.py:214 / -> *
+KILLED    scripts/verify-scenarios.py:215 / -> *
+KILLED    scripts/verify-scenarios.py:216 or -> and
+KILLED    scripts/verify-scenarios.py:217 or -> and
+KILLED    scripts/verify-scenarios.py:217 delete not
+KILLED    scripts/verify-scenarios.py:220 / -> *
+KILLED    scripts/verify-scenarios.py:221 0 -> 1
+KILLED    scripts/verify-scenarios.py:221 == -> !=
+KILLED    scripts/verify-scenarios.py:221 1 -> 0
+Function              Namespace                 Killed  Survived  Uncovered  Sites   Score
+------------------------------------------------------------------------------------------
+sources_for           scripts.verify-scenarios       0         0          0      0    n/a
+checked_file          scripts.verify-scenarios       5         0          0      5 100.0%
+execute_command       scripts.verify-scenarios       1         0          0      1 100.0%
+java_checks           scripts.verify-scenarios       8         0          0      8 100.0%
+java_identity         scripts.verify-scenarios       4         0          0      4 100.0%
+load_scenarios        scripts.verify-scenarios       4         0          0      4 100.0%
+main                  scripts.verify-scenarios      12         0          0     12 100.0%
+maven_command         scripts.verify-scenarios       1         0          0      1 100.0%
+node_checks           scripts.verify-scenarios       8         0          0      8 100.0%
+run_selection         scripts.verify-scenarios       7         0          0      7 100.0%
+scenario_result       scripts.verify-scenarios       6         0          0      6 100.0%
+select_scenarios      scripts.verify-scenarios       3         0          0      3 100.0%
+validate_junit_counts scripts.verify-scenarios       4         0          0      4 100.0%
+validate_scenario     scripts.verify-scenarios       8         0          0      8 100.0%
+validate_sources      scripts.verify-scenarios       6         0          0      6 100.0%
+validation_lock       scripts.verify-scenarios       2         0          0      2 100.0%
+verify_report         scripts.verify-scenarios       7         0          0      7 100.0%
+------------------------------------------------------------------------------------------
+Total                                               86         0          0     86  100.0%

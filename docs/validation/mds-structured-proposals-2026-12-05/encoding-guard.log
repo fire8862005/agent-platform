@@ -1,0 +1,43 @@
+[encoding_guard][ok] docs/api-quickstart.md
+[encoding_guard][ok] docs/capability-routing-architecture-design-2026-12-03.md
+[encoding_guard][ok] docs/capability-routing-architecture-review-2026-12-03.md
+[encoding_guard][ok] docs/identity-and-query-result.md
+[encoding_guard][ok] docs/mds-assistant-capability-expansion-design-2026-12-02.md
+[encoding_guard][ok] docs/mds-assistant-capability-guide.md
+[encoding_guard][ok] docs/scenarios/06-readonly-business-query.md
+[encoding_guard][ok] docs/todo.md
+[encoding_guard][ok] docs/validation/mds-structured-proposals-2026-12-05/README.md
+[encoding_guard][ok] docs/validation/mds-structured-proposals-2026-12-05/action-log.json
+[encoding_guard][ok] docs/validation/mds-structured-proposals-2026-12-05/test-summary.json
+[encoding_guard][ok] samples/mds-assistant/evals/README.md
+[encoding_guard][ok] samples/mds-assistant/evals/evaluate.py
+[encoding_guard][skip] samples/mds-assistant/evals/proposals.jsonl: non-text file
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsSessions.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsWeb.java
+[encoding_guard][ok] samples/mds-assistant/src/main/resources/application.yml
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsConversationWebTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeWebTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerContextTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerRoutingTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerSafetyTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsProposalBoundaryTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueriesTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryAuthorizationTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsSessionsTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsWebAuthorizationTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/ProposalFixtures.java
+[encoding_guard][ok] docs/validation/mds-structured-proposals-2026-12-05/source-verification.json
+[encoding_guard][skip] docs/validation/mds-structured-proposals-2026-12-05/maven-final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-structured-proposals-2026-12-05/test-red.log: non-text file
+[encoding_guard][skip] docs/validation/mds-structured-proposals-2026-12-05/filter-red.log: non-text file
+[encoding_guard][skip] docs/validation/mds-structured-proposals-2026-12-05/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-structured-proposals-2026-12-05/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-structured-proposals-2026-12-05/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/mds-structured-proposals-2026-12-05/mutator-run.log: non-text file
+[encoding_guard][ok] docs/validation/mds-structured-proposals-2026-12-05/model-probe.json
+[encoding_guard][summary] inspected=34 skipped=8 missing=0 recursive=False preset=custom

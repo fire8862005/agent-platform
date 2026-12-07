@@ -1,0 +1,11 @@
+Scan: 10 mutation sites in samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:26 == -> !=  [defn/plan]
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:26 0 -> 1  [defn/plan]
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:44 > -> >=  [defn-/references]
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:45 + -> -  [defn-/references]
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:67 == -> !=  [defn-/read]
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:67 0 -> 1  [defn-/read]
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:72 == -> !=  [defn-/assemble]
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:72 0 -> 1  [defn-/assemble]
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:91 + -> -  [defn/label]
+  samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:91 + -> -  [defn/label]

@@ -1,0 +1,26 @@
+{
+  "scope": "three current documents plus this validation directory",
+  "productionCodeChanged": false,
+  "modelEvaluationsStarted": 0,
+  "onboardingSmoke": {
+    "exitCode": 0,
+    "passed": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "realModelUsed": false,
+    "mavenSeconds": 32.804
+  },
+  "documentationChecks": {
+    "encodingGuardExitCode": 0,
+    "encodingFailures": 0,
+    "localLinksAndAnchorsChecked": 121,
+    "brokenLinks": 0,
+    "diffCheckExitCode": 0
+  },
+  "limits": [
+    "Only the existing offline onboarding smoke was executed; the nine-scenario support matrix was not fully rerun",
+    "Real model, real identities and external business systems were not evaluated",
+    "Historical model gates, scores and candidate rollback remain unchanged"
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "externalReadOnlyRoot": "D:/work/fa/code/mes/xindao/mycim-mds",
+  "sha256": {
+    "prod/src/main/java/com/fa/cim/mds/foundation/prod/struct/infos/BillOfMaterialDTO.java": "d422c88399dc8d0dff27cc8a84d2d6efa1cd38ad1577fca1b277bcc832332431",
+    "prod/src/main/java/com/fa/cim/mds/foundation/prod/service/bom/BillOfMaterialQueryService.java": "26d45bb7929cd326c1263f557d4b1488bbc825a61e8bbfbbcdc1b8bd87f4f233",
+    "fab/src/main/java/com/fa/cim/mds/foundation/fab/struct/infos/AreaDTO.java": "dfe782bff464bd03557af297eda10e144ab744122fa666d7e06967dd6a1ef910",
+    "fab/src/main/java/com/fa/cim/mds/foundation/fab/struct/infos/DepartmentDTO.java": "88e31fdc1e9ebc988871cf9da350e8d26aca73ffe5051a4eafcc4d018bf1bbfc",
+    "fab/src/main/java/com/fa/cim/mds/foundation/fab/service/dept/DepartmentQueryService.java": "2cc87b651d2e7be771ad0d6335734b209df6ab77ee27b27918bdc6f75c34b59e",
+    "fab/src/main/java/com/fa/cim/mds/foundation/fab/service/area/AreaQueryService.java": "30c4c9335adb91203c0a4cd42a8ce82c8f75e6082bb05da108b29cd6c65c0026",
+    "durable/src/main/java/com/fa/cim/mds/foundation/durable/struct/infos/CarrierCategoryDTO.java": "72722ce948c8817329133ead0df892ca30488a0883d6ac29e0f80d3e257b90d6",
+    "durable/src/main/java/com/fa/cim/mds/foundation/durable/struct/infos/CarrierDTO.java": "a6ec945ab0c8045696b3358a07dd200457f1c19a0b93cb02716af8734406c3e5",
+    "durable/src/main/java/com/fa/cim/mds/foundation/durable/struct/infos/CarrierUsageTypeDTO.java": "7bdd364a0910a4c7ffcd695f046d23e571d2c1a72a1363c7c78b58b983b3a939",
+    "durable/src/main/java/com/fa/cim/mds/foundation/durable/struct/infos/ReticleDTO.java": "eebff88ba0ce2192c237e28d2a7c90c5f02c2aaf15971b483c3f1a664f874c9b",
+    "durable/src/main/java/com/fa/cim/mds/foundation/durable/struct/infos/ReticleGroupDTO.java": "df99386170b7adf587fc665c09aef2f6cc3fdfb2b7cdb27332cc4ba9a7f6ea80",
+    "durable/src/main/java/com/fa/cim/mds/foundation/durable/struct/infos/ReticlePodDTO.java": "8b00422969aaddbc39a563b57122646c0ce3fcb9434174656e1a45f55239ee3a",
+    "durable/src/main/java/com/fa/cim/mds/foundation/durable/struct/infos/ReticlePodTypeDTO.java": "bd70efe84aa5e202541269fe1b7673ae432110560885b20903b424594f6be7c1",
+    "durable/src/main/java/com/fa/cim/mds/foundation/durable/service/reticlepodtype/ReticlePodTypeQueryService.java": "b36b4bce04df9d2bc3c81281c478ed8c083c9d0d42c21fe2430b0aecff9a8e78",
+    "durable/src/main/java/com/fa/cim/mds/foundation/durable/service/reticlepod/ReticlePodQueryService.java": "67490d4681d3f5f2d022eee27d211541092e8f070c1f07c3b4b24f528ca0b4ce",
+    "durable/src/main/java/com/fa/cim/mds/foundation/durable/service/reticlegrp/ReticleGroupQueryService.java": "eac5bae57a70d829f04d3fcf9e2ff9bfcc4fabc8450c14691e6a41bc2b7f14aa",
+    "durable/src/main/java/com/fa/cim/mds/foundation/durable/service/reticle/ReticleQueryService.java": "ae1b86d59b95fc1e668b129206d9e13a3de198c705f75066e9d4ed99cfb27ac3",
+    "durable/src/main/java/com/fa/cim/mds/foundation/durable/service/carrierustp/CarrierUsageTypeQueryService.java": "d2e46f299cbe8979a0f7b8c7e64d079e3e629785f42a2a4a26b779f9f3f82b5b",
+    "durable/src/main/java/com/fa/cim/mds/foundation/durable/service/carriercat/CarrierCategoryQueryService.java": "7680c0dfd3b864b204c1a3da9b32ffa7ffa0737137b59f3ed6e04db39ab604e2",
+    "durable/src/main/java/com/fa/cim/mds/foundation/durable/service/carrier/CarrierQueryService.java": "fe1ae8fa02d3738c31bd4966026d7d2b6741306bdcb859dbb2766cc3bc12d13a",
+    "commons/src/main/java/com/fa/cim/mds/foundation/commons/struct/params/HistoryDiffQueryParam.java": "e2fafa3a5efcad6180f7a314e5407917cb960942d259c1b4eefb1bcbd6ab7007",
+    "commons/src/main/java/com/fa/cim/mds/foundation/commons/struct/params/HistoryQueryParam.java": "b7e8940e311522bd965febdeb74cffb0f2a665732826140a91155e665d6d6c48",
+    "commons/src/main/java/com/fa/cim/mds/foundation/commons/struct/params/QueryParam.java": "5ed045504f14770fef75b958135fbb310deff6b2be171dcbc49555210dc84b82",
+    "commons/src/main/java/com/fa/cim/mds/foundation/commons/struct/infos/BaseClassDTO.java": "6093e8570fd0e098e9fded83726047d1d45a837b88b58d674cdac3216d87c66e",
+    "commons/src/main/java/com/fa/cim/mds/foundation/commons/service/BaseClassQueryService.java": "a933732fb5fef741b3a14202c1d3e12daf44d9c010cd6c9cf41ada448c95f3f9",
+    "commons/src/main/java/com/fa/cim/mds/foundation/commons/enums/MDSClassEnum.java": "e676148c7da862ab835b1a47b8eb5d119ba547e6ff1b2c086901cf94c5174ac5",
+    "scripts/prod/baseline/mycim-script-mds.init.2.3.3-20231130.sql": "4aecf9e76907a4841fa02ad892dd9d2d6a34f084c97a10d191d64687b8b5656c",
+    "scripts/prod/history/xd/VF.25.3.1.0-xd/feature/add/mycim-script-mds.upgrade.F.25.3.1.0.202507101730-XD.sql": "f53854f70172c6893e959866b80c23e6aa36b58ddda87366b5218c8efaeaf349"
+  },
+  "contracts": [
+    {
+      "capability": "area.detail",
+      "classId": "FA02",
+      "mdsClassName": "Area",
+      "permission": "Area_Search",
+      "identityFields": [
+        "ident",
+        "areaId"
+      ],
+      "publicTextFields": [
+        "fabIdent",
+        "areaKindIdent",
+        "departmentIdent",
+        "sectionIdent",
+        "description",
+        "curSetupState"
+      ]
+    },
+    {
+      "capability": "department.detail",
+      "classId": "FA03",
+      "mdsClassName": "Department",
+      "permission": "Department_Search",
+      "identityFields": [
+        "ident",
+        "departmentId"
+      ],
+      "publicTextFields": [
+        "description",
+        "curSetupState"
+      ]
+    },
+    {
+      "capability": "bom.detail",
+      "classId": "PR13",
+      "mdsClassName": "Bill Of Material",
+      "permission": "Bill_of_Material_Search",
+      "identityFields": [
+        "ident",
+        "bomId"
+      ],
+      "publicTextFields": [
+        "description",
+        "curSetupState"
+      ]
+    },
+    {
+      "capability": "carrier.detail",
+      "classId": "DR06",
+      "mdsClassName": "Carrier",
+      "permission": "Carrier_Search",
+      "identityFields": [
+        "ident",
+        "carrierId"
+      ],
+      "publicTextFields": [
+        "carrierCategoryIdent",
+        "fabId",
+        "contents",
+        "usageTypeIdent",
+        "description",
+        "curSetupState"
+      ]
+    },
+    {
+      "capability": "carrier_category.detail",
+      "classId": "DR07",
+      "mdsClassName": "Carrier Category",
+      "permission": "Carrier_Category_Search",
+      "identityFields": [
+        "ident",
+        "carrierCategoryId"
+      ],
+      "publicTextFields": [
+        "description",
+        "curSetupState"
+      ]
+    },
+    {
+      "capability": "carrier_usage_type.detail",
+      "classId": "DR11",
+      "mdsClassName": "Carrier Usage Type",
+      "permission": "Carrier_Usage_Type_Search",
+      "identityFields": [
+        "ident",
+        "carrierUsageTypeId"
+      ],
+      "publicTextFields": [
+        "description",
+        "curSetupState"
+      ]
+    },
+    {
+      "capability": "reticle.detail",
+      "classId": "DR04",
+      "mdsClassName": "Reticle",
+      "permission": "Reticle_Search",
+      "identityFields": [
+        "ident",
+        "reticleId"
+      ],
+      "publicTextFields": [
+        "fabId",
+        "reticleGroupIdent",
+        "partNumber",
+        "serialNumber",
+        "status",
+        "description",
+        "curSetupState"
+      ]
+    },
+    {
+      "capability": "reticle_group.detail",
+      "classId": "DR05",
+      "mdsClassName": "Reticle Group",
+      "permission": "Reticle_Group_Search",
+      "identityFields": [
+        "ident",
+        "reticleGroupId"
+      ],
+      "publicTextFields": [
+        "description",
+        "curSetupState"
+      ]
+    },
+    {
+      "capability": "reticle_pod.detail",
+      "classId": "DR08",
+      "mdsClassName": "Reticle Pod",
+      "permission": "Reticle_Pod_Search",
+      "identityFields": [
+        "ident",
+        "reticlePodId"
+      ],
+      "publicTextFields": [
+        "reticlePodTypeIdent",
+        "fabId",
+        "description",
+        "curSetupState"
+      ]
+    },
+    {
+      "capability": "reticle_pod_type.detail",
+      "classId": "DR09",
+      "mdsClassName": "Reticle Pod Type",
+      "permission": "Reticle_Pod_Type_Search",
+      "identityFields": [
+        "ident",
+        "reticlePodTypeId"
+      ],
+      "publicTextFields": [
+        "description",
+        "curSetupState"
+      ]
+    }
+  ],
+  "notIncluded": {
+    "material": "MaterialDTO 使用 productId/version，存在独立 MATERIAL_VERSION_CONTROL 环境开关，本批不沿用配方版本开关。",
+    "baseCodes": "ReasonCode / MessageCode / CDA Code 为复合标识，本批不放宽无版本 ID 规则。",
+    "historyDiff": "historyId 与已授权对象的归属约束仍未核实。"
+  }
+}

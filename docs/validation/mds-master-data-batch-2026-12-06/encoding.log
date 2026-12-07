@@ -1,0 +1,62 @@
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java
+[encoding_guard][ok] docs/todo.md
+[encoding_guard][ok] docs/mds-assistant-capability-guide.md
+[encoding_guard][ok] docs/mds-service-capability-inventory-2026-12-03.md
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java
+[encoding_guard][ok] docs/scenarios/06-readonly-business-query.md
+[encoding_guard][ok] docs/mds-assistant-capability-expansion-design-2026-12-02.md
+[encoding_guard][ok] docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md
+[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java
+[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMasterDataBatchTest.java
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/action-log.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/changes.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/checks.json
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/dryer-baseline.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/dryer.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/final-targeted.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/fixture-export.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/format.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/frontend.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/full-regression-final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/full-regression.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/green.log: non-text file
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/jacoco.xml
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/links.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/MasterDataMutationTestRunner.java
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit-summary.json
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/mutator-final.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/mutator-first-pass.log: non-text file
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/mutator-scan.log: non-text file
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/planner-fixture.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/README.md
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/red.log: non-text file
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/run_behavior_tests.py
+[encoding_guard][skip] docs/validation/mds-master-data-batch-2026-12-06/source-change.patch: non-text file
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/source-contracts.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsFabDetailTest.xml
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/surefire-reports/TEST-quick.start.boot.mdsassistant.MdsMasterDataBatchTest.xml
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/05c5aa768d0f4d289cd8978cdd80cf7b.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/0908ceab94804f50aafa6886e44fe17b.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/190b739a60a74295aedcb9687f5ad686.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/25dde2668a5040e0a2664a72c2330ec6.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/31239728f2e441ba8c655bfbcc811bd8.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/3764957bef0b450a8286d6e04c73436b.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/44d390a143264ec6a462222a1fdee12f.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/63505fde1dd84df9a2e0aa3b9b8068be.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/69056f14181d4e45ae85b787e75dfa9b.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/6950f51d6fd64cbbb48efc92ac3bf51d.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/be253d18b37d4a3c9baea892c4c3bf94.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/f30203d590fa4194ad64a34030515773.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/fae52c0766d54ad49178c864cca2884b.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/mutation-audit/fd57a995a5c2482f8f96e3adb1890534.json
+[encoding_guard][summary] inspected=40 skipped=15 missing=0 recursive=False preset=custom
+
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/action-log.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/checks.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/links.json
+[encoding_guard][ok] docs/validation/mds-master-data-batch-2026-12-06/encoding-files.json
+[encoding_guard][summary] inspected=4 skipped=0 missing=0 recursive=False preset=custom

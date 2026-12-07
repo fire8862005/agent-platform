@@ -1,0 +1,27 @@
+{
+  "status": "historical",
+  "source": "target/mds-rag-repair-2026-12-07/actions.json",
+  "note": "仅归档当时已记录的行动，不把本轮 PG 迁移行动冒充为前轮记录。",
+  "actions": [
+    {
+      "at": "2026-12-07T01:19:54.414Z",
+      "action": "Inspect volume and reproduce original full-catalogue 1.7B failure",
+      "reason": "Separate persisted knowledge storage from model generation; original reconstructed request required 131268ms and mixed discovery intent with equipment parameters and TARGETED scope."
+    },
+    {
+      "at": "2026-12-07T01:19:54.416Z",
+      "action": "Write behavior regressions for trusted account catalogue scope and native protocol schema",
+      "reason": "Keep the complete authorized scope and execution-time authorization, eliminate full unauthorised catalogue prefill, and constrain protocol generation rather than repair invalid model text."
+    },
+    {
+      "at": "2026-12-07T01:59:53.470Z",
+      "action": "Update existing Web fixtures to supply trusted grants and six-argument query calls",
+      "reason": "Preserve execution-time permission denial, audit and conversation assertions after request-scoped planner catalog change."
+    },
+    {
+      "at": "2026-12-07T02:23:07.301Z",
+      "action": "Extend acceptance after discovering semantic refusals were persisted as successful answers",
+      "reason": "Live refusal retrieved a generic title above threshold; the model said insufficient evidence but plain text plus a valid citation was treated as success. Add a typed outcome without language keyword matching or lowering thresholds."
+    }
+  ]
+}

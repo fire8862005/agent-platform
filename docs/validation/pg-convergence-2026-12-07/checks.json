@@ -1,0 +1,163 @@
+{
+  "completedAt": "2026-12-07T03:47:10.665Z",
+  "scope": "Agent Platform 自身持久化，外部 MDS/MaxKey 架构未改",
+  "database": {
+    "name": "quick_ai_local",
+    "schemaCount": 12,
+    "applicationRole": "agent_platform",
+    "applicationRoleSuperuser": false,
+    "persistedDataMount": "D:/wslDistroStorage/Docker/Data/postgresql-unified/data",
+    "sharedCompose": "D:/code/java/develop platform/quick-start-boot-framwork/docker/postgres/docker-compose.yml"
+  },
+  "migration": {
+    "status": "passed-before-cutover",
+    "tables": 13,
+    "rows": 985,
+    "fullFingerprintsEqual": true,
+    "repeatedApplyIdempotent": true,
+    "conflictingCopyRolledBack": true,
+    "originalH2FilesUnchanged": true,
+    "knowledgeChunks": 926,
+    "warning": "目标库已接受新写入，不能再次拿旧快照做全表相等迁移"
+  },
+  "runtime": {
+    "health": "UP",
+    "oldKnowledgeContainer": "removed",
+    "oldKnowledgeVolume": "deleted",
+    "model": "qwen3:1.7b",
+    "numThread": 4,
+    "realWebChecks": 27,
+    "allRealWebChecksPassed": true,
+    "restartPersistencePassed": true,
+    "worksAfterOldContainerStopped": true,
+    "cliResults": "cli-results.json",
+    "repeatedBookingEventCount": 6,
+    "customerSupportTurnsAfterReopen": 2
+  },
+  "regression": {
+    "source": "test-summary.json",
+    "modules": 19,
+    "tests": 2479,
+    "passed": 2466,
+    "skipped": 13,
+    "failures": 0,
+    "errors": 0,
+    "explicitPostgresTests": 8,
+    "additionalFocusedTests": {
+      "tests": 10,
+      "failed": 0,
+      "note": "与全量测试有重叠，不相加；覆盖新增的重复DDL竞争和错误分类"
+    }
+  },
+  "quality": {
+    "javaFormat": {
+      "passed": true,
+      "files": 20,
+      "source": "format-validate.log"
+    },
+    "crap": {
+      "passed": true,
+      "maximumApprox": 9,
+      "productionJavaFiles": 13,
+      "scope": [
+        "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryAuditConfiguration.java",
+        "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcSchemaSupport.java",
+        "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/PgMdsKnowledgeStore.java",
+        "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsKnowledgeConfiguration.java",
+        "agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/config/BookingAssistantConfiguration.java",
+        "samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PgKnowledgeLibrary.java",
+        "samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/KnowledgeCommands.java",
+        "samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/ContextRagApplication.java",
+        "samples/booking-agent/src/main/java/quick/start/boot/agentplatform/sample/booking/BookingRunDemo.java",
+        "samples/booking-agent/src/main/java/quick/start/boot/agentplatform/sample/booking/BookingDemo.java",
+        "samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportDemo.java",
+        "samples/booking-agent/src/main/java/quick/start/boot/agentplatform/sample/booking/JdbcAirlineSimulator.java",
+        "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcMdsConversationStore.java"
+      ],
+      "source": "crapper-final.log",
+      "excludes": "独立 MigrateJdbc 工具不在 Maven 覆盖率中，已单独用真实 JDBC 迁移/冲突夹具验证"
+    },
+    "dryer": {
+      "threshold": 0.8,
+      "candidates": 5,
+      "source": "dryer.log",
+      "disposition": "Bean 装配入口和两个样例的发布/检索薄适配；保留业务与生命周期边界，不为一行转发新增跨样例抽象"
+    },
+    "mutator": {
+      "selected": 10,
+      "killed": 10,
+      "survived": 0,
+      "totalCandidatesInClass": 31,
+      "source": "mutator.log",
+      "scope": "JdbcSchemaSupport duplicate-DDL classification branches only"
+    }
+  },
+  "delivery": {
+    "composeConfig": {
+      "shared": true,
+      "mdsRelay": true,
+      "contextRelay": true
+    },
+    "powerShellSyntax": {
+      "initialize": true,
+      "startMds": true,
+      "runSample": true
+    },
+    "gitDiffCheck": true,
+    "privateLocalFilesTracked": false,
+    "runtimeOldJdbcConnectionScan": "no matches in versioned production source/config/scripts",
+    "encoding": {
+      "passed": true,
+      "command": "python C:/Users/roggie/.agents/tools/encoding_guard/encoding_guard.py --check-question-runs <本轮文件清单>",
+      "requestedFiles": 77,
+      "toolSummary": "[encoding_guard][summary] inspected=63 skipped=14 missing=0 recursive=False preset=custom",
+      "strictUtf8AndControlScan": {
+        "passed": true,
+        "files": 77,
+        "note": "对按扩展名跳过的 ps1/example/log 同样执行严格 UTF-8、NUL、U+FFFD 及异常控制字符检查"
+      }
+    },
+    "relativeLinks": {
+      "passed": true,
+      "markdownFiles": 11
+    },
+    "testSchemasRemoved": 33,
+    "newFileWhitespace": {
+      "passed": true
+    },
+    "evidenceNormalization": "公开 format-validate.log 仅去除 Maven INFO 空行尾空格，原始日志保留在 target/pg-convergence-2026-12-07/"
+  },
+  "notClaimed": [
+    "完整数据库备份恢复或共享PG容器重建验收",
+    "完整业务问题集语义正确率及负载容量",
+    "DOCX 图片和流程图语义检索",
+    "其他历史实验目录自动迁移"
+  ],
+  "legacyCleanup": {
+    "completedAt": "2026-12-07T04:10:35.814Z",
+    "status": "completed",
+    "tablesVerified": 13,
+    "originalRowsVerified": 985,
+    "databaseFilesRemoved": 10,
+    "traceFilesRemoved": 2,
+    "retiredConfigFilesRemoved": 4,
+    "oldContainerRemoved": true,
+    "oldVolumeRemoved": true,
+    "currentKnowledgeChunks": 926,
+    "postDeletionWebChecks": 6,
+    "postDeletionWebPassed": true,
+    "report": "legacy-cleanup.json",
+    "unmigratedHistoricalTestDatabases": "preserved",
+    "validation": {
+      "health": "UP",
+      "webChecks": 6,
+      "webPassed": true,
+      "webReport": "web-after-legacy-deletion.json",
+      "encodingGuardPassed": true,
+      "encodingSummary": "[encoding_guard][summary] inspected=10 skipped=1 missing=0 recursive=False preset=custom",
+      "strictUtf8Files": 11,
+      "linksPassed": true,
+      "gitDiffCheckPassed": true
+    }
+  }
+}

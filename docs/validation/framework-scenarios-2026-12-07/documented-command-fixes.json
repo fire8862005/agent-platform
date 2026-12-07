@@ -1,0 +1,46 @@
+[
+  {
+    "file": "01-basic-structured-multimodal.md",
+    "before": "mvn -B -ntp -pl agent-platform-spring-ai -am -Dtest=AgentRequestImageTest,AgentExecutionMetricsTest test"
+  },
+  {
+    "file": "01-basic-structured-multimodal.md",
+    "before": "mvn -B -ntp -pl agent-platform-app -am -Dtest=AgentRuntimeTest,AgentAutoConfigurationTest test"
+  },
+  {
+    "file": "02-http-sse-delivery.md",
+    "before": "mvn -B -ntp -pl agent-platform-app -am -Dtest=AgentFlowTest test"
+  },
+  {
+    "file": "03-local-and-http-tools.md",
+    "before": "mvn -B -ntp -pl agent-platform-spring-ai -am -Dtest=AgentToolGroupResolverTest,GuardedToolCallbackTest test"
+  },
+  {
+    "file": "03-local-and-http-tools.md",
+    "before": "mvn -B -ntp -pl agent-platform-app -am -Dtest=SupportConversationHttpExampleTest,AgentExecutionPolicyTest test"
+  },
+  {
+    "file": "04-conversations-and-history.md",
+    "before": "mvn -B -ntp -pl agent-platform-app -am -Dtest=SupportConversationHttpExampleTest test"
+  },
+  {
+    "file": "04-conversations-and-history.md",
+    "before": "mvn -B -ntp -pl samples/context-rag -am -Dtest=PersistentConversationTest test"
+  },
+  {
+    "file": "04-conversations-and-history.md",
+    "before": "mvn -B -ntp -pl samples/mds-assistant -am -Dtest=JdbcMdsConversationStoreTest,MdsConversationWebTest test"
+  },
+  {
+    "file": "08-multi-agent-delegation.md",
+    "before": "mvn -B -ntp -pl agent-platform-core -am -Dtest=BoundedExecutionLoopTest test"
+  },
+  {
+    "file": "08-multi-agent-delegation.md",
+    "before": "mvn -B -ntp -pl samples/context-rag -am -Dtest=ResearchHandoffTest test"
+  },
+  {
+    "file": "08-multi-agent-delegation.md",
+    "before": "mvn -B -ntp -pl agent-platform-app -am -Dtest=ManagedAgentRuntimeTest,ParallelAgentTest,ExecutionScopeTest test"
+  }
+]

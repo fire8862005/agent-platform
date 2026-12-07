@@ -1,0 +1,837 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/D:/ProgramFiles/apache-maven-3.8.9/lib/jansi-2.4.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/D:/ProgramFiles/apache-maven-3.8.9/lib/guava-25.1-android.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] quick-start-boot-parent                                            [pom]
+[INFO] quick-start-boot-core                                              [jar]
+[INFO] quick-start-boot-identity                                          [jar]
+[INFO] quick-start-boot-spring-ai                                         [jar]
+[INFO] quick-start-boot-agent-task-state                                  [jar]
+[INFO] quick-start-boot-agent-knowledge-pgvector                          [jar]
+[INFO] quick-start-boot-web                                               [jar]
+[INFO] quick-start-boot-mcp-adapter                                       [jar]
+[INFO] mds-assistant                                                      [jar]
+[INFO] 
+[INFO] -------------------< org.dw:quick-start-boot-parent >-------------------
+[INFO] Building quick-start-boot-parent 0.2.0-SNAPSHOT                    [1/9]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-parent ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --------------------< org.dw:quick-start-boot-core >--------------------
+[INFO] Building quick-start-boot-core 0.2.0-SNAPSHOT                      [2/9]
+[INFO]   from agent-platform-core\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-core ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-core ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\main\resources
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-core ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-core\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-core ---
+[INFO] 
+[INFO] ------------------< org.dw:quick-start-boot-identity >------------------
+[INFO] Building quick-start-boot-identity 0.2.0-SNAPSHOT                  [3/9]
+[INFO]   from agent-platform-identity\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-identity ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-identity ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-identity\src\main\resources
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-identity\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-identity ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-identity ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-identity\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-identity ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-identity ---
+[INFO] 
+[INFO] -----------------< org.dw:quick-start-boot-spring-ai >------------------
+[INFO] Building quick-start-boot-spring-ai 0.2.0-SNAPSHOT                 [4/9]
+[INFO]   from agent-platform-spring-ai\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-spring-ai ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-spring-ai ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-spring-ai ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-spring-ai ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-spring-ai ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-spring-ai ---
+[INFO] 
+[INFO] --------------< org.dw:quick-start-boot-agent-task-state >--------------
+[INFO] Building quick-start-boot-agent-task-state 0.2.0-SNAPSHOT          [5/9]
+[INFO]   from agent-platform-task-state\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-agent-task-state ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-agent-task-state ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-agent-task-state ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-agent-task-state ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-task-state\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-agent-task-state ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-agent-task-state ---
+[INFO] 
+[INFO] ----------< org.dw:quick-start-boot-agent-knowledge-pgvector >----------
+[INFO] Building quick-start-boot-agent-knowledge-pgvector 0.2.0-SNAPSHOT  [6/9]
+[INFO]   from agent-platform-knowledge-pgvector\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-knowledge-pgvector\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-agent-knowledge-pgvector ---
+[INFO] 
+[INFO] --------------------< org.dw:quick-start-boot-web >---------------------
+[INFO] Building quick-start-boot-web 0.2.0-SNAPSHOT                       [7/9]
+[INFO]   from agent-platform-web\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-web ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-web ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-web ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-web ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-web\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-web ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-web ---
+[INFO] 
+[INFO] ----------------< org.dw:quick-start-boot-mcp-adapter >-----------------
+[INFO] Building quick-start-boot-mcp-adapter 0.2.0-SNAPSHOT               [8/9]
+[INFO]   from agent-platform-mcp-adapter\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ quick-start-boot-mcp-adapter ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ quick-start-boot-mcp-adapter ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-mcp-adapter\src\main\resources
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-mcp-adapter\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ quick-start-boot-mcp-adapter ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ quick-start-boot-mcp-adapter ---
+[INFO] skip non existing resourceDirectory D:\code\ai\agent-platform\agent-platform-mcp-adapter\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ quick-start-boot-mcp-adapter ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ quick-start-boot-mcp-adapter ---
+[INFO] 
+[INFO] ------------------------< org.dw:mds-assistant >------------------------
+[INFO] Building mds-assistant 0.2.0-SNAPSHOT                              [9/9]
+[INFO]   from samples\mds-assistant\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.5.0:enforce (require-supported-jdk) @ mds-assistant ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ mds-assistant ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 6 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ mds-assistant ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ mds-assistant ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ mds-assistant ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 29 source files with javac [debug parameters release 25] to target\test-classes
+[INFO] /D:/code/ai/agent-platform/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /D:/code/ai/agent-platform/samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ mds-assistant ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running quick.start.boot.mdsassistant.MdsRouteStepOverviewTest
+[ERROR] Tests run: 32, Failures: 22, Errors: 10, Skipped: 0, Time elapsed: 0.854 s <<< FAILURE! -- in quick.start.boot.mdsassistant.MdsRouteStepOverviewTest
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.emptyBatchPreservesReferencesAndMarksEveryReferencedOperationAsNotReturned -- Time elapsed: 0.248 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:273)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.emptyBatchPreservesReferencesAndMarksEveryReferencedOperationAsNotReturned(MdsRouteStepOverviewTest.java:226)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.fiftyOneReferencesRejectBeforeAnyStepReadRatherThanSilentlyDroppingTheLastReference -- Time elapsed: 0.066 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(87 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.fiftyOneReferencesRejectBeforeAnyStepReadRatherThanSilentlyDroppingTheLastReference(MdsRouteStepOverviewTest.java:110)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.absentOrUnconfiguredStepsDoNotTriggerABatchQuery(String)[1] -- Time elapsed: 0.011 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:273)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.absentOrUnconfiguredStepsDoNotTriggerABatchQuery(MdsRouteStepOverviewTest.java:133)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.absentOrUnconfiguredStepsDoNotTriggerABatchQuery(String)[2] -- Time elapsed: 0.006 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:273)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.absentOrUnconfiguredStepsDoNotTriggerABatchQuery(MdsRouteStepOverviewTest.java:133)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.absentOrUnconfiguredStepsDoNotTriggerABatchQuery(String)[3] -- Time elapsed: 0.005 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:273)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.absentOrUnconfiguredStepsDoNotTriggerABatchQuery(MdsRouteStepOverviewTest.java:133)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.absentOrUnconfiguredStepsDoNotTriggerABatchQuery(String)[4] -- Time elapsed: 0.006 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:273)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.absentOrUnconfiguredStepsDoNotTriggerABatchQuery(MdsRouteStepOverviewTest.java:133)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.deterministicPlannerUsesTheSamePlanAfterCapabilityAuthorization -- Time elapsed: 0.017 s <<< ERROR!
+quick.start.boot.mdsassistant.MdsBusinessQuery$Notice: 当前可查 MDS 的最新版流程、流程详情与步骤总览、历史版本、部署状态、CPO 流程与操作步骤总览、单台设备主数据、步骤主数据、Route 路径与机台配方详情、产品主数据与默认流程总览、逻辑配方与机台配方映射及部署状态、EDC 计划/规格/公式及关联、变更单（CN）内容及 10 类建模对象关联影响面。
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateBusinessCapability(MdsBusinessQuery.java:140)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateProposal(MdsBusinessQuery.java:115)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.run(MdsBusinessQuery.java:76)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.deterministicPlannerUsesTheSamePlanAfterCapabilityAuthorization(MdsRouteStepOverviewTest.java:182)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.joinsOnlyReferencedVersionsInOperationOrderAndKeepsConfigurationSeparateFromStepData -- Time elapsed: 0.004 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:273)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.joinsOnlyReferencedVersionsInOperationOrderAndKeepsConfigurationSeparateFromStepData(MdsRouteStepOverviewTest.java:50)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.unexposedCapabilityAndPlannerAuthorizationDenyBeforeCredentialAcquisition -- Time elapsed: 0.006 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.mdsassistant.MdsBusinessQuery.PermissionDenied
+but was:
+  quick.start.boot.mdsassistant.MdsBusinessQuery$Notice: 当前可查 MDS 的最新版流程、流程详情与步骤总览、历史版本、部署状态、CPO 流程与操作步骤总览、单台设备主数据、步骤主数据、Route 路径与机台配方详情、产品主数据与默认流程总览、逻辑配方与机台配方映射及部署状态、EDC 计划/规格/公式及关联、变更单（CN）内容及 10 类建模对象关联影响面。
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateBusinessCapability(MdsBusinessQuery.java:140)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateProposal(MdsBusinessQuery.java:115)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.run(MdsBusinessQuery.java:76)
+	...(87 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.unexposedCapabilityAndPlannerAuthorizationDenyBeforeCredentialAcquisition(MdsRouteStepOverviewTest.java:170)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.wrappedChildDenialOrBusinessErrorFailsTheWholeQuery(int)[1] -- Time elapsed: 0.010 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.mdsassistant.MdsQueries.QueryDenied,
+    java.lang.IllegalStateException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.wrappedChildDenialOrBusinessErrorFailsTheWholeQuery(MdsRouteStepOverviewTest.java:218)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.wrappedChildDenialOrBusinessErrorFailsTheWholeQuery(int)[2] -- Time elapsed: 0.008 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.mdsassistant.MdsQueries.QueryDenied,
+    java.lang.IllegalStateException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.wrappedChildDenialOrBusinessErrorFailsTheWholeQuery(MdsRouteStepOverviewTest.java:218)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.wrappedChildDenialOrBusinessErrorFailsTheWholeQuery(int)[3] -- Time elapsed: 0.006 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.mdsassistant.MdsQueries.QueryDenied,
+    java.lang.IllegalStateException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.wrappedChildDenialOrBusinessErrorFailsTheWholeQuery(MdsRouteStepOverviewTest.java:218)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.globalScopeRejectsBeforeAuthorizationOrCredentials -- Time elapsed: 0.029 s <<< FAILURE!
+org.assertj.core.error.AssertJMultipleFailuresError: 
+
+Multiple Failures (1 failure)
+-- failure 1 --
+expected: "QUERY_SCOPE_DENIED"
+ but was: "QUERY_UNSUPPORTED"
+at MdsRouteStepOverviewTest.lambda$globalScopeRejectsBeforeAuthorizationOrCredentials$3(MdsRouteStepOverviewTest.java:200)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.globalScopeRejectsBeforeAuthorizationOrCredentials(MdsRouteStepOverviewTest.java:200)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.parentHttpDenialStopsThePlan(int)[1] -- Time elapsed: 0.006 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.mdsassistant.MdsQueries.QueryDenied
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.parentHttpDenialStopsThePlan(MdsRouteStepOverviewTest.java:209)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.parentHttpDenialStopsThePlan(int)[2] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.mdsassistant.MdsQueries.QueryDenied
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.parentHttpDenialStopsThePlan(MdsRouteStepOverviewTest.java:209)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.exactMissingParentStopsBeforeStepRead -- Time elapsed: 0.003 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:273)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.exactMissingParentStopsBeforeStepRead(MdsRouteStepOverviewTest.java:118)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidInputRejectsBeforeIssuingCredentials(String)[1] -- Time elapsed: 0.003 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan,
+    quick.start.boot.mdsassistant.MdsObjectType.InvalidIdentException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.lambda$invalidInputRejectsBeforeIssuingCredentials$0(MdsRouteStepOverviewTest.java:157)
+	...(137 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidInputRejectsBeforeIssuingCredentials(MdsRouteStepOverviewTest.java:159)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidInputRejectsBeforeIssuingCredentials(String)[2] -- Time elapsed: 0.002 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan,
+    quick.start.boot.mdsassistant.MdsObjectType.InvalidIdentException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.lambda$invalidInputRejectsBeforeIssuingCredentials$0(MdsRouteStepOverviewTest.java:157)
+	...(137 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidInputRejectsBeforeIssuingCredentials(MdsRouteStepOverviewTest.java:159)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidInputRejectsBeforeIssuingCredentials(String)[3] -- Time elapsed: 0.003 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan,
+    quick.start.boot.mdsassistant.MdsObjectType.InvalidIdentException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.lambda$invalidInputRejectsBeforeIssuingCredentials$0(MdsRouteStepOverviewTest.java:157)
+	...(137 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidInputRejectsBeforeIssuingCredentials(MdsRouteStepOverviewTest.java:159)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidInputRejectsBeforeIssuingCredentials(String)[4] -- Time elapsed: 0.003 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan,
+    quick.start.boot.mdsassistant.MdsObjectType.InvalidIdentException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.lambda$invalidInputRejectsBeforeIssuingCredentials$0(MdsRouteStepOverviewTest.java:157)
+	...(137 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidInputRejectsBeforeIssuingCredentials(MdsRouteStepOverviewTest.java:159)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.bothStepsAndFinalAssemblyShareOneDeadline(String)[1] -- Time elapsed: 0.006 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.PlanDeadlineExceededException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.bothStepsAndFinalAssemblyShareOneDeadline(MdsRouteStepOverviewTest.java:264)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.bothStepsAndFinalAssemblyShareOneDeadline(String)[2] -- Time elapsed: 0.006 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.PlanDeadlineExceededException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.bothStepsAndFinalAssemblyShareOneDeadline(MdsRouteStepOverviewTest.java:264)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidRoutePayloadFailsBeforeAnyStepRead(String)[1] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidRoutePayloadFailsBeforeAnyStepRead(MdsRouteStepOverviewTest.java:241)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidRoutePayloadFailsBeforeAnyStepRead(String)[2] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidRoutePayloadFailsBeforeAnyStepRead(MdsRouteStepOverviewTest.java:241)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidRoutePayloadFailsBeforeAnyStepRead(String)[3] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidRoutePayloadFailsBeforeAnyStepRead(MdsRouteStepOverviewTest.java:241)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidRoutePayloadFailsBeforeAnyStepRead(String)[4] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidRoutePayloadFailsBeforeAnyStepRead(MdsRouteStepOverviewTest.java:241)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.displayTruncationDoesNotRemoveReferencesOrAlterCounts -- Time elapsed: 0.006 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:273)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.displayTruncationDoesNotRemoveReferencesOrAlterCounts(MdsRouteStepOverviewTest.java:81)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.fiftyDistinctStepVersionsAreAllowedAndNormalizedDuplicatesDoNotConsumeBudget -- Time elapsed: 0.006 s <<< ERROR!
+java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:273)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.fiftyDistinctStepVersionsAreAllowedAndNormalizedDuplicatesDoNotConsumeBudget(MdsRouteStepOverviewTest.java:101)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead(String)[1] -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead(MdsRouteStepOverviewTest.java:144)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead(String)[2] -- Time elapsed: 0.006 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead(MdsRouteStepOverviewTest.java:144)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead(String)[3] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead(MdsRouteStepOverviewTest.java:144)
+
+[ERROR] quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead(String)[4] -- Time elapsed: 0.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead(MdsRouteStepOverviewTest.java:144)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   MdsRouteStepOverviewTest.bothStepsAndFinalAssemblyShareOneDeadline:264 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.PlanDeadlineExceededException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.bothStepsAndFinalAssemblyShareOneDeadline:264 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.agentplatform.core.BusinessQueryPlanExecutor.PlanDeadlineExceededException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.fiftyOneReferencesRejectBeforeAnyStepReadRatherThanSilentlyDroppingTheLastReference:110 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(87 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.globalScopeRejectsBeforeAuthorizationOrCredentials:200 
+Multiple Failures (1 failure)
+-- failure 1 --
+expected: "QUERY_SCOPE_DENIED"
+ but was: "QUERY_UNSUPPORTED"
+at MdsRouteStepOverviewTest.lambda$globalScopeRejectsBeforeAuthorizationOrCredentials$3(MdsRouteStepOverviewTest.java:200)
+[ERROR]   MdsRouteStepOverviewTest.invalidInputRejectsBeforeIssuingCredentials:159 
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan,
+    quick.start.boot.mdsassistant.MdsObjectType.InvalidIdentException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.lambda$invalidInputRejectsBeforeIssuingCredentials$0(MdsRouteStepOverviewTest.java:157)
+	...(137 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.invalidInputRejectsBeforeIssuingCredentials:159 
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan,
+    quick.start.boot.mdsassistant.MdsObjectType.InvalidIdentException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.lambda$invalidInputRejectsBeforeIssuingCredentials$0(MdsRouteStepOverviewTest.java:157)
+	...(137 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.invalidInputRejectsBeforeIssuingCredentials:159 
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan,
+    quick.start.boot.mdsassistant.MdsObjectType.InvalidIdentException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.lambda$invalidInputRejectsBeforeIssuingCredentials$0(MdsRouteStepOverviewTest.java:157)
+	...(137 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.invalidInputRejectsBeforeIssuingCredentials:159 
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan,
+    quick.start.boot.mdsassistant.MdsObjectType.InvalidIdentException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.lambda$invalidInputRejectsBeforeIssuingCredentials$0(MdsRouteStepOverviewTest.java:157)
+	...(137 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead:144 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead:144 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead:144 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.invalidReturnedStepVersionRejectsTheWholeBatchBeforeAnyStepRead:144 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.invalidRoutePayloadFailsBeforeAnyStepRead:241 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.invalidRoutePayloadFailsBeforeAnyStepRead:241 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.invalidRoutePayloadFailsBeforeAnyStepRead:241 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.invalidRoutePayloadFailsBeforeAnyStepRead:241 
+Expecting actual throwable to be an instance of:
+  java.lang.IllegalStateException
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.parentHttpDenialStopsThePlan:209 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.mdsassistant.MdsQueries.QueryDenied
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.parentHttpDenialStopsThePlan:209 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.mdsassistant.MdsQueries.QueryDenied
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.unexposedCapabilityAndPlannerAuthorizationDenyBeforeCredentialAcquisition:170 
+Expecting actual throwable to be an instance of:
+  quick.start.boot.mdsassistant.MdsBusinessQuery.PermissionDenied
+but was:
+  quick.start.boot.mdsassistant.MdsBusinessQuery$Notice: 当前可查 MDS 的最新版流程、流程详情与步骤总览、历史版本、部署状态、CPO 流程与操作步骤总览、单台设备主数据、步骤主数据、Route 路径与机台配方详情、产品主数据与默认流程总览、逻辑配方与机台配方映射及部署状态、EDC 计划/规格/公式及关联、变更单（CN）内容及 10 类建模对象关联影响面。
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateBusinessCapability(MdsBusinessQuery.java:140)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.validateProposal(MdsBusinessQuery.java:115)
+	at quick.start.boot.mdsassistant.MdsBusinessQuery.run(MdsBusinessQuery.java:76)
+	...(87 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.wrappedChildDenialOrBusinessErrorFailsTheWholeQuery:218 
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.mdsassistant.MdsQueries.QueryDenied,
+    java.lang.IllegalStateException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.wrappedChildDenialOrBusinessErrorFailsTheWholeQuery:218 
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.mdsassistant.MdsQueries.QueryDenied,
+    java.lang.IllegalStateException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   MdsRouteStepOverviewTest.wrappedChildDenialOrBusinessErrorFailsTheWholeQuery:218 
+Expecting actual throwable to be an instance of any of the following types:
+  [quick.start.boot.mdsassistant.MdsQueries.QueryDenied,
+    java.lang.IllegalStateException]
+but was:
+  java.lang.IllegalArgumentException: unknown exposed capability id: route.step.overview
+	at quick.start.boot.agentplatform.core.BusinessQueryCatalog.exposedExecutor(BusinessQueryCatalog.java:63)
+	at quick.start.boot.mdsassistant.MdsCapabilityCatalog$Assembly.exposedExecutor(MdsCapabilityCatalog.java:373)
+	at quick.start.boot.mdsassistant.MdsRouteStepOverviewTest.execute(MdsRouteStepOverviewTest.java:275)
+	...(138 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR] Errors: 
+[ERROR]   MdsRouteStepOverviewTest.absentOrUnconfiguredStepsDoNotTriggerABatchQuery:133->execute:273->execute:275 » IllegalArgument unknown exposed capability id: route.step.overview
+[ERROR]   MdsRouteStepOverviewTest.absentOrUnconfiguredStepsDoNotTriggerABatchQuery:133->execute:273->execute:275 » IllegalArgument unknown exposed capability id: route.step.overview
+[ERROR]   MdsRouteStepOverviewTest.absentOrUnconfiguredStepsDoNotTriggerABatchQuery:133->execute:273->execute:275 » IllegalArgument unknown exposed capability id: route.step.overview
+[ERROR]   MdsRouteStepOverviewTest.absentOrUnconfiguredStepsDoNotTriggerABatchQuery:133->execute:273->execute:275 » IllegalArgument unknown exposed capability id: route.step.overview
+[ERROR]   MdsRouteStepOverviewTest.deterministicPlannerUsesTheSamePlanAfterCapabilityAuthorization:182 » Notice 当前可查 MDS 的最新版流程、流程详情与步骤总览、历史版本、部署状态、CPO 流程与操作步骤总览、单台设备主数据、步骤主数据、Route 路径与机台配方详情、产品主数据与默认流程总览、逻辑配方与机台配方映射及部署状态、EDC 计划/规格/公式及关联、变更单（CN）内容及 10 类建模对象关联影响面。
+[ERROR]   MdsRouteStepOverviewTest.displayTruncationDoesNotRemoveReferencesOrAlterCounts:81->execute:273->execute:275 » IllegalArgument unknown exposed capability id: route.step.overview
+[ERROR]   MdsRouteStepOverviewTest.emptyBatchPreservesReferencesAndMarksEveryReferencedOperationAsNotReturned:226->execute:273->execute:275 » IllegalArgument unknown exposed capability id: route.step.overview
+[ERROR]   MdsRouteStepOverviewTest.exactMissingParentStopsBeforeStepRead:118->execute:273->execute:275 » IllegalArgument unknown exposed capability id: route.step.overview
+[ERROR]   MdsRouteStepOverviewTest.fiftyDistinctStepVersionsAreAllowedAndNormalizedDuplicatesDoNotConsumeBudget:101->execute:273->execute:275 » IllegalArgument unknown exposed capability id: route.step.overview
+[ERROR]   MdsRouteStepOverviewTest.joinsOnlyReferencedVersionsInOperationOrderAndKeepsConfigurationSeparateFromStepData:50->execute:273->execute:275 » IllegalArgument unknown exposed capability id: route.step.overview
+[INFO] 
+[ERROR] Tests run: 32, Failures: 22, Errors: 10, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for quick-start-boot-parent 0.2.0-SNAPSHOT:
+[INFO] 
+[INFO] quick-start-boot-parent ............................ SUCCESS [  0.229 s]
+[INFO] quick-start-boot-core .............................. SUCCESS [  0.458 s]
+[INFO] quick-start-boot-identity .......................... SUCCESS [  0.061 s]
+[INFO] quick-start-boot-spring-ai ......................... SUCCESS [  0.212 s]
+[INFO] quick-start-boot-agent-task-state .................. SUCCESS [  0.095 s]
+[INFO] quick-start-boot-agent-knowledge-pgvector .......... SUCCESS [  0.062 s]
+[INFO] quick-start-boot-web ............................... SUCCESS [  0.068 s]
+[INFO] quick-start-boot-mcp-adapter ....................... SUCCESS [  0.092 s]
+[INFO] mds-assistant ...................................... FAILURE [ 10.123 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  11.756 s
+[INFO] Finished at: 2026-12-06T19:25:37+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project mds-assistant: There are test failures.
+[ERROR] 
+[ERROR] See D:\code\ai\agent-platform\samples\mds-assistant\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :mds-assistant

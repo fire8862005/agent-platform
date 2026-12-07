@@ -1,0 +1,117 @@
+{
+  "checks": [
+    {
+      "phase": "initial",
+      "id": "real-oidc-login",
+      "passed": true
+    },
+    {
+      "phase": "initial",
+      "id": "planner-routes-to-persistent-rag",
+      "passed": false,
+      "capability": null,
+      "eventTypes": [
+        "start",
+        "error"
+      ],
+      "elapsedMs": 90144
+    },
+    {
+      "phase": "initial-warm",
+      "id": "real-oidc-login",
+      "passed": true
+    },
+    {
+      "phase": "initial-warm",
+      "id": "planner-routes-to-persistent-rag",
+      "passed": false,
+      "capability": null,
+      "eventTypes": [
+        "start",
+        "error"
+      ],
+      "elapsedMs": 90118
+    },
+    {
+      "phase": "default-model",
+      "id": "real-oidc-login",
+      "passed": true
+    },
+    {
+      "phase": "default-model",
+      "id": "planner-routes-to-persistent-rag",
+      "passed": false,
+      "capability": null,
+      "eventTypes": [
+        "start",
+        "error"
+      ],
+      "elapsedMs": 90122
+    },
+    {
+      "phase": "default-model-diagnostic",
+      "id": "real-oidc-login",
+      "passed": true
+    },
+    {
+      "phase": "default-model-diagnostic",
+      "id": "planner-routes-to-persistent-rag",
+      "passed": false,
+      "capability": null,
+      "eventTypes": [
+        "start",
+        "error"
+      ],
+      "elapsedMs": 90139
+    },
+    {
+      "phase": "default-model-warm",
+      "id": "real-oidc-login",
+      "passed": true
+    },
+    {
+      "phase": "default-model-warm",
+      "id": "planner-routes-to-persistent-rag",
+      "passed": false,
+      "capability": null,
+      "eventTypes": [
+        "start",
+        "mds-notice"
+      ],
+      "elapsedMs": 10081
+    },
+    {
+      "phase": "default-model-auto-threads-cold",
+      "id": "real-oidc-login",
+      "passed": true
+    },
+    {
+      "phase": "default-model-auto-threads-cold",
+      "id": "diagnostic-interrupted",
+      "passed": false,
+      "reason": "Ollama automatically selected only 2 threads on an 8-core host; interrupt before another full prefill and compare explicit hardware-based 8-thread configuration"
+    },
+    {
+      "phase": "default-model-physical-cores",
+      "id": "real-oidc-login",
+      "passed": true
+    },
+    {
+      "phase": "default-model-physical-cores",
+      "id": "planner-routes-to-persistent-rag",
+      "passed": false,
+      "capability": null,
+      "eventTypes": [
+        "start",
+        "error"
+      ],
+      "elapsedMs": 90155
+    },
+    {
+      "phase": "default-model-physical-cores",
+      "id": "upstream-diagnostic-stopped-after-deadline",
+      "passed": false,
+      "reason": "8-thread comparison did not meet the unchanged 90-second planner deadline; stop pending inference and restore prior 4-thread setting. No performance improvement established."
+    }
+  ]
+}

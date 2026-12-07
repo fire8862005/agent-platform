@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-05",
+  "status": "修订自查通过，待Gemini确认；独立复核原结论仍为有条件通过",
+  "authorizedScope": {
+    "documents": [
+      "docs/mds-service-capability-inventory-2026-12-03.md",
+      "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "docs/mds-assistant-capability-guide.md",
+      "docs/todo.md"
+    ],
+    "validationDirectory": "docs/validation/mds-architecture-roadmap-2026-12-05",
+    "productionCodeChanged": false,
+    "testsChanged": false,
+    "runtimeTestsExecuted": false,
+    "modelEvaluated": false,
+    "deployed": false,
+    "committed": false,
+    "pushed": false
+  },
+  "findings": {
+    "P1-1": {
+      "state": "document_updated_self_checked",
+      "description": "现行矩阵无候选Recall@K/includedIds/FULL指标；4.2/4.3显式历史/现行时间线"
+    },
+    "P1-2": {
+      "state": "document_updated_self_checked",
+      "description": "L-02注册状态、L-03领域格式零调用、L-14Web准入与独立模型报告已明确"
+    },
+    "P2-1": {
+      "state": "document_updated_self_checked",
+      "description": "指南统一Schema/strip→领域格式→授权/凭据，现行显式锚点及核心类/测试入口"
+    },
+    "P2-2": {
+      "state": "document_updated_self_checked",
+      "description": "硬性底线/业务阈值分开，备份保留核验在步骤3，旧联调不再为完成复选框"
+    },
+    "P2-3": {
+      "state": "document_updated_self_checked",
+      "description": "三轮记录索引、旧增量覆盖元数据、本次全文检查明确"
+    }
+  },
+  "links": {
+    "mode": "full_document",
+    "report": "gemini-closeout-links.json",
+    "specifiedDocuments": 4,
+    "specifiedDocumentOccurrences": 45,
+    "indexDocuments": 1,
+    "totalOccurrences": 59,
+    "broken": 0,
+    "externalLinks": 0,
+    "coverage": "四份文档及验证README全文本地链接/锚点；不递归检查目标出链"
+  },
+  "historyPreserved": {
+    "inventoryRawStatistics": true,
+    "mcpLiveHistory": true,
+    "priorCheckValuesUnchanged": {
+      "checks.json": true,
+      "roadmap-sync-checks.json": true
+    }
+  },
+  "scopeVerification": {
+    "baselineModifiedAndUntrackedFilesOutsideDocs": 36,
+    "changedOutsideDocs": [],
+    "scope": "对本轮开始时36个已有改动/未跟踪的非文档文件做SHA-256对照；本次全部持久编辑目标限制在docs"
+  },
+  "specificChecks": {
+    "oldLexicalMetricsInAcceptanceMatrix": false,
+    "historyCheckboxesRemaining": [],
+    "operationalRetentionIn2B": "| 2B（与 2A 并行） | 新协议真实身份/数据权限联调及[会话闭环](#mds-对话持久化与审计闭环) | 可信测试身份、显式能力授权、目标 MDS 数据与权限；独立测试会话/数据库 | 授权/未授权和数据 ACL 对照、失败无副作用、当前协议的定向查询与追问、多身份隔离、全部删除、运行中重启；部署保留/备份核验放到第 3 步 |",
+    "runtimeUsecasesExecuted": false
+  },
+  "diffCheck": {
+    "command": "git diff --check",
+    "exitCode": 0,
+    "log": "gemini-closeout-diff-check.log"
+  },
+  "encodingGuard": {
+    "command": "python C:/Users/roggie/.agents/tools/encoding_guard/encoding_guard.py --check-question-runs <本轮11个文档及验证记录文件>",
+    "files": 11,
+    "exitCode": 0,
+    "log": "gemini-closeout-encoding.log"
+  },
+  "utf8Strict": {
+    "files": 12,
+    "errors": []
+  }
+}

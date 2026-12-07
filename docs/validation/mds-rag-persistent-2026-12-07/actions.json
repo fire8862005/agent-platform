@@ -1,0 +1,73 @@
+[
+  {
+    "at": "2026-12-06T23:35:56.351Z",
+    "action": "Inspect shared RAG wiring, existing roadmap and persistent runtime",
+    "reason": "Implement MDS as scenario 05 using the shared knowledge repository, preserving existing work"
+  },
+  {
+    "at": "2026-12-06T23:37:28.484Z",
+    "action": "Add bootstrap behavior tests first",
+    "reason": "Pin explicit CAS publishing, audience selection, restart without source, missing tenant and failed-stage behavior"
+  },
+  {
+    "at": "2026-12-06T23:41:08.289Z",
+    "action": "Red tests fail on missing bootstrap API as expected; add implementation and persistent compose",
+    "reason": "Support initial publish and explicit CAS updates without a new repository"
+  },
+  {
+    "at": "2026-12-06T23:41:08.289Z",
+    "action": "Use mds-rag packaging profile with separate executable classifier",
+    "reason": "Existing MDS process holds the original JAR; keep the running process and build a separate RAG artifact"
+  },
+  {
+    "at": "2026-12-06T23:46:34.147Z",
+    "action": "Correct invalid test assumption about Ollama null model",
+    "reason": "Ollama properties restore their default when null is supplied; test the actual blank-model boundary rather than force an impossible binding"
+  },
+  {
+    "at": "2026-12-06T23:50:50.461Z",
+    "action": "Real DOCX staged and published to persistent volume",
+    "reason": "Verify current database state rather than reuse historical 911-chunk run"
+  },
+  {
+    "at": "2026-12-06T23:55:50.355Z",
+    "action": "Record first large-model planner timeout",
+    "reason": "Retain cold catalogue prefill failure; do not count a timeout as RAG success or widen the 90-second budget"
+  },
+  {
+    "at": "2026-12-06T23:58:19.314Z",
+    "action": "Two 8B runs exceed the same 90-second planning gate; select sample default qwen3:1.7b in private runtime configuration",
+    "reason": "Remove assumption that full-catalogue 8B planning fits current local CPU budget; keep routing semantics, shared contracts and timeouts unchanged"
+  },
+  {
+    "at": "2026-12-06T23:59:24.019Z",
+    "action": "Recreate PostgreSQL container without deleting named volume, then restart MDS without DOCX path",
+    "reason": "Verify persistence across actual process/container lifecycle, not merely an in-memory reopen test"
+  },
+  {
+    "at": "2026-12-07T00:42:32.346Z",
+    "action": "Resume 1.7B acceptance after repeated planner timeouts; inspect actual Ollama request through metadata-only loopback proxy",
+    "reason": "Do not equate an application deadline with insufficient RAM or model startup failure. Remove assumption that changing model name alone restores acceptable latency."
+  },
+  {
+    "at": "2026-12-07T00:50:55.157Z",
+    "action": "Complete bounded 1.7B diagnostics and restore normal MDS service",
+    "reason": "Eight-thread experiment did not meet the existing deadline; retain prior four-thread setting, use the user-requested 1.7B model, stop metadata proxy and orphaned inference, and preserve real failed acceptance results",
+    "completed": [
+      "Verified actual model/options and prompt lengths with metadata-only loopback proxy",
+      "Measured cold prefill and warm generation independently",
+      "Interrupted automatic two-thread diagnostic after inspecting actual runner setting",
+      "Compared explicit eight-thread configuration and retained its deadline failure",
+      "Restored direct Ollama endpoint and original four-thread runtime setting",
+      "Restarted only the verified MDS RAG process without DOCX parameter",
+      "Confirmed healthy service and successful direct 1.7B model smoke probe",
+      "Corrected todo summary and supplied the missing persistent-RAG evidence README"
+    ],
+    "liveRagPassed": false
+  },
+  {
+    "at": "2026-12-07T00:51:45.438Z",
+    "action": "Verify scoped handoff and preserve outstanding real-model failures",
+    "reason": "Check all 33 scoped files with strict UTF-8/NUL validation; global encoding_guard inspects 20 and extension-skips 13, which are covered by the explicit check. Verify 22 added local links and git diff --check; keep staged area empty and retain prior work."
+  }
+]

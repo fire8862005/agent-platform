@@ -1,0 +1,15 @@
+✔ escapeHtml escapes all HTML metacharacters and handles nullish values (0.9693ms)
+✔ formatCellValue preserves numeric zero and boolean false while falling back on nullish or empty (0.1681ms)
+✔ resultSummary and resultCardClass reflect unified detail and table modes (0.2242ms)
+✔ factItems uses explicit DetailOverview statusLabel without inferring existence for related reports (1.8504ms)
+✔ parseSseBlock and drainSseBuffer parse multi-line SSE payloads and retain partial tail (0.461ms)
+✔ showResult renders multi-section DetailOverview with empty section, truncation note, notices, and zero/false values (24.2878ms)
+✔ showResult for empty object.related report shows unverified notice and never claims object was found (0.4436ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 172.702

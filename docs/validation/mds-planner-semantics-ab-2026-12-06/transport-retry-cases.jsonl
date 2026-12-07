@@ -1,0 +1,2 @@
+{"id": "business-equipment", "question": "设备 S0QA_EQ_20261204 属于哪个工厂、什么种类？", "history": [], "expected": {"intent": "BUSINESS_QUERY", "capability": "equipment.master", "arguments": {"ident": "S0QA_EQ_20261204"}, "scope": "TARGETED", "page": null}}
+{"id": "business-flow-steps", "question": "流程 S0QA_FLOW_20261204.1 每一步叫什么、有哪些能力和部署状态？", "history": [], "expected": {"intent": "BUSINESS_QUERY", "capability": "flow.step.overview", "arguments": {"ident": "S0QA_FLOW_20261204.1"}, "scope": "TARGETED", "page": null}}

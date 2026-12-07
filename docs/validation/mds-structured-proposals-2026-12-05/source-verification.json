@@ -1,0 +1,221 @@
+{
+  "date": "2026-12-05",
+  "description": "Files directly edited or removed in this task; unrelated pre-existing changes excluded.",
+  "files": [
+    {
+      "path": "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/CapabilityCandidateSelector.java",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/CapabilityRouter.java",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/CapabilityRoutingMode.java",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/FallbackReason.java",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/LexicalCapabilityCandidateSelector.java",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/SelectionRequest.java",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/SelectionResult.java",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/SelectionStatus.java",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/CapabilityRouterTest.java",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "docs/api-quickstart.md",
+      "exists": true,
+      "sha256": "6b8acb3a395232862e4c04a0f6f367c55a5d570e575669a6b88199b2c6d97057"
+    },
+    {
+      "path": "docs/capability-routing-architecture-design-2026-12-03.md",
+      "exists": true,
+      "sha256": "6aa2f70a0e10a6e333cf83d17a2652e63dbf544550b6579647740084648ac51d"
+    },
+    {
+      "path": "docs/capability-routing-architecture-review-2026-12-03.md",
+      "exists": true,
+      "sha256": "6582b6aa5a935755287b6757531d3aac805b5cde547d015ac45bde9b7e3a2c35"
+    },
+    {
+      "path": "docs/identity-and-query-result.md",
+      "exists": true,
+      "sha256": "aad620d4b4511f758251a9af08620984be0e3dd8291e42b0bafb2d27875a7b6a"
+    },
+    {
+      "path": "docs/mds-assistant-capability-expansion-design-2026-12-02.md",
+      "exists": true,
+      "sha256": "bc1b2071c62cf8a27d9f8f59a795f0003f0301e867cf1ad1088712e6ad6c36e8"
+    },
+    {
+      "path": "docs/mds-assistant-capability-guide.md",
+      "exists": true,
+      "sha256": "bb76c38dd6c2020ca3c28b560778e4a87f21453c0a7c014c98a6645d190b935c"
+    },
+    {
+      "path": "docs/scenarios/06-readonly-business-query.md",
+      "exists": true,
+      "sha256": "55b2a9f049461581a8a4f5db0df302250ae533460524df1274bce81eb3592ff5"
+    },
+    {
+      "path": "docs/todo.md",
+      "exists": true,
+      "sha256": "f4d2c39bd4d8f7d35daea23bc8503855027d14f764b8aedffe6544c02b5f1568"
+    },
+    {
+      "path": "docs/validation/mds-structured-proposals-2026-12-05/README.md",
+      "exists": true,
+      "sha256": "615542c5eaaad4eed8a05ed5f9c8fb454312f4d9713d46acb4cef6d7f487bfc9"
+    },
+    {
+      "path": "docs/validation/mds-structured-proposals-2026-12-05/action-log.json",
+      "exists": true,
+      "sha256": "547ec1000d89c4f8355ff356357e6e4b697d6a1ce2f6a240b192b1f987627c7f"
+    },
+    {
+      "path": "docs/validation/mds-structured-proposals-2026-12-05/test-summary.json",
+      "exists": true,
+      "sha256": "03dddca1ef6e0db1f2bbb4b4c1fdcc5f7189790e9f289a51edf43ab4be9c64ad"
+    },
+    {
+      "path": "samples/mds-assistant/evals/README.md",
+      "exists": true,
+      "sha256": "8dd0a3ac5985046b50a978ca1df5a5eabdbc2b77d1e7ea69c983158f3432e4ac"
+    },
+    {
+      "path": "samples/mds-assistant/evals/evaluate.py",
+      "exists": true,
+      "sha256": "69d06d60d47fcb654b2b170f871adcb3d1e2515739771c547c0f6648f2d3f1f2"
+    },
+    {
+      "path": "samples/mds-assistant/evals/proposals.jsonl",
+      "exists": true,
+      "sha256": "19f8f0736fe4d8e6f6652aef50218db00052ade05e9d781a7c940b8e42dae57d"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java",
+      "exists": true,
+      "sha256": "2a47e1b876c8e612f257df21182a97eee5c275dd041a6b4c8b09abd673520192"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java",
+      "exists": true,
+      "sha256": "b6fb2621b6c2e8c3a85c4c26fb5dedaf6a333d4b9e13400c16e53dee59f918e2"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+      "exists": true,
+      "sha256": "0827f9db3d62448a349003029b36f989bd370e49f7afcccac82fb7ba0019d67f"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java",
+      "exists": true,
+      "sha256": "c3433824db415d590c2aa75026ade805a93e0f1ce4988426108d7135da73b4e7"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsSessions.java",
+      "exists": true,
+      "sha256": "c3606521d011c426a8fe445e1aa4cdc118ed4c7159b5aab9487be9f583aaa9bf"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsTurnContext.java",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsWeb.java",
+      "exists": true,
+      "sha256": "df47a4b13e0980f146ca1e3491665ac9c95de6043b39233ca476264b2d893c1f"
+    },
+    {
+      "path": "samples/mds-assistant/src/main/resources/application.yml",
+      "exists": true,
+      "sha256": "2a56fb66d93b50f9b50f4d620e14b9e58dd5a170f7641586a0544e6e922d9dc3"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java",
+      "exists": true,
+      "sha256": "b7777f151f81ccbb0963b2935fd1d03403a0f0063166a7d7682503a8e440f446"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsConversationWebTest.java",
+      "exists": true,
+      "sha256": "08c995eb12f34d9f6bbe3067a9a5c72e70dc30712738f0f4e3a3c092a96aa91f"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeWebTest.java",
+      "exists": true,
+      "sha256": "9538ab6311ffa91ff095163cf421c83e4af5813d167646ee7c309192b3ac7714"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerContextTest.java",
+      "exists": true,
+      "sha256": "18e37c4d4ec34610ff4bfe1bcd6f93a8b2b781f0c3d2c7be4c719b980bf29539"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerRoutingTest.java",
+      "exists": true,
+      "sha256": "25fd4762cd9819c5a4066281de5eb1ac0b18ec7c4ca6ded27ac752e25ba7d743"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsPlannerSafetyTest.java",
+      "exists": true,
+      "sha256": "b90d5185e57e1614d3630924f6319e3ec342b0e8befc2cbb1c2ec5e626039713"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsProposalBoundaryTest.java",
+      "exists": true,
+      "sha256": "e9c3641c981e21ee2976e61f54a88f6a8ce77a7267d226e9051485c018bc88ab"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueriesTest.java",
+      "exists": true,
+      "sha256": "43d02694181e8c8042ed79a53ba84d58e21656a820543f83fd0114261aad8a8c"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryAuthorizationTest.java",
+      "exists": true,
+      "sha256": "7ab541c9a09b1416e63010728d9caa22611f23ac334d65002009f1efccda9de5"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsSessionsTest.java",
+      "exists": true,
+      "sha256": "f4d96e7242eafbc453604410ea6da185c739eabb3102ca69400624d97bfbd319"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsWebAuthorizationTest.java",
+      "exists": true,
+      "sha256": "62255471d61455c0d810cc49e1977e9a2f453af45303dfadbfb1765c49a2d36c"
+    },
+    {
+      "path": "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/ProposalFixtures.java",
+      "exists": true,
+      "sha256": "cff801bef1ba654fba730248901aad7160af96b38376b5fcb63fe9202e710425"
+    }
+  ]
+}

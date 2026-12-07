@@ -1,0 +1,320 @@
+{
+  "mode": "full_document_local_links_and_anchors",
+  "documents": [
+    "docs/todo.md",
+    "samples/mds-assistant/evals/README.md",
+    "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md"
+  ],
+  "recursive_target_links": false,
+  "count": 51,
+  "broken": 0,
+  "skipped_external": [],
+  "checks": [
+    {
+      "source": "docs/todo.md",
+      "target": "scenarios/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-route-recipe-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-route-recipe-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-development-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "mds-assistant-capability-guide.md#可选知识问答",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "execution-hooks.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "scenarios/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "mds-service-capability-inventory-2026-12-03.md#mds-coverage-20261206",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-route-recipe-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-proposal-eval-2026-12-05/README.md#qwen3-8b-expanded-eval-20261206",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-development-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "#mds-单项与固定组合扩展",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-development-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#当前基线与执行顺序",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "mds-assistant-capability-guide.md#可选知识问答",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-architecture-roadmap-2026-12-05/README.md#gemini-roadmap-closeout-20261205",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "#结构化提案与查询边界",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "#结构化提案与查询边界",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "#mds-对话持久化与审计闭环",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "validation/mds-development-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "#框架按场景复杂度推进",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "#mds-单项与固定组合扩展",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/todo.md",
+      "target": "#stage-0-mcp-目标环境验收",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "samples/mds-assistant/evals/README.md",
+      "target": "../../../docs/validation/mds-route-recipe-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "samples/mds-assistant/evals/README.md",
+      "target": "../../../docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "samples/mds-assistant/evals/README.md",
+      "target": "../../../docs/validation/mds-development-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "source-change.patch",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "actions.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "before.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "failure-analysis.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "cases.jsonl",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "baseline-model-final-report.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "candidate-report.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "candidate-final-report.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "../mds-route-recipe-2026-12-06/README.md",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "regression-summary.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "logs",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "coverage-run-failures/quick.start.boot.mdsassistant.MdsMcpToolAdapterTest.txt",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "quality-summary.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "comparison.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "evidence-verification.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "actions.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "hashes.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "encoding-explicit.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "links.json",
+      "passed": true,
+      "reason": null
+    },
+    {
+      "source": "docs/validation/mds-planner-semantics-ab-2026-12-06/README.md",
+      "target": "../../todo.md#mds-单项与固定组合扩展",
+      "passed": true,
+      "reason": null
+    }
+  ]
+}

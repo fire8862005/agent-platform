@@ -1,0 +1,77 @@
+[
+  {
+    "action": "inspect",
+    "reason": "读取唯一TODO、前轮验证和现有固定组合；按已授权路线推进Route→Step，不启动模型评测。外部MDS只读核对RouteOperationDTO.stepIdent、StepSearchParam、批量服务和端点授权。"
+  },
+  {
+    "action": "scope",
+    "reason": "固定两步业务计划，最多50个去重完整步骤标识、最多2次下游读取，共用默认20秒预算；保留操作顺序、默认配置与未配置/未返回状态。不扩MCP、账号权限或公共框架。",
+    "baselineSha256": {
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "e6058897e2f9edab17461481723b910ab7eacc5ed752dc725012bc4a172a335a",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "e35d46990fedafea669f466019a3c79ad077ed35fa595e8b843f469e70984fdb",
+      "samples/mds-assistant/src/main/resources/static/app.js": "3f6d666c63ba72ac5cd64ad830657e61a59ec20d2785cbebc371225443584f20",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "8c1a73f384f3f056a86d0547d65a1f684f467a4da45d053573997f1187b4f805",
+      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "6795a83598d4972971b54fea61a152ca3fd42e6da81dd8faacd97a0a3abcfff1",
+      "docs/todo.md": "599b6a1012485baed61010a3eba114d2b3a4516c6829732bf9aa11070cc1f6a3",
+      "docs/scenarios/06-readonly-business-query.md": "9053a60423cc2754dfa452ce5502e3cb6714fc933154bc2aca7626961cc6536b",
+      "docs/mds-assistant-capability-guide.md": "62b0a9ca3946ca1b0aa00cea07aa6eed17aeae91d7a30e0f3a4481949bbe0bdb",
+      "docs/mds-service-capability-inventory-2026-12-03.md": "326cf52df61585ff9a6e611dde95361533940fa45ef81c04c836da2cc24e6840"
+    }
+  },
+  {
+    "action": "contract",
+    "reason": "Route父查询使用Route_Search；Step批量接口下游校验Flow_Modelling，不能把它描述成Step_Search或注册即获权。"
+  },
+  {
+    "action": "test-red",
+    "reason": "新增32项行为测试可编译，因route.step.overview未注册全部失败，保留真实行为红灯。"
+  },
+  {
+    "action": "implement",
+    "reason": "新增业务层固定计划和纯投影；Route详情与组合共用同一类型化读取。复用现有批量Step适配和整单预算，不改框架公共API。"
+  },
+  {
+    "action": "test-green-and-malformed-red",
+    "reason": "初轮32/32通过；新增7项畸形引用/步骤行测试真实失败，39项中7失败，保留red-malformed.log。随后在入口严格解析Step标识，避免对象/数组引用被当空值、非法步骤行被过滤。补missing/null合法缺省分支，当前共41项待验证。"
+  },
+  {
+    "action": "continue",
+    "reason": "恢复中断后的落盘状态并读回；只补route.step.overview前端标题和目录计数，不重放已完成写入，不运行真实模型或真实MDS。"
+  },
+  {
+    "action": "verify-and-refactor",
+    "reason": "41/41及完整MDS 255总数（248通过、7条件跳过）成功，前端7/7。dryer识别两个固定组合handler的真实重复；将类型化标识解析和标准参数绑定集中到MdsQueries私有executeComposite重载，复用两个已有计划，不增加公共框架API。原有行为测试作为重构保护。"
+  },
+  {
+    "action": "docs",
+    "reason": "四份现行指南/待办同步24项目录及Route→Step契约、Flow_Modelling权限与双组合离线命令；历史模型与旧批次证据不改写。"
+  },
+  {
+    "action": "cover-boundary",
+    "reason": "新增类指令/分支已全覆盖；fetchStepMasters旧有“返回体非数组”拒绝分支未覆盖，补对象、标量、null三个行为用例，测试增至44项，不改已正确的产品代码。"
+  },
+  {
+    "action": "quality-and-final-regression",
+    "reason": "最终44/44；完整MDS 258总数（251通过、7条件跳过、0失败/错误），依赖模块全部成功。新增类指令/分支100%，修改的批量Step入口也已100%；dryer重复消除；13扫描点中只运行4个有业务意义的变异且均KILLED，未夸称全量。crapper整文件因未改summarizeRelated CRAP56返回2，旧欠账单列。"
+  },
+  {
+    "action": "evidence",
+    "reason": "离线导出并核对24项fixture，未请求真实模型/MDS；保留红绿、最终完整回归、覆盖和变异证据，建立README索引及基于本轮基线的差异。"
+  },
+  {
+    "action": "delivery-checks",
+    "reason": "9份修改前指纹一致；全局encoding_guard检查本轮11个源码/文档及证据，18项扫描通过、17项按扩展跳过、无缺失；补充严格UTF-8检查覆盖跳过文件。116个本地链接/锚点无失效，git diff --check通过；暂存区为空，保留其他已有未提交工作，未提交/推送/部署。",
+    "results": {
+      "tests": {
+        "newPassed": 44,
+        "fullPassed": 251,
+        "fullSkipped": 7,
+        "fullFailures": 0,
+        "frontendPassed": 7
+      },
+      "selectedMutationsKilled": 4,
+      "linksChecked": 116,
+      "next": "CPO → 配方 / EDC契约核对，真实权限成功读取独立联调"
+    }
+  }
+]

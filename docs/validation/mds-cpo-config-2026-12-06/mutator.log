@@ -1,0 +1,24 @@
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.Reference.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsLrcpEdcOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsLrcpEdcOverview.Reference.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsQueries.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteStepOverview.edn
+Wrote D:/code/ai/agent-platform/.metrics/mutate/quick.start.boot.mdsassistant.MdsRouteStepOverview.Joined.edn
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:44 > -> >=
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:67 == -> !=
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:67 0 -> 1
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:72 == -> !=
+KILLED    samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverview.java:72 0 -> 1
+Function   Namespace                                                         Killed  Survived  Uncovered  Sites   Score
+-----------------------------------------------------------------------------------------------------------------------
+add        quick.start.boot.mdsassistant.MdsCpoConfiguredOverview                 0         0          0      0    n/a
+internal   quick.start.boot.mdsassistant.MdsCpoConfiguredOverview                 0         0          0      0    n/a
+label      quick.start.boot.mdsassistant.MdsCpoConfiguredOverview.Reference       0         0          0      2    n/a
+plan       quick.start.boot.mdsassistant.MdsCpoConfiguredOverview                 0         0          0      2    n/a
+project    quick.start.boot.mdsassistant.MdsCpoConfiguredOverview                 0         0          0      0    n/a
+assemble   quick.start.boot.mdsassistant.MdsCpoConfiguredOverview                 2         0          0      2 100.0%
+read       quick.start.boot.mdsassistant.MdsCpoConfiguredOverview                 2         0          0      2 100.0%
+references quick.start.boot.mdsassistant.MdsCpoConfiguredOverview                 1         0          0      2 100.0%
+-----------------------------------------------------------------------------------------------------------------------
+Total                                                                             5         0          0     10  100.0%

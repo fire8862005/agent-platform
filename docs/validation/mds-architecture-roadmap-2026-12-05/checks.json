@@ -1,0 +1,181 @@
+{
+  "date": "2026-12-05",
+  "scope": "本轮新增 Markdown 链接和已知现役过期残留",
+  "links": [
+    {
+      "from": "docs/capability-routing-architecture-design-2026-12-03.md",
+      "target": "todo.md#结构化提案与查询边界",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/capability-routing-architecture-design-2026-12-03.md",
+      "target": "capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/architecture.md",
+      "target": "capability-routing-architecture-design-2026-12-03.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/architecture.md",
+      "target": "todo.md#结构化提案与查询边界",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/architecture.md",
+      "target": "api-quickstart.md#业务-agent-请求路由",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/api-quickstart.md",
+      "target": "capability-routing-architecture-design-2026-12-03.md#提案协议",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/todo.md",
+      "target": "capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/todo.md",
+      "target": "capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/todo.md",
+      "target": "#结构化提案与查询边界",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/todo.md",
+      "target": "mds-assistant-capability-guide.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-expansion-design-2026-12-02.md",
+      "target": "capability-routing-architecture-design-2026-12-03.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-expansion-design-2026-12-02.md",
+      "target": "mds-assistant-capability-guide.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-assistant-capability-expansion-design-2026-12-02.md",
+      "target": "todo.md#结构化提案与查询边界",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "target": "capability-routing-architecture-design-2026-12-03.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "target": "mds-assistant-capability-guide.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/mds-service-capability-inventory-2026-12-03.md",
+      "target": "todo.md#结构化提案与查询边界",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "README.md",
+      "target": "docs/capability-routing-architecture-design-2026-12-03.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "README.md",
+      "target": "docs/todo.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/capability-routing-architecture-review-2026-12-03.md",
+      "target": "todo.md#结构化提案与查询边界",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/capability-routing-architecture-review-2026-12-03.md",
+      "target": "validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "target": "../../capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "target": "../../todo.md#结构化提案与查询边界",
+      "exists": true,
+      "anchorFound": true
+    },
+    {
+      "from": "docs/validation/mds-architecture-roadmap-2026-12-05/README.md",
+      "target": "action-log.json",
+      "exists": true,
+      "anchorFound": true
+    }
+  ],
+  "linkCount": 23,
+  "brokenLinks": [],
+  "staleLiveLocations": [],
+  "mutator": {
+    "scannedClasses": 2,
+    "sites": [
+      8,
+      89
+    ],
+    "executed": 0
+  },
+  "notes": [
+    "旧设计第1～24节和2026-12-03源码盘点作为历史保留。",
+    "UI 定向查询示例不是程序语义兜底，本轮未改动。"
+  ],
+  "geminiOriginalPreserved": true,
+  "encoding": {
+    "command": "python C:/Users/roggie/.agents/tools/encoding_guard/encoding_guard.py --check-question-runs <本轮变更文件及验证记录>",
+    "files": 22,
+    "exitCode": 0
+  },
+  "diffCheck": {
+    "command": "git diff --check",
+    "exitCode": 0,
+    "notes": "仅有 Git 已有 autocrlf 的 LF→CRLF 提示，无 whitespace 错误"
+  },
+  "utf8Strict": {
+    "files": 23,
+    "errors": [],
+    "note": "补充严格 UTF-8 解码，覆盖 encoding_guard 按扩展名跳过的 JS/日志文件"
+  },
+  "recordStage": "前半轮架构入口与P3同步",
+  "linkCheckCoverage": {
+    "mode": "incremental",
+    "description": "只检查当轮新增 Markdown 链接，并非全文档检查；历史检查结果未在本次重跑或重新计数。",
+    "recordedOccurrences": 23
+  }
+}

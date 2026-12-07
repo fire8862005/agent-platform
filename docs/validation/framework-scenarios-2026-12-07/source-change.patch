@@ -1,0 +1,918 @@
+diff --git a/docs/todo.md b/docs/todo.md
+--- a/docs/todo.md
++++ b/docs/todo.md
+@@ -6,7 +6,7 @@
+ 
+ | 方向 | 状态 | 当前实现与缺口 |
+ | --- | --- | --- |
+-| 框架场景支持 | 已有 9 类场景与样例，按复杂度持续补齐 | 以[场景总目录](scenarios/README.md)为支持基线；优先核对每类场景的最小依赖、业务接入点、离线样例和失败行为。复用现有机制，缺口由实际接入与确定性测试证明。 |
++| 框架场景支持 | 9 类场景已完成接入核对与成组离线验证 | [场景总目录](scenarios/README.md#全场景离线验收)统一列出依赖、样例职责、成功/失败行为和边界；`python scripts/verify-scenarios.py` 一次覆盖各类现有样例，逐套件检查当轮报告。外部环境及新增业务需求保持独立待办。 |
+ | MDS 业务覆盖 | 41 项已注册，单项、固定组合、Route 历史、CN 一层影响面、Fab 与跨域主数据整批已完成离线验证 | Route / Machine Recipe 详情、LRCP → EDC、[Route → Step](validation/mds-route-step-2026-12-06/README.md)已接入。真实成功读取待独立联调；Route 历史使用现有 Route_History 权限但未做真实数据联调；[CPO → LRCP / EDC](validation/mds-cpo-config-2026-12-06/README.md)已接入；[Route 最近操作历史](validation/mds-history-2026-12-06/README.md)固定读取服务端第一页、最多 20 条并省略快照与操作者字段；历史差异暂不开放，按历史ID读取缺少已核实的对象归属约束。 |
+ | MDS 结构化提案与查询边界 | 历史 2A/2B 与 22 项目录模型证据保留；现行 41 项做离线验证 | 已删除词法语义路径和旧协议适配；20 项目录时的严格协议与默认拒绝授权通过 [Gemini 六项复审](capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205)。旧 28/32 与 39/39 只代表各自版本；历史 22 项目录为 36/44（新增分组 7/12、协议 44/44），详见[第一批验证](validation/mds-route-recipe-2026-12-06/README.md)。随后 Prompt / 目录候选降至 20/44（新增 5/12），未过冻结门槛并已回撤，见[语义对照实验](validation/mds-planner-semantics-ab-2026-12-06/README.md)；全局执行继续关闭。 |
+ | Stage 0 MCP 目标环境验收 | 按需开展开发联调 | 保持默认关闭，仅保留两项工具；按[实机清单](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md)验证当前边界、每用户凭据、过期竞态及跨入口一致性。MCP 联调不阻塞 Web 业务功能开发。 |
+@@ -36,8 +36,9 @@
+ | 长任务、人工确认、外部操作 | task-state、CAS、幂等键与回执恢复；Booking / Legal 样例 | 并发冲突、审批授权、重复操作与不确定回执；MDS 写接口契约未明确不阻塞框架样例演进 |
+ | 多 Agent 协作、MCP 跨系统接入 | 受控委派、有界并行、MCP 身份与工具 scope | 子任务预算继承、失败传播、凭据隔离；跨进程持久化编排与 provider 切换另行证明需求 |
+ 
+-- [ ] **先核对接入路径。** 按上述复杂度逐类核对现有公共 API / 样例 / 测试：最小依赖、启动与调用入口、业务方必须实现的接口/配置、成功及失败结果、无需真实模型的验证命令、当前不支持的行为。已有指南保留一个权威入口，补实际缺项，不另造统一 DSL 或重写现有机制。
+-- [ ] **用下一批业务验证复用。** 将 MDS 固定组合等具体能力映射到场景，记录“已有机制直接接入、需补公共机制、明确不支持及原因”；模型自然语言选错但提案合法时单独记效果问题，不能把语义正确当作框架保证。 本轮已用 LRCP → EDC、Route → Step、CPO → LRCP / EDC 与 CN 绑定对象影响面验证场景 06：直接复用既有框架，无新增公共机制；其余场景继续逐类核对，未将全部 9 类标记为本轮完成。
++- [x] **先核对接入路径。** 九类公共 API / 样例 / 测试已按最小依赖、启动与调用入口、业务接口/配置、成功及失败行为、离线命令和不支持行为核对；保持[场景总目录](scenarios/README.md#全场景离线验收)为权威入口，各指南补成组验收命令并修正 11 条定向 Maven 命令。证据见[九类场景验证](validation/framework-scenarios-2026-12-07/README.md)。
++- [x] **用具体业务验证复用。** 已把 Runtime/Native、Local/Remote Customer、Persistent Support、Context RAG、MDS 固定组合、Booking/Legal、Research Handoff 和若依/MDS MCP 映射到全部九类场景，并验证成功及拒绝/恢复路径。结论均为既有机制直接接入，本轮未发现需新增公共 API 的缺口；provider 故障切换、跨进程持久化编排/自动续跑、跨 Store 事务等明确边界继续保留。模型提案的语义正确率仍作为独立效果指标。
++- [x] **成组快速验证。** 新增单一源码路径清单及一次 Maven reactor 的验收入口，共享套件去重运行；本轮 Java 与前端均有真实执行报告，漏跑、旧报告、零测试、跳过、失败及非零退出均不能算通过。可按场景 ID 选子集，不逐能力搭建验证脚手架。
+ - [ ] 对核实的框架缺口先补失败行为测试，再做最小公共实现和样例接入；MDS 专属字段、权限码、状态含义与查询组合留在业务层。没有缺口则增加业务接入，不另建公共抽象。日常验证使用确定性模型/受控下游，真实模型效果和真实业务联调分别按需运行，不用模拟结果冒充实机证据。
+ 
+ ### MDS 单项与固定组合扩展
+diff --git a/docs/scenarios/README.md b/docs/scenarios/README.md
+--- a/docs/scenarios/README.md
++++ b/docs/scenarios/README.md
+@@ -22,6 +22,42 @@
+ 接入验收分开记录：**框架与业务契约**用确定性模型、固定提案和受控下游检查；**真实身份与业务数据**用对应环境独立联调；**模型理解效果**按需评测和优化。模型合法提案仍可能选错目标，框架不承诺语义零误判；结构校验、授权、范围、预算和副作用规则仍须确定执行。真实模型准确率不阻塞下一类场景或下一批业务 API 的开发。
+ 
+ 先按[快速开始](../api-quickstart.md#1-验证接入)运行无需模型服务的接入验证，再进入对应指南。每类指南的维护重点是最小依赖、可调用样例、业务接入点、失败结果、确定性验证入口及明确的能力边界；待核对项只在 [TODO](../todo.md#框架按场景复杂度推进)跟踪。
++
++## 全场景离线验收
++
++在仓库根目录运行以下命令，一次覆盖九类场景。Python 3 和 Node.js 只用于仓库验收，不是业务接入的运行时依赖。
++
++~~~powershell
++. .\scripts\use-jdk25.ps1
++python scripts/verify-scenarios.py
++# 只查看清单或选择场景；多个 ID 仍合并为一次 Maven reactor
++python scripts/verify-scenarios.py --list
++python scripts/verify-scenarios.py 07 09
++~~~
++
++[验收清单](../../scripts/scenarios.json)只保存现有测试源码路径，入口据此派生模块、完整类名和报告位置。默认 Maven 离线运行；首次缺少缓存时显式加 `--online`。清单不包含真实模型、真实 MDS / 若依 / PostgreSQL 环境的条件集成测试；HTTP/MCP、H2 与确定性模型均在本机受控运行。
++
++每轮结果写入独立的 `target/scenario-validation/<run-id>/`：包含 Maven 日志、Java / Node JUnit 报告快照及 `result.json`。漏报告、旧报告、零用例、失败、错误、跳过或进程非零退出都判失败；同一套件被多类场景复用时只运行一次，按场景分别展示，汇总使用去重后的 `unique_tests`。入口会拒绝第二个并发验收进程；由于 Maven 仍使用各模块的 `target`，不要同时启动其他 Maven 构建。异常中断时先确认原进程已退出，再移除提示的锁目录。
++
++单篇指南保留定向排查命令；其中 `-Dtest` 与 `-am` 组合时，依赖模块可能没有同名测试，需使用 `-Dsurefire.failIfNoSpecifiedTests=false`。这只允许依赖模块没有匹配测试，不能证明目标测试确实执行；成组入口另行校验每个选中套件的当轮报告。
++
++### 成功、失败行为与业务复用
++
++以下是场景接入验收，不代替真实业务数据或真实模型效果验收。最小依赖、业务接口/配置与调用代码见下方入口表及各类指南；具体测试集合以清单为准。本轮验证记录见[九类场景验证](../validation/framework-scenarios-2026-12-07/README.md)。
++
++| 场景 | 直接复用的业务入口 / 样例 | 成功行为 | 必须拒绝或恢复的行为 |
++| --- | --- | --- | --- |
++| [01](01-basic-structured-multimodal.md) | app 的 Runtime / Native 示例；业务提供 Prompt、DTO 和模型配置 | 按 Agent ID 调用、原生响应、结构化 DTO、PNG/JPEG 输入 | 非法输入不启动模型；转换失败、超时进入失败生命周期，不提交迟到结果 |
++| [02](02-http-sse-delivery.md) | app 的 HTTP / 自定义 SSE 示例；业务提供公开投影 | JSON / SSE 交付、流式增量及完成事件 | 非法请求在开流前拒绝；工具或模型失败不发成功完成，不泄漏上游正文 |
++| [03](03-local-and-http-tools.md) | Local / Remote Customer 与 Support HTTP 示例；业务提供工具实现及授权 | 本地工具和受控 HTTP 工具回填模型 | 工具白名单、参数、预算及输出边界拒绝；下游错误脱敏 |
++| [04](04-conversations-and-history.md) | Context RAG / Persistent Support / MDS 会话；业务提供会话归属和 Store | 多轮跟进、持久历史、版本提交 | 主体隔离、并发提交冲突；取消或失败不写成功历史 |
++| [05](05-rag-knowledge-qa.md) | Customer Support / Context RAG；业务提供资料、检索与访问规则 | 授权检索、引用投影、持久多轮与 SSE 组合 | 空授权检索先于模型拒绝；错误引用、上下文超预算及提交失败不发成功完成 |
++| [06](06-readonly-business-query.md) | MDS LRCP→EDC、Route→Step、CPO→LRCP/EDC、CN 影响面 | 单项及固定依赖计划、受控结果投影 | 参数/能力/身份先校验；父缺失短路，子失败整单失败，范围和预算不由模型扩大 |
++| [07](07-task-state-approval-recovery.md) | Legal 与 Booking；业务提供领域状态、审批及外部操作语义 | 任务 CAS、人工交互、审批、事件游标回放和幂等操作 | 过期/重复/越权确认拒绝；断连排空工具，不确定回执按幂等键核对 |
++| [08](08-multi-agent-delegation.md) | Research Handoff 与 app 并行示例；业务提供交接 DTO 与预算 | 结构化委派、有界并行及共享父预算 | 非法交接拒绝，子任务隔离上下文/记忆，继承期限与工具预算，失败可控传播 |
++| [09](09-mcp-client-and-adapter.md) | 若依独立适配与 MDS MCP 切片；业务提供 Token / Credential Resolver 和 scope | Streamable HTTP、白名单工具、每主体业务凭据和公开投影 | audience/scope、跨主体及过期凭据拒绝；远端错误脱敏，完成/失败/取消释放资源 |
++
++以上接入均直接复用既有机制。新增业务的领域字段、权限、审批含义与组合规则继续由业务实现；尚无实证需要的新公共机制保持待评估。各指南的能力边界继续有效，包括 provider 故障切换、跨进程持久化编排/自动续跑、跨 Store 原子事务、真实资料质量与业务成本/告警规则。
+ 
+ ## 1. 通用前置条件
+ 
+diff --git a/docs/scenarios/01-basic-structured-multimodal.md b/docs/scenarios/01-basic-structured-multimodal.md
+--- a/docs/scenarios/01-basic-structured-multimodal.md
++++ b/docs/scenarios/01-basic-structured-multimodal.md
+@@ -134,10 +134,12 @@
+ 
+ ## 5. 本地验收与参考源码
+ 
++本类成组验收：`python scripts/verify-scenarios.py 01`；环境、报告判定和全部场景入口见[全场景离线验收](README.md#全场景离线验收)。以下命令用于进一步定向排查。
++
+ ~~~powershell
+ . .\scripts\use-jdk25.ps1
+-mvn -B -ntp -pl agent-platform-spring-ai -am -Dtest=AgentRequestImageTest,AgentExecutionMetricsTest test
+-mvn -B -ntp -pl agent-platform-app -am -Dtest=AgentRuntimeTest,AgentAutoConfigurationTest test
++mvn -B -ntp -pl agent-platform-spring-ai -am -Dtest=AgentRequestImageTest,AgentExecutionMetricsTest "-Dsurefire.failIfNoSpecifiedTests=false" test
++mvn -B -ntp -pl agent-platform-app -am -Dtest=AgentRuntimeTest,AgentAutoConfigurationTest "-Dsurefire.failIfNoSpecifiedTests=false" test
+ ~~~
+ 
+ - 参考实现：[AgentAutoConfiguration.java](../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/config/AgentAutoConfiguration.java)、[NativeAgentService.java](../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/NativeAgentService.java)、[RuntimeExamplesController.java](../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/RuntimeExamplesController.java)
+diff --git a/docs/scenarios/02-http-sse-delivery.md b/docs/scenarios/02-http-sse-delivery.md
+--- a/docs/scenarios/02-http-sse-delivery.md
++++ b/docs/scenarios/02-http-sse-delivery.md
+@@ -116,10 +116,12 @@
+ 
+ ## 5. 本地验收与参考源码
+ 
++本类成组验收：`python scripts/verify-scenarios.py 02`；环境、报告判定和全部场景入口见[全场景离线验收](README.md#全场景离线验收)。以下命令用于进一步定向排查。
++
+ ~~~powershell
+ . .\scripts\use-jdk25.ps1
+ mvn -B -ntp -pl agent-platform-web -am test
+-mvn -B -ntp -pl agent-platform-app -am -Dtest=AgentFlowTest test
++mvn -B -ntp -pl agent-platform-app -am -Dtest=AgentFlowTest "-Dsurefire.failIfNoSpecifiedTests=false" test
+ ~~~
+ 
+ - 参考实现：[AgentSseSupport.java](../../agent-platform-web/src/main/java/quick/start/boot/agentplatform/web/AgentSseSupport.java)、[AgentChatController.java](../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/AgentChatController.java)、[DemoSseEventMapper.java](../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/DemoSseEventMapper.java)
+diff --git a/docs/scenarios/03-local-and-http-tools.md b/docs/scenarios/03-local-and-http-tools.md
+--- a/docs/scenarios/03-local-and-http-tools.md
++++ b/docs/scenarios/03-local-and-http-tools.md
+@@ -116,11 +116,13 @@
+ 
+ ## 5. 本地验收与参考源码
+ 
++本类成组验收：`python scripts/verify-scenarios.py 03`；环境、报告判定和全部场景入口见[全场景离线验收](README.md#全场景离线验收)。以下命令用于进一步定向排查。
++
+ ~~~powershell
+ . .\scripts\use-jdk25.ps1
+ mvn -B -ntp -pl samples/local-sample,samples/remote-sample -am test
+-mvn -B -ntp -pl agent-platform-spring-ai -am -Dtest=AgentToolGroupResolverTest,GuardedToolCallbackTest test
+-mvn -B -ntp -pl agent-platform-app -am -Dtest=SupportConversationHttpExampleTest,AgentExecutionPolicyTest test
++mvn -B -ntp -pl agent-platform-spring-ai -am -Dtest=AgentToolGroupResolverTest,GuardedToolCallbackTest "-Dsurefire.failIfNoSpecifiedTests=false" test
++mvn -B -ntp -pl agent-platform-app -am -Dtest=SupportConversationHttpExampleTest,AgentExecutionPolicyTest "-Dsurefire.failIfNoSpecifiedTests=false" test
+ ~~~
+ 
+ - 参考实现：[LocalCustomerTool.java](../../samples/local-sample/src/main/java/quick/start/boot/agentplatform/sample/local/LocalCustomerTool.java)、[RemoteCustomerClient.java](../../samples/remote-sample/src/main/java/quick/start/boot/agentplatform/sample/remote/RemoteCustomerClient.java)、[GuardedToolCallback.java](../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/tool/GuardedToolCallback.java)、[AgentToolGroupRegistry.java](../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentToolGroupRegistry.java)
+diff --git a/docs/scenarios/04-conversations-and-history.md b/docs/scenarios/04-conversations-and-history.md
+--- a/docs/scenarios/04-conversations-and-history.md
++++ b/docs/scenarios/04-conversations-and-history.md
+@@ -101,11 +101,13 @@
+ 
+ ## 6. 本地验收与参考源码
+ 
++本类成组验收：`python scripts/verify-scenarios.py 04`；环境、报告判定和全部场景入口见[全场景离线验收](README.md#全场景离线验收)。以下命令用于进一步定向排查。
++
+ ~~~powershell
+ . .\scripts\use-jdk25.ps1
+-mvn -B -ntp -pl agent-platform-app -am -Dtest=SupportConversationHttpExampleTest test
+-mvn -B -ntp -pl samples/context-rag -am -Dtest=PersistentConversationTest test
+-mvn -B -ntp -pl samples/mds-assistant -am -Dtest=JdbcMdsConversationStoreTest,MdsConversationWebTest test
++mvn -B -ntp -pl agent-platform-app -am -Dtest=SupportConversationHttpExampleTest "-Dsurefire.failIfNoSpecifiedTests=false" test
++mvn -B -ntp -pl samples/context-rag -am -Dtest=PersistentConversationTest "-Dsurefire.failIfNoSpecifiedTests=false" test
++mvn -B -ntp -pl samples/mds-assistant -am -Dtest=JdbcMdsConversationStoreTest,MdsConversationWebTest "-Dsurefire.failIfNoSpecifiedTests=false" test
+ ~~~
+ 
+ - 参考实现：[AgentConversations.java](../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentConversations.java)、[PersistentConversation.java](../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PersistentConversation.java)、[JdbcMdsConversationStore.java](../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcMdsConversationStore.java)
+diff --git a/docs/scenarios/05-rag-knowledge-qa.md b/docs/scenarios/05-rag-knowledge-qa.md
+--- a/docs/scenarios/05-rag-knowledge-qa.md
++++ b/docs/scenarios/05-rag-knowledge-qa.md
+@@ -259,6 +259,8 @@
+ 
+ ## 5. 本地验收与参考源码
+ 
++本类成组验收：`python scripts/verify-scenarios.py 05`；环境、报告判定和全部场景入口见[全场景离线验收](README.md#全场景离线验收)。以下命令用于进一步定向排查。
++
+ ~~~powershell
+ . .\scripts\use-jdk25.ps1
+ mvn -B -ntp -pl agent-platform-spring-ai -am "-Dtest=quick.start.boot.agentplatform.springai.rag.*Test" "-Dsurefire.failIfNoSpecifiedTests=false" test
+diff --git a/docs/scenarios/06-readonly-business-query.md b/docs/scenarios/06-readonly-business-query.md
+--- a/docs/scenarios/06-readonly-business-query.md
++++ b/docs/scenarios/06-readonly-business-query.md
+@@ -122,6 +122,8 @@
+ 
+ ## 5. 本地验收与参考源码
+ 
++本类成组验收：`python scripts/verify-scenarios.py 06`；环境、报告判定和全部场景入口见[全场景离线验收](README.md#全场景离线验收)。以下命令用于进一步定向排查。
++
+ 先运行固定组合与 Route 有界历史的离线接入测试；使用确定性结构化提案和受控 HTTP 下游，无需配置或等待真实模型、OIDC / MDS 服务。测试从受限目录和 Planner 两个入口检查成功、缺失、拒绝、范围及预算；模拟凭据只用于测试，生产入口仍须执行身份与能力授权。
+ 
+ ~~~powershell
+diff --git a/docs/scenarios/07-task-state-approval-recovery.md b/docs/scenarios/07-task-state-approval-recovery.md
+--- a/docs/scenarios/07-task-state-approval-recovery.md
++++ b/docs/scenarios/07-task-state-approval-recovery.md
+@@ -78,6 +78,8 @@
+ 
+ ## 5. 本地验收与参考源码
+ 
++本类成组验收：`python scripts/verify-scenarios.py 07`；环境、报告判定和全部场景入口见[全场景离线验收](README.md#全场景离线验收)。以下命令用于进一步定向排查。
++
+ ~~~powershell
+ . .\scripts\use-jdk25.ps1
+ mvn -B -ntp -pl agent-platform-task-state,samples/legal-agent,samples/booking-agent -am verify
+diff --git a/docs/scenarios/08-multi-agent-delegation.md b/docs/scenarios/08-multi-agent-delegation.md
+--- a/docs/scenarios/08-multi-agent-delegation.md
++++ b/docs/scenarios/08-multi-agent-delegation.md
+@@ -107,11 +107,13 @@
+ 
+ ## 5. 本地验收与参考源码
+ 
++本类成组验收：`python scripts/verify-scenarios.py 08`；环境、报告判定和全部场景入口见[全场景离线验收](README.md#全场景离线验收)。以下命令用于进一步定向排查。
++
+ ~~~powershell
+ . .\scripts\use-jdk25.ps1
+-mvn -B -ntp -pl agent-platform-core -am -Dtest=BoundedExecutionLoopTest test
+-mvn -B -ntp -pl samples/context-rag -am -Dtest=ResearchHandoffTest test
+-mvn -B -ntp -pl agent-platform-app -am -Dtest=ManagedAgentRuntimeTest,ParallelAgentTest,ExecutionScopeTest test
++mvn -B -ntp -pl agent-platform-core -am -Dtest=BoundedExecutionLoopTest "-Dsurefire.failIfNoSpecifiedTests=false" test
++mvn -B -ntp -pl samples/context-rag -am -Dtest=ResearchHandoffTest "-Dsurefire.failIfNoSpecifiedTests=false" test
++mvn -B -ntp -pl agent-platform-app -am -Dtest=ManagedAgentRuntimeTest,ParallelAgentTest,ExecutionScopeTest "-Dsurefire.failIfNoSpecifiedTests=false" test
+ ~~~
+ 
+ - 参考实现：[ResearchHandoff.java](../../samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/ResearchHandoff.java)、[CustomerAgentDelegationTool.java](../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/CustomerAgentDelegationTool.java)、[AgentExecutionScope.java](../../agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentExecutionScope.java)、[BoundedExecutionLoop.java](../../agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/BoundedExecutionLoop.java)
+diff --git a/docs/scenarios/09-mcp-client-and-adapter.md b/docs/scenarios/09-mcp-client-and-adapter.md
+--- a/docs/scenarios/09-mcp-client-and-adapter.md
++++ b/docs/scenarios/09-mcp-client-and-adapter.md
+@@ -113,6 +113,8 @@
+ 
+ ## 5. 本地验收与参考源码
+ 
++本类成组验收：`python scripts/verify-scenarios.py 09`；环境、报告判定和全部场景入口见[全场景离线验收](README.md#全场景离线验收)。以下命令用于进一步定向排查。
++
+ ~~~powershell
+ . .\scripts\use-jdk25.ps1
+ mvn -B -ntp -pl agent-platform-mcp-client,agent-platform-mcp-adapter,samples/ruoyi-mcp-adapter -am test
+diff --git a/scripts/scenarios.json b/scripts/scenarios.json
+new file mode 100644
+--- /dev/null
++++ b/scripts/scenarios.json
+@@ -0,0 +1,153 @@
++[
++  {
++    "id": "01",
++    "name": "单轮、结构化与多模态",
++    "guide": "docs/scenarios/01-basic-structured-multimodal.md",
++    "java": [
++      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentRequestImageTest.java",
++      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentRequestExecutorTest.java",
++      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentClientBoundaryTest.java",
++      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentRuntimeTest.java",
++      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentAutoConfigurationTest.java",
++      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ManagedEntityTest.java"
++    ],
++    "node": []
++  },
++  {
++    "id": "02",
++    "name": "HTTP 与 SSE 交付",
++    "guide": "docs/scenarios/02-http-sse-delivery.md",
++    "java": [
++      "agent-platform-web/src/test/java/quick/start/boot/agentplatform/web/AgentSseSupportTest.java",
++      "agent-platform-web/src/test/java/quick/start/boot/agentplatform/web/TaskRunSseSupportTest.java",
++      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentFlowTest.java",
++      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentRuntimeTest.java",
++      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentPublicErrorTest.java"
++    ],
++    "node": []
++  },
++  {
++    "id": "03",
++    "name": "本地与 HTTP 工具",
++    "guide": "docs/scenarios/03-local-and-http-tools.md",
++    "java": [
++      "samples/local-sample/src/test/java/quick/start/boot/agentplatform/sample/local/LocalCustomerToolTest.java",
++      "samples/remote-sample/src/test/java/quick/start/boot/agentplatform/sample/remote/RemoteCustomerClientTest.java",
++      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentToolGroupResolverTest.java",
++      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/tool/GuardedToolCallbackTest.java",
++      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/SupportConversationHttpExampleTest.java",
++      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentExecutionPolicyTest.java"
++    ],
++    "node": []
++  },
++  {
++    "id": "04",
++    "name": "多轮记忆与持久历史",
++    "guide": "docs/scenarios/04-conversations-and-history.md",
++    "java": [
++      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentConversationsTest.java",
++      "agent-platform-conversation/src/test/java/quick/start/boot/agentplatform/conversation/ConversationSupportTest.java",
++      "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/PersistentConversationTest.java",
++      "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversationTest.java",
++      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsConversationWebTest.java"
++    ],
++    "node": []
++  },
++  {
++    "id": "05",
++    "name": "RAG 知识问答",
++    "guide": "docs/scenarios/05-rag-knowledge-qa.md",
++    "java": [
++      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/CitationVerifierTest.java",
++      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/CitedQueryAugmenterTest.java",
++      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/HybridDocumentRetrieverTest.java",
++      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/ResilientDocumentPostProcessorTest.java",
++      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/ResilientQueryTransformerTest.java",
++      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/RrfDocumentJoinerTest.java",
++      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/StructuredChunkerTest.java",
++      "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/SynonymQueryTransformerTest.java",
++      "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/CustomerSupportAgentTest.java",
++      "samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversationTest.java",
++      "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ContextRagApplicationTest.java",
++      "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/KnowledgeIndexTest.java"
++    ],
++    "node": []
++  },
++  {
++    "id": "06",
++    "name": "实时只读与固定组合查询",
++    "guide": "docs/scenarios/06-readonly-business-query.md",
++    "java": [
++      "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryCatalogTest.java",
++      "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutorTest.java",
++      "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/contract/BusinessQueryCatalogBoundaryTest.java",
++      "agent-platform-identity/src/test/java/quick/start/boot/agentplatform/identity/oidc/OidcAgentIdentityResolverTest.java",
++      "agent-platform-identity/src/test/java/quick/start/boot/agentplatform/identity/session/OidcBusinessSessionsTest.java",
++      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java",
++      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsRouteStepOverviewTest.java",
++      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCpoConfiguredOverviewTest.java",
++      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCnImpactOverviewTest.java"
++    ],
++    "node": [
++      "samples/mds-assistant/src/test/js/app.test.js"
++    ]
++  },
++  {
++    "id": "07",
++    "name": "任务、审批与恢复",
++    "guide": "docs/scenarios/07-task-state-approval-recovery.md",
++    "java": [
++      "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/JdbcTaskStateStoreTest.java",
++      "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/JdbcTaskRunStoreTest.java",
++      "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/operation/TaskOperationExecutorTest.java",
++      "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/TaskStatePatchToolSupportTest.java",
++      "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/TaskRunStreamSupportTest.java",
++      "samples/legal-agent/src/test/java/quick/start/boot/agentplatform/sample/legal/LegalCaseAgentTest.java",
++      "samples/legal-agent/src/test/java/quick/start/boot/agentplatform/sample/legal/LegalCaseTaskFlowTest.java",
++      "samples/booking-agent/src/test/java/quick/start/boot/agentplatform/sample/booking/BookingRunFlowTest.java",
++      "samples/booking-agent/src/test/java/quick/start/boot/agentplatform/sample/booking/BookingRecoveryTest.java",
++      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingAssistantServiceTest.java",
++      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingAssistantControllerTest.java"
++    ],
++    "node": [
++      "agent-platform-app/src/test/js/booking-replay.test.cjs"
++    ]
++  },
++  {
++    "id": "08",
++    "name": "委派与有界并行",
++    "guide": "docs/scenarios/08-multi-agent-delegation.md",
++    "java": [
++      "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BoundedExecutionLoopTest.java",
++      "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ResearchHandoffTest.java",
++      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ManagedAgentRuntimeTest.java",
++      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ParallelAgentTest.java",
++      "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/ExecutionScopeTest.java"
++    ],
++    "node": []
++  },
++  {
++    "id": "09",
++    "name": "MCP 客户端与业务适配",
++    "guide": "docs/scenarios/09-mcp-client-and-adapter.md",
++    "java": [
++      "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpAgentToolsTest.java",
++      "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpClientFactoryTest.java",
++      "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpToolErrorBoundaryTest.java",
++      "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpPreparationLoggingTest.java",
++      "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpClientConfigurationTest.java",
++      "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpDiagnosticTest.java",
++      "samples/ruoyi-mcp-adapter/src/test/java/quick/start/boot/agentplatform/sample/ruoyi/RuoyiMcpAdapterTest.java",
++      "samples/ruoyi-mcp-adapter/src/test/java/quick/start/boot/agentplatform/sample/ruoyi/RuoyiAdapterConfigurationTest.java",
++      "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsMcpVerticalSliceTest.java",
++      "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/BusinessCredentialsTest.java",
++      "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/BusinessDelegationDiagnosticsTest.java",
++      "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/LocalDelegationStoreTest.java",
++      "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpAdapterConfigurationTest.java",
++      "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpAuthenticationBoundaryTest.java",
++      "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpCustomAuthenticationTest.java",
++      "agent-platform-mcp-adapter/src/test/java/quick/start/boot/agentplatform/mcp/McpProductionIntegrationTest.java"
++    ],
++    "node": []
++  }
++]
+diff --git a/scripts/verify-scenarios.py b/scripts/verify-scenarios.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify-scenarios.py
+@@ -0,0 +1,227 @@
++"""从场景清单一次运行离线验收；漏跑、旧报告、跳过和失败均不能算通过。"""
++import argparse
++from contextlib import contextmanager
++from datetime import datetime
++import json
++from pathlib import Path
++import shutil
++import subprocess
++import time
++import uuid
++import xml.etree.ElementTree as ET
++
++
++ROOT = Path(__file__).resolve().parents[1]
++MANIFEST = Path(__file__).with_name("scenarios.json")
++
++
++def checked_file(root, relative):
++    if not isinstance(relative, str):
++        raise ValueError("测试路径必须是非空字符串")
++    file = (root / relative).resolve()
++    if not file.is_relative_to(root.resolve()) or not file.is_file():
++        raise ValueError(f"路径不在仓库内或文件不存在: {relative}")
++    return file
++
++
++def java_identity(source):
++    module, java = source.split("/src/test/java/")
++    if not module or not java.endswith("Test.java"):
++        raise ValueError(f"不是可选择的 Java 测试套件: {source}")
++    return module, java[:-5].replace("/", ".")
++
++
++def validate_sources(root, row, kind):
++    sources = row.get(kind, [])
++    if not isinstance(sources, list) or not all(isinstance(item, str) for item in sources):
++        raise ValueError(f"{kind} 必须是路径字符串列表")
++    if len(set(sources)) != len(sources):
++        raise ValueError(f"{kind} 必须是不重复的路径列表")
++    for source in sources:
++        checked_file(root, source)
++        if kind == "java":
++            module, _ = java_identity(source)
++            checked_file(root, module + "/pom.xml")
++    return sources
++
++
++def validate_scenario(root, row):
++    if not isinstance(row, dict):
++        raise ValueError("场景必须是对象")
++    if not isinstance(row.get("id"), str) or not row["id"]:
++        raise ValueError("场景必须有非空字符串 ID")
++    if not isinstance(row.get("name"), str) or not row["name"]:
++        raise ValueError("场景必须有名称")
++    java = validate_sources(root, row, "java")
++    node = validate_sources(root, row, "node")
++    if not java:
++        raise ValueError(f"场景必须有 Java 验收套件: {row['id']}")
++    return {**row, "java": java, "node": node}
++
++
++def load_scenarios(root, manifest):
++    data = json.loads(manifest.read_text(encoding="utf-8"))
++    if not isinstance(data, list) or not data:
++        raise ValueError("场景清单必须是非空列表")
++    scenarios = [validate_scenario(root, row) for row in data]
++    if len({row["id"] for row in scenarios}) != len(scenarios):
++        raise ValueError("场景 ID 不能重复")
++    return scenarios
++
++
++def select_scenarios(scenarios, ids):
++    unknown = set(ids) - {row["id"] for row in scenarios}
++    if unknown:
++        raise ValueError(f"未知场景: {', '.join(sorted(unknown))}")
++    return [row for row in scenarios if not ids or row["id"] in ids]
++
++
++def sources_for(scenarios, kind):
++    return list(dict.fromkeys(source for row in scenarios for source in row[kind]))
++
++
++def maven_command(scenarios, maven, *, offline):
++    identities = [java_identity(source) for source in sources_for(scenarios, "java")]
++    modules = list(dict.fromkeys(module for module, _ in identities))
++    names = [name for _, name in identities]
++    return [maven, *(["-o"] if offline else []), "-B", "-ntp", "-pl", ",".join(modules), "-am",
++            "-Dtest=" + ",".join(names), "-Dsurefire.failIfNoSpecifiedTests=false",
++            "-DskipTests=false", "-Dmaven.test.skip=false", "-Dmaven.test.failure.ignore=false",
++            "-Djava.io.tmpdir=target/junit-tmp", "test"]
++
++
++def validate_junit_counts(root):
++    for suite in root.iter():
++        if suite.tag not in {"testsuite", "testsuites"}:
++            continue
++        declared = suite.get("tests")
++        if declared is not None and int(declared) != len(list(suite.iter("testcase"))):
++            raise ValueError("报告用例数量与明细不一致")
++        if any(int(suite.get(key, "0")) != 0 for key in ("failures", "errors", "skipped")):
++            raise ValueError("报告包含失败、错误或跳过")
++
++
++def verify_report(report, started_ns):
++    count = 0
++    try:
++        if report.stat().st_mtime_ns < started_ns:
++            raise ValueError("报告来自之前的运行")
++        root = ET.parse(report).getroot()
++        count = len(list(root.iter("testcase")))
++        if root.tag not in {"testsuite", "testsuites"} or count == 0:
++            raise ValueError("没有实际执行的 JUnit 用例")
++        validate_junit_counts(root)
++        if any(node.tag in {"failure", "error", "skipped"} for node in root.iter()):
++            raise ValueError("用例包含失败、错误或跳过")
++        return {"ok": True, "tests": count, "report": str(report)}
++    except (OSError, ET.ParseError, ValueError) as error:
++        return {"ok": False, "tests": count, "report": str(report), "reason": str(error)}
++
++
++def execute_command(command, root, log):
++    with log.open("w", encoding="utf-8", newline="\n") as output:
++        try:
++            return subprocess.run(command, cwd=root, stdout=output,
++                                  stderr=subprocess.STDOUT, check=False).returncode
++        except OSError as error:
++            output.write(str(error))
++            return 127
++
++
++def java_checks(root, scenarios, started_ns, output):
++    checks = {}
++    for source in sources_for(scenarios, "java"):
++        module, name = java_identity(source)
++        report = root / module / "target/surefire-reports" / f"TEST-{name}.xml"
++        check = verify_report(report, started_ns)
++        if report.is_file():
++            snapshot = output / "java" / module / report.name
++            snapshot.parent.mkdir(parents=True, exist_ok=True)
++            shutil.copy2(report, snapshot)
++            check["source_report"] = str(report)
++            check["report"] = str(snapshot)
++        checks[source] = check
++    return checks
++
++
++def node_checks(root, scenarios, output, node):
++    checks, commands = {}, []
++    for source in sources_for(scenarios, "node"):
++        command = [node, "--test", "--test-reporter=junit", source]
++        report = output / "node" / (source + ".xml")
++        report.parent.mkdir(parents=True, exist_ok=True)
++        started_ns = time.time_ns()
++        exit_code = execute_command(command, root, report)
++        check = verify_report(report, started_ns)
++        checks[source] = {**check, "ok": check["ok"] and exit_code == 0, "exit_code": exit_code}
++        commands.append(command)
++    return checks, commands
++
++
++def scenario_result(row, checks, maven_exit):
++    sources = row["java"] + row["node"]
++    ok = all(checks[source]["ok"] for source in sources)
++    ok = ok and (not row["java"] or maven_exit == 0)
++    return {"id": row["id"], "name": row["name"], "status": "passed" if ok else "failed",
++            "tests": sum(checks[source]["tests"] for source in sources), "sources": sources}
++
++
++def run_selection(root, scenarios, output, maven, node, *, offline):
++    output.mkdir(parents=True, exist_ok=False)
++    command = maven_command(scenarios, maven, offline=offline)
++    started_ns = time.time_ns()
++    maven_exit = execute_command(command, root, output / "maven.log")
++    checks = java_checks(root, scenarios, started_ns, output)
++    frontends, commands = node_checks(root, scenarios, output, node)
++    checks.update(frontends)
++    rows = [scenario_result(row, checks, maven_exit) for row in scenarios]
++    result = {"status": "passed" if all(row["status"] == "passed" for row in rows) else "failed",
++              "maven_exit_code": maven_exit, "started_ns": started_ns,
++              "unique_tests": sum(check["tests"] for check in checks.values()),
++              "commands": [command, *commands], "scenarios": rows, "checks": checks}
++    (output / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n",
++                                       encoding="utf-8", newline="\n")
++    return result
++
++
++@contextmanager
++def validation_lock(lock):
++    lock.parent.mkdir(parents=True, exist_ok=True)
++    try:
++        lock.mkdir()
++    except FileExistsError as error:
++        raise RuntimeError(f"已有场景验收运行；确认进程退出后才可移除锁目录: {lock}") from error
++    try:
++        yield
++    finally:
++        lock.rmdir()
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("scenarios", nargs="*", help="按场景 ID 选择；默认全部")
++    parser.add_argument("--list", action="store_true", help="只列出场景和套件数")
++    parser.add_argument("--online", action="store_true", help="允许 Maven 下载依赖；默认使用本地缓存")
++    args = parser.parse_args()
++    try:
++        selected = select_scenarios(load_scenarios(ROOT, MANIFEST), args.scenarios)
++        if args.list:
++            for row in selected:
++                print(f"{row['id']} {row['name']} Java={len(row['java'])} Node={len(row['node'])}")
++            return 0
++        workspace = ROOT / "target/scenario-validation"
++        run_id = datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:8]
++        output = workspace / run_id
++        with validation_lock(workspace / ".lock"):
++            result = run_selection(ROOT, selected, output, shutil.which("mvn") or "mvn",
++                                   shutil.which("node") or "node", offline=not args.online)
++        for row in result["scenarios"]:
++            print(f"{row['id']} {row['status']} tests={row['tests']} {row['name']}")
++        print(f"unique_tests={result['unique_tests']} result={output / 'result.json'}")
++        return 0 if result["status"] == "passed" else 1
++    except (OSError, ValueError, RuntimeError) as error:
++        parser.exit(2, f"场景验收错误: {error}\n")
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/scripts/test_verify_scenarios.py b/scripts/test_verify_scenarios.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/test_verify_scenarios.py
+@@ -0,0 +1,311 @@
++"""通过调用验收入口验证执行与报告边界，不启动真实 Maven。"""
++import importlib.util
++import json
++import io
++import sys
++from contextlib import redirect_stdout, redirect_stderr
++import os
++from pathlib import Path
++import tempfile
++import time
++import unittest
++from unittest.mock import patch
++
++
++SCRIPT = Path(__file__).with_name("verify-scenarios.py")
++spec = importlib.util.spec_from_file_location("verify_scenarios", SCRIPT)
++runner = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(runner)
++
++
++def junit(tests=1, body='<testcase name="works"/>', **attrs):
++    fields = {"tests": tests, "failures": 0, "errors": 0, "skipped": 0, **attrs}
++    attributes = " ".join(f'{key}="{value}"' for key, value in fields.items())
++    return f"<testsuite {attributes}>{body}</testsuite>"
++
++
++class ScenarioVerificationTest(unittest.TestCase):
++    def setUp(self):
++        self.temp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.temp.cleanup)
++        self.root = Path(self.temp.name)
++        self.output = self.root / "target" / "run"
++        self.sources = ["alpha/src/test/java/demo/OneTest.java",
++                        "beta/src/test/java/demo/TwoTest.java"]
++        for source in self.sources:
++            file = self.root / source
++            file.parent.mkdir(parents=True, exist_ok=True)
++            file.write_text("package demo; class " + file.stem + " {}", encoding="utf-8")
++            (self.root / source.split("/")[0] / "pom.xml").write_text("<project/>", encoding="utf-8")
++        (self.root / "browser.test.cjs").write_text("", encoding="utf-8")
++        self.manifest = self.root / "scenarios.json"
++        self.data = [{"id": "01", "name": "first", "java": [self.sources[0]], "node": []},
++                     {"id": "02", "name": "second", "java": self.sources, "node": ["browser.test.cjs"]}]
++        self.save_manifest()
++        self.started = time.time_ns()
++
++    def save_manifest(self):
++        self.manifest.write_text(json.dumps(self.data), encoding="utf-8")
++
++    def selection(self):
++        return runner.load_scenarios(self.root, self.manifest)
++
++    def report(self, source):
++        module, name = source.split("/src/test/java/")
++        return self.root / module / "target/surefire-reports" / ("TEST-" + name[:-5].replace("/", ".") + ".xml")
++
++    def write_report(self, source, content=None, stale=False):
++        report = self.report(source)
++        report.parent.mkdir(parents=True, exist_ok=True)
++        report.write_text(junit() if content is None else content, encoding="utf-8")
++        stamp = self.started - 10_000_000_000 if stale else time.time_ns()
++        os.utime(report, ns=(stamp,) * 2)
++        return report
++
++    def fake_process(self, command, *, cwd, stdout, stderr, check):
++        self.assertEqual(self.root, cwd)
++        if Path(command[0]).stem == "mvn":
++            for source in self.sources:
++                self.write_report(source)
++        else:
++            stdout.write(junit())
++            stdout.flush()
++            os.utime(stdout.name, ns=(time.time_ns(),) * 2)
++        return type("Exit", (), {"returncode": 0})()
++
++    def run_selection(self, fake=None):
++        with patch.object(runner.subprocess, "run", side_effect=fake or self.fake_process):
++            return runner.run_selection(self.root, self.selection(), self.output, "mvn", "node", offline=True)
++
++    def test_combines_scenarios_in_one_maven_reactor_and_counts_shared_suites_once(self):
++        with patch.object(runner.subprocess, "run", side_effect=self.fake_process) as process:
++            result = runner.run_selection(self.root, self.selection(), self.output, "mvn", "node", offline=True)
++        self.assertEqual("passed", result["status"])
++        self.assertEqual(3, result["unique_tests"])
++        self.assertEqual([1, 3], [s["tests"] for s in result["scenarios"]])
++        commands = [call.args[0] for call in process.call_args_list]
++        self.assertEqual(1, sum(c[0] == "mvn" for c in commands))
++        self.assertIn("-Dtest=demo.OneTest,demo.TwoTest", commands[0])
++        self.assertIn("alpha,beta", commands[0])
++        for flag in ["-o", "-Dsurefire.failIfNoSpecifiedTests=false", "-DskipTests=false", "-Dmaven.test.skip=false"]:
++            self.assertIn(flag, commands[0])
++        self.assertEqual(result, json.loads((self.output / "result.json").read_text(encoding="utf-8")))
++
++    def test_rejects_missing_selected_suite_even_when_maven_exits_zero(self):
++        def fake(command, **kwargs):
++            result = self.fake_process(command, **kwargs)
++            if command[0] == "mvn":
++                self.report(self.sources[1]).unlink()
++            return result
++        self.assertEqual("failed", self.run_selection(fake)["status"])
++
++    def test_rejects_previous_run_reports_even_when_maven_exits_zero(self):
++        def fake(command, **kwargs):
++            result = self.fake_process(command, **kwargs)
++            if command[0] == "mvn":
++                self.write_report(self.sources[1], stale=True)
++            return result
++        self.assertEqual("failed", self.run_selection(fake)["status"])
++
++    def test_maven_failure_cannot_be_hidden_by_successful_reports(self):
++        def fake(command, **kwargs):
++            result = self.fake_process(command, **kwargs)
++            result.returncode = 1 if command[0] == "mvn" else 0
++            return result
++        result = self.run_selection(fake)
++        self.assertEqual("failed", result["status"])
++        self.assertTrue(all(s["status"] == "failed" for s in result["scenarios"]))
++
++    def test_node_failure_marks_only_the_scenarios_that_use_it(self):
++        def fake(command, **kwargs):
++            result = self.fake_process(command, **kwargs)
++            result.returncode = 1 if command[0] == "node" else 0
++            return result
++        self.assertEqual(["passed", "failed"], [s["status"] for s in self.run_selection(fake)["scenarios"]])
++
++    def test_missing_executable_is_recorded_as_failure(self):
++        def missing(*args, **kwargs):
++            raise FileNotFoundError("missing Maven")
++        result = self.run_selection(missing)
++        self.assertEqual("failed", result["status"])
++        self.assertTrue((self.output / "result.json").exists())
++        self.assertEqual(0, result["unique_tests"])
++
++    def test_report_accepts_real_success_cases(self):
++        report = self.write_report(self.sources[0])
++        self.assertEqual(1, runner.verify_report(report, self.started)["tests"])
++        self.assertTrue(runner.verify_report(report, self.started)["ok"])
++
++    def test_report_rejects_zero_tests_skips_failures_errors_and_invalid_xml(self):
++        rejected = [junit(0, ""), junit(body='<testcase><skipped/></testcase>', skipped=1),
++                    junit(body='<testcase><failure/></testcase>', failures=1),
++                    junit(body='<testcase><error/></testcase>', errors=1),
++                    junit(failures=1), junit(skipped=1), junit(tests=2),
++                    junit(body='<testcase><failure/></testcase>'),
++                    junit(tests=-1), "<not-junit/>", "broken"]
++        for content in rejected:
++            with self.subTest(content=content):
++                report = self.write_report(self.sources[0], content)
++                self.assertFalse(runner.verify_report(report, self.started)["ok"])
++
++    def test_report_accepts_nested_node_junit_suites(self):
++        report = self.write_report(self.sources[0], "<testsuites>" + junit() + "</testsuites>")
++        self.assertTrue(runner.verify_report(report, self.started)["ok"])
++
++    def test_missing_and_stale_reports_fail(self):
++        self.assertFalse(runner.verify_report(self.report(self.sources[0]), self.started)["ok"])
++        report = self.write_report(self.sources[0], stale=True)
++        self.assertFalse(runner.verify_report(report, self.started)["ok"])
++
++    def test_selection_is_exact_and_keeps_manifest_order(self):
++        selected = runner.select_scenarios(self.selection(), ["02", "01", "02"])
++        self.assertEqual(["01", "02"], [s["id"] for s in selected])
++        with self.assertRaises(ValueError):
++            runner.select_scenarios(self.selection(), ["unknown"])
++
++    def test_invalid_manifest_fails_before_starting_processes(self):
++        invalid = [[], [self.data[0], self.data[0]],
++                   [{**self.data[0], "java": [], "node": []}],
++                   [{**self.data[0], "java": ["../outside/src/test/java/BadTest.java"]}],
++                   [{**self.data[0], "java": ["alpha/src/test/java/demo/MissingTest.java"]}],
++                   [{**self.data[0], "node": ["../outside.cjs"]}]]
++        for data in invalid:
++            with self.subTest(data=data):
++                self.data = data
++                self.save_manifest()
++                with self.assertRaises(ValueError):
++                    self.selection()
++
++    def test_run_directory_cannot_be_reused(self):
++        self.run_selection()
++        with self.assertRaises(FileExistsError):
++            self.run_selection()
++
++    def test_single_writer_lock_fails_closed_and_releases_after_an_error(self):
++        lock = self.root / "target/scenario-validation/.lock"
++        with self.assertRaises(RuntimeError):
++            with runner.validation_lock(lock):
++                self.assertTrue(lock.is_dir())
++                with self.assertRaises(RuntimeError):
++                    with runner.validation_lock(lock):
++                        self.fail("concurrent writer acquired lock")
++                self.assertTrue(lock.is_dir())
++                raise RuntimeError("test crash")
++        self.assertFalse(lock.exists())
++
++    def test_reports_are_preserved_when_later_maven_runs_overwrite_targets(self):
++        result = self.run_selection()
++        report = Path(result["checks"][self.sources[0]]["report"])
++        self.assertTrue(report.is_relative_to(self.output))
++        self.write_report(self.sources[0], "later run")
++        self.assertTrue(runner.verify_report(report, self.started)["ok"])
++
++    def test_bad_source_types_and_node_only_scenarios_are_rejected(self):
++        for row in [{**self.data[0], "java": [{}]},
++                    {**self.data[0], "java": [], "node": ["browser.test.cjs"]},
++                    {**self.data[0], "id": ""}, {**self.data[0], "name": ""}, "invalid"]:
++            with self.subTest(row=row):
++                self.data = [row]
++                self.save_manifest()
++                with self.assertRaises(ValueError):
++                    self.selection()
++
++    def test_cli_lists_and_selects_without_starting_builds(self):
++        with patch.object(runner, "ROOT", self.root), patch.object(runner, "MANIFEST", self.manifest), \
++                patch.object(sys, "argv", ["verify-scenarios.py", "02", "--list"]), \
++                patch.object(runner.subprocess, "run") as process, redirect_stdout(io.StringIO()) as stdout:
++            self.assertEqual(0, runner.main())
++        self.assertIn("02 second", stdout.getvalue())
++        self.assertNotIn("01 first", stdout.getvalue())
++        process.assert_not_called()
++
++    def test_cli_runs_selected_scenarios_and_propagates_success(self):
++        with patch.object(runner, "ROOT", self.root), patch.object(runner, "MANIFEST", self.manifest), \
++                patch.object(sys, "argv", ["verify-scenarios.py"]), \
++                patch.object(runner.shutil, "which", side_effect=lambda name: name), \
++                patch.object(runner.subprocess, "run", side_effect=self.fake_process), \
++                redirect_stdout(io.StringIO()) as stdout:
++            self.assertEqual(0, runner.main())
++        self.assertIn("unique_tests=3", stdout.getvalue())
++        self.assertFalse((self.root / "target/scenario-validation/.lock").exists())
++
++    def test_cli_returns_nonzero_on_test_failure_and_invalid_selection(self):
++        for args, fake, expected in [([], FileNotFoundError("missing"), 1),
++                                     (["unknown"], AssertionError("must not start"), 2)]:
++            with self.subTest(args=args), patch.object(runner, "ROOT", self.root), \
++                    patch.object(runner, "MANIFEST", self.manifest), \
++                    patch.object(sys, "argv", ["verify-scenarios.py", *args]), \
++                    patch.object(runner.subprocess, "run", side_effect=fake), \
++                    redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
++                if expected == 2:
++                    with self.assertRaises(SystemExit) as caught:
++                        runner.main()
++                    self.assertEqual(2, caught.exception.code)
++                else:
++                    self.assertEqual(expected, runner.main())
++
++    def test_duplicate_and_non_test_sources_are_rejected(self):
++        self.data[0]["java"] = [self.sources[0], self.sources[0]]
++        self.save_manifest()
++        with self.assertRaises(ValueError):
++            self.selection()
++        with self.assertRaises(ValueError):
++            runner.java_identity("alpha/src/test/java/demo/NotSuite.java")
++        with self.assertRaises(ValueError):
++            runner.checked_file(self.root, None)
++
++    def test_multiple_suites_per_module_and_multiple_frontends_keep_distinct_reports(self):
++        extra = "alpha/src/test/java/demo/ExtraTest.java"
++        (self.root / extra).write_text("class ExtraTest {}", encoding="utf-8")
++        self.sources.append(extra)
++        self.data[1]["node"] = ["web/tests/browser.test.cjs", "web/tests/other.test.cjs"]
++        for source in self.data[1]["node"]:
++            file = self.root / source
++            file.parent.mkdir(parents=True, exist_ok=True)
++            file.write_text("", encoding="utf-8")
++        self.save_manifest()
++        result = self.run_selection()
++        self.assertEqual("passed", result["status"])
++        self.assertEqual(5, result["unique_tests"])
++        reports = [check["report"] for check in result["checks"].values()]
++        self.assertEqual(len(reports), len(set(reports)))
++        self.assertTrue(all(Path(report).is_file() for report in reports))
++
++    def test_real_failed_process_is_logged_and_returned_without_interrupting_collection(self):
++        log = self.root / "process.log"
++        command = [sys.executable, "-c", "import sys; print('out'); print('err', file=sys.stderr); sys.exit(3)"]
++        self.assertEqual(3, runner.execute_command(command, self.root, log))
++        self.assertIn("out", log.read_text(encoding="utf-8"))
++        self.assertIn("err", log.read_text(encoding="utf-8"))
++
++    def test_reports_created_in_the_same_clock_tick_are_valid(self):
++        report = self.write_report(self.sources[0])
++        self.assertTrue(runner.verify_report(report, report.stat().st_mtime_ns)["ok"])
++
++    def test_result_remains_readable_in_chinese(self):
++        self.data[0]["name"] = "中文场景"
++        self.save_manifest()
++        self.run_selection()
++        self.assertIn("中文场景", (self.output / "result.json").read_text(encoding="utf-8"))
++
++    def test_cli_uses_resolved_executables_and_explicit_online_choice(self):
++        for online, resolve in [(False, lambda name: "/resolved/" + name), (True, lambda name: None)]:
++            argv = ["verify-scenarios.py", *(["--online"] if online else [])]
++            with self.subTest(online=online), patch.object(runner, "ROOT", self.root), \
++                    patch.object(runner, "MANIFEST", self.manifest), patch.object(sys, "argv", argv), \
++                    patch.object(runner.shutil, "which", side_effect=resolve), \
++                    patch.object(runner.subprocess, "run", side_effect=self.fake_process) as process, \
++                    redirect_stdout(io.StringIO()):
++                self.assertEqual(0, runner.main())
++                command = process.call_args_list[0].args[0]
++                self.assertEqual(not online, "-o" in command)
++                self.assertEqual(resolve("mvn") or "mvn", command[0])
++                self.assertEqual(resolve("node") or "node", process.call_args_list[1].args[0][0])
++
++    def test_online_is_an_explicit_choice(self):
++        command = runner.maven_command(self.selection(), "mvn", offline=False)
++        self.assertNotIn("-o", command)
++
++
++if __name__ == "__main__":
++    unittest.main()

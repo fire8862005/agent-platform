@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "baseUrl": "http://127.0.0.1:11434",
+  "version": {
+    "version": "0.20.2"
+  },
+  "model": {
+    "name": "qwen3:1.7b",
+    "model": "qwen3:1.7b",
+    "modified_at": "2026-04-05T01:56:24.8050061Z",
+    "size": 1359293444,
+    "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen3",
+      "families": [
+        "qwen3"
+      ],
+      "parameter_size": "2.0B",
+      "quantization_level": "Q4_K_M"
+    }
+  },
+  "parameters": {
+    "temperature": 0,
+    "contextWindow": 8192,
+    "numPredict": 96,
+    "thinking": false,
+    "format": "json",
+    "plannerTimeoutSeconds": 90
+  },
+  "fixture": {
+    "mds": "MockRestServiceServer, synthetic empty/minimal read-only data",
+    "knowledge": "KNOWLEDGE_NO_EVIDENCE stub; no live RAG"
+  },
+  "sourceHashes": {
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java": "f9846bef6a90173365942f55e8c8fe09e2197ed0ad9d0f0f67e584d29ee41701",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsBusinessQuery.java": "98b4a1675214155b1aa88ac16def09e400d50f6d13adcbdda4e510c6384b2606",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "d9f4e90d41071873ec5023cf52d2b594c50236460a1f9854c67a1adfd02b414c",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "b3de4d726c34aac5509e541c3203d3b135496d8b0c354b9e182ac7f7e8d7dd52",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java": "460e8cc6d27e5a44e8e1f1c2f6f667aa9d3cc1291f071a7de1488d5fa7a321bb",
+    "samples/mds-assistant/src/main/resources/application.yml": "6292a8f4a50015194cfefa88ddddfa2621181ed6746843632038e1ef74651098"
+  },
+  "transport": "OllamaApi.builder default transport; cold-start errors retained",
+  "goldenSet": "40 synthetic engineering-style Chinese questions fixed before model calls; not a business-owner-approved dataset",
+  "containerInitialState": "stopped; started for this run and will restore after tests",
+  "reviewHead": "65414a3",
+  "recheckTransport": {
+    "connectTimeoutSeconds": 4,
+    "restReadTimeoutSeconds": 85,
+    "reactiveResponseTimeoutSeconds": 85,
+    "plannerTimeoutSeconds": 90
+  },
+  "containerFinalState": "stopped after all 62 cases; restored initial state",
+  "runs": {
+    "baseline": {
+      "count": 40,
+      "output": 39,
+      "route": 30,
+      "parameters": 31,
+      "plan": 26,
+      "final": 31,
+      "medianMs": 14909,
+      "p95Ms": 18903,
+      "invalidJson": 0,
+      "notes": "First request timed out after 90.559 s; 39 outputs parsed. Default manually constructed OllamaApi transport, not a full Spring Boot auto-configured deployment."
+    },
+    "recheck": {
+      "count": 14,
+      "output": 14,
+      "route": 5,
+      "parameters": 6,
+      "plan": 1,
+      "final": 6,
+      "medianMs": 11066.5,
+      "p95Ms": 14943,
+      "invalidJson": 0,
+      "notes": "Selected 14 baseline plan failures; only original transport failure recovered; selection-biased, not a second full-suite accuracy score."
+    },
+    "supplemental": {
+      "count": 8,
+      "output": 8,
+      "route": 5,
+      "parameters": 4,
+      "plan": 2,
+      "final": 3,
+      "medianMs": 11433,
+      "p95Ms": 12090,
+      "invalidJson": 0,
+      "notes": "8 questions fixed before supplemental calls; selected diagnostic contrasts, not an independent unbiased acceptance set."
+    }
+  },
+  "sourceHashVerifiedAfterRuns": true,
+  "artifactHashes": {
+    "cases.json": "23fabd8159887a350da082610427473fa754879eabebddf2ef6f1b7beffc7ab8",
+    "recheck-cases.json": "d44557d0cb30a3633a59c0dffa7e34b0b7c404ed50f6b25193d382e82116625c",
+    "supplemental-cases.json": "893ba3e491139c9da8b10a18b968710f9efba99e8a1bbb55fada86ee460041a9",
+    "results.jsonl": "55393260add2689299baa76c24fbfcb3818848f892d7342205dc7c72000ef3f2",
+    "results-recheck.jsonl": "a740ca3ae122a50509379611ad404a3a0db6a771a24aa5355085d2cab1d5eb94",
+    "results-supplemental.jsonl": "fe808d195225ba0f5d98242210d4a7ebb44adb2abc84b8eed4cd33d8dbd4ca97",
+    "LivePlannerProbe.java": "0d5c46d42dc8781b9089c32abf4b9ea133e8282b0fbe59538c3337db33570783",
+    "LivePlannerProbe-baseline.java.txt": "b620a4efd31a484fedca3641c321c10af3f4d57f5d5d3a20638202c25b622565"
+  },
+  "temporaryLogHashes": {
+    "run.log": "a6e0c697b2c93cc2e5c0d180d1914320de9032a082b66934e3804e8338811aff",
+    "recheck.log": "dcc3301504e64e1ade339448c88c8286b90bc4b99610c0cbc1692c4fd758406f",
+    "supplemental.log": "619248fc22b911ccf450a8f83a41b16f24ef46eec77096f2e21c69152b7a49ad"
+  },
+  "checks": {
+    "encodingGuard": {
+      "inspected": 11,
+      "skippedByExtension": [
+        "results.jsonl",
+        "results-recheck.jsonl",
+        "results-supplemental.jsonl",
+        "replay.ps1"
+      ],
+      "result": "passed for inspected files"
+    },
+    "strictUtf8AndNulCheck": "passed for all 14 evidence files and design document",
+    "powershellAst": "passed",
+    "sourceHashes": "6 verified unchanged after all runs",
+    "artifactHashes": "8 verified",
+    "caseAndScoreConsistency": "62 verified",
+    "priorDesignHistory": "preserved",
+    "gitDiffCheck": "passed",
+    "containerFinalStatus": "exited"
+  }
+}

@@ -1,0 +1,259 @@
+{
+  "new_tests": {
+    "tests": 104,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "mds_regression": {
+    "tests": 502,
+    "passed": 495,
+    "skipped": 7,
+    "failures": 0,
+    "errors": 0
+  },
+  "frontend_passed": 7,
+  "fixture_business_capability_count": 27,
+  "fixture_sha256": "b8f17aae1d7e89a947e5c12efa41dd6c1c31484cb974143b5c444dec746fbe58",
+  "mutations_executed": 28,
+  "mutations_killed": 28,
+  "mutations": [
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:43 false -> true"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:45 delete !"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:45 || -> &&"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:45 > -> >="
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:53 delete !"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:53 || -> &&"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:53 delete !"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:53 || -> &&"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:53 delete !"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:68 > -> >="
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:80 delete !"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:80 || -> &&"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:80 delete !"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:95 - -> +"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:104 == -> !="
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:104 0 -> 1"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java:127 == -> !="
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:25 delete !"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:25 || -> &&"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:25 > -> >="
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:34 >= -> >"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:43 delete !"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:49 delete !"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:49 && -> ||"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:49 delete !"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:52 true -> false"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:53 false -> true"
+    ],
+    [
+      "KILLED",
+      "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java:59 delete !"
+    ]
+  ],
+  "links_checked": 191,
+  "link_failures": [],
+  "utf8_strict_file_count": 87,
+  "global_encoding_guard_log": "encoding.log",
+  "diff_check_log": "diff-check.log",
+  "changed_files": [
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+    "samples/mds-assistant/src/main/resources/static/app.js",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java",
+    "docs/todo.md",
+    "docs/scenarios/06-readonly-business-query.md",
+    "docs/mds-assistant-capability-guide.md",
+    "docs/mds-service-capability-inventory-2026-12-03.md",
+    "docs/mds-assistant-capability-expansion-design-2026-12-02.md",
+    "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md",
+    "samples/mds-assistant/src/test/js/app.test.js",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCnImpactOverviewTest.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java"
+  ],
+  "source_sha256": {
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "f05c88918c07f7cc641f9dd40848ae97793012a1f37bb1d776e5cbe3fc9852d2",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "b14606d85aa6633fc1b13fe0150f6b37cc69496c33efd099d8f9997db2288497",
+    "samples/mds-assistant/src/main/resources/static/app.js": "410c79584ccc1c986f0f71520c37b5eabcefc53fb584686f5092669e9769fc2e",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "1d95feb280061ac1dfea0e7aada26fbcb05d34e7964ff27b4e3fa6b8610ae592",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "e358bc7dae87eb75caca44a0d31a37f5af397dfe729b9399619210bbab5338a1",
+    "docs/todo.md": "3d51bd05524f3055462405677276ee3b52b76ff91cd53cb6c44b93894aa44d0b",
+    "docs/scenarios/06-readonly-business-query.md": "bb5a9836f975a8da3d8325f77c3d64510c0f5b65ceac0074a61db2b807a52115",
+    "docs/mds-assistant-capability-guide.md": "ce0ba13823bacaf00a32ca47c66785f0b0a63d402614268aa22427c14f0e758f",
+    "docs/mds-service-capability-inventory-2026-12-03.md": "a2eac23cba2e5e4034375cb1043a4abcd9220106c361108e43ab459c19136909",
+    "docs/mds-assistant-capability-expansion-design-2026-12-02.md": "f0b1208cac5411ad346c8d099debdb9c12f6e1e381ea84784755eb354ce6733d",
+    "docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md": "0dbc6517d6bbac91a55b3c5ce27033f085cbdebb2623b3b6c04030cf687fa1f5",
+    "samples/mds-assistant/src/test/js/app.test.js": "f84cb581b3901be60026edd31f0007a310899087bd433d90268bdcc62b650a2e",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactOverview.java": "7701a91427975b0c51cccfbfc3c253e94957e520fe4358c822bc1ec848a4076f",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsCnImpactOverviewTest.java": "87502d038a8f86c281512131bedd1a657783085c42bd4bbe1f151bf99ee3da39",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCnImpactReport.java": "2fe0b98d8e4d5801e278462978846e6f8d92d41e5a5db3f9160c8dbe0fdd6ece"
+  },
+  "mutation_audit": {
+    "audits": 29,
+    "baseline": 1,
+    "killed": 28,
+    "compileErrors": 0,
+    "allStarted104": true,
+    "strictUtf8Diagnostics": true,
+    "scanned": 57,
+    "selected": 28,
+    "unexecuted": 29,
+    "selectionLines": [
+      25,
+      34,
+      43,
+      45,
+      49,
+      52,
+      53,
+      59,
+      68,
+      80,
+      95,
+      104,
+      127
+    ],
+    "harness": "run_behavior_tests.py",
+    "baselineSourceSha256": {
+      "samples\\mds-assistant\\src\\main\\java\\quick\\start\\boot\\mdsassistant\\MdsCnImpactOverview.java": "7701a91427975b0c51cccfbfc3c253e94957e520fe4358c822bc1ec848a4076f",
+      "samples\\mds-assistant\\src\\main\\java\\quick\\start\\boot\\mdsassistant\\MdsCnImpactReport.java": "2fe0b98d8e4d5801e278462978846e6f8d92d41e5a5db3f9160c8dbe0fdd6ece"
+    }
+  },
+  "new_production_coverage": {
+    "quick/start/boot/mdsassistant/MdsCnImpactReport": {
+      "INSTRUCTION": {
+        "missed": 0,
+        "covered": 203
+      },
+      "BRANCH": {
+        "missed": 0,
+        "covered": 36
+      },
+      "LINE": {
+        "missed": 0,
+        "covered": 33
+      },
+      "COMPLEXITY": {
+        "missed": 0,
+        "covered": 25
+      },
+      "METHOD": {
+        "missed": 0,
+        "covered": 7
+      },
+      "CLASS": {
+        "missed": 0,
+        "covered": 1
+      }
+    },
+    "quick/start/boot/mdsassistant/MdsCnImpactOverview": {
+      "INSTRUCTION": {
+        "missed": 0,
+        "covered": 656
+      },
+      "BRANCH": {
+        "missed": 0,
+        "covered": 44
+      },
+      "LINE": {
+        "missed": 0,
+        "covered": 78
+      },
+      "COMPLEXITY": {
+        "missed": 0,
+        "covered": 46
+      },
+      "METHOD": {
+        "missed": 0,
+        "covered": 24
+      },
+      "CLASS": {
+        "missed": 0,
+        "covered": 1
+      }
+    }
+  },
+  "external_contracts_unchanged": true
+}

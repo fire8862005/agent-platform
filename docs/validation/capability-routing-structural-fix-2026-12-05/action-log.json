@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-05",
+  "actions": [
+    {
+      "action": "读取 ub-mode、cn-repo-guardrails、codegraph 与近期相关上下文",
+      "reason": "按用户要求延续 R3，约束范围并保护中文编码。"
+    },
+    {
+      "action": "保存两生产文件和既有路由测试的起点副本",
+      "reason": "工作区含 Gemini 未提交改动，本轮差异必须相对修复起点识别。"
+    },
+    {
+      "action": "新增 7 个授权行为测试并先运行失败",
+      "reason": "固定复现非法目标丢失、修饰语/忽略目标混入、全局证据缺失等代码根因。",
+      "evidence": "test-red.log"
+    },
+    {
+      "action": "统一目标事实、合法性、来源和角色，再归约范围",
+      "reason": "避免过滤失败被误当没有目标；让当前与历史使用同一事实。"
+    },
+    {
+      "action": "引入私有全局/定向授权执行计划并移除重复对象语义判断",
+      "reason": "模型提案必须通过业务授权后才能取得凭据和执行。"
+    },
+    {
+      "action": "运行三类相关测试 51/51",
+      "reason": "验证第一单元并保持既有行为。",
+      "evidence": "test-implementation.log"
+    },
+    {
+      "action": "完整重放 R3 的 26 组断言",
+      "reason": "原 1185 个失败已消除，但暴露 12 条机台配方可用性回归，不能在此交付。",
+      "evidence": "first-replay-summary.json"
+    },
+    {
+      "action": "新增两组相邻边界测试并先红",
+      "reason": "复现未引用非法目标消失、复合类型词歧义。",
+      "evidence": "test-boundary-red.log"
+    },
+    {
+      "action": "保留未解析绑定与并列尾项，修复设备/机台配方词边界",
+      "reason": "非法值不能仅因词法未识别而消失；复合类型必须唯一。"
+    },
+    {
+      "action": "完整回归发现并修复描述词及缺参提示兼容问题",
+      "reason": "保留 CPO route 配置的正常查询，并同时给出歧义说明和具体参数要求。",
+      "evidence": [
+        "maven-first.log",
+        "maven-second.log"
+      ]
+    },
+    {
+      "action": "使格式化器读取仓库 .springjavaformatconfig",
+      "reason": "初次默认制表符与仓库空格约定不符；修正后重验。",
+      "evidence": "maven-tests-pass-format-fail.log"
+    },
+    {
+      "action": "建立隔离变异驱动，废弃第一次执行结果",
+      "reason": "与 Maven 并行重编译发生 classpath 竞态；没有完成的运行不计为变异结果。",
+      "evidence": "mutations-invalid-attempt.log"
+    },
+    {
+      "action": "补齐领域关键词裸写/引用语法位置正例，修复新边界回归",
+      "reason": "R3 矩阵发现 route/lrcp/formula/edc 后置“的最新流程版本”误当目标值；保留同名 ID 可用性。",
+      "evidence": "second-replay-summary.json"
+    },
+    {
+      "action": "完成最终 Maven 与 26 组矩阵重放",
+      "reason": "确认修复覆盖原失败且不损害旧用例。",
+      "result": "9 模块；480 记录 / 472 通过 / 8 跳过；格式通过；7201/7201。",
+      "evidence": [
+        "maven.log",
+        "audit-runs.json"
+      ]
+    },
+    {
+      "action": "完成稳定 classpath 下隔离定向变异与最终静态扫描",
+      "reason": "证明关键授权条件的行为测试能发现缺失；明确扫描与执行的不同口径。",
+      "result": "基线9/9；7变异体全部检出；18文件742扫描点；未采覆盖率。",
+      "evidence": [
+        "mutation-summary.json",
+        "crapper.log",
+        "dryer.log",
+        "mutator.log"
+      ]
+    },
+    {
+      "action": "对比 R3 与最终源码哈希，并归档独立证据",
+      "reason": "20个原受检文件仅两个本轮生产文件变化；保留旧失败归档与精确本轮补丁。",
+      "evidence": [
+        "source-verification.json",
+        "r3-source-comparison.json"
+      ]
+    },
+    {
+      "action": "同步设计 §8.2 与审核记录，保持 v9 和未验收门槛",
+      "reason": "当前代码修复与历史失败、模型验证、生产门槛分别记录。"
+    },
+    {
+      "action": "交付检查",
+      "reason": "确保中文编码、链接、空白、源码归属和 Git 暂存范围正确。",
+      "result": "encoding_guard --check-question-runs 本轮73文件通过；额外严格UTF-8与NUL检查73文件通过；3份文档本地链接无缺失；git diff --check通过；cached为空。已有其他工作区改动保留。"
+    }
+  ]
+}

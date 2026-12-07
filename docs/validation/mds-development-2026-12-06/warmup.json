@@ -1,0 +1,7 @@
+{
+  "purpose": "local model warmup only; excluded from semantic score and Web execution budget",
+  "durationMs": 20211,
+  "promptEvalCount": 2405,
+  "evalCount": 1,
+  "done": true
+}

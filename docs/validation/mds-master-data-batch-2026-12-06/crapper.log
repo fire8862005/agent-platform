@@ -1,0 +1,17 @@
+CRAP Report
+Wrote D:\code\ai\agent-platform\.metrics\crap.edn
+===========
+Languages: java
+
+Function                       Namespace                                                CC    Cov%     CRAP
+-----------------------------------------------------------------------------------------------------------
+text                           quick.start.boot.mdsassistant.MdsMasterData               4 100.0%      4.0
+requireIdentity                quick.start.boot.mdsassistant.MdsMasterData               3 100.0%      3.0
+typeOf                         quick.start.boot.mdsassistant.MdsMasterData               2 100.0%      2.0
+definition                     quick.start.boot.mdsassistant.MdsMasterData               1 100.0%      1.0
+field                          quick.start.boot.mdsassistant.MdsMasterData               1 100.0%      1.0
+invalid                        quick.start.boot.mdsassistant.MdsMasterData               1 100.0%      1.0
+capabilityId                   quick.start.boot.mdsassistant.MdsMasterData.Definition    1 100.0%      1.0
+description                    quick.start.boot.mdsassistant.MdsMasterData.Definition    1 100.0%      1.0
+project                        quick.start.boot.mdsassistant.MdsMasterData.Definition    1 100.0%      1.0
+read                           quick.start.boot.mdsassistant.MdsMasterData.Definition    1 100.0%      1.0

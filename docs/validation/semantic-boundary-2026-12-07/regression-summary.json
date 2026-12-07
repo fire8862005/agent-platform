@@ -1,0 +1,73 @@
+{
+  "suites": 179,
+  "tests": 2463,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 18,
+  "executed": 2445,
+  "skippedSuites": [
+    {
+      "suite": "quick.start.boot.agentplatform.knowledge.pgvector.PgVectorKnowledgeRepositoryPgTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    {
+      "suite": "quick.start.boot.agentplatform.demo.config.BookingAssistantConfigurationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    {
+      "suite": "quick.start.boot.mdsassistant.DocxBlockParserTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "suite": "quick.start.boot.mdsassistant.JdbcMdsConversationStoreMySqlTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "suite": "quick.start.boot.mdsassistant.MdsPlannerFixtureExportTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "suite": "quick.start.boot.mdsassistant.MdsPostgresStorageTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4
+    },
+    {
+      "suite": "quick.start.boot.mdsassistant.PgMdsKnowledgeStoreTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 5
+    },
+    {
+      "suite": "quick.start.boot.agentplatform.sample.context.ContextRagApplicationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "suite": "quick.start.boot.agentplatform.sample.context.PgKnowledgeLibraryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    }
+  ]
+}

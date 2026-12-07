@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "phase": "refusal",
+      "id": "real-oidc-login",
+      "passed": true
+    },
+    {
+      "phase": "refusal",
+      "id": "no-evidence-refusal",
+      "passed": true,
+      "code": "KNOWLEDGE_NO_EVIDENCE",
+      "eventTypes": [
+        "start",
+        "mds-notice"
+      ],
+      "elapsedMs": 22240
+    },
+    {
+      "phase": "refusal",
+      "id": "refusal-does-not-persist-answer",
+      "passed": true
+    }
+  ]
+}

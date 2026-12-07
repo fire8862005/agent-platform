@@ -1,0 +1,67 @@
+[
+  {
+    "action": "Read current plan and previous 2B raw evidence",
+    "reason": "Resume development work without altering historical results"
+  },
+  {
+    "action": "Run new assertion behavior tests against old count predicate",
+    "result": "1 passed, 2 failed as expected; arbitrary session counts rejected and changed IDs/history undetected"
+  },
+  {
+    "action": "Compare B/C session IDs and history digests before/after clearing A; expect B flow ACL denial at second step",
+    "reason": "Correct probe expectations without changing application or MDS permissions"
+  },
+  {
+    "action": "Remove production release, deployment, backup and signoff tasks from active roadmap and MCP checklist",
+    "reason": "User clarified current goal is framework and business-layer development; historical evidence stays unchanged"
+  },
+  {
+    "action": "Run isolated Web/OIDC/MDS validation with qwen3:8b",
+    "result": "First attempt hit 90s planner timeout; following pronoun could not resolve missing history; failed attempt retained"
+  },
+  {
+    "action": "Prewarm local model and rerun on a fresh test database with unchanged 90s budget",
+    "reason": "Distinguish cold-start latency from application authorization and session behavior"
+  },
+  {
+    "action": "Run behavior tests and actual mutation tests against isolated byte-identical assertion copies",
+    "result": "5/5 behavior tests; 29/29 mutants killed; crapper max CC=8 without coverage; dryer reports no supported JavaScript sources"
+  },
+  {
+    "action": "Complete live development acceptance on fresh isolated database",
+    "result": "39/39 checks passed; A three-turn history restored after restart; B denied by downstream ACL after Web grant; clearing A preserved B two conversations and C one conversation; all identities empty after clear and another restart"
+  },
+  {
+    "action": "Verify business call identities and denied-query history digests from raw report",
+    "result": "No credential owner mismatch and no history change on any denied query"
+  },
+  {
+    "action": "Archive original report and interrupted cold-start report byte-for-byte",
+    "reason": "Preserve prior failure evidence without counting it as a pass"
+  },
+  {
+    "action": "Stop temporary Web/proxy and restore original development instance",
+    "reason": "Finish verification without leaving the test database as the everyday instance"
+  },
+  {
+    "action": "Run full local Markdown link and anchor check",
+    "result": {
+      "documents": 8,
+      "links": 81,
+      "broken": 0,
+      "scope": "No recursion into linked target documents; ignore fenced code and external URLs"
+    }
+  },
+  {
+    "action": "Run global encoding_guard --check-question-runs and git diff --check",
+    "result": "Both exited 0; default encoding extension filter inspected 15 files and skipped 7 mjs/log files; use the same guard inspect_file engine explicitly to cover those files without changing global configuration"
+  },
+  {
+    "action": "Restore and health-check original development Web instance",
+    "result": "Management health endpoint reports UP"
+  },
+  {
+    "action": "Complete explicit global encoding engine check and enforce probe failure exit code",
+    "result": "All 24 explicit files passed including mjs/log; probe returns nonzero if any recorded check fails"
+  }
+]

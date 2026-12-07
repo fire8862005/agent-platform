@@ -1,0 +1,23 @@
+[encoding_guard][ok] docs/todo.md
+[encoding_guard][ok] docs/mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md
+[encoding_guard][ok] docs/mds-assistant-capability-guide.md
+[encoding_guard][ok] docs/capability-routing-architecture-design-2026-12-03.md
+[encoding_guard][ok] docs/validation/mds-architecture-roadmap-2026-12-05/README.md
+[encoding_guard][ok] docs/mds-service-capability-inventory-2026-12-03.md
+[encoding_guard][ok] samples/mds-assistant/evals/README.md
+[encoding_guard][skip] samples/mds-assistant/evals/identity-assertions.mjs: non-text file
+[encoding_guard][skip] samples/mds-assistant/evals/identity-assertions.test.mjs: non-text file
+[encoding_guard][skip] samples/mds-assistant/evals/identity-probe.mjs: non-text file
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/action-log.json
+[encoding_guard][skip] docs/validation/mds-development-2026-12-06/assertions.log: non-text file
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/checks.json
+[encoding_guard][skip] docs/validation/mds-development-2026-12-06/crapper.log: non-text file
+[encoding_guard][skip] docs/validation/mds-development-2026-12-06/dryer.log: non-text file
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/identity-cold-start-20261206.json
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/identity-original-20261205.json
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/identity-warm-20261206.json
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/links.json
+[encoding_guard][skip] docs/validation/mds-development-2026-12-06/mutator.log: non-text file
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/README.md
+[encoding_guard][ok] docs/validation/mds-development-2026-12-06/warmup.json
+[encoding_guard][summary] inspected=15 skipped=7 missing=0 recursive=False preset=custom

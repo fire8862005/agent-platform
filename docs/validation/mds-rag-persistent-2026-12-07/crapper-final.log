@@ -1,0 +1,11 @@
+Wrote D:\code\ai\agent-platform\.metrics\crap.edn
+CRAP Report
+===========
+Languages: java
+
+Function                       Namespace                                                 CC    Cov%     CRAP
+------------------------------------------------------------------------------------------------------------
+bootstrap                      quick.start.boot.mdsassistant.MdsKnowledgeConfiguration    4 100.0%      4.0
+resolveEmbeddingModelName      quick.start.boot.mdsassistant.MdsKnowledgeConfiguration    3  76.2%      3.1
+mdsKnowledgeQa                 quick.start.boot.mdsassistant.MdsKnowledgeConfiguration    1   0.0%      2.0
+pgMdsKnowledgeStore            quick.start.boot.mdsassistant.MdsKnowledgeConfiguration    1   0.0%      2.0

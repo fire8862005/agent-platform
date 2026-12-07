@@ -1,0 +1,10 @@
+[
+  "agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/config/DemoToolRoutingConfiguration.java",
+  "agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/PreparedAgentExample.java",
+  "agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/config/DemoRagConfiguration.java",
+  "agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingSseEventMapper.java",
+  "agent-platform-task-state/src/main/java/quick/start/boot/agentplatform/state/TaskStatePatchProposalValidator.java",
+  "agent-platform-task-state/src/main/java/quick/start/boot/agentplatform/state/TaskStatePatchToolSupport.java",
+  "samples/booking-agent/src/main/java/quick/start/boot/agentplatform/sample/booking/BookingService.java",
+  "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsAssistant.java"
+]

@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-07",
+  "scope": [
+    ".gitignore",
+    "samples/mds-assistant/src/main/resources/application.yml",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsKnowledgeConfiguration.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeConfigurationTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/PgMdsKnowledgeStoreTest.java",
+    "scripts/scenarios.json",
+    "docs/todo.md",
+    "docs/scenarios/05-rag-knowledge-qa.md",
+    "docs/mds-assistant-capability-guide.md",
+    "samples/mds-assistant/pom.xml",
+    "samples/mds-assistant/compose.knowledge.yml",
+    "samples/mds-assistant/knowledge.properties.example",
+    "scripts/start-mds-rag.ps1",
+    "docs/validation/mds-rag-persistent-2026-12-07/checks.json",
+    "docs/validation/mds-rag-persistent-2026-12-07/crapper-final.log",
+    "docs/validation/mds-rag-persistent-2026-12-07/database-before-recreate.json",
+    "docs/validation/mds-rag-persistent-2026-12-07/dryer.log",
+    "docs/validation/mds-rag-persistent-2026-12-07/format-validate.log",
+    "docs/validation/mds-rag-persistent-2026-12-07/green.log",
+    "docs/validation/mds-rag-persistent-2026-12-07/mutator-scan.log",
+    "docs/validation/mds-rag-persistent-2026-12-07/mutator.log",
+    "docs/validation/mds-rag-persistent-2026-12-07/persistence-check.json",
+    "docs/validation/mds-rag-persistent-2026-12-07/persistent-verify.log",
+    "docs/validation/mds-rag-persistent-2026-12-07/red.log",
+    "docs/validation/mds-rag-persistent-2026-12-07/scenario05-result.json",
+    "docs/validation/mds-rag-persistent-2026-12-07/verify-web.mjs",
+    "docs/validation/mds-rag-persistent-2026-12-07/web-acceptance.json",
+    "docs/validation/mds-rag-persistent-2026-12-07/actions.json",
+    "docs/validation/mds-rag-persistent-2026-12-07/initial-timeout-sse.log",
+    "docs/validation/mds-rag-persistent-2026-12-07/model-metadata.jsonl",
+    "docs/validation/mds-rag-persistent-2026-12-07/model-smoke.json",
+    "docs/validation/mds-rag-persistent-2026-12-07/README.md",
+    "docs/validation/mds-rag-persistent-2026-12-07/handoff-checks.json"
+  ],
+  "git": {
+    "diffCheckExitCode": 0,
+    "diffCheckOutput": "warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'docs/mds-assistant-capability-guide.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'docs/scenarios/05-rag-knowledge-qa.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'docs/todo.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'samples/mds-assistant/pom.xml', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'samples/mds-assistant/src/main/resources/application.yml', LF will be replaced by CRLF the next time Git touches it",
+    "stagedFiles": [],
+    "statusEntries": 115,
+    "committed": false,
+    "pushed": false
+  },
+  "links": {
+    "newLocalLinksChecked": 22,
+    "broken": [],
+    "details": [
+      {
+        "from": "docs/todo.md",
+        "target": "validation/mds-rag-persistent-2026-12-07/README.md",
+        "exists": true
+      },
+      {
+        "from": "docs/todo.md",
+        "target": "validation/mds-rag-persistent-2026-12-07/README.md",
+        "exists": true
+      },
+      {
+        "from": "docs/scenarios/05-rag-knowledge-qa.md",
+        "target": "../mds-assistant-capability-guide.md#本地持久化开发场景",
+        "exists": true
+      },
+      {
+        "from": "docs/mds-assistant-capability-guide.md",
+        "target": "scenarios/05-rag-knowledge-qa.md",
+        "exists": true
+      },
+      {
+        "from": "docs/mds-assistant-capability-guide.md",
+        "target": "../samples/mds-assistant/knowledge.properties.example",
+        "exists": true
+      },
+      {
+        "from": "docs/mds-assistant-capability-guide.md",
+        "target": "../scripts/start-mds-rag.ps1",
+        "exists": true
+      },
+      {
+        "from": "docs/mds-assistant-capability-guide.md",
+        "target": "../samples/mds-assistant/compose.knowledge.yml",
+        "exists": true
+      },
+      {
+        "from": "docs/validation/mds-rag-persistent-2026-12-07/README.md",
+        "target": "../../scenarios/05-rag-knowledge-qa.md",
+        "exists": true
+      },
+      {
+        "from": "docs/validation/mds-rag-persistent-2026-12-07/README.md",
+        "target": "checks.json",
+        "exists": true
+      },
+      {
+        "from": "docs/validation/mds-rag-persistent-2026-12-07/README.md",
+        "target": "persistence-check.json",
+        "exists": true
+      },
+      {
+        "from": "docs/validation/mds-rag-persistent-2026-12-07/README.md",
+        "target": "scenario05-result.json",
+        "exists": true
+      },
+      {
+        "from": "docs/validation/mds-rag-persistent-2026-12-07/README.md",
+        "target": "persistent-verify.log",
+        "exists": true
+      },
+      {
+        "from": "docs/validation/mds-rag-persistent-2026-12-07/README.md",
+        "target": "format-validate.log",
+        "exists": true
+      },
+      {
+        "from": "docs/validation/mds-rag-persistent-2026-12-07/README.md",
+        "target": "model-smoke.json",
+        "exists": true
+      },
+      {
+        "from": "docs/validation/mds-rag-persistent-2026-12-07/README.md",
+        "target": "model-metadata.jsonl",
+        "exists": true
+      },
+      {
+        "from": "docs/validation/mds-rag-persistent-2026-12-07/README.md",
+        "target": "web-acceptance.json",
+        "exists": true
+      },
+      {
+        "from": "docs/validation/mds-rag-persistent-2026-12-07/README.md",
+        "target": "../../../samples/mds-assistant/knowledge.properties.example",
+        "exists": true
+      },
+      {
+        "from": "docs/validation/mds-rag-persistent-2026-12-07/README.md",
+        "target": "../../mds-assistant-capability-guide.md",
+        "exists": true
+      },
+      {
+        "from": "docs/validation/mds-rag-persistent-2026-12-07/README.md",
+        "target": "verify-web.mjs",
+        "exists": true
+      },
+      {
+        "from": "docs/validation/mds-rag-persistent-2026-12-07/README.md",
+        "target": "../../todo.md",
+        "exists": true
+      },
+      {
+        "from": "docs/validation/mds-rag-persistent-2026-12-07/README.md",
+        "target": "actions.json",
+        "exists": true
+      },
+      {
+        "from": "docs/validation/mds-rag-persistent-2026-12-07/README.md",
+        "target": "handoff-checks.json",
+        "exists": true
+      }
+    ],
+    "passed": true
+  },
+  "encoding": {
+    "status": "passed",
+    "strictUtf8AndNul": {
+      "checked": 33,
+      "failures": []
+    },
+    "guard": {
+      "exitCode": 0,
+      "output": "[encoding_guard][ok] .gitignore\r\n[encoding_guard][ok] samples/mds-assistant/src/main/resources/application.yml\r\n[encoding_guard][ok] samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsKnowledgeConfiguration.java\r\n[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsKnowledgeConfigurationTest.java\r\n[encoding_guard][ok] samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/PgMdsKnowledgeStoreTest.java\r\n[encoding_guard][ok] scripts/scenarios.json\r\n[encoding_guard][ok] docs/todo.md\r\n[encoding_guard][ok] docs/scenarios/05-rag-knowledge-qa.md\r\n[encoding_guard][ok] docs/mds-assistant-capability-guide.md\r\n[encoding_guard][ok] samples/mds-assistant/pom.xml\r\n[encoding_guard][ok] samples/mds-assistant/compose.knowledge.yml\r\n[encoding_guard][skip] samples/mds-assistant/knowledge.properties.example: non-text file\r\n[encoding_guard][skip] scripts/start-mds-rag.ps1: non-text file\r\n[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/checks.json\r\n[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/crapper-final.log: non-text file\r\n[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/database-before-recreate.json\r\n[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/dryer.log: non-text file\r\n[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/format-validate.log: non-text file\r\n[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/green.log: non-text file\r\n[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/mutator-scan.log: non-text file\r\n[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/mutator.log: non-text file\r\n[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/persistence-check.json\r\n[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/persistent-verify.log: non-text file\r\n[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/red.log: non-text file\r\n[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/scenario05-result.json\r\n[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/verify-web.mjs: non-text file\r\n[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/web-acceptance.json\r\n[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/actions.json\r\n[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/initial-timeout-sse.log: non-text file\r\n[encoding_guard][skip] docs/validation/mds-rag-persistent-2026-12-07/model-metadata.jsonl: non-text file\r\n[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/model-smoke.json\r\n[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/README.md\r\n[encoding_guard][ok] docs/validation/mds-rag-persistent-2026-12-07/handoff-checks.json\r\n[encoding_guard][summary] inspected=20 skipped=13 missing=0 recursive=False preset=custom\r\n"
+    }
+  },
+  "liveRagAccepted": false
+}

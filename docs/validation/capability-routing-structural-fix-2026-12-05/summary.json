@@ -1,0 +1,218 @@
+{
+  "date": "2026-12-05",
+  "designVersion": 9,
+  "total": {
+    "cases": 7201,
+    "passed": 7201,
+    "failed": 0
+  },
+  "families": [
+    {
+      "Family": "baseline-types",
+      "Cases": 400,
+      "Passed": 400,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "baseline-forms",
+      "Cases": 420,
+      "Passed": 420,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "baseline-cardinality",
+      "Cases": 176,
+      "Passed": 176,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "baseline-scope",
+      "Cases": 24,
+      "Passed": 24,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "baseline-syntax",
+      "Cases": 28,
+      "Passed": 28,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "baseline-domainValidation",
+      "Cases": 8,
+      "Passed": 8,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "baseline-framework",
+      "Cases": 23,
+      "Passed": 23,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "baseline-scopeHttp",
+      "Cases": 12,
+      "Passed": 12,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "baseline-capabilityBoundary",
+      "Cases": 105,
+      "Passed": 105,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "baseline-stateMatrix",
+      "Cases": 902,
+      "Passed": 902,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "grammar",
+      "Cases": 720,
+      "Passed": 720,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "coordinated",
+      "Cases": 960,
+      "Passed": 960,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "modifiers",
+      "Cases": 960,
+      "Passed": 960,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "scopeForms",
+      "Cases": 56,
+      "Passed": 56,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "literalIds",
+      "Cases": 40,
+      "Passed": 40,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "domainConfig",
+      "Cases": 280,
+      "Passed": 280,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "historyRanking",
+      "Cases": 126,
+      "Passed": 126,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "globalControls",
+      "Cases": 20,
+      "Passed": 20,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "scopeHttpForms",
+      "Cases": 36,
+      "Passed": 36,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "historyCatalog",
+      "Cases": 168,
+      "Passed": 168,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "keywordTargets",
+      "Cases": 594,
+      "Passed": 594,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "malformedTargets",
+      "Cases": 48,
+      "Passed": 48,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "malformedMultiplicity",
+      "Cases": 480,
+      "Passed": 480,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "versionedModifiers",
+      "Cases": 306,
+      "Passed": 306,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "dismissedTargets",
+      "Cases": 264,
+      "Passed": 264,
+      "Failed": 0,
+      "Exit": 0
+    },
+    {
+      "Family": "scopeBoundaryHttp",
+      "Cases": 45,
+      "Passed": 45,
+      "Failed": 0,
+      "Exit": 0
+    }
+  ],
+  "build": {
+    "tests": 480,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 8,
+    "passed": 472,
+    "modules": 9,
+    "buildSuccess": true,
+    "formatValidation": true
+  },
+  "mutation": {
+    "baseline": "PASS",
+    "targeted": 7,
+    "killed": 7,
+    "survived": 0,
+    "fullMutationScore": false
+  },
+  "staticScan": {
+    "files": 18,
+    "sites": 742,
+    "coverageCollected": false
+  },
+  "realModelCalls": 0,
+  "realMdsHttpCalls": 0,
+  "realBrokerCalls": 0
+}

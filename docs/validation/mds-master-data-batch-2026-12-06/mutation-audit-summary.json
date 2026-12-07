@@ -1,0 +1,20 @@
+{
+  "first": {
+    "runs": 7,
+    "testsPerRun": 582,
+    "result": "5 killed, 1 survived; fallback to existing capabilities not in isolated suite"
+  },
+  "final": {
+    "runs": 7,
+    "testsPerRun": 601,
+    "compilationsSucceeded": 7,
+    "baselinePasses": 1,
+    "killedMutants": 6,
+    "allStarted601": true
+  },
+  "selection": {
+    "executed": 6,
+    "notExecuted": 10,
+    "reason": "仅执行类型回落与响应身份/文本校验条件的六个可编译变异；其余十个为字符串拼接加法的减法替换，不计为行为变异通过。"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "new_tests": {
+    "tests": "23",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  "mds_regression": {
+    "tests": 214,
+    "passed": 207,
+    "skipped": 7,
+    "failures": 0,
+    "errors": 0
+  },
+  "frontend_passed": 7,
+  "mutations_executed": 3,
+  "mutations_killed": 3,
+  "links_checked": 100,
+  "link_failures": [],
+  "changed_files": [
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java",
+    "samples/mds-assistant/src/main/resources/static/app.js",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java",
+    "docs/todo.md",
+    "docs/scenarios/06-readonly-business-query.md",
+    "docs/mds-assistant-capability-guide.md",
+    "docs/mds-service-capability-inventory-2026-12-03.md",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverview.java",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java"
+  ],
+  "source_sha256": {
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueries.java": "e6058897e2f9edab17461481723b910ab7eacc5ed752dc725012bc4a172a335a",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java": "e35d46990fedafea669f466019a3c79ad077ed35fa595e8b843f469e70984fdb",
+    "samples/mds-assistant/src/main/resources/static/app.js": "3f6d666c63ba72ac5cd64ad830657e61a59ec20d2785cbebc371225443584f20",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsBusinessQueryTest.java": "8c1a73f384f3f056a86d0547d65a1f684f467a4da45d053573997f1187b4f805",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsQueryMetricsTest.java": "6795a83598d4972971b54fea61a152ca3fd42e6da81dd8faacd97a0a3abcfff1",
+    "docs/todo.md": "599b6a1012485baed61010a3eba114d2b3a4516c6829732bf9aa11070cc1f6a3",
+    "docs/scenarios/06-readonly-business-query.md": "9053a60423cc2754dfa452ce5502e3cb6714fc933154bc2aca7626961cc6536b",
+    "docs/mds-assistant-capability-guide.md": "62b0a9ca3946ca1b0aa00cea07aa6eed17aeae91d7a30e0f3a4481949bbe0bdb",
+    "docs/mds-service-capability-inventory-2026-12-03.md": "326cf52df61585ff9a6e611dde95361533940fa45ef81c04c836da2cc24e6840",
+    "samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverview.java": "8a5420ec6d5ce04ec115b0d32a999e559833a1ae8a7197cebfd50b863a2cbbd6",
+    "samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsLrcpEdcOverviewTest.java": "27fdf083ab4eebebaf2e05735decaf1dca0cbc85c46460fee68083ccb8b4ec34"
+  },
+  "encoding_guard": {
+    "exit_code": 0,
+    "inspected": 14,
+    "skipped_by_file_type": 1
+  },
+  "strict_utf8": {
+    "checked": 34,
+    "errors": []
+  },
+  "git_diff_check": {
+    "exit_code": 0
+  },
+  "crapper": {
+    "whole_file_exit": 2,
+    "known_unchanged_method": "MdsCapabilityCatalog.summarizeRelated",
+    "known_crap": 56,
+    "new_method_max_crap": 3
+  },
+  "no_real_model_or_mds": true,
+  "no_commit_push_or_deployment": true
+}

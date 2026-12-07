@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-06",
+  "scope": "新能力底层 MDS 端点的真实 A/B 身份 ACL 对照；非完整 Web/模型闭环",
+  "checks": [
+    {
+      "identity": "a",
+      "capability": "route.detail",
+      "target": "B0860012PRSALDE.0",
+      "httpStatus": 403,
+      "mdsCode": 403,
+      "expected": "当前 ACL 拒绝，保持权限不变",
+      "passed": true
+    },
+    {
+      "identity": "a",
+      "capability": "recipe.detail",
+      "target": "Default.11.0",
+      "httpStatus": 403,
+      "mdsCode": 403,
+      "expected": "当前 ACL 拒绝，保持权限不变",
+      "passed": true
+    },
+    {
+      "identity": "b",
+      "capability": "route.detail",
+      "target": "B0860012PRSALDE.0",
+      "httpStatus": 403,
+      "mdsCode": 403,
+      "expected": "当前 ACL 拒绝，保持权限不变",
+      "passed": true
+    },
+    {
+      "identity": "b",
+      "capability": "recipe.detail",
+      "target": "Default.11.0",
+      "httpStatus": 403,
+      "mdsCode": 403,
+      "expected": "当前 ACL 拒绝，保持权限不变",
+      "passed": true
+    }
+  ],
+  "positiveRead": {
+    "status": "pending",
+    "reason": "当前 A/B 对两类对象均被 MDS 拒绝，未修改权限或换用管理员凭据；成功返回投影已有 HTTP 仿真验证"
+  },
+  "dataAccess": "仅元数据及每表最多 2 个对象标识的只读 SQL 事务；未修改 MDS 数据/ACL",
+  "sessions": [
+    {
+      "identity": "a",
+      "revoked": true
+    },
+    {
+      "identity": "b",
+      "revoked": true
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+[
+  {
+    "from": "docs/mds-assistant-capability-guide.md",
+    "href": "validation/mds-code-details-batch-2026-12-07/README.md",
+    "exists": true
+  },
+  {
+    "from": "docs/todo.md",
+    "href": "validation/mds-code-details-batch-2026-12-07/README.md",
+    "exists": true
+  },
+  {
+    "from": "docs/mds-service-capability-inventory-2026-12-03.md",
+    "href": "validation/mds-code-details-batch-2026-12-07/README.md",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "source-contracts.json",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "tdd-red.log",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "tdd-green.log",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "full-regression-final.log",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "frontend.log",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "planner-fixture.json",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "fixture-comparison.json",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "fixture-export.log",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "crapper.log",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "jacoco.xml",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "dryer-first.log",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "mutator-master-data.log",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "mutator-compound.log",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "mutation-audit-summary.json",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "full-regression.log",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "ContractMutationTestRunner.java",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "run_behavior_tests.py",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "source-change.patch",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "changes.json",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "action-log.json",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "encoding.log",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "links.json",
+    "exists": true
+  },
+  {
+    "from": "docs/validation/mds-code-details-batch-2026-12-07/README.md",
+    "href": "../../todo.md",
+    "exists": true
+  }
+]

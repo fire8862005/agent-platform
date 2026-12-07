@@ -1,0 +1,48 @@
+{
+  "source": "full-regression.log: module Results blocks only (excludes stale reports)",
+  "totals": {
+    "modulesWithTests": 18,
+    "tests": 2479,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 13
+  },
+  "pgTests": [
+    {
+      "suite": "TEST-quick.start.boot.agentplatform.demo.config.BookingAssistantConfigurationTest.xml",
+      "attributes": [
+        "tests=\"3\"",
+        "errors=\"0\"",
+        "skipped=\"0\"",
+        "failures=\"0\""
+      ]
+    },
+    {
+      "suite": "TEST-quick.start.boot.agentplatform.sample.context.ContextRagApplicationTest.xml",
+      "attributes": [
+        "tests=\"5\"",
+        "errors=\"0\"",
+        "skipped=\"0\"",
+        "failures=\"0\""
+      ]
+    },
+    {
+      "suite": "TEST-quick.start.boot.agentplatform.sample.context.PgKnowledgeLibraryTest.xml",
+      "attributes": [
+        "tests=\"1\"",
+        "errors=\"0\"",
+        "skipped=\"0\"",
+        "failures=\"0\""
+      ]
+    },
+    {
+      "suite": "TEST-quick.start.boot.mdsassistant.MdsPostgresStorageTest.xml",
+      "attributes": [
+        "tests=\"4\"",
+        "errors=\"0\"",
+        "skipped=\"0\"",
+        "failures=\"0\""
+      ]
+    }
+  ]
+}
