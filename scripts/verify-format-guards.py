@@ -23,8 +23,9 @@ with tempfile.TemporaryDirectory(prefix="agent-format-guards-") as directory:
     repo = Path(directory) / "repo"
     shutil.copytree(ROOT, repo,
                     ignore=shutil.ignore_patterns(".git", "target", "__pycache__", ".codegraph", ".metrics",
-                                                  "agent-platform-boot3"))
+                                                  "agent-platform-boot3", ".local", "docs"))
     run(["git", "init"], repo)
+    run(["git", "config", "core.autocrlf", "false"], repo)
     run(["git", "config", "core.hooksPath", ".githooks"], repo)
     probes = [
         "agent-platform-core/src/main/java/quick/start/boot/agentplatform/core/FormatProbe.java",
@@ -37,6 +38,10 @@ with tempfile.TemporaryDirectory(prefix="agent-format-guards-") as directory:
             f"package quick.start.boot.agentplatform.core;\npublic class {name} {{ public void run() {{ }} }}\n",
             encoding="utf-8", newline="\n")
 
+    standalone = "scripts/StandaloneProbe.java"
+    standalone_source = "class StandaloneProbe { public static void main(String[] args) {} }\n"
+    (repo / standalone).write_text(standalone_source, encoding="utf-8", newline="\n")
+
     # 同一个 verify 命令必须因格式而失败，且不能偷偷修正源码。
     before = (repo / probes[0]).read_bytes()
     result = subprocess.run([MAVEN, "-q", "-pl", "agent-platform-core", "-DskipTests", "verify"],
@@ -46,7 +51,7 @@ with tempfile.TemporaryDirectory(prefix="agent-format-guards-") as directory:
     assert (repo / probes[0]).read_bytes() == before
     print("PASS: mvn verify 拦截格式错误且不改写源码", flush=True)
 
-    run(["git", "add", "."], repo)
+    run(["git", "add", "pom.xml", "agent-platform-core/pom.xml", ".githooks", ".springjavaformatconfig", ".gitattributes", *probes, standalone], repo)
     for relative in probes:
         with (repo / relative).open("a", encoding="utf-8", newline="\n") as file:
             file.write("// unstaged-change-must-stay-local\n")
@@ -59,7 +64,11 @@ with tempfile.TemporaryDirectory(prefix="agent-format-guards-") as directory:
         assert "public void run() {\n" in staged, staged
         assert "unstaged-change-must-stay-local" not in staged
         assert "unstaged-change-must-stay-local" in working
-    print("PASS: 提交钩子格式化 main/test 暂存版本，未暂存修改没有混入提交", flush=True)
+    assert run(["git", "show", f":{standalone}"], repo) == standalone_source
+    assert (repo / standalone).read_text(encoding="utf-8") == standalone_source
+    print("PASS: 提交钩子格式化 main/test 暂存版本，未暂存修改没有混入提交；独立 Java 脚本原样保留", flush=True)
 
+    # 已验证未暂存内容保留；构建检查使用准备提交的夹具版本。
+    run(["git", "checkout-index", "--force", "--", *probes], repo)
     run([MAVEN, "-q", "-pl", "agent-platform-core", "-DskipTests", "verify"], repo)
-    print("PASS: 修正格式后 mvn verify 通过", flush=True)
+    print("PASS: 修正格式后的暂存版本通过 mvn verify", flush=True)

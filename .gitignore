@@ -12,3 +12,9 @@ target/
 
 # 与已跟踪 legacy-server.py 重复的本地脚本副本
 /scripts/customer-service-mock.py
+
+# 本地持久化接线与凭据（不随构建清理）
+/.local/
+
+# Python 本地字节码缓存
+__pycache__/

@@ -6,7 +6,11 @@ cd "$repo_root"
 
 staged_files=()
 while IFS= read -r -d '' file; do
-    staged_files+=("$file")
+    case "$file" in
+        src/main/java/* | src/test/java/* | */src/main/java/* | */src/test/java/*)
+            staged_files+=("$file")
+            ;;
+    esac
 done < <(git diff --cached --name-only -z --diff-filter=ACMR -- '*.java')
 [ "${#staged_files[@]}" -gt 0 ] || exit 0
 
