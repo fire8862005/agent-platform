@@ -5,7 +5,7 @@
 - 用户明确要求只在站点维护知识库；唯一正文为 site/content/，首页数据为 site/data/home/zh.yaml。
 - 已移除 docs/ 的 34 份重复正文、目录副本与同步脚本、映射清单。仓库和 10 个模块 README 只保留入口；8 份样例使用说明迁入站点 docs/samples/，原 README 只链接正文。
 - docs/ 只保留内部待办、会话记录与验证证据，不进入读者导航。原始测试日志、JSON、补丁和历史计数未改写；Markdown 中的正文链接已修复。
-- 架构为一张总览图和十张模块图，均提供明暗 SVG。绘图数据在 scripts/architecture-modules.json，脚本 scripts/render_architecture.py；其余交互使用 OINK 原生组件。
+- 架构为一张总览图和十张模块图，均提供明暗 SVG。绘图数据在 site/data/architecture/modules.json，脚本 scripts/render_architecture.py；其余交互使用 OINK 原生组件。
 - 正文已按当前源码修正 Runtime 路由、SSE 订阅、ToolResultPolicy、事件通知、会话/任务提交、公共 PG、41 项 MDS 目录及 RAG 超时等边界。审查与核对过程不进入站点。
 - 站点固定 Hugo 0.171.1、Go 1.27.4、OINK v1.9.0。site/README.md 包含预览与构建命令；直接编辑站点即可，无正文同步步骤。
 

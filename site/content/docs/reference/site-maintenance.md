@@ -6,7 +6,7 @@ weight: 80
 
 本文是项目参考资料。直接编辑 site/content/ 中的正文，首页数据位于 site/data/home/zh.yaml；README 仅提供入口。
 
-使用 Hugo 0.171.1 + Go 1.27.4 + OINK v1.9.0。架构图数据在 scripts/architecture-modules.json，修改后运行 python scripts/render_architecture.py 生成 SVG。
+使用 Hugo 0.171.1 + Go 1.27.4 + OINK v1.9.0。架构图数据在 site/data/architecture/modules.json，修改后运行 python scripts/render_architecture.py 生成 SVG。
 
 ## 本地预览
 

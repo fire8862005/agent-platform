@@ -11,7 +11,6 @@ on:
       - 'scripts/check_docs.py'
       - 'scripts/scenarios.json'
       - 'scripts/render_architecture.py'
-      - 'scripts/architecture-modules.json'
       - '.github/workflows/knowledge-site.yml'
   workflow_dispatch:
 

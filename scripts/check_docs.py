@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REMOTE = 'https://github.com/fire8862005/agent-platform/'
 CONTENT = ROOT / 'site/content'
 PAGES = sorted(CONTENT.rglob('*.md'))
-MODULES = json.loads((ROOT / 'scripts/architecture-modules.json').read_text(encoding='utf-8'))
+MODULES = json.loads((ROOT / 'site/data/architecture/modules.json').read_text(encoding='utf-8'))
 
 
 def prose_lines(text):

@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'site/static/images/architecture'
-CATALOG = ROOT / 'scripts/architecture-modules.json'
+CATALOG = ROOT / 'site/data/architecture/modules.json'
 COLORS = {'teal': ('#16786a', '#78d1bd'), 'blue': ('#376ab2', '#8eb9fa'),
           'amber': ('#9a651e', '#edbd73'), 'violet': ('#7755ad', '#bea5ed')}
 
