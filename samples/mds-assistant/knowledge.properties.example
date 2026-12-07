@@ -1,0 +1,17 @@
+# 复制到 .local/mds-rag/knowledge.properties 后填写；数据库凭据统一放在 .local/database.properties。
+# 仅使用 KEY=value；不要使用 shell export 或把密码写进命令行。
+MDS_KNOWLEDGE_ENABLED=true
+MDS_KNOWLEDGE_EMBEDDING_MODEL=qwen3-embedding:0.6b
+MDS_KNOWLEDGE_EMBEDDING_DIMENSIONS=1024
+# 必须与登录后的 OIDC issuer 一致；可以直接填写已确认的 issuer。
+MDS_KNOWLEDGE_TENANT=
+MDS_KNOWLEDGE_VERSION=
+MDS_KNOWLEDGE_DOC_SOURCE_ID=
+MDS_KNOWLEDGE_DOC_PROBE=
+# 空主体表示该租户内公开；指定 subject 时仅对该主体可见。
+MDS_KNOWLEDGE_DOC_SUBJECT=
+# 首次发布留空；切换版本时显式填写当前生效的旧版本，不自动读取后强行覆盖。
+MDS_KNOWLEDGE_EXPECTED_VERSION=
+MDS_KNOWLEDGE_MIN_SCORE=0.50
+MDS_KNOWLEDGE_HNSW_EF_SEARCH=100
+MDS_KNOWLEDGE_ITERATIVE_SCAN=true

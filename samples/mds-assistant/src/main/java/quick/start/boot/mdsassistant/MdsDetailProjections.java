@@ -43,6 +43,33 @@ final class MdsDetailProjections {
                 List.of(), List.of());
     }
 
+    static DetailOverview projectRouteDetail(MdsQueries.RouteReadModel route, int displayLimit) {
+        var columns = List.of(new Column("操作号", "operationNo"), new Column("步骤标识", "stepIdent"),
+                new Column("描述", "description"), new Column("Logical Recipe", "logicalRecipe"),
+                new Column("EDC Plan", "edcPlan"), new Column("EDC Spec", "edcSpec"));
+        var section = buildSection("路径操作与默认配置", route.operations(), displayLimit, columns,
+                op -> row("operationNo", op.operationNo(), "stepIdent", op.stepIdent(), "description", op.description(),
+                        "logicalRecipe", op.logicalRecipe(), "edcPlan", op.edcPlan(), "edcSpec", op.edcSpec()),
+                "该路径暂无操作记录。");
+        return new DetailOverview(route.ident(),
+                List.of(new Field("路径标识", route.ident()), new Field("Route ID", route.routeId()),
+                        new Field("版本", route.version()), new Field("描述", route.description()),
+                        new Field("部署状态", route.curSetupState()),
+                        new Field("操作总数", String.valueOf(route.operations().size()))),
+                List.of(section), List.of());
+    }
+
+    static DetailOverview projectRecipeDetail(MdsQueries.RecipeReadModel recipe, int displayLimit) {
+        var section = buildSection("配方配置设备", recipe.equipment(), displayLimit, List.of(new Column("设备标识", "eqpIdent")),
+                ident -> row("eqpIdent", ident), "该配方暂无配置设备。");
+        return new DetailOverview(recipe.ident(),
+                List.of(new Field("机台配方标识", recipe.ident()), new Field("命名空间", recipe.namespace()),
+                        new Field("Recipe ID", recipe.recipeId()), new Field("版本", recipe.version()),
+                        new Field("描述", recipe.description()), new Field("部署状态", recipe.curSetupState()),
+                        new Field("设备总数", String.valueOf(recipe.equipment().size()))),
+                List.of(section), List.of());
+    }
+
     static DetailOverview projectFlowDetail(MdsQueries.FlowReadModel flow, int displayLimit) {
         var columns = List.of(new Column("操作号", "operationNo"), new Column("步骤 ID", "stepId"));
         var section = buildSection("操作列表", flow.operations(), displayLimit, columns,
@@ -436,6 +463,34 @@ final class MdsDetailProjections {
         }).toList();
     }
 
+    static DetailOverview withReferencedDetails(DetailOverview base, List<ReferencedDetail> objects, String countLabel,
+            String parentLabel) {
+        var fields = new ArrayList<>(base.fields());
+        fields.add(new Field(countLabel, String.valueOf(objects.size())));
+        fields
+            .add(new Field("未找到关联对象数", String.valueOf(objects.stream().filter(item -> item.detail() == null).count())));
+        var sections = new ArrayList<>(base.sections());
+        var notices = new ArrayList<>(base.notices());
+        objects.forEach(item -> appendReferencedDetail(item, sections, notices, parentLabel));
+        return new DetailOverview(base.ident(), fields, sections, notices);
+    }
+
+    private static void appendReferencedDetail(ReferencedDetail object, List<DetailSection> sections,
+            List<String> notices, String parentLabel) {
+        String label = object.label();
+        if (object.detail() == null) {
+            notices.add("未找到关联对象 " + label + "；保留 " + parentLabel + " 原始引用，不推断关联数据。");
+            return;
+        }
+        var detail = object.detail();
+        sections.add(buildSection(label + " · 主数据", detail.fields(), DEFAULT_SECTION_DISPLAY_LIMIT,
+                List.of(new Column("字段", "label"), new Column("值", "value")),
+                field -> row("label", field.label(), "value", field.value()), "未返回主数据字段。"));
+        detail.sections()
+            .forEach(section -> sections.add(new DetailSection(label + " · " + section.title(), section.totalCount(),
+                    section.columns(), section.rows(), section.emptyText(), section.truncationNote())));
+    }
+
     static <T> DetailSection buildSection(String title, List<T> items, int displayLimit, List<Column> columns,
             Function<T, Map<String, Object>> rowMapper, String emptyText) {
         int safeLimit = Math.max(1, displayLimit);
@@ -482,6 +537,9 @@ final class MdsDetailProjections {
             truncationNote = truncationNote == null ? "" : truncationNote;
         }
 
+    }
+
+    record ReferencedDetail(String label, DetailOverview detail) {
     }
 
     record DetailOverview(String ident, String statusLabel, List<Field> fields, List<DetailSection> sections,

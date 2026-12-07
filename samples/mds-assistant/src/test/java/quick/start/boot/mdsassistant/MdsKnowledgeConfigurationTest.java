@@ -9,6 +9,11 @@ import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.ClassPathResource;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 class MdsKnowledgeConfigurationTest {
 
@@ -45,6 +50,63 @@ class MdsKnowledgeConfigurationTest {
 
         assertThat(props.toOptions().getModel()).isEqualTo("nomic-embed-text");
         assertThat(MdsKnowledgeConfiguration.resolveEmbeddingModelName(props)).isEqualTo("nomic-embed-text");
+    }
+
+    @Test
+    void bootstrapPublishesWithExplicitVersionAndAudience() throws Exception {
+        var store = mock(PgMdsKnowledgeStore.class);
+        MdsKnowledgeConfiguration.bootstrap(store, "issuer", "v2", "manual.docx", "manual", "alice", "Equipment", "v1");
+        var release = new PgMdsKnowledgeStore.Release("issuer", "v2");
+        var source = new PgMdsKnowledgeStore.DocxSource("manual", java.nio.file.Path.of("manual.docx"), "alice",
+                "Equipment");
+        verify(store).stageDocx(release, java.util.List.of(source));
+        verify(store).publish(release, "v1");
+    }
+
+    @Test
+    void initialBootstrapUsesTenantPublicSourceAndInitialPublish() throws Exception {
+        var store = mock(PgMdsKnowledgeStore.class);
+        MdsKnowledgeConfiguration.bootstrap(store, "issuer", "v1", "manual.docx", "manual", "", "Equipment", "");
+        var release = new PgMdsKnowledgeStore.Release("issuer", "v1");
+        var source = new PgMdsKnowledgeStore.DocxSource("manual", java.nio.file.Path.of("manual.docx"), null,
+                "Equipment");
+        verify(store).stageDocx(release, java.util.List.of(source));
+        verify(store).publish(release, null);
+    }
+
+    @Test
+    void persistentReaderStartsWithoutOriginalDocument() throws Exception {
+        var store = mock(PgMdsKnowledgeStore.class);
+        MdsKnowledgeConfiguration.bootstrap(store, "", "v1", "", "manual", "", "Equipment", "");
+        verifyNoInteractions(store);
+    }
+
+    @Test
+    void configuredDocumentWithoutTenantFailsInsteadOfSilentlySkippingImport() {
+        var store = mock(PgMdsKnowledgeStore.class);
+        assertThatIllegalArgumentException()
+            .isThrownBy(() -> MdsKnowledgeConfiguration.bootstrap(store, "", "v1", "manual.docx", "manual", "",
+                    "Equipment", ""))
+            .withMessageContaining("tenant");
+        verifyNoInteractions(store);
+    }
+
+    @Test
+    void stagingFailureNeverPublishesPartialKnowledge() throws Exception {
+        var store = mock(PgMdsKnowledgeStore.class);
+        org.mockito.Mockito.when(store.stageDocx(any(), any())).thenThrow(new java.io.IOException("unreadable"));
+        org.assertj.core.api.Assertions.assertThatIOException()
+            .isThrownBy(() -> MdsKnowledgeConfiguration.bootstrap(store, "issuer", "v1", "manual.docx", "manual", "",
+                    "Equipment", ""));
+        org.mockito.Mockito.verify(store, org.mockito.Mockito.never()).publish(any(), any());
+    }
+
+    @Test
+    void rejectsBlankEmbeddingModel() {
+        var properties = new OllamaEmbeddingProperties();
+        properties.setModel("  ");
+        org.assertj.core.api.Assertions.assertThatIllegalStateException()
+            .isThrownBy(() -> MdsKnowledgeConfiguration.resolveEmbeddingModelName(properties));
     }
 
 }

@@ -129,6 +129,22 @@ class MdsQueryMetricsTest {
     }
 
     @Test
+    void routeAndRecipeDetailsUseBoundedSpecificSourceGroups() {
+        var registry = new SimpleMeterRegistry();
+        var metrics = new MicrometerMdsQueryMetrics(registry, ASSEMBLED_CAPABILITY_IDS);
+        for (var capability : java.util.List.of("route", "recipe")) {
+            String source = capability.equals("route") ? MdsQueries.ROUTE_SOURCE : MdsQueries.RECIPE_SOURCE;
+            metrics.record(capability + ".detail", MdsBusinessQuery.Intent.BUSINESS_QUERY, source,
+                    MdsQueryAudit.Outcome.SUCCEEDED, 1, 1);
+            assertThat(registry.get("mds.assistant.queries")
+                .tag("capability", capability + ".detail")
+                .tag("source_group", capability)
+                .counter()
+                .count()).isEqualTo(1);
+        }
+    }
+
+    @Test
     void derivedCapabilityAllowlistIsImmutableFrozenAgainstCallerMutationAndTriggersZeroDownstreamHttpCalls() {
         var httpCalls = new AtomicInteger();
         var countingClient = RestClient.builder().requestFactory((uri, method) -> {
@@ -142,7 +158,7 @@ class MdsQueryMetricsTest {
             .stream()
             .map(BusinessQueryCatalog.CapabilityDescription::id)
             .collect(Collectors.toUnmodifiableSet());
-        assertThat(capabilityIds).hasSize(21).isEqualTo(descriptionIds);
+        assertThat(capabilityIds).hasSize(41).isEqualTo(descriptionIds);
         assertThatThrownBy(() -> capabilityIds.add("forged.capability"))
             .isInstanceOf(UnsupportedOperationException.class);
 

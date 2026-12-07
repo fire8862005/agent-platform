@@ -1,5 +1,6 @@
 package quick.start.boot.mdsassistant;
 
+import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -66,8 +67,8 @@ final class JdbcMdsConversationStore {
                     INSERT INTO MDS_ASSISTANT_CONVERSATION
                         (owner_id, conversation_id, generation, revision, created_at, updated_at, expires_at)
                     VALUES (?, ?, ?, 0, ?, ?, ?)
-                    """, ownerId, conversationId, java.util.UUID.randomUUID().toString(), now, now,
-                    now.plus(retention));
+                    """, ownerId, conversationId, java.util.UUID.randomUUID().toString(), Timestamp.from(now),
+                    Timestamp.from(now), Timestamp.from(now.plus(retention)));
         }
         catch (DuplicateKeyException existing) {
             // A concurrent request already created this owner's conversation.
@@ -103,7 +104,7 @@ final class JdbcMdsConversationStore {
                     SELECT generation, revision FROM MDS_ASSISTANT_CONVERSATION
                     WHERE owner_id = ? AND conversation_id = ? AND expires_at > ? FOR UPDATE
                     """, (rs, row) -> new Snapshot(rs.getString(1), rs.getLong(2), List.of()), ownerId, conversationId,
-                    clock.instant());
+                    Timestamp.from(clock.instant()));
             return rows.isEmpty() ? Snapshot.empty()
                     : new Snapshot(rows.getFirst().generation(), rows.getFirst().revision(),
                             jdbc.query(SELECT_TURNS + "ORDER BY turn_number", TURN_MAPPER, ownerId, conversationId));
@@ -123,7 +124,7 @@ final class JdbcMdsConversationStore {
                         ORDER BY updated_at DESC
                         """, (rs, row) -> new Conversation(rs.getString(1), rs.getString(2),
                         rs.getTimestamp(3).toInstant(), rs.getTimestamp(4).toInstant()),
-                owner.storageId(), clock.instant());
+                owner.storageId(), Timestamp.from(clock.instant()));
     }
 
     long append(Owner owner, String conversationId, String generation, long expectedRevision, String question,
@@ -135,8 +136,8 @@ final class JdbcMdsConversationStore {
                     UPDATE MDS_ASSISTANT_CONVERSATION
                     SET revision = revision + 1, updated_at = ?, expires_at = ?, title = COALESCE(title, ?)
                     WHERE owner_id = ? AND conversation_id = ? AND generation = ? AND revision = ? AND expires_at > ?
-                    """, now, now.plus(retention), question, ownerId, conversationId, generation, expectedRevision,
-                    now);
+                    """, Timestamp.from(now), Timestamp.from(now.plus(retention)), question, ownerId, conversationId,
+                    generation, expectedRevision, Timestamp.from(now));
             if (changed != 1) {
                 throw new ConcurrentModificationException("conversation changed or expired; reload before retrying");
             }
@@ -148,7 +149,7 @@ final class JdbcMdsConversationStore {
                     INSERT INTO MDS_ASSISTANT_CONVERSATION_TURN
                         (owner_id, conversation_id, turn_number, question, answer, occurred_at)
                     VALUES (?, ?, ?, ?, ?, ?)
-                    """, ownerId, conversationId, turn, question, answer, now);
+                    """, ownerId, conversationId, turn, question, answer, Timestamp.from(now));
             return expectedRevision + 1;
         });
     }
@@ -173,7 +174,7 @@ final class JdbcMdsConversationStore {
 
     int purgeExpired() {
         return transactions.execute(status -> {
-            Instant now = clock.instant();
+            Timestamp now = Timestamp.from(clock.instant());
             jdbc.update("""
                     DELETE FROM MDS_ASSISTANT_CONVERSATION_TURN
                     WHERE EXISTS (

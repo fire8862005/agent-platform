@@ -1,0 +1,246 @@
+{
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope",
+        "page",
+        "reason"
+      ],
+      "properties": {
+        "intent": {
+          "type": "string",
+          "enum": [
+            "CAPABILITY_DISCOVERY"
+          ]
+        },
+        "capability": {
+          "type": "string",
+          "enum": [
+            "assistant.capabilities"
+          ]
+        },
+        "arguments": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "NONE"
+          ]
+        },
+        "page": {
+          "type": "null"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope",
+        "page",
+        "reason"
+      ],
+      "properties": {
+        "intent": {
+          "type": "string",
+          "enum": [
+            "BUSINESS_QUERY"
+          ]
+        },
+        "capability": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arguments": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "TARGETED",
+            "GLOBAL"
+          ]
+        },
+        "page": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "offset",
+            "limit"
+          ],
+          "properties": {
+            "offset": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            }
+          }
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope",
+        "page",
+        "reason"
+      ],
+      "properties": {
+        "intent": {
+          "type": "string",
+          "enum": [
+            "KNOWLEDGE_QA"
+          ]
+        },
+        "capability": {
+          "type": "string",
+          "enum": [
+            "knowledge.qa"
+          ]
+        },
+        "arguments": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "NONE"
+          ]
+        },
+        "page": {
+          "type": "null"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope",
+        "page",
+        "reason"
+      ],
+      "properties": {
+        "intent": {
+          "type": "string",
+          "enum": [
+            "CLARIFY"
+          ]
+        },
+        "capability": {
+          "type": "null"
+        },
+        "arguments": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "NONE"
+          ]
+        },
+        "page": {
+          "type": "null"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intent",
+        "capability",
+        "arguments",
+        "scope",
+        "page",
+        "reason"
+      ],
+      "properties": {
+        "intent": {
+          "type": "string",
+          "enum": [
+            "UNSUPPORTED"
+          ]
+        },
+        "capability": {
+          "type": "null"
+        },
+        "arguments": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "NONE"
+          ]
+        },
+        "page": {
+          "type": "null"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  ]
+}

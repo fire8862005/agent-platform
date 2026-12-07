@@ -39,6 +39,32 @@ class PgMdsKnowledgeStoreTest {
     Path tempDir;
 
     @Test
+    void publishedKnowledgeSurvivesReopenWithoutOriginalFile() throws Exception {
+        var dataSource = testDataSource();
+        var options = new PgMdsKnowledgeStore.Options(PgVectorStore.PgIndexType.HNSW, 5, 0.2, 512, 64, 100, true);
+        var writer = PgMdsKnowledgeStore.open(dataSource, new DeterministicEmbeddingModel(64), 64, "persistent",
+                options);
+        String tenant = UUID.randomUUID().toString();
+        var release = new PgMdsKnowledgeStore.Release(tenant, "v1");
+        Path sourceFile = DocxBlockParserTest.writeSyntheticSddDocx(tempDir.resolve("persistent.docx"));
+        var source = new PgMdsKnowledgeStore.DocxSource("persistent-sdd", sourceFile, null, "Equipment 异常处理");
+        int chunks = writer.stageDocx(release, List.of(source));
+        writer.publish(release, null);
+        java.nio.file.Files.delete(sourceFile);
+
+        var reader = PgMdsKnowledgeStore.open(testDataSource(), new DeterministicEmbeddingModel(64), 64, "persistent",
+                options);
+        MdsKnowledgeConfiguration.bootstrap(reader, "", "", "", "", "", "", "");
+        var hits = reader.retrieve(new MdsKnowledgeRetriever.Reader(tenant, "alice"), "Equipment 异常处理");
+        assertThat(hits).isNotEmpty().allMatch(d -> "persistent-sdd".equals(d.getMetadata().get("source")));
+        assertThat(countVectorRows(dataSource, tenant, "v1")).isEqualTo(chunks);
+        assertThat(reader.retrieve(new MdsKnowledgeRetriever.Reader(tenant + "-other", "alice"), "Equipment 异常处理"))
+            .isEmpty();
+        reader.publish(release, null);
+        assertThat(countVectorRows(dataSource, tenant, "v1")).isEqualTo(chunks);
+    }
+
+    @Test
     void stagesPublishesAndIsolatesDocxKnowledgeInPgVector() throws Exception {
         String tenant = UUID.randomUUID().toString();
         var readerAlice = new MdsKnowledgeRetriever.Reader(tenant, "alice");

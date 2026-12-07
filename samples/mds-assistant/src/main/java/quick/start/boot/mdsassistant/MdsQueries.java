@@ -32,8 +32,6 @@ class MdsQueries {
 
     static final String EQUIPMENT_SOURCE = "/api/EQ01/SvcGetObjectInfo";
 
-    static final String EQUIPMENT_LIST_SOURCE = "/utility/aac/eqp/list";
-
     static final String STEP_SOURCE = "/utility/flow/step/searchStepList";
 
     static final String CPO_DETAIL_SOURCE = "/utility/cpo-flow/searchDetail";
@@ -41,6 +39,12 @@ class MdsQueries {
     static final String CN_INFO_SOURCE = "/api/CN/SvcGetObjectInfo";
 
     static final String CN_CONTENTS_SOURCE = "/api/CN/SvcGetCnContents";
+
+    static final String ROUTE_SOURCE = "/api/PC02/SvcGetObjectInfo";
+
+    static final String ROUTE_HISTORY_SOURCE = "/api/PC02/SvcGetObjectHistory";
+
+    static final String RECIPE_SOURCE = "/api/EQ11/SvcGetObjectInfo";
 
     static final String PRODUCT_SOURCE = "/api/PR03/SvcGetObjectInfo";
 
@@ -76,7 +80,7 @@ class MdsQueries {
 
     private final RestClient client;
 
-    private final boolean recipeVersionControl;
+    final boolean recipeVersionControl;
 
     private final Duration compositeTimeout;
 
@@ -118,17 +122,23 @@ class MdsQueries {
     }
 
     AgentQueryResult<Flow> flows(String token, String processId) {
-        return flowList(token, true, MdsCapabilityCatalog.LATEST_FLOW,
-                row -> processId.isBlank() || processId.equals(field(row, "processId")));
+        return processFlows(token, true, MdsCapabilityCatalog.LATEST_FLOW, processId);
     }
 
     AgentQueryResult<Flow> flowVersions(String token, String processId) {
-        return flowList(token, false, MdsCapabilityCatalog.FLOW_VERSIONS,
-                row -> processId.equals(field(row, "processId")));
+        return processFlows(token, false, MdsCapabilityCatalog.FLOW_VERSIONS, processId);
+    }
+
+    private AgentQueryResult<Flow> processFlows(String token, boolean latest, String capability, String processId) {
+        if (processId == null || processId.isBlank())
+            throw new IllegalArgumentException("processId must not be blank");
+        return flowList(token, latest, capability, processId, row -> processId.equals(field(row, "processId")));
     }
 
     AgentQueryResult<Flow> flowDeployment(String token, String ident) {
-        return flowList(token, false, MdsCapabilityCatalog.FLOW_DEPLOYMENT, row -> ident.equals(field(row, "ident")));
+        MdsObjectType.PROCESS.resolve(ident, recipeVersionControl);
+        return flowList(token, false, MdsCapabilityCatalog.FLOW_DEPLOYMENT, ident.substring(0, ident.lastIndexOf('.')),
+                row -> ident.equals(field(row, "ident")));
     }
 
     AgentQueryResult<MdsDetailProjections.DetailOverview> equipment(String token, String ident) {
@@ -137,20 +147,6 @@ class MdsQueries {
             .map(model -> singleDetail(MdsDetailProjections.projectEquipmentDetail(model), EQUIPMENT_SOURCE,
                     MdsCapabilityCatalog.EQUIPMENT_MASTER))
             .orElseGet(() -> emptyDetail(EQUIPMENT_SOURCE, MdsCapabilityCatalog.EQUIPMENT_MASTER));
-    }
-
-    AgentQueryResult<EquipmentRow> equipmentList(String token) {
-        var body = query(EQUIPMENT_LIST_SOURCE, token, Map.of());
-        if (!body.isArray()) {
-            throw new IllegalStateException("MDS returned an invalid equipment list result");
-        }
-        var rows = StreamSupport.stream(body.spliterator(), false)
-            .limit(20)
-            .map(row -> new EquipmentRow(field(row, "ident"), field(row, "eqpCategory"), field(row, "curWorkState"),
-                    field(row, "curSetupState")))
-            .toList();
-        return new AgentQueryResult<>(body.size(), rows, EQUIPMENT_LIST_SOURCE, MdsCapabilityCatalog.EQUIPMENT_LIST,
-                "table");
     }
 
     AgentQueryResult<MdsDetailProjections.DetailOverview> stepMaster(String token, String ident) {
@@ -183,6 +179,10 @@ class MdsQueries {
             .orElseGet(() -> emptyDetail(CPO_DETAIL_SOURCE, MdsCapabilityCatalog.CPO_FLOW_DETAIL));
     }
 
+    AgentQueryResult<MdsDetailProjections.DetailOverview> cpoLrcpEdcOverview(String token, String ident) {
+        return executeComposite(MdsObjectType.PROCESS, ident, token, ref -> MdsCpoConfiguredOverview.plan(this, ref));
+    }
+
     AgentQueryResult<MdsDetailProjections.DetailOverview> cpoOperationOverview(String token, String flowIdent) {
         return executeComposite(cpoOperationOverviewPlan, Map.of("ident", flowIdent), token);
     }
@@ -190,6 +190,10 @@ class MdsQueries {
     AgentQueryResult<MdsDetailProjections.DetailOverview> changeNoticeOverview(String token, String cnIdent) {
         var ref = MdsObjectType.CN.resolve(cnIdent, recipeVersionControl);
         return executeComposite(cnOverviewPlan(ref), Map.of("ident", ref.rawIdent()), token);
+    }
+
+    AgentQueryResult<MdsDetailProjections.DetailOverview> cnImpactOverview(String token, String ident) {
+        return executeComposite(MdsObjectType.CN, ident, token, ref -> MdsCnImpactOverview.plan(this, ref));
     }
 
     AgentQueryResult<MdsDetailProjections.DetailOverview> objectRelated(String token, String objectTypeKey,
@@ -202,6 +206,79 @@ class MdsQueries {
                 MdsDetailProjections.projectRelatedReport(ref, report,
                         MdsDetailProjections.RELATED_SECTION_DISPLAY_LIMIT),
                 source, MdsCapabilityCatalog.OBJECT_RELATED);
+    }
+
+    AgentQueryResult<MdsDetailProjections.DetailOverview> routeDetail(String token, String ident) {
+        var ref = MdsObjectType.ROUTE.resolve(ident, recipeVersionControl);
+        return fetchRouteReadModel(ref, token)
+            .map(model -> singleDetail(
+                    MdsDetailProjections.projectRouteDetail(model, MdsDetailProjections.DEFAULT_SECTION_DISPLAY_LIMIT),
+                    ROUTE_SOURCE, MdsCapabilityCatalog.ROUTE_DETAIL))
+            .orElseGet(() -> emptyDetail(ROUTE_SOURCE, MdsCapabilityCatalog.ROUTE_DETAIL));
+    }
+
+    AgentQueryResult<MdsDetailProjections.DetailOverview> routeStepOverview(String token, String ident) {
+        return executeComposite(MdsObjectType.ROUTE, ident, token, ref -> MdsRouteStepOverview.plan(this, ref));
+    }
+
+    AgentQueryResult<MdsDetailProjections.DetailOverview> routeHistory(String token, String ident) {
+        var ref = MdsObjectType.ROUTE.resolve(ident, recipeVersionControl);
+        return MdsRouteHistory.read(this, token, ref);
+    }
+
+    JsonNode fetchRouteHistoryPage(String token, MdsObjectType.ResolvedObjectRef ref) {
+        return query(ROUTE_HISTORY_SOURCE, token,
+                Map.of("queryIdent", ref.queryIdent(), "pageNumber", 1, "pageSize", MdsRouteHistory.PAGE_SIZE),
+                Map.of("MPERM_OP_ID", "Route_History"));
+    }
+
+    AgentQueryResult<MdsDetailProjections.DetailOverview> recipeDetail(String token, String ident) {
+        var ref = MdsObjectType.RECIPE.resolve(ident, recipeVersionControl);
+        return objectDetail(ref, token, MdsCapabilityCatalog.RECIPE_DETAIL, body -> MdsDetailProjections
+            .projectRecipeDetail(toRecipeReadModel(ref, body), MdsDetailProjections.DEFAULT_SECTION_DISPLAY_LIMIT));
+    }
+
+    private AgentQueryResult<MdsDetailProjections.DetailOverview> objectDetail(MdsObjectType.ResolvedObjectRef ref,
+            String token, String capability, Function<JsonNode, MdsDetailProjections.DetailOverview> projection) {
+        String source = objectInfoEndpoint(ref.type());
+        return getObjectInfo(ref, token).map(body -> singleDetail(projection.apply(body), source, capability))
+            .orElseGet(() -> emptyDetail(source, capability));
+    }
+
+    private static RouteReadModel toRouteReadModel(JsonNode body) {
+        var operations = detailItems(body, "operationList").stream()
+            .map(row -> new RouteOperation(field(row, "opeNo"), optionalReference(row, "stepIdent"),
+                    field(row, "opeDescription"), field(row, "defaultLrcpIdent"), field(row, "defaultEdcPlanIdent"),
+                    field(row, "defaultEdcSpecIdent")))
+            .toList();
+        return new RouteReadModel(field(body, "ident"), field(body, "routeId"), field(body, "version"),
+                field(body, "description"), field(body, "curSetupState"), operations);
+    }
+
+    private static RecipeReadModel toRecipeReadModel(MdsObjectType.ResolvedObjectRef ref, JsonNode body) {
+        // 关闭版本管控时 MDS ident 会去掉命名空间与版本，须用 DTO 分量核对完整身份。
+        String identity = String.join(".", field(body, "rcpNameSpace"), field(body, "rcpId"), field(body, "version"));
+        if (!ref.queryIdent().equals(identity)) {
+            throw new IllegalStateException("MDS returned a different Machine Recipe identity");
+        }
+        var equipment = detailItems(body, "eqpList").stream().map(row -> field(row, "eqpIdent")).toList();
+        return new RecipeReadModel(identity, field(body, "rcpNameSpace"), field(body, "rcpId"), field(body, "version"),
+                field(body, "description"), field(body, "curSetupState"), equipment);
+    }
+
+    private static List<JsonNode> detailItems(JsonNode body, String fieldName) {
+        JsonNode items = body.path(fieldName);
+        if (items.isMissingNode() || items.isNull()) {
+            return List.of();
+        }
+        if (!items.isArray()) {
+            throw new IllegalStateException("MDS returned an invalid " + fieldName);
+        }
+        var rows = StreamSupport.stream(items.spliterator(), false).toList();
+        if (rows.stream().anyMatch(row -> !row.isObject())) {
+            throw new IllegalStateException("MDS returned an invalid " + fieldName + " row");
+        }
+        return rows;
     }
 
     AgentQueryResult<MdsDetailProjections.DetailOverview> productMaster(String token, String ident) {
@@ -230,6 +307,10 @@ class MdsQueries {
     AgentQueryResult<MdsDetailProjections.DetailOverview> lrcpEquipmentOverview(String token, String ident) {
         var ref = MdsObjectType.LRCP.resolve(ident, recipeVersionControl);
         return executeComposite(lrcpEquipmentOverviewPlan(ref), Map.of("ident", ref.rawIdent()), token);
+    }
+
+    AgentQueryResult<MdsDetailProjections.DetailOverview> lrcpEdcOverview(String token, String ident) {
+        return executeComposite(MdsObjectType.LRCP, ident, token, ref -> MdsLrcpEdcOverview.plan(this, ref));
     }
 
     AgentQueryResult<MdsDetailProjections.DetailOverview> equipmentRecipeOverview(String token, String ident) {
@@ -270,6 +351,13 @@ class MdsQueries {
         return executeComposite(edcPlanFormulaOverviewPlan(ref), Map.of("ident", ref.rawIdent()), token);
     }
 
+    private AgentQueryResult<MdsDetailProjections.DetailOverview> executeComposite(MdsObjectType type, String ident,
+            String token,
+            Function<MdsObjectType.ResolvedObjectRef, BusinessQueryPlanExecutor.Plan<String, MdsDetailProjections.DetailOverview>> planFactory) {
+        var ref = type.resolve(ident, recipeVersionControl);
+        return executeComposite(planFactory.apply(ref), Map.of("ident", ref.rawIdent()), token);
+    }
+
     private AgentQueryResult<MdsDetailProjections.DetailOverview> executeComposite(
             BusinessQueryPlanExecutor.Plan<String, MdsDetailProjections.DetailOverview> plan,
             Map<String, String> arguments, String token) {
@@ -280,6 +368,10 @@ class MdsQueries {
     }
 
     // --- Typed Domain Read Methods (complete, untruncated, zero UI labels) ---
+
+    Optional<RouteReadModel> fetchRouteReadModel(MdsObjectType.ResolvedObjectRef ref, String token) {
+        return getObjectInfo(ref, token).map(MdsQueries::toRouteReadModel);
+    }
 
     Optional<EquipmentReadModel> fetchEquipmentReadModel(MdsObjectType.ResolvedObjectRef ref, String token) {
         return getObjectInfo(ref, token)
@@ -313,20 +405,25 @@ class MdsQueries {
         if (!body.isObject()) {
             throw new IllegalStateException("MDS returned an invalid CPO flow detail result");
         }
-        if (field(body, "ident").isBlank()) {
+        String returnedIdent = optionalReference(body, "ident");
+        var operationRows = detailItems(body, "operationList");
+        if (returnedIdent.isBlank()) {
+            if (!operationRows.isEmpty())
+                throw new IllegalStateException("MDS CPO operations have no parent identifier");
             return Optional.empty();
         }
-        if (!trimmed.equals(field(body, "ident"))) {
+        if (!trimmed.equals(returnedIdent)) {
             throw new IllegalStateException("MDS returned a different CPO flow identifier");
         }
-        var operationsNode = body.path("operationList");
-        var operations = operationsNode.isArray() ? StreamSupport.stream(operationsNode.spliterator(), false)
+        var operations = operationRows.stream()
             .map(row -> new CpoOperation(field(row, "opeNo"), field(row, "routeIdent"), stepIdent(row),
                     field(row, "stepType"), field(row, "capabilityIdent"), field(row, "opeDescriptionInProcess"),
-                    field(row, "defaultLrcpIdentInProcess"), field(row, "defaultEdcPlanIdentInProcess"),
-                    field(row, "defaultEdcSpecIdentInProcess"), stringList(row.path("opeCorrespondingListInProcess"))))
-            .toList() : List.<CpoOperation>of();
-        return Optional.of(new CpoFlowReadModel(field(body, "ident"), field(body, "processId"), field(body, "version"),
+                    optionalReference(row, "defaultLrcpIdentInProcess"),
+                    optionalReference(row, "defaultEdcPlanIdentInProcess"),
+                    optionalReference(row, "defaultEdcSpecIdentInProcess"),
+                    stringList(row.path("opeCorrespondingListInProcess"))))
+            .toList();
+        return Optional.of(new CpoFlowReadModel(returnedIdent, field(body, "processId"), field(body, "version"),
                 field(body, "description"), operations));
     }
 
@@ -340,10 +437,26 @@ class MdsQueries {
             throw new IllegalStateException("MDS returned an invalid step result");
         }
         return StreamSupport.stream(body.spliterator(), false)
-            .filter(candidate -> requested.contains(field(candidate, "ident")))
-            .map(value -> new StepMaster(field(value, "ident"), field(value, "description"), field(value, "stepName"),
-                    field(value, "capabilityIdent"), field(value, "stepType"), field(value, "curSetupState")))
+            .map(MdsQueries::toStepMaster)
+            .filter(step -> requested.contains(step.ident()))
             .toList();
+    }
+
+    private static StepMaster toStepMaster(JsonNode row) {
+        String ident = optionalReference(row, "ident");
+        if (ident.isBlank())
+            throw new IllegalStateException("MDS returned an invalid step row identifier");
+        return new StepMaster(ident, field(row, "description"), field(row, "stepName"), field(row, "capabilityIdent"),
+                field(row, "stepType"), field(row, "curSetupState"));
+    }
+
+    private static String optionalReference(JsonNode row, String name) {
+        var value = row.path(name);
+        if (value.isMissingNode() || value.isNull())
+            return "";
+        if (!value.isString())
+            throw new IllegalStateException("MDS returned a non-string " + name);
+        return value.asString();
     }
 
     Optional<ChangeNoticeReadModel> fetchChangeNoticeReadModel(MdsObjectType.ResolvedObjectRef ref, String token) {
@@ -401,16 +514,14 @@ class MdsQueries {
 
     Optional<LogicalRecipeReadModel> fetchLogicalRecipeReadModel(MdsObjectType.ResolvedObjectRef ref, String token) {
         return getObjectInfo(ref, token).map(body -> {
-            var defaultNode = body.path("defaultSetList");
-            var defaultSets = defaultNode.isArray() ? StreamSupport.stream(defaultNode.spliterator(), false)
+            var defaultSets = detailItems(body, "defaultSetList").stream()
                 .map(row -> new LogicalRecipeDefaultSet(nullableInt(row, "seqNo"), field(row, "rcpIdent"),
                         field(row, "edcPlanIdent"), field(row, "edcSpecIdent"), field(row, "description")))
-                .toList() : List.<LogicalRecipeDefaultSet>of();
-            var specialNode = body.path("specialSetList");
-            var specialSets = specialNode.isArray() ? StreamSupport.stream(specialNode.spliterator(), false)
+                .toList();
+            var specialSets = detailItems(body, "specialSetList").stream()
                 .map(row -> new LogicalRecipeSpecialSet(nullableInt(row, "seqNo"), field(row, "eqpIdent"),
                         field(row, "rcpIdent"), field(row, "edcSpecIdent")))
-                .toList() : List.<LogicalRecipeSpecialSet>of();
+                .toList();
             return new LogicalRecipeReadModel(field(body, "ident"), field(body, "lrcpId"), field(body, "version"),
                     field(body, "description"), field(body, "resolutionType"), field(body, "chamberFlowMode"),
                     field(body, "processTime"), nullableBoolean(body, "multipleChamberSupport"),
@@ -435,12 +546,11 @@ class MdsQueries {
 
     Optional<EdcPlanReadModel> fetchEdcPlanReadModel(MdsObjectType.ResolvedObjectRef ref, String token) {
         return getObjectInfo(ref, token).map(body -> {
-            var itemsNode = body.path("dataItemList");
-            var items = itemsNode.isArray() ? StreamSupport.stream(itemsNode.spliterator(), false)
+            var items = detailItems(body, "dataItemList").stream()
                 .map(row -> new EdcPlanItem(nullableInt(row, "seqNo"), field(row, "edcItemName"),
                         field(row, "itemType"), field(row, "measureType"), field(row, "dataType"), field(row, "unit"),
                         field(row, "formulaIdent"), field(row, "calcExpression"), field(row, "edcMode")))
-                .toList() : List.<EdcPlanItem>of();
+                .toList();
             return new EdcPlanReadModel(field(body, "ident"), field(body, "edcPlanId"), field(body, "edcType"),
                     field(body, "collectionUseType"), field(body, "preEdcPlanIdent"), field(body, "fabIdent"),
                     field(body, "departmentIdent"), field(body, "curSetupState"), field(body, "changedNoticeIdent"),
@@ -450,14 +560,13 @@ class MdsQueries {
 
     Optional<EdcSpecReadModel> fetchEdcSpecReadModel(MdsObjectType.ResolvedObjectRef ref, String token) {
         return getObjectInfo(ref, token).map(body -> {
-            var itemsNode = body.path("specItemList");
-            var items = itemsNode.isArray() ? StreamSupport.stream(itemsNode.spliterator(), false)
+            var items = detailItems(body, "specItemList").stream()
                 .map(row -> new EdcSpecItem(nullableInt(row, "seqNo"), field(row, "edcItemName"), field(row, "chartId"),
                         nullableDouble(row, "targetValue"), nullableDouble(row, "specLowerLimit"),
                         nullableDouble(row, "specUpperLimit"), nullableDouble(row, "controlLowerLimit"),
                         nullableDouble(row, "controlUpperLimit"), nullableDouble(row, "screenLowerLimit"),
                         nullableDouble(row, "screenUpperLimit")))
-                .toList() : List.<EdcSpecItem>of();
+                .toList();
             return new EdcSpecReadModel(field(body, "ident"), field(body, "edcSpecId"),
                     field(body, "collectionUseType"), field(body, "ocapFlowId"), field(body, "curSetupState"),
                     field(body, "changedNoticeIdent"), items);
@@ -885,9 +994,9 @@ class MdsQueries {
 
     // --- Shared HTTP & Helper Utilities ---
 
-    private AgentQueryResult<Flow> flowList(String token, boolean latest, String capability,
+    private AgentQueryResult<Flow> flowList(String token, boolean latest, String capability, String processId,
             Predicate<JsonNode> filter) {
-        var body = query(SOURCE, token, Map.of("processId", "", "lastVersionFlag", latest));
+        var body = query(SOURCE, token, Map.of("processId", processId, "lastVersionFlag", latest));
         if (!body.isArray()) {
             throw new IllegalStateException("MDS returned an invalid flow result");
         }
@@ -1063,10 +1172,6 @@ class MdsQueries {
 
     }
 
-    record EquipmentRow(String ident, String category, String workState, String state) {
-
-    }
-
     record EquipmentReadModel(String ident, String fabIdent, String eqpKind, String eqpCategory, String curSetupState) {
 
     }
@@ -1112,6 +1217,21 @@ class MdsQueries {
 
     record RelatedReportReadModel(String ident, int usingCount, int usingProdCount, int inUsedCount,
             int inUsedProdCount, List<RelatedEntry> inUsedEntries, List<RelatedEntry> usingEntries) {
+
+    }
+
+    record RouteOperation(String operationNo, String stepIdent, String description, String logicalRecipe,
+            String edcPlan, String edcSpec) {
+
+    }
+
+    record RouteReadModel(String ident, String routeId, String version, String description, String curSetupState,
+            List<RouteOperation> operations) {
+
+    }
+
+    record RecipeReadModel(String ident, String namespace, String recipeId, String version, String description,
+            String curSetupState, List<String> equipment) {
 
     }
 

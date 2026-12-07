@@ -52,12 +52,21 @@ final class MicrometerMdsQueryMetrics implements MdsQueryMetrics {
         if (source.contains(" + ")) {
             return "composite";
         }
-        if (MdsKnowledgeQa.SOURCE_NAME.equals(source)) {
-            return "knowledge";
+        var fixedGroup = java.util.Map
+            .of(MdsKnowledgeQa.SOURCE_NAME, "knowledge", MdsQueries.ROUTE_SOURCE, "route", MdsQueries.RECIPE_SOURCE,
+                    "recipe")
+            .get(source);
+        if (fixedGroup != null) {
+            return fixedGroup;
         }
         if (source.contains("SvcRelatedObject")) {
             return "related";
         }
+        String domainGroup = domainSourceGroup(source);
+        return domainGroup == null ? utilitySourceGroup(source) : domainGroup;
+    }
+
+    private static String domainSourceGroup(String source) {
         if (source.contains("/api/CN/") || source.contains("change-notice")) {
             return "cn";
         }
@@ -67,10 +76,18 @@ final class MicrometerMdsQueryMetrics implements MdsQueryMetrics {
         if (source.contains("/api/EQ10/") || source.contains("recipe")) {
             return "lrcp";
         }
-        if (source.contains("/api/EQ12/") || source.contains("/api/EQ13/") || source.contains("/api/EQ14/")
-                || source.contains("edc")) {
+        if (isEdcSource(source)) {
             return "edc";
         }
+        return null;
+    }
+
+    private static boolean isEdcSource(String source) {
+        return source.contains("/api/EQ12/") || source.contains("/api/EQ13/") || source.contains("/api/EQ14/")
+                || source.contains("edc");
+    }
+
+    private static String utilitySourceGroup(String source) {
         if (source.contains("cpo")) {
             return "cpo";
         }

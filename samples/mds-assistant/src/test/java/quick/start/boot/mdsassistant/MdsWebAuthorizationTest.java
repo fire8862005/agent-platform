@@ -27,7 +27,7 @@ class MdsWebAuthorizationTest {
         var sessions = mock(MdsSessions.class);
         var audit = mock(MdsQueryAuditStore.class);
         var plannerFailure = new AgentExecutionException("planner-execution", List.of(), new TimeoutException());
-        var business = new MdsBusinessQuery(mock(MdsQueries.class), (catalog, message) -> {
+        var business = new MdsBusinessQuery(mock(MdsQueries.class), (catalog, message, turns) -> {
             throw plannerFailure;
         });
         var web = new MdsWeb(sessions, business, java.net.URI.create("http://localhost:3000"),
@@ -52,6 +52,7 @@ class MdsWebAuthorizationTest {
         var user = mock(OidcUser.class);
         var session = new MockHttpSession();
         var sessions = mock(MdsSessions.class);
+        when(sessions.queryCapabilities(any())).thenReturn(List.of("flow.detail"));
         when(sessions.username(user)).thenReturn("CODEX_MDS_ADMIN");
         when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("token", "refresh", 123));
         var queries = mock(MdsQueries.class);
@@ -63,8 +64,9 @@ class MdsWebAuthorizationTest {
         doThrow(new IllegalStateException("metrics unavailable")).when(metrics)
             .record(any(), any(), any(), any(), anyLong(), any());
         var business = new MdsBusinessQuery(queries,
-                (catalog, message) -> new MdsBusinessQuery.Proposal(MdsBusinessQuery.Intent.BUSINESS_QUERY,
-                        MdsCapabilityCatalog.FLOW_DETAIL, Map.of("ident", "P1.0")));
+                (catalog, message, turns) -> new MdsBusinessQuery.Proposal(MdsBusinessQuery.Intent.BUSINESS_QUERY,
+                        MdsCapabilityCatalog.FLOW_DETAIL, Map.of("ident", "P1.0"), MdsBusinessQuery.Scope.TARGETED,
+                        null, null));
         var web = new MdsWeb(sessions, business, java.net.URI.create("http://localhost:3000"),
                 java.net.URI.create("http://localhost:8096/logout"), audit, metrics);
 
@@ -88,6 +90,36 @@ class MdsWebAuthorizationTest {
                 org.mockito.ArgumentMatchers.eq(MdsQueries.DETAIL_SOURCE),
                 org.mockito.ArgumentMatchers.eq(MdsQueryAudit.Outcome.SUCCEEDED), anyLong(),
                 org.mockito.ArgumentMatchers.eq(1));
+    }
+
+    @Test
+    void capabilityPermissionDenialKeepsTheTargetInAuditAndMetrics() {
+        var user = mock(OidcUser.class);
+        var sessions = mock(MdsSessions.class);
+        when(sessions.queryCapabilities(any())).thenReturn(List.of("equipment.master"));
+        doThrow(new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.FORBIDDEN))
+            .when(sessions)
+            .authorizeQuery(user, "equipment.master");
+        var queries = mock(MdsQueries.class);
+        var audit = mock(MdsQueryAuditStore.class);
+        var metrics = mock(MdsQueryMetrics.class);
+        var business = new MdsBusinessQuery(queries,
+                (catalog, message, turns) -> ProposalFixtures.targeted("equipment.master", Map.of("ident", "EQ1")));
+        var web = new MdsWeb(sessions, business, java.net.URI.create("http://localhost:3000"),
+                java.net.URI.create("http://localhost:8096/logout"), audit, metrics);
+        StepVerifier.create(web.chat(user, new MockHttpSession(), new MdsWeb.Chat("输入")))
+            .expectNextCount(1)
+            .assertNext(event -> assertThat(((AgentSsePayload) event.data()).code())
+                .isEqualTo("BUSINESS_PERMISSION_DENIED"))
+            .verifyComplete();
+        verify(audit).append(org.mockito.ArgumentMatchers.argThat(event -> "BUSINESS_QUERY".equals(event.intent())
+                && "equipment.master".equals(event.capability()) && event.outcome() == MdsQueryAudit.Outcome.DENIED));
+        verify(metrics).record(org.mockito.ArgumentMatchers.eq("equipment.master"),
+                org.mockito.ArgumentMatchers.eq(MdsBusinessQuery.Intent.BUSINESS_QUERY), any(),
+                org.mockito.ArgumentMatchers.eq(MdsQueryAudit.Outcome.DENIED), anyLong(), any());
+        org.mockito.Mockito.verifyNoInteractions(queries);
+        org.mockito.Mockito.verify(sessions, org.mockito.Mockito.never()).issue(any(), any());
     }
 
     @Test
@@ -124,6 +156,7 @@ class MdsWebAuthorizationTest {
     @Test
     void deniedBusinessQueryReturnsAnErrorWithoutRowsOrSuccess() {
         var sessions = mock(MdsSessions.class);
+        when(sessions.queryCapabilities(any())).thenReturn(List.of("flow.detail"));
         when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("restricted-token", "refresh", 123));
         var queries = mock(MdsQueries.class);
         when(queries.flowDetail("restricted-token", "P1.0")).thenThrow(new MdsQueries.QueryDenied());
@@ -142,35 +175,11 @@ class MdsWebAuthorizationTest {
     }
 
     @Test
-    void latestFlowIntentUsesTheRealMdsQueryWithoutDependingOnModelToolSelection() throws Exception {
-        var user = mock(OidcUser.class);
-        var session = new MockHttpSession();
-        var sessions = mock(MdsSessions.class);
-        when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("token", "refresh", 123));
-        var queries = mock(MdsQueries.class);
-        when(queries.flows("token", "")).thenReturn(new AgentQueryResult<>(2,
-                List.of(new MdsQueries.Flow("FLOW-1", "Main", "Deployed")), MdsQueries.SOURCE));
-        var web = web(sessions, queries);
-
-        StepVerifier.create(web.chat(user, session, new MdsWeb.Chat("查询最新版流程")))
-            .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
-            .assertNext(event -> {
-                assertThat(event.event()).isEqualTo("mds-result");
-                assertThat(((MdsWeb.QueryResult) event.data()).total()).isEqualTo(2);
-            })
-            .assertNext(event -> {
-                assertThat(event.event()).isEqualTo("complete");
-                var payload = (AgentSsePayload) event.data();
-                assertThat(payload.result().answer()).contains("2");
-            })
-            .verifyComplete();
-    }
-
-    @Test
     void flowDetailIntentUsesTheRealMdsDetailQueryWithoutDependingOnModelToolSelection() throws Exception {
         var user = mock(OidcUser.class);
         var session = new MockHttpSession();
         var sessions = mock(MdsSessions.class);
+        when(sessions.queryCapabilities(any())).thenReturn(List.of("flow.detail"));
         when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("token", "refresh", 123));
         var queries = mock(MdsQueries.class);
         when(queries.flowDetail("token", "B08DDFOXDWOXB.0"))
@@ -203,6 +212,7 @@ class MdsWebAuthorizationTest {
         var user = mock(OidcUser.class);
         var session = new MockHttpSession();
         var sessions = mock(MdsSessions.class);
+        when(sessions.queryCapabilities(any())).thenReturn(List.of("flow.detail"));
         when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("token", "refresh", 123));
         var queries = mock(MdsQueries.class);
         var web = web(sessions, queries);
@@ -211,7 +221,7 @@ class MdsWebAuthorizationTest {
             .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
             .assertNext(event -> {
                 assertThat(event.event()).isEqualTo("mds-notice");
-                assertThat(((AgentSsePayload) event.data()).notice()).contains("流程标识");
+                assertThat(((AgentSsePayload) event.data()).notice()).contains("对象标识");
             })
             .verifyComplete();
     }
@@ -221,6 +231,7 @@ class MdsWebAuthorizationTest {
         var user = mock(OidcUser.class);
         var session = new MockHttpSession();
         var sessions = mock(MdsSessions.class);
+        when(sessions.queryCapabilities(any())).thenReturn(List.of("flow.step.overview"));
         when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("token", "refresh", 123));
         var queries = mock(MdsQueries.class);
         when(queries.flowStepOverview("token", "B08DDFOXDWOXB.0")).thenReturn(MdsQueries.singleDetail(
@@ -274,36 +285,41 @@ class MdsWebAuthorizationTest {
         var sessions = mock(MdsSessions.class);
         when(sessions.issue(any(), any())).thenReturn(new MdsSessions.Ticket("token", "refresh", 123));
 
-        var conflictWeb = new MdsWeb(sessions, new MdsBusinessQuery(mock(MdsQueries.class), (catalog, message) -> {
-            throw new java.util.ConcurrentModificationException("stale revision");
-        }), java.net.URI.create("http://localhost:3000"), java.net.URI.create("http://localhost:8096/logout"));
+        var conflictWeb = new MdsWeb(sessions,
+                new MdsBusinessQuery(mock(MdsQueries.class), (catalog, message, turns) -> {
+                    throw new java.util.ConcurrentModificationException("stale revision");
+                }), java.net.URI.create("http://localhost:3000"), java.net.URI.create("http://localhost:8096/logout"));
         StepVerifier.create(conflictWeb.chat(mock(OidcUser.class), new MockHttpSession(), new MdsWeb.Chat("查询最新版流程")))
             .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
             .assertNext(event -> assertThat(((AgentSsePayload) event.data()).code()).isEqualTo("CONVERSATION_CONFLICT"))
             .verifyComplete();
 
-        var forbiddenWeb = new MdsWeb(sessions, new MdsBusinessQuery(mock(MdsQueries.class), (catalog, message) -> {
-            throw new org.springframework.web.server.ResponseStatusException(
-                    org.springframework.http.HttpStatus.FORBIDDEN);
-        }), java.net.URI.create("http://localhost:3000"), java.net.URI.create("http://localhost:8096/logout"));
+        var forbiddenWeb = new MdsWeb(sessions,
+                new MdsBusinessQuery(mock(MdsQueries.class), (catalog, message, turns) -> {
+                    throw new org.springframework.web.server.ResponseStatusException(
+                            org.springframework.http.HttpStatus.FORBIDDEN);
+                }), java.net.URI.create("http://localhost:3000"), java.net.URI.create("http://localhost:8096/logout"));
         StepVerifier.create(forbiddenWeb.chat(mock(OidcUser.class), new MockHttpSession(), new MdsWeb.Chat("查询最新版流程")))
             .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
             .assertNext(event -> assertThat(((AgentSsePayload) event.data()).code())
                 .isEqualTo("BUSINESS_PERMISSION_DENIED"))
             .verifyComplete();
 
-        var plannerFailedWeb = new MdsWeb(sessions, new MdsBusinessQuery(mock(MdsQueries.class), (catalog, message) -> {
-            throw new AgentExecutionException("planner-execution", List.of(), new IllegalStateException("bad json"));
-        }), java.net.URI.create("http://localhost:3000"), java.net.URI.create("http://localhost:8096/logout"));
+        var plannerFailedWeb = new MdsWeb(sessions,
+                new MdsBusinessQuery(mock(MdsQueries.class), (catalog, message, turns) -> {
+                    throw new AgentExecutionException("planner-execution", List.of(),
+                            new IllegalStateException("bad json"));
+                }), java.net.URI.create("http://localhost:3000"), java.net.URI.create("http://localhost:8096/logout"));
         StepVerifier
             .create(plannerFailedWeb.chat(mock(OidcUser.class), new MockHttpSession(), new MdsWeb.Chat("查询最新版流程")))
             .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
             .assertNext(event -> assertThat(((AgentSsePayload) event.data()).code()).isEqualTo("QUERY_PLANNER_FAILED"))
             .verifyComplete();
 
-        var unexpectedWeb = new MdsWeb(sessions, new MdsBusinessQuery(mock(MdsQueries.class), (catalog, message) -> {
-            throw new IllegalStateException("downstream offline");
-        }), java.net.URI.create("http://localhost:3000"), java.net.URI.create("http://localhost:8096/logout"));
+        var unexpectedWeb = new MdsWeb(sessions,
+                new MdsBusinessQuery(mock(MdsQueries.class), (catalog, message, turns) -> {
+                    throw new IllegalStateException("downstream offline");
+                }), java.net.URI.create("http://localhost:3000"), java.net.URI.create("http://localhost:8096/logout"));
         StepVerifier.create(unexpectedWeb.chat(mock(OidcUser.class), new MockHttpSession(), new MdsWeb.Chat("查询最新版流程")))
             .assertNext(event -> assertThat(event.event()).isEqualTo("start"))
             .assertNext(event -> assertThat(((AgentSsePayload) event.data()).code()).isEqualTo("MDS_QUERY_FAILED"))
@@ -311,20 +327,20 @@ class MdsWebAuthorizationTest {
     }
 
     private static MdsWeb web(MdsSessions sessions, MdsQueries queries) {
-        var business = new MdsBusinessQuery(queries, (catalog, message) -> {
+        var business = new MdsBusinessQuery(queries, (catalog, message, turns) -> {
             if (message.contains("步骤") && message.contains("B08DDFOXDWOXB.0")) {
-                return new MdsBusinessQuery.Proposal("flow.step.overview", Map.of("ident", "B08DDFOXDWOXB.0"));
+                return ProposalFixtures.targeted("flow.step.overview", Map.of("ident", "B08DDFOXDWOXB.0"));
             }
             if (message.contains("最新版")) {
-                return new MdsBusinessQuery.Proposal("flow.latest", Map.of());
+                return ProposalFixtures.global("flow.latest", new MdsBusinessQuery.Page(0, 20));
             }
             if (message.contains("详情")) {
                 var ident = message.contains("B08DDFOXDWOXB.0") ? "B08DDFOXDWOXB.0"
                         : message.contains("P1.0") ? "P1.0" : "";
-                return new MdsBusinessQuery.Proposal(message.contains("步骤") ? "flow.step.overview" : "flow.detail",
+                return ProposalFixtures.targeted(message.contains("步骤") ? "flow.step.overview" : "flow.detail",
                         ident.isBlank() ? Map.of() : Map.of("ident", ident));
             }
-            return new MdsBusinessQuery.Proposal("unsupported", Map.of());
+            return ProposalFixtures.unsupported();
         });
         return new MdsWeb(sessions, business, java.net.URI.create("http://localhost:3000"),
                 java.net.URI.create("http://localhost:8096/logout"));

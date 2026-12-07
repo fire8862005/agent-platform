@@ -1,0 +1,12 @@
+{"id":"route-detail","question":"查询 Route RT_A.1 的详情和默认配方、EDC 引用","history":[],"expected":{"intent":"BUSINESS_QUERY","capability":"route.detail","arguments":{"ident":"RT_A.1"},"scope":"TARGETED","page":null}}
+{"id":"route-format","question":"用表格展示路径 RT_A.1 的操作配置，不需要展开步骤主数据","history":[],"expected":{"intent":"BUSINESS_QUERY","capability":"route.detail","arguments":{"ident":"RT_A.1"},"scope":"TARGETED","page":null}}
+{"id":"route-negation","question":"不要查 RT_B.2，我要看 Route RT_A.1 的基础详情","history":[],"expected":{"intent":"BUSINESS_QUERY","capability":"route.detail","arguments":{"ident":"RT_A.1"},"scope":"TARGETED","page":null}}
+{"id":"route-history","question":"这个路径的默认配置也展示一下","history":[{"question":"查看 Route RT_A.1 的详情","answer":"已返回路径 RT_A.1。"}],"expected":{"intent":"BUSINESS_QUERY","capability":"route.detail","arguments":{"ident":"RT_A.1"},"scope":"TARGETED","page":null}}
+{"id":"route-no-version","question":"查一下 Route RT_A 的详情","history":[],"expected":{"intent":"CLARIFY","capability":null,"arguments":{},"scope":"NONE","page":null}}
+{"id":"recipe-detail","question":"查看机台配方 Fab.RCP_A.0 的详情和配置设备","history":[],"expected":{"intent":"BUSINESS_QUERY","capability":"recipe.detail","arguments":{"ident":"Fab.RCP_A.0"},"scope":"TARGETED","page":null}}
+{"id":"recipe-plain","question":"Machine Recipe RCP_A 配置了哪些设备？","history":[],"expected":{"intent":"BUSINESS_QUERY","capability":"recipe.detail","arguments":{"ident":"RCP_A"},"scope":"TARGETED","page":null}}
+{"id":"recipe-namespace","question":"查询机台配方 Fab.RCP_A 的基础资料","history":[],"expected":{"intent":"BUSINESS_QUERY","capability":"recipe.detail","arguments":{"ident":"Fab.RCP_A"},"scope":"TARGETED","page":null}}
+{"id":"recipe-not-resolution","question":"我要机台配方 Fab.RCP_A.0 自己的详情，不查设备反向绑定的逻辑配方映射","history":[],"expected":{"intent":"BUSINESS_QUERY","capability":"recipe.detail","arguments":{"ident":"Fab.RCP_A.0"},"scope":"TARGETED","page":null}}
+{"id":"recipe-not-lrcp","question":"不是逻辑配方，我要 Machine Recipe Fab.RCP_A.0 的详情","history":[],"expected":{"intent":"BUSINESS_QUERY","capability":"recipe.detail","arguments":{"ident":"Fab.RCP_A.0"},"scope":"TARGETED","page":null}}
+{"id":"recipe-version-without-namespace","question":"查询机台配方 RCP_A.2 的详情","history":[],"expected":{"intent":"CLARIFY","capability":null,"arguments":{},"scope":"NONE","page":null}}
+{"id":"route-recipe-multiple","question":"同时查询路径 RT_A.1 和机台配方 Fab.RCP_A.0 的详情","history":[],"expected":{"intent":"CLARIFY","capability":null,"arguments":{},"scope":"NONE","page":null}}

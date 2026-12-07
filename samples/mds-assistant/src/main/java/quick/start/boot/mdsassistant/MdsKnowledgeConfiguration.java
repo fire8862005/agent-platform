@@ -27,8 +27,10 @@ class MdsKnowledgeConfiguration {
 
     @Bean
     PgMdsKnowledgeStore pgMdsKnowledgeStore(EmbeddingModel embeddingModel,
-            OllamaEmbeddingProperties embeddingProperties, @Value("${mds.knowledge.jdbc-url}") String jdbcUrl,
-            @Value("${mds.knowledge.username:}") String username, @Value("${mds.knowledge.password:}") String password,
+            OllamaEmbeddingProperties embeddingProperties, @Value("${spring.datasource.url}") String jdbcUrl,
+            @Value("${spring.datasource.username}") String username,
+            @Value("${spring.datasource.password}") String password,
+            @Value("${mds.knowledge.schema:mds_knowledge}") String schema,
             @Value("${mds.knowledge.embedding-dimensions:1024}") int dimensions,
             @Value("${mds.knowledge.top-k:5}") int topK,
             @Value("${mds.knowledge.similarity-threshold:0.35}") double similarityThreshold,
@@ -38,21 +40,30 @@ class MdsKnowledgeConfiguration {
             @Value("${mds.knowledge.version:v1}") String bootstrapVersion,
             @Value("${mds.knowledge.doc-path:}") String bootstrapDocPath,
             @Value("${mds.knowledge.doc-source-id:mds-sdd}") String bootstrapSourceId,
-            @Value("${mds.knowledge.doc-probe:Equipment}") String bootstrapProbe) throws IOException {
+            @Value("${mds.knowledge.doc-probe:Equipment}") String bootstrapProbe,
+            @Value("${mds.knowledge.doc-subject:}") String bootstrapSubject,
+            @Value("${mds.knowledge.expected-version:}") String expectedVersion) throws IOException {
         DataSource dataSource = new DriverManagerDataSource(jdbcUrl, username, password);
         String effectiveModel = resolveEmbeddingModelName(embeddingProperties);
         var options = new PgMdsKnowledgeStore.Options(PgVectorStore.PgIndexType.HNSW, topK, similarityThreshold, 512,
                 64, hnswEfSearch, iterativeScan);
         PgMdsKnowledgeStore store = PgMdsKnowledgeStore.open(dataSource, embeddingModel, dimensions, effectiveModel,
-                options);
-        if (!bootstrapDocPath.isBlank() && !bootstrapTenant.isBlank()) {
-            var release = new PgMdsKnowledgeStore.Release(bootstrapTenant, bootstrapVersion);
-            var source = new PgMdsKnowledgeStore.DocxSource(bootstrapSourceId, Path.of(bootstrapDocPath), null,
-                    bootstrapProbe);
-            store.stageDocx(release, List.of(source));
-            store.publish(release, null);
-        }
+                options, schema);
+        bootstrap(store, bootstrapTenant, bootstrapVersion, bootstrapDocPath, bootstrapSourceId, bootstrapSubject,
+                bootstrapProbe, expectedVersion);
         return store;
+    }
+
+    static void bootstrap(PgMdsKnowledgeStore store, String tenant, String version, String docPath, String sourceId,
+            String subject, String probe, String expectedVersion) throws IOException {
+        if (docPath.isBlank()) {
+            return;
+        }
+        var release = new PgMdsKnowledgeStore.Release(tenant, version);
+        var source = new PgMdsKnowledgeStore.DocxSource(sourceId, Path.of(docPath), subject.isBlank() ? null : subject,
+                probe);
+        store.stageDocx(release, List.of(source));
+        store.publish(release, expectedVersion.isBlank() ? null : expectedVersion);
     }
 
     static String resolveEmbeddingModelName(OllamaEmbeddingProperties embeddingProperties) {

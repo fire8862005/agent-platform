@@ -173,7 +173,7 @@ class MdsMcpVerticalSliceTest {
             assertThat(CREDENTIAL_RESOLUTIONS).hasValue(0);
             assertThat(MDS_HTTP_CALLS).hasValue(0);
 
-            // Registered in MdsCapabilityCatalog (21 items) but NOT exposed in Stage 0 ->
+            // Registered in MdsCapabilityCatalog (20 items) but NOT exposed in Stage 0 ->
             // rejected before creds.
             assertThatThrownBy(() -> alice.callTool(
                     McpSchema.CallToolRequest.builder(MdsCapabilityCatalog.FLOW_DETAIL).arguments(Map.of()).build()))

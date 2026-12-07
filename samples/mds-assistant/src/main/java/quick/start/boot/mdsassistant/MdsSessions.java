@@ -4,6 +4,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import javax.crypto.Mac;
@@ -76,6 +77,16 @@ final class MdsSessions {
         }
     }
 
+    List<String> queryCapabilities(OidcUser user) {
+        return List.copyOf(settings.queryCapabilities().getOrDefault(username(user), List.of()));
+    }
+
+    void authorizeQuery(OidcUser user, String capability) {
+        if (!queryCapabilities(user).contains(capability)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "MDS query capability is not granted");
+        }
+    }
+
     void revoke(HttpSession session) {
         sessions.revoke(session);
     }
@@ -138,9 +149,15 @@ final class MdsSessions {
     }
 
     @ConfigurationProperties("mds")
-    record Settings(String bridgeKey, Map<String, String> accounts) {
+    record Settings(String bridgeKey, Map<String, String> accounts,
+            Map<String, java.util.List<String>> queryCapabilities) {
         Settings {
             accounts = accounts == null ? Map.of() : Map.copyOf(accounts);
+            queryCapabilities = queryCapabilities == null ? Map.of()
+                    : queryCapabilities.entrySet()
+                        .stream()
+                        .collect(java.util.stream.Collectors.toUnmodifiableMap(Map.Entry::getKey,
+                                entry -> java.util.List.copyOf(entry.getValue())));
         }
     }
 

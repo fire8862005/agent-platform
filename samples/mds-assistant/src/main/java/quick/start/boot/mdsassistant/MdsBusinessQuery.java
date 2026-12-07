@@ -3,13 +3,10 @@ package quick.start.boot.mdsassistant;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
+import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import quick.start.boot.agentplatform.core.AgentQueryResult;
 import quick.start.boot.agentplatform.core.BusinessQueryCatalog.CapabilityDescription;
 import quick.start.boot.agentplatform.core.BusinessQueryCatalog.InvalidPlan;
@@ -18,54 +15,21 @@ import quick.start.boot.agentplatform.core.CapabilityPromptRenderer;
 import quick.start.boot.agentplatform.core.PlannerBusinessQueryExecutor;
 import quick.start.boot.agentplatform.core.RenderedCandidates;
 
+/** 模型独占语言理解；本入口只验证提案、范围与权限，再执行注册的只读能力。 */
 final class MdsBusinessQuery {
 
-    private static final Logger log = LoggerFactory.getLogger(MdsBusinessQuery.class);
-
-    private static final Pattern IDENT = Pattern.compile("[A-Za-z0-9_.-]+");
-
-    private static final Pattern READ_DEPLOYMENT_STATUS = Pattern
-        .compile("部署状态|是否已部署|是否已经部署|已经部署|部署了吗|已部署|待部署|部署失败|部署中|部署情况|部署了|部署到");
-
-    private static final Pattern READ_DISPATCH_STATUS = Pattern.compile("下发了|下发到|已下发|下发状态|下发情况|是否下发|下发了吗");
-
-    private static final Pattern WRITE_ACTION = Pattern.compile("删除|移除|新增|新建|创建|更新|执行命令");
-
-    private static final Pattern HYPOTHETICAL_MODIFICATION = Pattern
-        .compile("(?:如果|假如|假设)\\s*(?:要)?修改|修改[^修改。！？]*?(?:会|可能|将会)影响");
-
-    private static final Pattern EQUIPMENT_TARGET = Pattern.compile("(?:设备|机台)[\\s:：]*([A-Za-z0-9_.-]+)");
-
-    private static final Pattern FORMULA_REQUEST = Pattern.compile("计算公式|公式|表达式|formula", Pattern.CASE_INSENSITIVE);
-
-    // 只校验明确的业务约束；冲突时澄清，不以规则重写模型的计划或补造参数。
-    private static final List<QueryRequirement> QUERY_REQUIREMENTS = List.of(
-            new QueryRequirement("^(?!.*cpo).*流程\\s*[A-Za-z0-9_.-]+[^。！？]*(?:操作和步骤|步骤(?:名称|能力|类型|主数据|总览))",
-                    MdsCapabilityCatalog.FLOW_STEP_OVERVIEW, "问题要求流程步骤信息，请确认是否查询流程的操作和步骤总览。"),
-            new QueryRequirement("(?:设备|机台)\\s*[A-Za-z0-9_.-]+[^。！？]*(?:绑定|挂载)[^。！？]*(?:逻辑配方|机台配方|machine recipe)",
-                    MdsCapabilityCatalog.EQUIPMENT_RECIPE_OVERVIEW, "问题要求设备的配方映射，请确认设备标识与查询范围。"),
-            new QueryRequirement("^(?!.*(?:助手|支持|能力范围)).*(?:列出[^。！？]*设备|设备(?:主数据)?(?:列表|清单))",
-                    MdsCapabilityCatalog.EQUIPMENT_LIST, "问题要求设备业务列表，请确认是否查询当前账号可见的设备。"),
-            new QueryRequirement("(?:设计文档|建模规范|术语|缩写)[^。！？]*(?:什么|含义|释义|定义)", MdsBusinessQuery.KNOWLEDGE_QA_CAPABILITY,
-                    "这是文档释义问题，查询能力清单无法回答。请确认是否需要查询设计文档。"));
-
     private static final String CAPABILITIES_CAPABILITY = "assistant.capabilities";
-
     static final String KNOWLEDGE_QA_CAPABILITY = "knowledge.qa";
 
-    private static final String CAPABILITIES_PROMPT = "\n" + CAPABILITIES_CAPABILITY
-            + ": 说明当前助手支持的 MDS 查询能力; routing hints: 了解助手的能力范围、可查询业务范围和跨接口组合场景; parameters: none";
+    private static final String CAPABILITIES_PROMPT = "\nassistant.capabilities: 说明当前助手支持的 MDS 查询能力; routing hints: 了解助手的能力范围、可查询业务范围和跨接口组合场景; parameters: none";
 
-    private static final String KNOWLEDGE_CAPABILITY_PROMPT = """
-
-            - knowledge.qa: 依据已授权的 MDS 设计文档与建模规范回答概念、字段定义、校验规则、异常处理与术语缩写问题（参数：无）
-              routing hints: 询问 MDS/MES 建模规范、对象属性定义、异常处理规则、术语缩写释义或设计文档说明""";
+    private static final String KNOWLEDGE_CAPABILITY_PROMPT = "\nknowledge.qa: 依据已授权的 MDS 设计文档回答规范、概念和术语问题; parameters: none";
 
     private final MdsCapabilityCatalog.Metadata metadata;
 
     private final PlannerBusinessQueryExecutor<String> plannerExecutor;
 
-    private final CapabilityPromptRenderer promptRenderer;
+    private final RenderedCandidates rendered;
 
     private final HistoryPlanner historyPlanner;
 
@@ -74,10 +38,6 @@ final class MdsBusinessQuery {
     private final List<SupportedCapability> supportedCapabilities;
 
     private final String scopeMessage;
-
-    MdsBusinessQuery(MdsQueries queries, Planner planner) {
-        this(queries, (catalog, message, history) -> planner.propose(catalog, message), null);
-    }
 
     MdsBusinessQuery(MdsQueries queries, HistoryPlanner planner) {
         this(queries, planner, null);
@@ -89,14 +49,15 @@ final class MdsBusinessQuery {
 
     private MdsBusinessQuery(MdsCapabilityCatalog.Assembly assembly, HistoryPlanner planner,
             MdsKnowledgeQa knowledgeQa) {
-        this(assembly.metadata(), assembly.plannerExecutor(), new CapabilityPromptRenderer(), planner, knowledgeQa);
+        this(assembly.metadata(), assembly.plannerExecutor(),
+                new CapabilityPromptRenderer().renderFull(assembly.metadata().descriptions()), planner, knowledgeQa);
     }
 
-    MdsBusinessQuery(MdsCapabilityCatalog.Metadata metadata, PlannerBusinessQueryExecutor<String> plannerExecutor,
-            CapabilityPromptRenderer promptRenderer, HistoryPlanner planner, MdsKnowledgeQa knowledgeQa) {
+    MdsBusinessQuery(MdsCapabilityCatalog.Metadata metadata, PlannerBusinessQueryExecutor<String> executor,
+            RenderedCandidates rendered, HistoryPlanner planner, MdsKnowledgeQa knowledgeQa) {
         this.metadata = Objects.requireNonNull(metadata, "metadata");
-        this.plannerExecutor = Objects.requireNonNull(plannerExecutor, "plannerExecutor");
-        this.promptRenderer = Objects.requireNonNull(promptRenderer, "promptRenderer");
+        this.plannerExecutor = Objects.requireNonNull(executor, "executor");
+        this.rendered = Objects.requireNonNull(rendered, "rendered");
         this.historyPlanner = Objects.requireNonNull(planner, "planner");
         this.knowledgeQa = knowledgeQa;
         this.scopeMessage = metadata.scopeSummary();
@@ -106,172 +67,150 @@ final class MdsBusinessQuery {
             .toList();
     }
 
-    boolean knowledgeEnabled() {
-        return knowledgeQa != null;
-    }
-
-    Reply run(String message, Supplier<String> credential) {
-        return run(message, credential, List.of(), null);
-    }
-
-    Reply run(String message, Supplier<String> credential, List<JdbcMdsConversationStore.Turn> history) {
-        return run(message, credential, history, null);
+    Reply run(String message, Supplier<String> credential, List<JdbcMdsConversationStore.Turn> history,
+            MdsKnowledgeRetriever.Reader reader, Consumer<String> authorize) {
+        return runWithCandidates(message, credential, history, reader, authorize, rendered);
     }
 
     Reply run(String message, Supplier<String> credential, List<JdbcMdsConversationStore.Turn> history,
-            MdsKnowledgeRetriever.Reader reader) {
-        String trimmed = message.strip();
-        RenderedCandidates rendered = promptRenderer.renderFull(metadata.descriptions());
-        var proposal = resolve(rendered, trimmed, history);
-        logProposal(proposal);
-        validateProposal(proposal);
-        validateReadOnlyIntent(trimmed, proposal);
-        validateQueryRequirements(trimmed, proposal);
+            MdsKnowledgeRetriever.Reader reader, Consumer<String> authorize, List<String> grantedCapabilities) {
+        var granted = Set.copyOf(Objects.requireNonNull(grantedCapabilities, "grantedCapabilities"));
+        var descriptions = metadata.descriptions()
+            .stream()
+            .filter(capability -> rendered.includedIds().contains(capability.id()) && granted.contains(capability.id()))
+            .toList();
+        var candidates = new CapabilityPromptRenderer().renderFull(descriptions);
+        return runWithCandidates(message, credential, history, reader, authorize, candidates);
+    }
+
+    private Reply runWithCandidates(String message, Supplier<String> credential,
+            List<JdbcMdsConversationStore.Turn> history, MdsKnowledgeRetriever.Reader reader,
+            Consumer<String> authorize, RenderedCandidates candidates) {
+        Objects.requireNonNull(credential, "credential");
+        Objects.requireNonNull(authorize, "authorize");
+        String catalog = candidates.promptText() + CAPABILITIES_PROMPT
+                + (knowledgeQa == null ? "" : KNOWLEDGE_CAPABILITY_PROMPT);
+        var proposal = historyPlanner.propose(catalog, message, List.copyOf(history));
+        validateProposal(proposal, candidates);
         if (proposal.intent() == Intent.CAPABILITY_DISCOVERY) {
-            return executeCapabilityDiscovery();
+            var data = new AgentQueryResult<>(supportedCapabilities.size(), supportedCapabilities,
+                    "MDS capability catalog", CAPABILITIES_CAPABILITY, "table");
+            return new Reply(data, "", capabilitiesAnswer(data), Intent.CAPABILITY_DISCOVERY);
         }
         if (proposal.intent() == Intent.KNOWLEDGE_QA) {
-            return executeKnowledgeQa(trimmed, history, reader);
+            return executeKnowledgeQa(message, history, reader);
         }
-        var arguments = new java.util.LinkedHashMap<>(proposal.arguments());
-        validateObjectRelatedSemantics(trimmed, proposal, arguments);
-        String resolvedIdent = resolveIdent(trimmed, proposal, arguments, history);
-        return executePlan(proposal, arguments, resolvedIdent, rendered, credential);
+        validateScope(proposal);
+        try {
+            // executor 先检查注册白名单与参数 Schema，权限检查通过后才允许签发业务凭据。
+            var data = plannerExecutor.execute(new Plan(proposal.capability(), proposal.arguments()), candidates,
+                    () -> {
+                        authorize.accept(proposal.capability());
+                        return credential.get();
+                    });
+            return new Reply(data, criterion(proposal.arguments()),
+                    answer(data, proposal.arguments().getOrDefault("ident", "")), proposal.intent());
+        }
+        catch (MdsQueries.QueryDenied error) {
+            throw new PermissionDenied(proposal.capability(), error);
+        }
+        catch (org.springframework.web.server.ResponseStatusException error) {
+            if (error.getStatusCode().value() != 403)
+                throw error;
+            throw new PermissionDenied(proposal.capability(), error);
+        }
+        catch (MdsObjectType.InvalidIdentException error) {
+            throw new Notice("QUERY_CLARIFY", error.getMessage() + "。", proposal.intent(), proposal.capability());
+        }
+        catch (InvalidPlan error) {
+            throw new Notice("QUERY_CLARIFY", "请重新提案：" + error.getMessage() + "。", proposal.intent(),
+                    proposal.capability());
+        }
     }
 
-    private Reply executeCapabilityDiscovery() {
-        var data = new AgentQueryResult<>(supportedCapabilities.size(), supportedCapabilities, "assistant-capabilities",
-                CAPABILITIES_CAPABILITY, "table");
-        return new Reply(data, "", capabilitiesAnswer(data), Intent.CAPABILITY_DISCOVERY);
-    }
-
-    private static void logProposal(Proposal proposal) {
-        if (proposal == null) {
-            log.debug("MDS planner proposal intent=null capability=null argumentNames=[]");
+    private void validateProposal(Proposal proposal, RenderedCandidates candidates) {
+        validateEnvelope(proposal);
+        if (proposal.intent() == Intent.BUSINESS_QUERY) {
+            validateBusinessCapability(proposal, candidates);
             return;
         }
-        log.debug("MDS planner proposal intent={} capability={} argumentNames={}", proposal.intent(),
-                proposal.capability(), proposal.arguments().keySet());
-    }
-
-    private void validateProposal(Proposal proposal) {
-        if (unsupportedProposal(proposal)) {
-            throw new Notice("QUERY_UNSUPPORTED", scopeMessage, null, null);
-        }
-        boolean capabilityDiscovery = proposal.intent() == Intent.CAPABILITY_DISCOVERY;
-        if (capabilityDiscovery != CAPABILITIES_CAPABILITY.equals(proposal.capability())) {
-            throw new Notice("QUERY_UNSUPPORTED", scopeMessage, proposal.intent(), proposal.capability());
-        }
-        boolean knowledgeQuery = proposal.intent() == Intent.KNOWLEDGE_QA;
-        if (knowledgeQuery != KNOWLEDGE_QA_CAPABILITY.equals(proposal.capability())) {
-            throw new Notice("QUERY_UNSUPPORTED", scopeMessage, proposal.intent(), proposal.capability());
-        }
-        if (knowledgeQuery && knowledgeQa == null) {
-            throw new Notice("QUERY_UNSUPPORTED", scopeMessage, proposal.intent(), proposal.capability());
-        }
-    }
-
-    private static boolean unsupportedProposal(Proposal proposal) {
-        return proposal == null || proposal.intent() == null || proposal.intent() == Intent.UNSUPPORTED
-                || proposal.capability() == null || "unsupported".equals(proposal.capability());
-    }
-
-    private void validateReadOnlyIntent(String message, Proposal proposal) {
-        if (proposal.intent() == Intent.KNOWLEDGE_QA) {
-            return;
-        }
-        if (isWriteRequest(message)) {
-            throw new Notice("QUERY_UNSUPPORTED", "当前助手仅支持只读查询，不支持新增、修改、删除或部署等写入操作。" + scopeMessage, Intent.UNSUPPORTED,
-                    "unsupported");
-        }
-    }
-
-    private static boolean isWriteRequest(String message) {
-        if (WRITE_ACTION.matcher(message).find()) {
-            return true;
-        }
-        if (READ_DEPLOYMENT_STATUS.matcher(message).replaceAll("").contains("部署")) {
-            return true;
-        }
-        if (READ_DISPATCH_STATUS.matcher(message).replaceAll("").contains("下发")) {
-            return true;
-        }
-        return HYPOTHETICAL_MODIFICATION.matcher(message).replaceAll("").contains("修改");
-    }
-
-    private static void validateQueryRequirements(String message, Proposal proposal) {
-        for (var requirement : QUERY_REQUIREMENTS) {
-            if (requirement.question().matcher(message).find()
-                    && !requirement.capability().equals(proposal.capability())) {
-                throw new Notice("QUERY_CLARIFY", requirement.clarification(), proposal.intent(),
-                        proposal.capability());
+        validateNonBusinessProposal(proposal);
+        switch (proposal.intent()) {
+            case CLARIFY -> throw new Notice("QUERY_CLARIFY", proposal.reason(), proposal.intent(), null);
+            case UNSUPPORTED -> throw new Notice("QUERY_UNSUPPORTED", scopeMessage, proposal.intent(), null);
+            case KNOWLEDGE_QA -> {
+                if (knowledgeQa == null)
+                    throw new Notice("QUERY_UNSUPPORTED", scopeMessage, proposal.intent(), proposal.capability());
+            }
+            default -> {
             }
         }
-        if (MdsCapabilityCatalog.EDC_PLAN_FORMULA_OVERVIEW.equals(proposal.capability())
-                && !FORMULA_REQUEST.matcher(message).find()) {
-            throw new Notice("QUERY_CLARIFY", "请确认是否需要包含计算公式和表达式，或仅查询量测项配置。", proposal.intent(), proposal.capability());
+    }
+
+    private static void validateEnvelope(Proposal proposal) {
+        if (proposal == null || proposal.intent() == null || proposal.scope() == null || proposal.arguments() == null) {
+            throw invalid(proposal, "提案缺少 intent、scope 或 arguments，请重新提案。");
         }
     }
 
-    private record QueryRequirement(Pattern question, String capability, String clarification) {
-
-        private QueryRequirement(String question, String capability, String clarification) {
-            this(Pattern.compile(question, Pattern.CASE_INSENSITIVE), capability, clarification);
-        }
-
-    }
-
-    private static void validateObjectRelatedSemantics(String message, Proposal proposal,
-            Map<String, String> arguments) {
-        if (!MdsCapabilityCatalog.OBJECT_RELATED.equals(proposal.capability())) {
-            return;
-        }
-        String mismatch = objectRelatedMismatchMessage(arguments.getOrDefault("objectType", "").strip(),
-                arguments.getOrDefault("ident", "").strip(), message.toLowerCase(java.util.Locale.ROOT));
-        if (mismatch != null) {
-            throw new Notice("QUERY_CLARIFY", mismatch, proposal.intent(), proposal.capability());
+    private void validateBusinessCapability(Proposal proposal, RenderedCandidates candidates) {
+        if (proposal.capability() == null || metadata.meta(proposal.capability()) == null
+                || !candidates.includedIds().contains(proposal.capability())) {
+            throw new Notice("QUERY_UNSUPPORTED", scopeMessage, proposal.intent(), proposal.capability());
         }
     }
 
-    private static String objectRelatedMismatchMessage(String objectType, String ident, String lowerMessage) {
-        if (EQUIPMENT_TARGET.matcher(lowerMessage)
-            .results()
-            .anyMatch(match -> match.group(1).equals(ident.toLowerCase(java.util.Locale.ROOT)))) {
-            return "equipment".equals(objectType) ? null : "问题明确指定设备，请确认关联查询的对象类型。";
+    private static void validateNonBusinessScope(Proposal proposal) {
+        if (proposal.scope() != Scope.NONE || proposal.page() != null || !proposal.arguments().isEmpty()) {
+            throw invalid(proposal, "非业务查询不得携带对象参数、查询范围或分页。");
         }
-        boolean machineRecipe = mentionsMachineRecipe(lowerMessage);
-        boolean logicalRecipe = mentionsLogicalRecipe(lowerMessage);
-        if ("equipment".equals(objectType) && isRecipeTarget(ident, machineRecipe, logicalRecipe)) {
-            return "问题指向配方而非设备，请确认关联查询的对象类型（机台配方为 recipe，逻辑配方为 lrcp，设备为 equipment）。";
+    }
+
+    private static void validateNonBusinessProposal(Proposal proposal) {
+        validateNonBusinessScope(proposal);
+        String expected = switch (proposal.intent()) {
+            case CAPABILITY_DISCOVERY -> CAPABILITIES_CAPABILITY;
+            case KNOWLEDGE_QA -> KNOWLEDGE_QA_CAPABILITY;
+            default -> null;
+        };
+        if (!Objects.equals(expected, proposal.capability())) {
+            throw invalid(proposal, "intent 与 capability 不一致。");
         }
-        return recipeKindMismatchMessage(objectType, machineRecipe, logicalRecipe);
-    }
-
-    private static boolean isRecipeTarget(String ident, boolean machineRecipe, boolean logicalRecipe) {
-        return machineRecipe || logicalRecipe || isNamespacedIdent(ident);
-    }
-
-    private static String recipeKindMismatchMessage(String objectType, boolean machineRecipe, boolean logicalRecipe) {
-        if (!"lrcp".equals(objectType) && logicalRecipe && !machineRecipe) {
-            return "问题指向逻辑配方（lrcp）而非机台配方（recipe），请确认关联查询的对象类型。";
+        if (proposal.intent() == Intent.CLARIFY && (proposal.reason() == null || proposal.reason().isBlank())) {
+            throw invalid(proposal, "澄清结果必须说明需要补充的信息。");
         }
-        if (!"recipe".equals(objectType) && machineRecipe && !logicalRecipe) {
-            return "问题指向机台配方（recipe）而非逻辑配方（lrcp），请确认关联查询的对象类型。";
+    }
+
+    private static void validateScope(Proposal proposal) {
+        if (proposal.scope() == Scope.GLOBAL) {
+            validateGlobalPage(proposal);
+            // 上游尚无可验证的服务端分页契约；截断返回行不能限制全量读取，故当前允许全局的能力集合为空。
+            throw new Notice("QUERY_SCOPE_DENIED", "当前能力未开放有界全局查询，请提供具体对象后重新提案。", proposal.intent(),
+                    proposal.capability());
         }
-        return null;
+        if (proposal.scope() != Scope.TARGETED || proposal.page() != null) {
+            throw invalid(proposal, "业务查询必须显式声明定向范围，定向查询不得携带全局分页。");
+        }
+        String ident = proposal.arguments().get("ident");
+        if (ident == null || ident.isBlank()) {
+            throw invalid(proposal, "定向查询必须提供准确的对象标识；不能省略过滤条件扩大范围。");
+        }
     }
 
-    private static boolean mentionsMachineRecipe(String lowerMessage) {
-        return lowerMessage.contains("机台配方") || lowerMessage.contains("machine recipe");
+    private static void validateGlobalPage(Proposal proposal) {
+        var page = proposal.page();
+        if (page == null || page.offset() == null || page.limit() == null || page.offset() < 0 || page.offset() > 1000
+                || page.limit() < 1 || page.limit() > 20) {
+            throw invalid(proposal, "全局提案必须显式提供分页，offset 为 0..1000，limit 为 1..20。");
+        }
+        if (!proposal.arguments().isEmpty()) {
+            throw invalid(proposal, "全局提案不得同时携带定向对象参数。");
+        }
     }
 
-    private static boolean mentionsLogicalRecipe(String lowerMessage) {
-        return lowerMessage.contains("逻辑配方") || lowerMessage.contains("logical recipe")
-                || lowerMessage.contains("lrcp");
-    }
-
-    private static boolean isNamespacedIdent(String ident) {
-        return !ident.isEmpty() && MdsObjectType.NAMESPACED_VERSIONED_FULL_PATTERN.matcher(ident).matches();
+    private static Notice invalid(Proposal proposal, String message) {
+        return new Notice("QUERY_CLARIFY", message, proposal == null ? null : proposal.intent(),
+                proposal == null ? null : proposal.capability());
     }
 
     private Reply executeKnowledgeQa(String message, List<JdbcMdsConversationStore.Turn> history,
@@ -289,87 +228,6 @@ final class MdsBusinessQuery {
             case MdsKnowledgeQa.Outcome.Refused refused ->
                 throw new Notice(refused.code(), refused.message(), Intent.KNOWLEDGE_QA, KNOWLEDGE_QA_CAPABILITY);
         };
-    }
-
-    private String resolveIdent(String message, Proposal proposal, Map<String, String> arguments,
-            List<JdbcMdsConversationStore.Turn> history) {
-        List<String> currentVersioned = versionedTokens(message);
-        if (currentVersioned.size() > 1) {
-            throw new Notice("QUERY_CLARIFY", "请只提供一个业务标识。", proposal.intent(), proposal.capability());
-        }
-        var ident = arguments.getOrDefault("ident", "").strip();
-        Optional<String> previousIdent = previousIdent(history);
-        boolean mayInherit = currentVersioned.isEmpty() && previousIdent.isPresent();
-        if (ident.isEmpty() && requiresIdent(proposal.capability()) && mayInherit) {
-            ident = previousIdent.get();
-            arguments.put("ident", ident);
-        }
-        if (!ident.isEmpty() && !identAuthorized(message, ident, mayInherit, previousIdent)) {
-            throw new Notice("QUERY_CLARIFY", "请提供准确的业务标识。", proposal.intent(), proposal.capability());
-        }
-        return ident;
-    }
-
-    private static boolean identAuthorized(String message, String ident, boolean mayInherit,
-            Optional<String> previousIdent) {
-        boolean inMessage = IDENT.matcher(message).results().anyMatch(match -> match.group().equals(ident));
-        return inMessage || (mayInherit && previousIdent.filter(ident::equals).isPresent());
-    }
-
-    private Reply executePlan(Proposal proposal, Map<String, String> arguments, String resolvedIdent,
-            RenderedCandidates rendered, Supplier<String> credential) {
-        try {
-            var data = plannerExecutor.execute(new Plan(proposal.capability(), arguments), rendered, credential);
-            return new Reply(data, criterion(arguments), answer(data, resolvedIdent), proposal.intent());
-        }
-        catch (InvalidPlan error) {
-            if ("UNKNOWN_CAPABILITY".equals(error.code())) {
-                throw new Notice("QUERY_UNSUPPORTED", scopeMessage, proposal.intent(), proposal.capability());
-            }
-            throw new Notice("QUERY_CLARIFY", "请提供" + error.getMessage() + "。", proposal.intent(),
-                    proposal.capability());
-        }
-        catch (MdsObjectType.InvalidIdentException error) {
-            throw new Notice("QUERY_CLARIFY", error.getMessage() + "。", proposal.intent(), proposal.capability());
-        }
-    }
-
-    private Proposal resolve(RenderedCandidates rendered, String message, List<JdbcMdsConversationStore.Turn> history) {
-        String catalogPrompt = rendered.promptText() + CAPABILITIES_PROMPT
-                + (knowledgeQa == null ? "" : KNOWLEDGE_CAPABILITY_PROMPT);
-        return historyPlanner.propose(catalogPrompt, message, List.copyOf(history));
-    }
-
-    private boolean requiresIdent(String capabilityId) {
-        return metadata.descriptions()
-            .stream()
-            .filter(capability -> capability.id().equals(capabilityId))
-            .flatMap(capability -> capability.parameters().stream())
-            .anyMatch(parameter -> "ident".equals(parameter.name()) && parameter.required());
-    }
-
-    private static List<String> versionedTokens(String text) {
-        if (text == null || text.isBlank()) {
-            return List.of();
-        }
-        return IDENT.matcher(text)
-            .results()
-            .map(match -> match.group())
-            .filter(MdsBusinessQuery::isVersionedToken)
-            .toList();
-    }
-
-    private static boolean isVersionedToken(String token) {
-        return MdsObjectType.VERSIONED_FULL_PATTERN.matcher(token).matches()
-                || MdsObjectType.NAMESPACED_VERSIONED_FULL_PATTERN.matcher(token).matches();
-    }
-
-    private static Optional<String> previousIdent(List<JdbcMdsConversationStore.Turn> history) {
-        if (history.isEmpty()) {
-            return Optional.empty();
-        }
-        var identifiers = versionedTokens(history.getLast().question());
-        return identifiers.size() == 1 ? Optional.of(identifiers.getFirst()) : Optional.empty();
     }
 
     private static SupportedCapability supportedCapability(CapabilityDescription capability, String kind) {
@@ -395,9 +253,6 @@ final class MdsBusinessQuery {
     }
 
     private String answer(AgentQueryResult<?> data, String ident) {
-        if (CAPABILITIES_CAPABILITY.equals(data.capability())) {
-            return capabilitiesAnswer(data);
-        }
         if (data.total() == 0) {
             return "MDS 未返回匹配记录，请核对查询条件。";
         }
@@ -415,7 +270,7 @@ final class MdsBusinessQuery {
             .filter(capability -> MdsCapabilityCatalog.KIND_COMPOSITE.equals(capability.kind()))
             .map(capability -> capability.capability() + "（" + capability.description() + "）")
             .collect(Collectors.joining("；"));
-        return "当前支持 " + data.total() + " 项查询能力。跨接口组合查询有 " + combined + "，完整清单见下方。";
+        return "当前目录登记 " + data.total() + " 项查询能力，全局执行当前关闭。跨接口组合查询有 " + combined + "，完整清单见下方。";
     }
 
     record Reply(AgentQueryResult<?> data, String criterion, String answer, Intent intent) {
@@ -428,29 +283,24 @@ final class MdsBusinessQuery {
 
     public enum Intent {
 
-        CAPABILITY_DISCOVERY, BUSINESS_QUERY, KNOWLEDGE_QA, UNSUPPORTED
+        CAPABILITY_DISCOVERY, BUSINESS_QUERY, KNOWLEDGE_QA, CLARIFY, UNSUPPORTED
 
     }
 
-    public record Proposal(Intent intent, String capability, Map<String, String> arguments) {
+    public enum Scope {
 
+        NONE, TARGETED, GLOBAL
+
+    }
+
+    public record Page(Integer offset, Integer limit) {
+    }
+
+    public record Proposal(Intent intent, String capability, Map<String, String> arguments, Scope scope, Page page,
+            String reason) {
         public Proposal {
-            arguments = arguments == null ? Map.of() : Map.copyOf(arguments);
+            arguments = arguments == null ? null : Map.copyOf(arguments);
         }
-
-        Proposal(String capability, Map<String, String> arguments) {
-            this("assistant.capabilities".equals(capability) ? Intent.CAPABILITY_DISCOVERY
-                    : KNOWLEDGE_QA_CAPABILITY.equals(capability) ? Intent.KNOWLEDGE_QA
-                            : "unsupported".equals(capability) ? Intent.UNSUPPORTED : Intent.BUSINESS_QUERY,
-                    capability, arguments);
-        }
-
-    }
-
-    @FunctionalInterface
-    interface Planner {
-
-        Proposal propose(String catalog, String message);
 
     }
 
@@ -458,6 +308,21 @@ final class MdsBusinessQuery {
     interface HistoryPlanner {
 
         Proposal propose(String catalog, String message, List<JdbcMdsConversationStore.Turn> history);
+
+    }
+
+    static final class PermissionDenied extends RuntimeException {
+
+        private final String capability;
+
+        PermissionDenied(String capability, RuntimeException cause) {
+            super(cause);
+            this.capability = capability;
+        }
+
+        String capability() {
+            return capability;
+        }
 
     }
 

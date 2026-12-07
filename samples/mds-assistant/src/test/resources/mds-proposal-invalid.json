@@ -1,0 +1,23 @@
+[
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":\"EQ1\"},\"scope\":\"TARGETED\"}",
+  "{\"intent\":\"UNSUPPORTED\",\"arguments\":{},\"scope\":\"NONE\"}",
+  "{\"intent\":\"UNSUPPORTED\",\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":\"EQ1\"},\"scope\":\"TARGETED\",\"page\":null,\"reason\":null}",
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":123},\"scope\":\"TARGETED\",\"page\":null,\"reason\":null}",
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":null},\"scope\":\"TARGETED\",\"page\":null,\"reason\":null}",
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":true},\"scope\":\"TARGETED\",\"page\":null,\"reason\":null}",
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":[]},\"scope\":\"TARGETED\",\"page\":null,\"reason\":null}",
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":{}},\"scope\":\"TARGETED\",\"page\":null,\"reason\":null}",
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":\"EQ1\"},\"scope\":\"TARGETED\",\"page\":{\"offset\":\"0\",\"limit\":\"20\"},\"reason\":null}",
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":\"EQ1\"},\"scope\":\"TARGETED\",\"page\":{\"offset\":0.0,\"limit\":20},\"reason\":null}",
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":\"EQ1\"},\"scope\":\"TARGETED\",\"page\":{\"offset\":0,\"limit\":20,\"limit\":1},\"reason\":null}",
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":\"EQ1\"},\"scope\":\"TARGETED\",\"page\":{\"offset\":0},\"reason\":null}",
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":\"EQ1\"},\"scope\":\"TARGETED\",\"page\":{\"offset\":0,\"limit\":20,\"extra\":1},\"reason\":null}",
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":\"EQ1\"},\"scope\":\"TARGETED\",\"page\":{\"offset\":2147483648,\"limit\":20},\"reason\":null}",
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":\"EQ1\"},\"scope\":\"TARGETED\",\"page\":null,\"reason\":null} {}",
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":\"EQ1\"},\"scope\":\"TARGETED\",\"page\":null,\"reason\":42}",
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":\"EQ1\"},\"scope\":\"TARGETED\",\"page\":null,\"reason\":null,\"extra\":true}",
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":\"EQ1\"},\"scope\":\"UNKNOWN\",\"page\":null,\"reason\":null}",
+  "{\"intent\":\"BUSINESS_QUERY\",\"capability\":\"equipment.master\",\"arguments\":{\"ident\":\"EQ1\",\"ident\":\"EQ2\"},\"scope\":\"TARGETED\",\"page\":null,\"reason\":null}",
+  "null",
+  "[]"
+]

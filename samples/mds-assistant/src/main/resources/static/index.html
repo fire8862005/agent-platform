@@ -62,8 +62,8 @@
                 </div>
             </div>
             <div class="suggestions" aria-label="常用查询">
-                <button type="button" class="suggestion-chip" data-prompt="查询最新版流程"><strong>查询最新版流程</strong><span>查看流程标识、类型和部署状态 →</span></button>
-                <button type="button" class="suggestion-chip" data-prompt="统计最新版流程数量"><strong>统计流程数量</strong><span>快速获取当前可见流程总数 →</span></button>
+                <button type="button" class="suggestion-chip" data-prompt="查询流程 P1 的最新版"><strong>查询流程 P1 的最新版</strong><span>查看流程标识、类型和部署状态 →</span></button>
+                <button type="button" class="suggestion-chip" data-prompt="查询设备 EQ1 的主数据"><strong>查询设备主数据</strong><span>提供具体设备 ID 查看主数据 →</span></button>
                 <button type="button" class="suggestion-chip" data-draft="查询流程历史版本："><strong>查询流程历史版本</strong><span>填入流程 ID 查看版本和部署状态 →</span></button>
                 <button type="button" class="suggestion-chip" data-draft="查询设备主数据："><strong>查询设备主数据</strong><span>填入设备 ID 查看设备资料 →</span></button>
             </div>
@@ -71,7 +71,7 @@
                 <article class="message assistant-message">
                     <div class="avatar assistant-avatar" aria-hidden="true">✦</div>
                     <div class="message-body"><div class="message-meta"><strong>助手</strong><time>刚刚</time></div>
-                        <div class="bubble"><p>你好，我可以查询 MDS 流程和设备主数据。试试“查询最新版流程”。</p><div class="message-note"><span class="note-icon">◇</span>按当前账号权限查询 MDS</div></div>
+                        <div class="bubble"><p>你好，我可以查询 MDS 流程和设备主数据。试试“查询流程 P1 的最新版”。</p><div class="message-note"><span class="note-icon">◇</span>按当前账号权限查询 MDS</div></div>
                     </div>
                 </article>
             </div>
@@ -79,7 +79,7 @@
         </section>
 
         <form class="composer" id="composer">
-            <div class="composer-box"><label class="sr-only" for="message-input">输入业务问题</label><textarea id="message-input" rows="1" maxlength="500" placeholder="例如：查询最新版流程" autocomplete="off"></textarea>
+            <div class="composer-box"><label class="sr-only" for="message-input">输入业务问题</label><textarea id="message-input" rows="1" maxlength="500" placeholder="例如：查询流程 P1 的最新版" autocomplete="off"></textarea>
                 <div class="composer-toolbar"><span class="composer-hint"><kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span><div class="composer-actions"><span class="char-count" id="char-count">0 / 500</span><button class="send-button" type="submit" aria-label="发送消息" disabled><span>查询</span><b>↗</b></button></div></div>
             </div><p class="composer-disclaimer"><span>盾</span> 当前助手只读查询 MDS，不绕过账号权限直接修改业务数据</p>
         </form>

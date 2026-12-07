@@ -60,6 +60,12 @@ test("resultSummary and resultCardClass reflect unified detail and table modes",
         "流程详情 · 未找到");
     assert.equal(app.resultSummary({ capability: "flow.step.overview", displayMode: "detail" }, [{ ident: "P1.0" }], 1),
         "流程步骤总览 · P1.0");
+    assert.equal(app.resultSummary({ capability: "route.history", displayMode: "detail" }, [{ ident: "ROUTE.2" }], 1),
+        "路径操作历史 · ROUTE.2");
+    assert.equal(app.resultSummary({ capability: "cn.impact.overview", displayMode: "detail" }, [{ ident: "CN_1" }], 1),
+        "变更单绑定对象影响面 · CN_1");
+    assert.equal(app.resultSummary({ capability: "fab.detail", displayMode: "detail" }, [{ ident: "FAB_A" }], 1),
+        "工厂主数据详情 · FAB_A");
     assert.equal(app.resultSummary({ capability: "cn.overview", displayMode: "detail" }, [{ ident: "CN_1" }], 1),
         "变更单总览 · CN_1");
     assert.equal(app.resultSummary({ capability: "object.related", displayMode: "detail" }, [{ ident: "STEP.0" }], 1),

@@ -47,7 +47,8 @@ class MdsKnowledgeQaTest {
         ChatModel model = prompt -> {
             calls.incrementAndGet();
             assertThat(prompt.getContents()).contains("[1]", "Equipment > 异常处理", "EQP-ERR-01");
-            return new ChatResponse(List.of(new Generation(new AssistantMessage("机台状态异常时禁止进账，返回 EQP-ERR-01 [1]。"))));
+            return new ChatResponse(List.of(new Generation(
+                    new AssistantMessage(MdsKnowledgeQaTest.grounded("机台状态异常时禁止进账，返回 EQP-ERR-01 [1]。")))));
         };
         var qa = MdsKnowledgeQa.create(testFactory(), model, retriever, null, 8192);
 
@@ -70,7 +71,8 @@ class MdsKnowledgeQaTest {
         var calls = new AtomicInteger();
         ChatModel model = prompt -> {
             calls.incrementAndGet();
-            return new ChatResponse(List.of(new Generation(new AssistantMessage("不应被调用"))));
+            return new ChatResponse(
+                    List.of(new Generation(new AssistantMessage(MdsKnowledgeQaTest.grounded("不应被调用")))));
         };
         var qa = MdsKnowledgeQa.create(testFactory(), model, (reader, q) -> List.of(), null, 8192);
 
@@ -87,7 +89,8 @@ class MdsKnowledgeQaTest {
         var calls = new AtomicInteger();
         ChatModel model = prompt -> {
             calls.incrementAndGet();
-            return new ChatResponse(List.of(new Generation(new AssistantMessage("不应被调用"))));
+            return new ChatResponse(
+                    List.of(new Generation(new AssistantMessage(MdsKnowledgeQaTest.grounded("不应被调用")))));
         };
         var lowDoc = Document.builder()
             .id("low-1")
@@ -114,7 +117,7 @@ class MdsKnowledgeQaTest {
             .metadata(Map.of("source", "mes-sdd", "headingPath", "Capability > 异常处理"))
             .build();
         ChatModel fabricatedModel = prompt -> new ChatResponse(
-                List.of(new Generation(new AssistantMessage("能力组为空时拒绝绑定 [1][9]。"))));
+                List.of(new Generation(new AssistantMessage(MdsKnowledgeQaTest.grounded("能力组为空时拒绝绑定 [1][9]。")))));
         var qaFabricated = MdsKnowledgeQa.create(testFactory(), fabricatedModel, (reader, q) -> List.of(doc), null,
                 8192);
 
@@ -122,7 +125,7 @@ class MdsKnowledgeQaTest {
             .isInstanceOf(MdsKnowledgeQa.InvalidCitationException.class);
 
         ChatModel uncitedModel = prompt -> new ChatResponse(
-                List.of(new Generation(new AssistantMessage("能力组为空时拒绝绑定。"))));
+                List.of(new Generation(new AssistantMessage(MdsKnowledgeQaTest.grounded("能力组为空时拒绝绑定。")))));
         var qaUncited = MdsKnowledgeQa.create(testFactory(), uncitedModel, (reader, q) -> List.of(doc), null, 8192);
 
         assertThatThrownBy(() -> qaUncited.ask(ALICE, "Capability 异常处理", List.of()))
@@ -139,7 +142,8 @@ class MdsKnowledgeQaTest {
             .build();
         ChatModel model = prompt -> {
             assertThat(prompt.getContents()).contains("上一轮关于机台的问题", "上一轮回答");
-            return new ChatResponse(List.of(new Generation(new AssistantMessage("返回 EQP-ERR-01 [1]。"))));
+            return new ChatResponse(
+                    List.of(new Generation(new AssistantMessage(MdsKnowledgeQaTest.grounded("返回 EQP-ERR-01 [1]。")))));
         };
         var qa = MdsKnowledgeQa.create(testFactory(), model, (reader, q) -> List.of(doc), null, 8192);
         var history = List.of(new JdbcMdsConversationStore.Turn("上一轮关于机台的问题", "上一轮回答", Instant.now()));
@@ -162,7 +166,8 @@ class MdsKnowledgeQaTest {
             @Override
             public ChatResponse call(Prompt prompt) {
                 seenOptions.set(prompt.getOptions());
-                return new ChatResponse(List.of(new Generation(new AssistantMessage("返回 EQP-ERR-01 [1]。"))));
+                return new ChatResponse(List
+                    .of(new Generation(new AssistantMessage(MdsKnowledgeQaTest.grounded("返回 EQP-ERR-01 [1]。")))));
             }
 
             @Override
@@ -178,6 +183,7 @@ class MdsKnowledgeQaTest {
         assertThat(seenOptions.get()).isInstanceOf(OllamaChatOptions.class);
         assertThat(seenOptions.get().getModel()).isEqualTo("qwen3:1.7b");
         assertThat(seenOptions.get().getMaxTokens()).isEqualTo(512);
+        assertThat(((OllamaChatOptions) seenOptions.get()).getFormat()).isEqualTo(MdsKnowledgeAnswerProtocol.schema());
     }
 
     static AgentClientFactory testFactory() {
@@ -186,6 +192,11 @@ class MdsKnowledgeQaTest {
         var executor = new AgentRequestExecutor(request -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
         return new AgentClientFactory(executor, properties);
+    }
+
+    static String grounded(String answer) {
+        return new tools.jackson.databind.json.JsonMapper()
+            .writeValueAsString(Map.of("status", "GROUNDED", "answer", answer));
     }
 
 }

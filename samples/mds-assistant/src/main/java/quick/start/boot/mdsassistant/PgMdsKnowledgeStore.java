@@ -36,6 +36,12 @@ final class PgMdsKnowledgeStore implements MdsKnowledgeRetriever {
 
     static PgMdsKnowledgeStore open(DataSource dataSource, EmbeddingModel embeddings, int dimensions, String model,
             Options options) {
+        return open(dataSource, embeddings, dimensions, model, options,
+                PgVectorKnowledgeRepository.Options.DEFAULT_SCHEMA);
+    }
+
+    static PgMdsKnowledgeStore open(DataSource dataSource, EmbeddingModel embeddings, int dimensions, String model,
+            Options options, String schema) {
         Objects.requireNonNull(dataSource, "dataSource");
         Objects.requireNonNull(embeddings, "embeddings");
         Objects.requireNonNull(options, "options");
@@ -45,11 +51,10 @@ final class PgMdsKnowledgeStore implements MdsKnowledgeRetriever {
         if (dimensions <= 0) {
             throw new IllegalArgumentException("embedding dimensions must be positive");
         }
-        String ddl = PgVectorKnowledgeSchema.renderSql(PgVectorKnowledgeRepository.Options.DEFAULT_SCHEMA, TABLE_PREFIX,
-                dimensions, options.indexType());
+        String ddl = PgVectorKnowledgeSchema.renderSql(schema, TABLE_PREFIX, dimensions, options.indexType());
         new ResourceDatabasePopulator(new ByteArrayResource(ddl.getBytes(StandardCharsets.UTF_8))).execute(dataSource);
-        var repoOptions = new PgVectorKnowledgeRepository.Options(PgVectorKnowledgeRepository.Options.DEFAULT_SCHEMA,
-                TABLE_PREFIX, options.indexType(), options.topK(), options.similarityThreshold(),
+        var repoOptions = new PgVectorKnowledgeRepository.Options(schema, TABLE_PREFIX, options.indexType(),
+                options.topK(), options.similarityThreshold(),
                 PgVectorKnowledgeRepository.Options.DEFAULT_EMBEDDING_BATCH_SIZE,
                 PgVectorKnowledgeRepository.Options.DEFAULT_MAX_CHUNKS_PER_RELEASE, options.hnswEfSearch(),
                 options.relaxedIterativeScan(), PgVectorKnowledgeRepository.Options.DEFAULT_TRANSACTION_TIMEOUT_SECONDS,

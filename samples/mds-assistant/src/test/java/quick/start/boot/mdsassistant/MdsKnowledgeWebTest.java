@@ -48,15 +48,16 @@ class MdsKnowledgeWebTest {
             .score(0.95)
             .metadata(Map.of("source", "mes-sdd-v2.4", "headingPath", "Equipment > 异常处理"))
             .build();
-        ChatModel model = prompt -> new ChatResponse(
-                List.of(new Generation(new AssistantMessage("机台状态异常时禁止进账，返回 EQP-ERR-01 [1]。"))));
+        ChatModel model = prompt -> new ChatResponse(List
+            .of(new Generation(new AssistantMessage(MdsKnowledgeQaTest.grounded("机台状态异常时禁止进账，返回 EQP-ERR-01 [1]。")))));
         var qa = MdsKnowledgeQa.create(MdsKnowledgeQaTest.testFactory(), model, (reader, q) -> {
             seenReader.set(reader);
             return List.of(doc);
         }, null, 8192);
         var business = new MdsBusinessQuery(queries, (catalog, message, history) -> {
             assertThat(catalog).contains("knowledge.qa");
-            return new MdsBusinessQuery.Proposal(MdsBusinessQuery.Intent.KNOWLEDGE_QA, "knowledge.qa", Map.of());
+            return new MdsBusinessQuery.Proposal(MdsBusinessQuery.Intent.KNOWLEDGE_QA, "knowledge.qa", Map.of(),
+                    MdsBusinessQuery.Scope.NONE, null, null);
         }, qa);
         var web = web(business, audits, store);
         var alice = user("https://maxkey.example/issuer", "subject-alice");
@@ -95,14 +96,14 @@ class MdsKnowledgeWebTest {
         var lowDoc = Document.builder().id("low").text("无关内容").score(0.1).build();
         ChatModel model = prompt -> {
             calls.incrementAndGet();
-            return new ChatResponse(List.of(new Generation(new AssistantMessage("不应生成"))));
+            return new ChatResponse(List.of(new Generation(new AssistantMessage(MdsKnowledgeQaTest.grounded("不应生成")))));
         };
         var postProcessor = ResilientDocumentPostProcessor.builder().minScore(0.7).maxDocuments(5).build();
         var qa = MdsKnowledgeQa.create(MdsKnowledgeQaTest.testFactory(), model, (reader, q) -> List.of(lowDoc),
                 postProcessor, 8192);
         var business = new MdsBusinessQuery(mock(MdsQueries.class),
                 (catalog, message, history) -> new MdsBusinessQuery.Proposal(MdsBusinessQuery.Intent.KNOWLEDGE_QA,
-                        "knowledge.qa", Map.of()),
+                        "knowledge.qa", Map.of(), MdsBusinessQuery.Scope.NONE, null, null),
                 qa);
         var web = web(business, audits, store);
         var alice = user("https://maxkey.example/issuer", "subject-alice");
@@ -137,12 +138,12 @@ class MdsKnowledgeWebTest {
             .metadata(Map.of("source", "mes-sdd", "headingPath", "Capability > 异常处理"))
             .build();
         ChatModel model = prompt -> new ChatResponse(
-                List.of(new Generation(new AssistantMessage("能力组为空时拒绝绑定 [1][9]。"))));
+                List.of(new Generation(new AssistantMessage(MdsKnowledgeQaTest.grounded("能力组为空时拒绝绑定 [1][9]。")))));
         var qa = MdsKnowledgeQa.create(MdsKnowledgeQaTest.testFactory(), model, (reader, q) -> List.of(doc), null,
                 8192);
         var business = new MdsBusinessQuery(mock(MdsQueries.class),
                 (catalog, message, history) -> new MdsBusinessQuery.Proposal(MdsBusinessQuery.Intent.KNOWLEDGE_QA,
-                        "knowledge.qa", Map.of()),
+                        "knowledge.qa", Map.of(), MdsBusinessQuery.Scope.NONE, null, null),
                 qa);
         var web = web(business, audits, store);
         var alice = user("https://maxkey.example/issuer", "subject-alice");
@@ -183,6 +184,43 @@ class MdsKnowledgeWebTest {
         when(user.getIssuer()).thenReturn(URI.create(issuer).toURL());
         when(user.getSubject()).thenReturn(subject);
         return user;
+    }
+
+    @Test
+    void modelDeclaredInsufficientEvidenceDoesNotCreateSuccessfulHistory() throws Exception {
+        var store = conversationStore("model-refusal");
+        var audits = new ArrayList<MdsQueryAudit>();
+        var doc = Document.builder()
+            .id("generic-title")
+            .text("解决方案设计说明书")
+            .score(0.9)
+            .metadata(Map.of("source", "mes-sdd", "headingPath", ""))
+            .build();
+        ChatModel model = prompt -> new ChatResponse(
+                List.of(new Generation(new AssistantMessage("{\"status\":\"NO_EVIDENCE\",\"answer\":\"\"}"))));
+        var qa = MdsKnowledgeQa.create(MdsKnowledgeQaTest.testFactory(), model, (reader, question) -> List.of(doc),
+                null, 8192);
+        var business = new MdsBusinessQuery(mock(MdsQueries.class),
+                (catalog, message, history) -> new MdsBusinessQuery.Proposal(MdsBusinessQuery.Intent.KNOWLEDGE_QA,
+                        "knowledge.qa", Map.of(), MdsBusinessQuery.Scope.NONE, null, null),
+                qa);
+        var web = web(business, audits, store);
+        var alice = user("https://maxkey.example/issuer", "subject-alice");
+        var events = new ArrayList<ServerSentEvent<?>>();
+        StepVerifier
+            .create(web.chat(alice, new MockHttpSession(), new MdsWeb.Chat("员工年假天数和差旅报销标准是什么？", CONVERSATION_ID)))
+            .recordWith(() -> events)
+            .expectNextCount(2)
+            .verifyComplete();
+        assertThat(events).extracting(ServerSentEvent::event).containsExactly("start", "mds-notice");
+        assertThat(((AgentSsePayload) events.get(1).data()).code()).isEqualTo(MdsKnowledgeQa.NO_EVIDENCE_CODE);
+        assertThat(store.history(new JdbcMdsConversationStore.Owner("https://maxkey.example/issuer", "subject-alice"),
+                CONVERSATION_ID))
+            .isEmpty();
+        assertThat(audits).singleElement().satisfies(audit -> {
+            assertThat(audit.outcome()).isEqualTo(MdsQueryAudit.Outcome.REJECTED);
+            assertThat(audit.errorCode()).isEqualTo(MdsKnowledgeQa.NO_EVIDENCE_CODE);
+        });
     }
 
 }

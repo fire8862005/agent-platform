@@ -44,7 +44,7 @@ class MdsSessionsTest {
         when(user.getSubject()).thenReturn("subject");
         when(user.getUserInfo()).thenReturn(new OidcUserInfo(Map.of("userId", "actor")));
         var sessions = new MdsSessions(builder.build(),
-                new MdsSessions.Settings("test-signing-key-at-least-32-bytes", Map.of("actor", "auditor")),
+                new MdsSessions.Settings("test-signing-key-at-least-32-bytes", Map.of("actor", "auditor"), Map.of()),
                 issuer.toString());
         var first = new MockHttpSession();
         var second = new MockHttpSession();
@@ -55,6 +55,28 @@ class MdsSessionsTest {
         sessions.revoke(first);
         assertThat(issued.get(0)).isEqualTo(issued.get(1)).isNotEqualTo(issued.get(2));
         assertThat(revoked).containsExactly(issued.get(0));
+        server.verify();
+    }
+
+    @Test
+    void capabilityGrantsAreCheckedForTheMappedAccountBeforeIssuingAnySession() throws Exception {
+        var builder = RestClient.builder().baseUrl("https://mds.test");
+        var server = MockRestServiceServer.bindTo(builder).build();
+        var issuer = java.net.URI.create("https://issuer.test").toURL();
+        var user = mock(OidcUser.class);
+        when(user.getIssuer()).thenReturn(issuer);
+        when(user.getSubject()).thenReturn("subject");
+        when(user.getUserInfo()).thenReturn(new OidcUserInfo(Map.of("userId", "actor")));
+        var settings = new MdsSessions.Settings("test-signing-key-at-least-32-bytes", Map.of("actor", "auditor"),
+                Map.of("auditor", java.util.List.of("equipment.master")));
+        var sessions = new MdsSessions(builder.build(), settings, issuer.toString());
+        sessions.authorizeQuery(user, "equipment.master");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> sessions.authorizeQuery(user, "flow.detail"))
+            .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+        var noGrants = new MdsSessions(builder.build(),
+                new MdsSessions.Settings(settings.bridgeKey(), settings.accounts(), Map.of()), issuer.toString());
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> noGrants.authorizeQuery(user, "equipment.master"))
+            .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
         server.verify();
     }
 

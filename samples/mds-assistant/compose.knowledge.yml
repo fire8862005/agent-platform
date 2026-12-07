@@ -1,0 +1,4 @@
+# 兼容旧入口；数据库定义唯一维护在公共 docker/postgres 目录。
+name: quick-postgres
+include:
+  - path: ${AGENT_PLATFORM_POSTGRES_COMPOSE:?Set the absolute path to docker/postgres/docker-compose.yml}

@@ -25,6 +25,26 @@ class MdsQueriesTest {
     private final MockRestServiceServer server = MockRestServiceServer.bindTo(http).build();
 
     @Test
+    void blankFlowTargetsAreRejectedBeforeHttp() {
+        var queries = new MdsQueries(http.build());
+        for (String target : new String[] { null, "", " " }) {
+            assertThatThrownBy(() -> queries.flows("token", target)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> queries.flowVersions("token", target))
+                .isInstanceOf(IllegalArgumentException.class);
+        }
+        server.verify();
+    }
+
+    @Test
+    void targetedFlowFilterIsSentToMdsInsteadOfReadingAllProcesses() {
+        server.expect(requestTo("http://mds.test/utility/flow/searchFlowList"))
+            .andExpect(content().json("{\"processId\":\"P1\",\"lastVersionFlag\":true}"))
+            .andRespond(withSuccess("{\"code\":0,\"body\":[]}", MediaType.APPLICATION_JSON));
+        new MdsQueries(http.build()).flows("user-mds-token", "P1");
+        server.verify();
+    }
+
+    @Test
     void equipmentMasterDataUsesTheSameReadPermissionAsTheMdsPage() {
         server.expect(requestTo("http://mds.test/api/EQ01/SvcGetObjectInfo"))
             .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer user-mds-token"))
@@ -117,24 +137,6 @@ class MdsQueriesTest {
     }
 
     @Test
-    void equipmentListUsesTheMdsAccessControlEndpoint() {
-        server.expect(requestTo("http://mds.test/utility/aac/eqp/list"))
-            .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer user-mds-token"))
-            .andRespond(withSuccess("""
-                    {"code":0,"body":[
-                    {"ident":"EQP01","eqpCategory":"Measurement","curWorkState":"NotInWork","curSetupState":"Deployed"},
-                    {"ident":"EQP02","eqpCategory":"Inspection","curWorkState":"Run","curSetupState":"WaitForDeploy"}]}
-                    """, MediaType.APPLICATION_JSON));
-        var result = new MdsQueries(http.build()).equipmentList("user-mds-token");
-        assertThat(result.total()).isEqualTo(2);
-        assertThat(result.capability()).isEqualTo("equipment.list");
-        assertThat(result.rows()).containsExactly(
-                new MdsQueries.EquipmentRow("EQP01", "Measurement", "NotInWork", "Deployed"),
-                new MdsQueries.EquipmentRow("EQP02", "Inspection", "Run", "WaitForDeploy"));
-        server.verify();
-    }
-
-    @Test
     void stepMasterDataFiltersTheRealStepEndpointByIdentAndProjectsDetailOverview() {
         server.expect(requestTo("http://mds.test/utility/flow/step/searchStepList"))
             .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer user-mds-token"))
@@ -172,7 +174,7 @@ class MdsQueriesTest {
     void deniedPermissionDoesNotFallBackToAnotherIdentity() {
         server.expect(requestTo("http://mds.test/utility/flow/searchFlowList"))
             .andRespond(withStatus(HttpStatus.FORBIDDEN));
-        assertThatThrownBy(() -> new MdsQueries(http.build()).flows("restricted-token", ""))
+        assertThatThrownBy(() -> new MdsQueries(http.build()).flows("restricted-token", "P1"))
             .isInstanceOf(MdsQueries.QueryDenied.class);
         server.verify();
     }
@@ -181,7 +183,7 @@ class MdsQueriesTest {
     void versionHistoryUsesTheSameReadEndpointAndKeepsOnlyTheRequestedProcess() {
         server.expect(requestTo("http://mds.test/utility/flow/searchFlowList"))
             .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer user-mds-token"))
-            .andExpect(content().json("{\"processId\":\"\",\"lastVersionFlag\":false}"))
+            .andExpect(content().json("{\"processId\":\"P1\",\"lastVersionFlag\":false}"))
             .andRespond(withSuccess("""
                     {"code":0,"body":[{"ident":"P1.0","processId":"P1","curSetupState":"Deployed"},
                     {"ident":"P1.1","processId":"P1","curSetupState":"WaitForDeploy"},
@@ -197,7 +199,7 @@ class MdsQueriesTest {
     @Test
     void deploymentStatusUsesTheExactVersionEvenWhenANewerVersionExists() {
         server.expect(requestTo("http://mds.test/utility/flow/searchFlowList"))
-            .andExpect(content().json("{\"processId\":\"\",\"lastVersionFlag\":false}"))
+            .andExpect(content().json("{\"processId\":\"P1\",\"lastVersionFlag\":false}"))
             .andRespond(withSuccess("""
                     {"code":0,"body":[{"ident":"P1.0","curSetupState":"Deployed"},
                     {"ident":"P1.1","curSetupState":"WaitForDeploy"}]}

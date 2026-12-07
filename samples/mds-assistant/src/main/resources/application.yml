@@ -30,17 +30,18 @@ mds:
     require-non-empty-exposure: ${MDS_MCP_REQUIRE_NON_EMPTY_EXPOSURE:true}
   planner:
     context-window: ${MDS_PLANNER_CONTEXT_WINDOW:8192}
+    max-capability-tokens: ${MDS_PLANNER_MAX_CAPABILITY_TOKENS:6000}
+  # 按已映射的 MDS 账号显式授予能力 ID；未配置账号默认拒绝业务查询。
+  query-capabilities: {}
   audit:
-    jdbc-url: ${MDS_AUDIT_JDBC_URL:jdbc:h2:file:./target/mds-assistant-audit;DB_CLOSE_ON_EXIT=FALSE}
+    schema: ${MDS_AUDIT_SCHEMA:mds_audit}
   conversations:
-    jdbc-url: ${MDS_CONVERSATION_JDBC_URL:jdbc:h2:file:./target/mds-assistant-conversations;DB_CLOSE_ON_EXIT=FALSE}
+    schema: ${MDS_CONVERSATION_SCHEMA:mds_conversation}
     retention: ${MDS_CONVERSATION_RETENTION:PT2160H}
     cleanup-interval: ${MDS_CONVERSATION_CLEANUP_INTERVAL:PT1H}
   knowledge:
     enabled: ${MDS_KNOWLEDGE_ENABLED:false}
-    jdbc-url: ${MDS_KNOWLEDGE_JDBC_URL:}
-    username: ${MDS_KNOWLEDGE_DB_USER:}
-    password: ${MDS_KNOWLEDGE_DB_PASSWORD:}
+    schema: ${MDS_KNOWLEDGE_SCHEMA:mds_knowledge}
     embedding-dimensions: ${MDS_KNOWLEDGE_EMBEDDING_DIMENSIONS:1024}
     top-k: ${MDS_KNOWLEDGE_TOP_K:5}
     similarity-threshold: ${MDS_KNOWLEDGE_SIMILARITY_THRESHOLD:0.35}
@@ -53,6 +54,8 @@ mds:
     doc-path: ${MDS_KNOWLEDGE_DOC_PATH:}
     doc-source-id: ${MDS_KNOWLEDGE_DOC_SOURCE_ID:mds-sdd}
     doc-probe: ${MDS_KNOWLEDGE_DOC_PROBE:Equipment}
+    doc-subject: ${MDS_KNOWLEDGE_DOC_SUBJECT:}
+    expected-version: ${MDS_KNOWLEDGE_EXPECTED_VERSION:}
 spring:
   mvc:
     async:

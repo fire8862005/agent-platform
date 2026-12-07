@@ -21,27 +21,29 @@ import io.micrometer.core.instrument.MeterRegistry;
 class MdsQueryAuditConfiguration {
 
     @Bean(name = "mdsAuditDataSource", destroyMethod = "close")
-    HikariDataSource mdsAuditDataSource(
-            @Value("${mds.audit.jdbc-url:jdbc:h2:file:./target/mds-assistant-audit;DB_CLOSE_ON_EXIT=FALSE}") String url,
-            @Value("${MDS_AUDIT_DB_USERNAME:sa}") String username,
-            @Value("${MDS_AUDIT_DB_PASSWORD:}") String password) {
-        return hikariDataSource(url, username, password, "mds-assistant-audit");
+    HikariDataSource mdsAuditDataSource(@Value("${spring.datasource.url}") String url,
+            @Value("${spring.datasource.username}") String username,
+            @Value("${spring.datasource.password}") String password,
+            @Value("${mds.audit.schema:mds_audit}") String schema) {
+        return hikariDataSource(url, username, password, schema, "mds-assistant-audit");
     }
 
     @Bean(name = "mdsConversationDataSource", destroyMethod = "close")
-    HikariDataSource mdsConversationDataSource(
-            @Value("${mds.conversations.jdbc-url:jdbc:h2:file:./target/mds-assistant-conversations;DB_CLOSE_ON_EXIT=FALSE}") String url,
-            @Value("${MDS_CONVERSATION_DB_USERNAME:sa}") String username,
-            @Value("${MDS_CONVERSATION_DB_PASSWORD:}") String password) {
-        return hikariDataSource(url, username, password, "mds-assistant-conversations");
+    HikariDataSource mdsConversationDataSource(@Value("${spring.datasource.url}") String url,
+            @Value("${spring.datasource.username}") String username,
+            @Value("${spring.datasource.password}") String password,
+            @Value("${mds.conversations.schema:mds_conversation}") String schema) {
+        return hikariDataSource(url, username, password, schema, "mds-assistant-conversations");
     }
 
-    private static HikariDataSource hikariDataSource(String url, String username, String password, String poolName) {
+    private static HikariDataSource hikariDataSource(String url, String username, String password, String schema,
+            String poolName) {
         var config = new HikariConfig();
         config.setJdbcUrl(url);
         config.setUsername(username);
         config.setPassword(password);
         config.setPoolName(poolName);
+        config.setSchema(schema);
         config.setMaximumPoolSize(4);
         return new HikariDataSource(config);
     }

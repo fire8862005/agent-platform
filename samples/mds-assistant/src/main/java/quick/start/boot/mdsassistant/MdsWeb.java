@@ -216,10 +216,9 @@ final class MdsWeb {
             String actor, long started) {
         var snapshot = conversations == null ? JdbcMdsConversationStore.Snapshot.empty()
                 : conversations.open(owner(user), body.conversationId());
-        var reply = business.knowledgeEnabled()
-                ? business.run(body.message(), () -> sessions.issue(user, session).access_token(), snapshot.turns(),
-                        knowledgeReader(user))
-                : business.run(body.message(), () -> sessions.issue(user, session).access_token(), snapshot.turns());
+        var reply = business.run(body.message(), () -> sessions.issue(user, session).access_token(), snapshot.turns(),
+                user == null || user.getIssuer() == null || user.getSubject() == null ? null : knowledgeReader(user),
+                capability -> sessions.authorizeQuery(user, capability), sessions.queryCapabilities(user));
         if (conversations != null) {
             conversations.append(owner(user), body.conversationId(), snapshot.generation(), snapshot.revision(),
                     body.message(), reply.answer());
@@ -251,6 +250,11 @@ final class MdsWeb {
             return Flux.just(
                     event(AgentSseEventNames.ERROR, payload(id, null, "CONVERSATION_CONFLICT", "会话已被另一条请求更新，请刷新后重试。")));
         }
+        if (error instanceof MdsBusinessQuery.PermissionDenied denied) {
+            recordAudit(id, actor, started, MdsBusinessQuery.Intent.BUSINESS_QUERY, denied.capability(),
+                    MdsQueryAudit.Outcome.DENIED, null, null, "BUSINESS_PERMISSION_DENIED");
+            return denied(id);
+        }
         if (error instanceof MdsQueries.QueryDenied
                 || (error instanceof ResponseStatusException status && status.getStatusCode().value() == 403)) {
             recordAudit(id, actor, started, null, null, MdsQueryAudit.Outcome.DENIED, null, null,
@@ -271,7 +275,7 @@ final class MdsWeb {
         recordAudit(id, actor, started, null, null,
                 timedOut ? MdsQueryAudit.Outcome.TIMED_OUT : MdsQueryAudit.Outcome.FAILED, null, null, errorCode);
         return Flux.just(event(AgentSseEventNames.ERROR, payload(id, null, errorCode,
-                timedOut ? "查询计划生成响应超时，请稍后重试。" : "暂时无法识别这句话。可试试“查询流程详情：完整流程标识”或“查询最新版流程”。")));
+                timedOut ? "查询计划生成响应超时，请稍后重试。" : "暂时无法识别这句话。可试试“查询流程详情：完整流程标识”或“查询流程 P1 的最新版”。")));
     }
 
     private String auditActor(OidcUser user) {

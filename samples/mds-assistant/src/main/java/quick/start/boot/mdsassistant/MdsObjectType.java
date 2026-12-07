@@ -25,6 +25,24 @@ enum MdsObjectType {
     EDC_PLAN("edc_plan", "EQ12", "EDC Plan", "EDC_Plan_Search", "EDC_Plan_Report", IdentKind.PLAIN, true),
     EDC_SPEC("edc_spec", "EQ13", "EDC Specifications", "EDC_Specifications_Search", "EDC_Specifications_Report",
             IdentKind.PLAIN, true),
+    FAB("fab", "FA01", "Fab", "Fab_Search", null, IdentKind.PLAIN, false),
+    AREA("area", "FA02", "Area", "Area_Search", null, IdentKind.PLAIN, false),
+    DEPARTMENT("department", "FA03", "Department", "Department_Search", null, IdentKind.PLAIN, false),
+    BOM("bom", "PR13", "Bill Of Material", "Bill_of_Material_Search", null, IdentKind.PLAIN, false),
+    CARRIER("carrier", "DR06", "Carrier", "Carrier_Search", null, IdentKind.PLAIN, false),
+    CARRIER_CATEGORY("carrier_category", "DR07", "Carrier Category", "Carrier_Category_Search", null, IdentKind.PLAIN,
+            false),
+    CARRIER_USAGE_TYPE("carrier_usage_type", "DR11", "Carrier Usage Type", "Carrier_Usage_Type_Search", null,
+            IdentKind.PLAIN, false),
+    RETICLE("reticle", "DR04", "Reticle", "Reticle_Search", null, IdentKind.PLAIN, false),
+    RETICLE_GROUP("reticle_group", "DR05", "Reticle Group", "Reticle_Group_Search", null, IdentKind.PLAIN, false),
+    RETICLE_POD("reticle_pod", "DR08", "Reticle Pod", "Reticle_Pod_Search", null, IdentKind.PLAIN, false),
+    RETICLE_POD_TYPE("reticle_pod_type", "DR09", "Reticle Pod Type", "Reticle_Pod_Type_Search", null, IdentKind.PLAIN,
+            false),
+    REASON_CODE("reason_code", "CS02", "Reason Code", "Reason_Code_Search", null, IdentKind.COMPOUND, false),
+    MESSAGE_CODE("message_code", "CS03", "Message Code", "Message_Code_Search", null, IdentKind.COMPOUND, false),
+    CDA_CODE("cda_code", "CS13", "Customer Defined Attribute Code", "Customer_Defined_Code_Search", null,
+            IdentKind.COMPOUND, false),
     CN("cn", "CN", "Change Notice", "Change_Notice_Search", "Change_Notice_Report", IdentKind.PLAIN, true),
     FORMULA("formula", "EQ14", "Calculation Formula", "Calculation_Formula_Search", "Calculation_Formula_Report",
             IdentKind.PLAIN, false);
@@ -115,6 +133,7 @@ enum MdsObjectType {
         }
         return switch (identKind) {
             case PLAIN -> resolvePlain(normalized);
+            case COMPOUND -> resolveCompound(normalized);
             case VERSIONED -> resolveVersioned(normalized);
             case LRCP -> resolveLrcp(normalized, recipeVersionControl);
             case RECIPE -> resolveRecipe(normalized, recipeVersionControl);
@@ -124,6 +143,13 @@ enum MdsObjectType {
     private ResolvedObjectRef resolvePlain(String raw) {
         if (!SEGMENT_PATTERN.matcher(raw).matches()) {
             throw new InvalidIdentException("请提供不含版本号的" + mdsClassName + "标识");
+        }
+        return new ResolvedObjectRef(this, raw, raw, raw);
+    }
+
+    private ResolvedObjectRef resolveCompound(String raw) {
+        if (!Pattern.matches(IdentSyntax.COMPOUND.format(), raw)) {
+            throw new InvalidIdentException("请提供两个字段以句点连接的完整" + mdsClassName + "标识；两段均不能为空（不是版本号）");
         }
         return new ResolvedObjectRef(this, raw, raw, raw);
     }
@@ -161,27 +187,34 @@ enum MdsObjectType {
 
     private ResolvedObjectRef resolveRecipe(String raw, boolean recipeVersionControl) {
         String[] parts = raw.split("\\.", -1);
-        if (parts.length > 3) {
-            throw new InvalidIdentException("Machine Recipe 标识最多包含命名空间、名称和版本三段（如 Default.RCP_A.0）");
+        return switch (parts.length) {
+            case 1 -> resolveBareRecipe(raw, recipeVersionControl);
+            case 2 -> resolveNamespacedRecipe(raw, parts, recipeVersionControl);
+            case 3 -> resolveVersionedRecipe(raw, parts, recipeVersionControl);
+            default -> throw new InvalidIdentException("Machine Recipe 标识最多包含命名空间、名称和版本三段（如 Default.RCP_A.0）");
+        };
+    }
+
+    private ResolvedObjectRef resolveBareRecipe(String raw, boolean recipeVersionControl) {
+        if (!SEGMENT_PATTERN.matcher(raw).matches()) {
+            throw new InvalidIdentException("请提供准确的 Machine Recipe 标识");
         }
-        if (parts.length == 1) {
-            if (!SEGMENT_PATTERN.matcher(parts[0]).matches()) {
-                throw new InvalidIdentException("请提供准确的 Machine Recipe 标识");
-            }
-            String queryIdent = DEFAULT_RECIPE_NAMESPACE + "." + parts[0] + ".0";
-            return new ResolvedObjectRef(this, raw, queryIdent, recipeVersionControl ? queryIdent : parts[0]);
+        String queryIdent = DEFAULT_RECIPE_NAMESPACE + "." + raw + ".0";
+        return new ResolvedObjectRef(this, raw, queryIdent, recipeVersionControl ? queryIdent : raw);
+    }
+
+    private ResolvedObjectRef resolveNamespacedRecipe(String raw, String[] parts, boolean recipeVersionControl) {
+        if (!SEGMENT_PATTERN.matcher(parts[0]).matches() || !SEGMENT_PATTERN.matcher(parts[1]).matches()) {
+            throw new InvalidIdentException("请提供准确的 Machine Recipe 标识（如 Default.RCP_A 或 Default.RCP_A.0）");
         }
-        if (parts.length == 2) {
-            if (!SEGMENT_PATTERN.matcher(parts[0]).matches() || !SEGMENT_PATTERN.matcher(parts[1]).matches()) {
-                throw new InvalidIdentException("请提供准确的 Machine Recipe 标识（如 Default.RCP_A 或 Default.RCP_A.0）");
-            }
-            if (VERSION_PATTERN.matcher(parts[1]).matches()) {
-                throw new InvalidIdentException("Machine Recipe 带版本号时必须包含命名空间，例如 Default." + raw);
-            }
-            String queryIdent = parts[0] + "." + parts[1] + ".0";
-            return new ResolvedObjectRef(this, raw, queryIdent, recipeVersionControl ? queryIdent : parts[1]);
+        if (VERSION_PATTERN.matcher(parts[1]).matches()) {
+            throw new InvalidIdentException("Machine Recipe 带版本号时必须包含命名空间，例如 Default." + raw);
         }
-        // parts.length == 3: namespace.recipeId.version
+        String queryIdent = parts[0] + "." + parts[1] + ".0";
+        return new ResolvedObjectRef(this, raw, queryIdent, recipeVersionControl ? queryIdent : parts[1]);
+    }
+
+    private ResolvedObjectRef resolveVersionedRecipe(String raw, String[] parts, boolean recipeVersionControl) {
         if (!SEGMENT_PATTERN.matcher(parts[0]).matches() || !SEGMENT_PATTERN.matcher(parts[1]).matches()
                 || !VERSION_PATTERN.matcher(parts[2]).matches()) {
             throw new InvalidIdentException("请提供准确的 Machine Recipe 三段标识（如 Default.RCP_A.0）");
@@ -193,9 +226,29 @@ enum MdsObjectType {
         return new ResolvedObjectRef(this, raw, raw, objectInfoExpected);
     }
 
+    IdentSyntax identSyntax() {
+        return identKind.syntax;
+    }
+
+    record IdentSyntax(String format, int maxLength) {
+        static final IdentSyntax PLAIN = new IdentSyntax(SEGMENT_REGEX, 128);
+        static final IdentSyntax COMPOUND = new IdentSyntax(SEGMENT_REGEX + "\\." + SEGMENT_REGEX, 257);
+        static final IdentSyntax VERSIONED = new IdentSyntax(SEGMENT_REGEX + "\\." + VERSION_REGEX, 141);
+        static final IdentSyntax LRCP = new IdentSyntax(SEGMENT_REGEX + "(\\." + VERSION_REGEX + ")?", 141);
+        static final IdentSyntax FLEXIBLE = new IdentSyntax(SEGMENT_REGEX + "(\\." + SEGMENT_REGEX + "){0,2}", 386);
+
+    }
+
     private enum IdentKind {
 
-        PLAIN, VERSIONED, LRCP, RECIPE
+        PLAIN(IdentSyntax.PLAIN), COMPOUND(IdentSyntax.COMPOUND), VERSIONED(IdentSyntax.VERSIONED),
+        LRCP(IdentSyntax.LRCP), RECIPE(IdentSyntax.FLEXIBLE);
+
+        private final IdentSyntax syntax;
+
+        IdentKind(IdentSyntax syntax) {
+            this.syntax = syntax;
+        }
 
     }
 
