@@ -64,9 +64,8 @@ jobs:
           go mod verify
           hugo mod graph
       - name: Build production site
-        env:
-          HUGO_MODULE_REPLACEMENTS: ''
         run: >-
+          env -u HUGO_MODULE_REPLACEMENTS
           hugo --cleanDestinationDir --gc --minify
           --environment production --printPathWarnings --panicOnWarning
           --baseURL "${{ steps.pages.outputs.base_url }}/"
