@@ -5,7 +5,6 @@ import java.util.UUID;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -28,8 +27,13 @@ public final class JdbcAirlineSimulator implements AirlineGateway {
     }
 
     public void publish(BookingTask.Offer offer) {
-        jdbc.update("MERGE INTO AIRLINE_OFFER (offer_id, payload) KEY(offer_id) VALUES (?, ?)", offer.offerId(),
-                encode(offer));
+        jdbc.update("""
+                MERGE INTO AIRLINE_OFFER target
+                USING (VALUES (CAST(? AS VARCHAR(128)), CAST(? AS TEXT))) source(offer_id, payload)
+                ON target.offer_id = source.offer_id
+                WHEN MATCHED THEN UPDATE SET payload = source.payload
+                WHEN NOT MATCHED THEN INSERT (offer_id, payload) VALUES (source.offer_id, source.payload)
+                """, offer.offerId(), encode(offer));
     }
 
     public BookingTask.Offer offer(String offerId) {
@@ -54,17 +58,16 @@ public final class JdbcAirlineSimulator implements AirlineGateway {
         // 锁报价行，使模拟器的报价更新与订单插入具备一致的事务边界。
         String payload = jdbc.queryForObject("SELECT payload FROM AIRLINE_OFFER WHERE offer_id = ? FOR UPDATE",
                 String.class, command.expectedOffer().offerId());
+        // PostgreSQL 唯一键冲突会终止当前事务；在报价锁内重读幂等回执，避免以冲突作为正常路径。
+        var concurrent = existing(command);
+        if (concurrent != null)
+            return concurrent;
         BookingTask.require(encode(command.expectedOffer()).equals(payload), "quote changed");
         BookingTask.require(clock.instant().isBefore(command.expectedOffer().expiresAt()), "quote expired");
         String orderId = UUID.randomUUID().toString();
-        try {
-            jdbc.update("INSERT INTO AIRLINE_ORDER (operation_key, payload, order_id) VALUES (?, ?, ?)",
-                    command.operationKey(), encode(command.expectedOffer()), orderId);
-            return new Receipt(Status.SUCCEEDED, orderId);
-        }
-        catch (DuplicateKeyException concurrent) {
-            return java.util.Objects.requireNonNull(existing(command), "concurrent receipt");
-        }
+        jdbc.update("INSERT INTO AIRLINE_ORDER (operation_key, payload, order_id) VALUES (?, ?, ?)",
+                command.operationKey(), encode(command.expectedOffer()), orderId);
+        return new Receipt(Status.SUCCEEDED, orderId);
     }
 
     private Receipt existing(Purchase command) {

@@ -2,7 +2,7 @@ package quick.start.boot.agentplatform.demo;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import quick.start.boot.agentplatform.state.TaskStatePatchProposalValidator.RejectionCode;
 import quick.start.boot.agentplatform.core.EvidenceRecord;
 import quick.start.boot.agentplatform.core.ToolEvidence;
 import quick.start.boot.agentplatform.springai.AgentExecutionException;
@@ -47,10 +47,8 @@ public final class BookingSseEventMapper implements AgentSseEventMapper<AgentSse
             .map(ToolEvidence.class::cast)
             .map(ToolEvidence::result)
             .filter(Map.class::isInstance)
-            .map(result -> ((Map<?, ?>) result).get("reason"))
-            .filter(Objects::nonNull)
-            .map(Object::toString)
-            .anyMatch(reason -> reason.contains("模型提议格式无效")))
+            .filter(result -> "rejected".equals(((Map<?, ?>) result).get("status")))
+            .anyMatch(result -> RejectionCode.INVALID_PROPOSAL.name().equals(((Map<?, ?>) result).get("code"))))
             return FAILED_NOTICE + "模型未按结构化补丁格式提交修改，请明确需要调整的日期、地点或预算。";
         return FAILED_NOTICE;
     }

@@ -69,9 +69,12 @@ class PgKnowledgeLibraryTest {
         assertThat(citations.getFirst().chunkId()).isNotBlank();
 
         // 验证旧版指纹行：已发布旧版本仍可读，但按新指纹重入旧版本号会被不可变约束明确拒绝
-        var jdbc = new org.springframework.jdbc.core.JdbcTemplate(new DriverManagerDataSource(
-                "jdbc:postgresql://127.0.0.1:55432/context_rag_test", "context_rag", "context_rag_local"));
-        jdbc.update("UPDATE sample_knowledge_release SET fingerprint = ? WHERE tenant = ? AND version = ?",
+        var jdbc = new org.springframework.jdbc.core.JdbcTemplate(
+                new DriverManagerDataSource(System.getenv("AGENT_PG_TEST_URL"), System.getenv("AGENT_PG_TEST_USER"),
+                        System.getenv("AGENT_PG_TEST_PASSWORD")));
+        jdbc.update(
+                "UPDATE " + System.getenv("AGENT_PG_TEST_SCHEMA")
+                        + "_context.sample_knowledge_release SET fingerprint = ? WHERE tenant = ? AND version = ?",
                 "legacy-v1-json-sha256-digest", tenant, "v2");
         assertThat(reopened.retrieve(reader, "memory")).extracting(d -> d.getText())
             .containsExactly("memory new public");
@@ -86,8 +89,8 @@ class PgKnowledgeLibraryTest {
     }
 
     private static PgKnowledgeLibrary open() {
-        var dataSource = new DriverManagerDataSource("jdbc:postgresql://127.0.0.1:55432/context_rag_test",
-                "context_rag", "context_rag_local");
+        var dataSource = new DriverManagerDataSource(System.getenv("AGENT_PG_TEST_URL"),
+                System.getenv("AGENT_PG_TEST_USER"), System.getenv("AGENT_PG_TEST_PASSWORD"));
         var lexical = new KnowledgeIndexTest.LexicalEmbeddings();
         org.springframework.ai.embedding.EmbeddingModel embeddings = new org.springframework.ai.embedding.EmbeddingModel() {
             public float[] embed(org.springframework.ai.document.Document document) {
@@ -104,7 +107,8 @@ class PgKnowledgeLibraryTest {
                     .toList());
             }
         };
-        return PgKnowledgeLibrary.open(dataSource, embeddings, 1024, "lexical-test");
+        return PgKnowledgeLibrary.open(dataSource, embeddings, 1024, "lexical-test",
+                System.getenv("AGENT_PG_TEST_SCHEMA") + "_context");
     }
 
 }

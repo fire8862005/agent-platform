@@ -19,12 +19,13 @@ final class KnowledgeCommands {
     KnowledgeCommands(Environment options, EmbeddingModel embeddings, ObjectMapper json) {
         this.options = options;
         this.json = json;
-        var database = new DriverManagerDataSource(options.getRequiredProperty("sample.knowledge.jdbc-url"),
-                options.getRequiredProperty("sample.knowledge.username"),
-                options.getRequiredProperty("sample.knowledge.password"));
+        var database = new DriverManagerDataSource(options.getRequiredProperty("spring.datasource.url"),
+                options.getRequiredProperty("spring.datasource.username"),
+                options.getRequiredProperty("spring.datasource.password"));
         this.library = PgKnowledgeLibrary.open(database, embeddings,
                 options.getRequiredProperty("sample.knowledge.dimensions", Integer.class),
-                options.getRequiredProperty("spring.ai.ollama.embedding.options.model"));
+                options.getRequiredProperty("spring.ai.ollama.embedding.options.model"),
+                options.getProperty("sample.knowledge.schema", "context_knowledge"));
     }
 
     void stage() throws IOException {

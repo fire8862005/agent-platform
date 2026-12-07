@@ -36,17 +36,22 @@ final class PgKnowledgeLibrary {
     }
 
     static PgKnowledgeLibrary open(DataSource dataSource, EmbeddingModel embeddings, int dimensions, String model) {
+        return open(dataSource, embeddings, dimensions, model, PgVectorKnowledgeRepository.Options.DEFAULT_SCHEMA);
+    }
+
+    static PgKnowledgeLibrary open(DataSource dataSource, EmbeddingModel embeddings, int dimensions, String model,
+            String schema) {
         Objects.requireNonNull(dataSource, "dataSource");
         Objects.requireNonNull(embeddings, "embeddings");
         required(model, "embedding model");
         if (dimensions <= 0) {
             throw new IllegalArgumentException("embedding dimensions must be positive");
         }
-        String ddl = PgVectorKnowledgeSchema.renderSql(PgVectorKnowledgeRepository.Options.DEFAULT_SCHEMA, TABLE_PREFIX,
-                dimensions, PgVectorStore.PgIndexType.NONE);
+        String ddl = PgVectorKnowledgeSchema.renderSql(schema, TABLE_PREFIX, dimensions,
+                PgVectorStore.PgIndexType.NONE);
         new ResourceDatabasePopulator(new ByteArrayResource(ddl.getBytes(StandardCharsets.UTF_8))).execute(dataSource);
-        var options = new PgVectorKnowledgeRepository.Options(PgVectorKnowledgeRepository.Options.DEFAULT_SCHEMA,
-                TABLE_PREFIX, PgVectorStore.PgIndexType.NONE, DEFAULT_TOP_K, DEFAULT_SIMILARITY_THRESHOLD,
+        var options = new PgVectorKnowledgeRepository.Options(schema, TABLE_PREFIX, PgVectorStore.PgIndexType.NONE,
+                DEFAULT_TOP_K, DEFAULT_SIMILARITY_THRESHOLD,
                 PgVectorKnowledgeRepository.Options.DEFAULT_EMBEDDING_BATCH_SIZE,
                 PgVectorKnowledgeRepository.Options.DEFAULT_MAX_CHUNKS_PER_RELEASE, 0, false,
                 PgVectorKnowledgeRepository.Options.DEFAULT_TRANSACTION_TIMEOUT_SECONDS,

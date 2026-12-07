@@ -21,7 +21,9 @@ class CustomerSupportDemoTest {
 
     @Test
     void printsPersistentCitedSseAndReopensHistory(CapturedOutput output) throws Exception {
-        PersistentSupportDemo.main(new String[0]);
+        var source = new org.springframework.jdbc.datasource.DriverManagerDataSource(
+                "jdbc:h2:mem:" + java.util.UUID.randomUUID() + ";DB_CLOSE_DELAY=-1", "sa", "");
+        PersistentSupportDemo.execute(source);
 
         assertThat(output.getOut())
             .contains("event:start", "event:delta", "event:complete", "refund-shop", "\"persistedTurns\":2")

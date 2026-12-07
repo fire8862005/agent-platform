@@ -8,6 +8,7 @@
   </parent>
   <artifactId>quick-start-boot-agent-context-rag-sample</artifactId>
   <dependencies>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-jdbc</artifactId></dependency>
     <dependency>
       <groupId>org.dw</groupId>
       <artifactId>quick-start-boot-spring-ai</artifactId>
@@ -38,7 +39,7 @@
     <dependency>
       <groupId>com.h2database</groupId>
       <artifactId>h2</artifactId>
-      <scope>runtime</scope>
+      <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>

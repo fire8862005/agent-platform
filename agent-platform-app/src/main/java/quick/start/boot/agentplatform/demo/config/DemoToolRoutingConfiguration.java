@@ -5,14 +5,13 @@ import quick.start.boot.agentplatform.springai.AgentToolGroupResolver;
 import quick.start.boot.agentplatform.springai.AgentToolResolver;
 import quick.start.boot.agentplatform.springai.DefaultAgentToolResolver;
 import java.util.List;
-import java.util.Map;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
-/** 分组与分类是可选业务组合，少量工具的默认接入无需启用这些 profile。 */
+/** 分组是可选业务组合，少量工具的默认接入无需启用这些 profile。 */
 @Configuration(proxyBeanMethods = false)
 public class DemoToolRoutingConfiguration {
 
@@ -31,23 +30,9 @@ public class DemoToolRoutingConfiguration {
     }
 
     @Bean
-    @Profile("grouped-tools")
+    @Profile({ "grouped-tools", "custom-routing" })
     AgentToolResolver groupedToolResolver(AgentToolGroupRegistry groups) {
         return AgentToolGroupResolver.byContext(groups, "toolGroup");
-    }
-
-    @Bean
-    @Profile("custom-routing")
-    AgentToolResolver classifiedToolResolver(AgentToolGroupRegistry groups) {
-        // 只演示业务分类器的组合位置；关键词匹配不是生产分类器或权限判断。
-        var routes = Map.of("本地", "local", "远程", "remote");
-        return new AgentToolGroupResolver(groups,
-                request -> routes.entrySet()
-                    .stream()
-                    .filter(route -> request.message().startsWith(route.getKey()))
-                    .map(Map.Entry::getValue)
-                    .findFirst()
-                    .orElse(null));
     }
 
 }

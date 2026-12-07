@@ -8,6 +8,7 @@
   </parent>
   <artifactId>quick-start-boot-agent-customer-support-sample</artifactId>
   <dependencies>
+    <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
     <dependency>
       <groupId>org.dw</groupId>
       <artifactId>quick-start-boot-spring-ai</artifactId>
@@ -39,7 +40,7 @@
     <dependency>
       <groupId>com.h2database</groupId>
       <artifactId>h2</artifactId>
-      <scope>runtime</scope>
+      <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.springframework</groupId>

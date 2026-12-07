@@ -88,16 +88,16 @@ public final class BookingService {
     public ProposalValidation validateProposal(TaskStatePatchProposal proposal, String userMessage) {
         var result = proposalValidator.validate(proposal, userMessage);
         if (result.rejectionReason() != null)
-            return ProposalValidation.rejected(proposalRejectionMessage(result.rejectionReason()));
+            return ProposalValidation.rejected(proposalRejectionMessage(result));
         if (!result.clarificationQuestions().isEmpty())
             return ProposalValidation.clarify(result.clarificationQuestions());
         return ProposalValidation.valid(result.patch());
     }
 
-    private static String proposalRejectionMessage(String reason) {
-        if (reason.startsWith("proposal field evidence is not present in the user message: "))
+    private static String proposalRejectionMessage(TaskStatePatchProposalValidator.Validation<?> result) {
+        if (result.rejectionCode() == TaskStatePatchProposalValidator.RejectionCode.EVIDENCE_NOT_FOUND)
             return "提议中的原文依据不在本轮用户消息中，未应用任何修改。";
-        return reason;
+        return result.rejectionReason();
     }
 
     public TaskStatePatchProposalValidator<ConstraintPatch> amendmentProposalValidator() {

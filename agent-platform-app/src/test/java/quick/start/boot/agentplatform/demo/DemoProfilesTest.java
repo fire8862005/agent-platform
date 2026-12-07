@@ -125,17 +125,23 @@ class DemoProfilesTest {
     }
 
     @Test
-    void businessClassifierUsesItsOwnSelectionRules() {
+    void customRoutingUsesExplicitContextRegardlessOfMessage() {
         context.withPropertyValues("spring.profiles.active=custom-routing").run(application -> {
             assertThat(application).hasNotFailed();
             var resolver = application.getBean(AgentToolResolver.class);
             assertThat(resolver.resolve(new AgentToolRequest("远程查询", Map.of("toolGroup", "local"))))
                 .extracting(tool -> tool.getToolDefinition().name())
-                .containsExactly("remote.query");
-            assertThat(resolver.resolve(new AgentToolRequest("本地查询", Map.of())))
-                .extracting(tool -> tool.getToolDefinition().name())
                 .containsExactly("local.query");
+            assertThat(resolver.resolve(new AgentToolRequest("本地查询", Map.of()))).isEmpty();
+            assertThat(resolver.resolve(new AgentToolRequest("远程查询", Map.of("toolGroup", "unknown")))).isEmpty();
             assertThat(resolver.resolve(new AgentToolRequest("未分类", Map.of()))).isEmpty();
+        });
+    }
+
+    @Test
+    void bothRoutingProfilesExposeOnlyOneResolver() {
+        context.withPropertyValues("spring.profiles.active=grouped-tools,custom-routing").run(application -> {
+            assertThat(application).hasNotFailed().hasSingleBean(AgentToolResolver.class);
         });
     }
 

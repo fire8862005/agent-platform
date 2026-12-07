@@ -32,10 +32,10 @@ mvn -B -ntp -f samples/customer-support-agent/pom.xml org.codehaus.mojo:exec-mav
 完成上面的 reactor install 后，在仓库根目录运行：
 
 ~~~powershell
-mvn -B -ntp -f samples/customer-support-agent/pom.xml org.codehaus.mojo:exec-maven-plugin:3.5.0:java '-Dexec.mainClass=quick.start.boot.agentplatform.sample.customersupport.PersistentSupportDemo'
+./scripts/run-pg-sample.ps1 -Sample support
 ~~~
 
-[PersistentSupportDemo](src/main/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportDemo.java) 不需要外部模型或数据库服务：使用确定性模型和文件型 H2，在命令工作目录的 `target/customer-support-history` 创建数据库，打印同步 JSON、`start/delta/complete` 事件，最后由新建的 JDBC store 读出 `persistedTurns: 2`。每次运行使用新的会话 ID，已有文件不会被清空；这只验证接线，不代表外部模型质量或生产数据库兼容性。该入口打印 SSE 帧，不启动 HTTP 服务；真实 HTTP 编码由下述测试覆盖。
+[PersistentSupportDemo](src/main/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportDemo.java) 不需要外部模型，使用公共 PostgreSQL 的 support_conversation schema。先按[统一数据库管理](../../docs/database-management.md)准备 PG 与私有配置，再由 run-pg-sample.ps1 加载同一份连接。每次运行创建新会话，打印同步 JSON、start/delta/complete 及重建后的 persistedTurns: 2；已有数据不清空。该入口只验证确定性模型接线，不代表真实模型质量；它打印 SSE 帧，不启动 HTTP 服务。
 
 应用接入时明确以下边界：
 

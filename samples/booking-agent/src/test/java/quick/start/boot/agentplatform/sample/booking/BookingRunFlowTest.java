@@ -128,13 +128,19 @@ class BookingRunFlowTest {
     void bookingDemoPersistsInteractionAndBookingOutcomeAcrossRepeatedRuns() throws Exception {
         var workspace = directory.resolve("demo");
         var workspaceArg = workspace.toString();
-        var waitingForInput = BookingRunDemo.execute(new String[] { "start", workspaceArg }, workspace);
-        var waitingForApproval = BookingRunDemo.execute(new String[] { "answer", workspaceArg }, workspace);
-        var completed = BookingRunDemo.execute(new String[] { "approve", workspaceArg }, workspace);
-        var repeated = BookingRunDemo.execute(new String[] { "all", workspaceArg }, workspace);
-        var defaultRun = BookingRunDemo.execute(new String[0], directory.resolve("default-run"));
+        var demo = new BookingRunDemo((file, resource) -> {
+            var source = new JdbcDataSource();
+            source.setURL("jdbc:h2:file:" + file);
+            new ResourceDatabasePopulator(new ClassPathResource(resource)).execute(source);
+            return new JdbcTemplate(source);
+        });
+        var waitingForInput = demo.execute(new String[] { "start", workspaceArg }, workspace);
+        var waitingForApproval = demo.execute(new String[] { "answer", workspaceArg }, workspace);
+        var completed = demo.execute(new String[] { "approve", workspaceArg }, workspace);
+        var repeated = demo.execute(new String[] { "all", workspaceArg }, workspace);
+        var defaultRun = demo.execute(new String[0], directory.resolve("default-run"));
 
-        assertThatThrownBy(() -> BookingRunDemo.execute(new String[] { "unknown", workspaceArg }, workspace))
+        assertThatThrownBy(() -> demo.execute(new String[] { "unknown", workspaceArg }, workspace))
             .isInstanceOf(IllegalArgumentException.class);
 
         assertThat(waitingForInput.runStatus()).isEqualTo("WAITING_FOR_INPUT");

@@ -1,7 +1,7 @@
 -- 原生 JDBC memory 表结构，示例将 conversation_id 扩为复合身份的编码长度。
 CREATE TABLE IF NOT EXISTS SPRING_AI_CHAT_MEMORY (
     conversation_id VARCHAR(2048) NOT NULL,
-    content LONGVARCHAR NOT NULL,
+    content TEXT NOT NULL,
     type VARCHAR(10) NOT NULL,
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
     sequence_id BIGINT NOT NULL

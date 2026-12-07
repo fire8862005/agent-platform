@@ -1,7 +1,5 @@
 package quick.start.boot.agentplatform.sample.context;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import tools.jackson.databind.ObjectMapper;
@@ -21,7 +19,8 @@ import org.springframework.core.env.Environment;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.transaction.support.TransactionTemplate;
 import quick.start.boot.agentplatform.springai.*;
@@ -49,9 +48,7 @@ public class ContextRagApplication {
             switch (mode) {
                 case HELP ->
                     System.out.println("使用 --sample.mode=memory|rag|handoff|stage|publish|search；RAG 导入与发布参数见 README。");
-                case MEMORY -> System.out.println(conversation(client(model),
-                        Path.of(environment.getProperty("sample.workspace", "target/context-rag-sample")))
-                    .answer(new ConversationKey(SCOPE.tenant(), "sample-user", "learning"), question));
+                case MEMORY -> System.out.println(answerWithMemory(client(model), environment, question));
                 case HANDOFF -> System.out.println(handoff(client(model), knowledge(embeddings), json, question));
                 case STAGE -> new KnowledgeCommands(environment, embeddings, json).stage();
                 case PUBLISH -> new KnowledgeCommands(environment, embeddings, json).publish();
@@ -75,14 +72,21 @@ public class ContextRagApplication {
             .build();
     }
 
-    private PersistentConversation conversation(ChatClient client, Path workspace) throws java.io.IOException {
-        Path directory = workspace.toAbsolutePath();
-        Files.createDirectories(directory);
-        var dataSource = new DriverManagerDataSource("jdbc:h2:file:" + directory.resolve("memory"), "sa", "");
-        new ResourceDatabasePopulator(new ClassPathResource("sample-schema.sql")).execute(dataSource);
-        var transactions = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
-        return new PersistentConversation(client, JdbcChatMemoryRepository.builder().dataSource(dataSource).build(),
-                new PersistentConversation.Storage(new JdbcTemplate(dataSource), transactions));
+    private String answerWithMemory(ChatClient client, Environment environment, String question) {
+        var config = new HikariConfig();
+        config.setJdbcUrl(environment.getRequiredProperty("spring.datasource.url"));
+        config.setUsername(environment.getRequiredProperty("spring.datasource.username"));
+        config.setPassword(environment.getRequiredProperty("spring.datasource.password"));
+        config.setSchema(environment.getProperty("sample.memory.schema", "context_memory"));
+        config.setMaximumPoolSize(2);
+        try (var source = new HikariDataSource(config)) {
+            new ResourceDatabasePopulator(new ClassPathResource("sample-schema.sql")).execute(source);
+            var transactions = new TransactionTemplate(new DataSourceTransactionManager(source));
+            var conversation = new PersistentConversation(client,
+                    JdbcChatMemoryRepository.builder().dataSource(source).build(),
+                    new PersistentConversation.Storage(new JdbcTemplate(source), transactions));
+            return conversation.answer(new ConversationKey(SCOPE.tenant(), "sample-user", "learning"), question);
+        }
     }
 
     private KnowledgeIndex knowledge(EmbeddingModel embeddings) {

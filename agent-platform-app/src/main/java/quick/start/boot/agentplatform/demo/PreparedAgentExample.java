@@ -28,12 +28,17 @@ public final class PreparedAgentExample {
     }
 
     public static String run() {
+        return run("Find a reference", true);
+    }
+
+    public static String run(String message, boolean lookupAllowed) {
         ChatModel model = new ChatModel() {
             public ChatResponse call(Prompt prompt) {
                 var options = (ToolCallingChatOptions) prompt.getOptions();
                 var names = options.getToolCallbacks().stream().map(tool -> tool.getToolDefinition().name()).toList();
-                return new ChatResponse(List.of(new Generation(
-                        new AssistantMessage("system=" + prompt.getSystemMessage().getText() + "; tools=" + names))));
+                return new ChatResponse(
+                        List.of(new Generation(new AssistantMessage("system=" + prompt.getSystemMessage().getText()
+                                + "; tools=" + names + "; user=" + prompt.getUserMessage().getText()))));
             }
         };
         ToolCallback lookup = new ToolCallback() {
@@ -59,16 +64,15 @@ public final class PreparedAgentExample {
                 new EvidencePolicy()));
         var runtime = new AgentRuntime(registry, new AgentClientFactory(executor, properties));
         var references = List.of("reference: a local note");
-        var request = AgentRequest.builder("Find a reference").agentId("reference").prepare((input, context) -> {
+        var request = AgentRequest.builder(message).agentId("reference").prepare((input, context) -> {
             context.ensureActive();
-            var matches = references.stream()
-                .filter(text -> input.message().toLowerCase(java.util.Locale.ROOT).contains(text.split(":")[0]))
-                .toList();
+            // 权限来自服务端准备结果，检索命中不能授予工具权限。
+            var permittedReferences = lookupAllowed ? references : List.<String>of();
             return AgentPreparationResult.builder()
                 .system(new SystemMessage("Use permitted references"))
-                .user(new org.springframework.ai.chat.messages.UserMessage(
-                        input.message() + "\n" + String.join("\n", matches)))
-                .toolContext(Map.of("lookupAllowed", !matches.isEmpty()))
+                .user(new org.springframework.ai.chat.messages.UserMessage(input.message()
+                        + (permittedReferences.isEmpty() ? "" : "\n" + String.join("\n", permittedReferences))))
+                .toolContext(Map.of("lookupAllowed", lookupAllowed))
                 .build();
         }).build();
         return runtime.chatResponse(request).chatResponse().getResult().getOutput().getText();

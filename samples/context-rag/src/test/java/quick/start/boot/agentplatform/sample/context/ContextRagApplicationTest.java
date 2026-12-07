@@ -31,7 +31,7 @@ class ContextRagApplicationTest {
     }
 
     @Test
-    void memoryCommandReloadsItsFileStore(CapturedOutput output) throws Exception {
+    void memoryCommandReloadsItsConfiguredDatabase(CapturedOutput output) throws Exception {
         ChatModel model = prompt -> response("messages=" + prompt.getInstructions().size());
         run("memory", "first", model);
         run("memory", "second", model);
@@ -77,7 +77,10 @@ class ContextRagApplicationTest {
     private void run(String mode, String question, ChatModel model) throws Exception {
         var environment = new MockEnvironment().withProperty("sample.mode", mode)
             .withProperty("sample.question", question)
-            .withProperty("sample.workspace", workspace.toString());
+            .withProperty("spring.datasource.url", "jdbc:h2:mem:" + workspace.getFileName() + ";DB_CLOSE_DELAY=-1")
+            .withProperty("spring.datasource.username", "sa")
+            .withProperty("spring.datasource.password", "")
+            .withProperty("sample.memory.schema", "PUBLIC");
         new ContextRagApplication()
             .sample(environment, model, new KnowledgeIndexTest.LexicalEmbeddings(), new ObjectMapper())
             .run();

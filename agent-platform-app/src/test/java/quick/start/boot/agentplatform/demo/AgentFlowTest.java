@@ -66,6 +66,9 @@ class AgentFlowTest {
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
     quick.start.boot.agentplatform.springai.AgentToolResolver tools;
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    org.springframework.ai.embedding.EmbeddingModel embeddingModel;
+
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("spring.ai.ollama.base-url", AgentFlowTest::baseUrl);
@@ -78,6 +81,13 @@ class AgentFlowTest {
 
     @BeforeEach
     void reset() {
+        org.mockito.Mockito
+            .when(embeddingModel
+                .embed(org.mockito.ArgumentMatchers.any(org.springframework.ai.document.Document.class)))
+            .thenReturn(new float[] { 1, 0 });
+        org.mockito.Mockito.when(embeddingModel.embed(org.mockito.ArgumentMatchers.anyString()))
+            .thenReturn(new float[] { 1, 0 });
+        org.mockito.Mockito.when(embeddingModel.embed("你好")).thenReturn(new float[] { 0, 1 });
         RESPONSES.clear();
         REQUESTS.clear();
         REMOTE_CALLS.set(0);

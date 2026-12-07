@@ -1,12 +1,10 @@
 package quick.start.boot.agentplatform.demo.config;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Clock;
-import java.util.List;
-import java.util.Locale;
-import org.h2.jdbcx.JdbcDataSource;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+import javax.sql.DataSource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -52,25 +50,29 @@ public class BookingAssistantConfiguration {
         return TaskAccessAuthorizer.allowAll();
     }
 
-    @Bean(name = "bookingDataSource")
-    JdbcDataSource bookingDataSource() throws IOException {
-        Path file = safeDatabaseFile(Path.of("target", "booking-assistant"), "tasks");
-        return database(file, "task-state-schema.sql");
+    @Bean(name = "bookingDataSource", destroyMethod = "close")
+    HikariDataSource bookingDataSource(@Value("${spring.datasource.url}") String url,
+            @Value("${spring.datasource.username}") String username,
+            @Value("${spring.datasource.password}") String password,
+            @Value("${sample.booking.schema:agent_task}") String schema) {
+        return database(url, username, password, schema, "task-state-schema.sql");
     }
 
-    @Bean(name = "airlineDataSource")
-    JdbcDataSource airlineDataSource() throws IOException {
-        Path file = safeDatabaseFile(Path.of("target", "booking-assistant"), "airline");
-        return database(file, "airline-schema.sql");
+    @Bean(name = "airlineDataSource", destroyMethod = "close")
+    HikariDataSource airlineDataSource(@Value("${spring.datasource.url}") String url,
+            @Value("${spring.datasource.username}") String username,
+            @Value("${spring.datasource.password}") String password,
+            @Value("${sample.airline.schema:booking_demo}") String schema) {
+        return database(url, username, password, schema, "airline-schema.sql");
     }
 
     @Bean
-    JdbcTemplate bookingJdbcTemplate(@Qualifier("bookingDataSource") JdbcDataSource dataSource) {
+    JdbcTemplate bookingJdbcTemplate(@Qualifier("bookingDataSource") DataSource dataSource) {
         return new JdbcTemplate(dataSource);
     }
 
     @Bean
-    JdbcTemplate airlineJdbcTemplate(@Qualifier("airlineDataSource") JdbcDataSource dataSource) {
+    JdbcTemplate airlineJdbcTemplate(@Qualifier("airlineDataSource") DataSource dataSource) {
         return new JdbcTemplate(dataSource);
     }
 
@@ -116,30 +118,22 @@ public class BookingAssistantConfiguration {
         return assistant;
     }
 
-    private JdbcDataSource database(Path file, String schema) throws IOException {
-        Files.createDirectories(file.getParent());
-        var source = new JdbcDataSource();
-        source.setURL("jdbc:h2:file:" + file.toString().replace('\\', '/'));
-        new ResourceDatabasePopulator(new ClassPathResource(schema)).execute(source);
-        return source;
-    }
-
-    static Path safeDatabaseFile(Path dataDirectory, String fileName) throws IOException {
-        Path candidate = dataDirectory.resolve(fileName).toAbsolutePath().normalize();
-        Path ancestor = candidate;
-        while (ancestor != null && !Files.exists(ancestor))
-            ancestor = ancestor.getParent();
-        if (ancestor == null)
-            throw new IllegalStateException("cannot resolve booking database directory");
-        Path resolved = ancestor.toRealPath().resolve(ancestor.relativize(candidate)).normalize();
-        List<String> protectedRoots = List.of("d:/code/ai/lianghua/runtime_data/warehouse",
-                "d:/code/ai/lianghua/runtime_data/warehouse_reconstructed");
-        String checked = resolved.toString().replace('\\', '/').toLowerCase(Locale.ROOT);
-        boolean protectedTarget = protectedRoots.stream()
-            .anyMatch(root -> checked.equals(root) || checked.startsWith(root + "/"));
-        if (protectedTarget)
-            throw new IllegalStateException("booking database path is outside the demo output workspace");
-        return resolved;
+    private HikariDataSource database(String url, String username, String password, String schema, String resource) {
+        var config = new HikariConfig();
+        config.setJdbcUrl(url);
+        config.setUsername(username);
+        config.setPassword(password);
+        config.setSchema(schema);
+        config.setMaximumPoolSize(4);
+        var source = new HikariDataSource(config);
+        try {
+            new ResourceDatabasePopulator(new ClassPathResource(resource)).execute(source);
+            return source;
+        }
+        catch (RuntimeException failure) {
+            source.close();
+            throw failure;
+        }
     }
 
 }

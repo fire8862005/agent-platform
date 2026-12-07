@@ -7,6 +7,11 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import org.springframework.ai.document.Document;
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.ai.vectorstore.SimpleVectorStore;
+import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
 import org.springframework.ai.rag.generation.augmentation.ContextualQueryAugmenter;
 import org.springframework.ai.rag.retrieval.search.DocumentRetriever;
@@ -19,18 +24,24 @@ import org.springframework.core.task.SyncTaskExecutor;
 public class DemoRagConfiguration {
 
     @Bean
-    RetrievalAugmentationAdvisor demoRagAdvisor() {
+    @Lazy
+    DocumentRetriever demoDocumentRetriever(EmbeddingModel embeddingModel) {
         var document = Document.builder()
             .id("support-manual#refund")
             .text("演示售后规则：收货后七天内可申请退货，退款按原支付渠道退回。")
             .metadata(Map.of("title", "演示售后手册"))
             .build();
-        DocumentRetriever retriever = query -> query.text().contains("退货") || query.text().contains("退款")
-                ? List.of(document) : List.of();
+        var store = SimpleVectorStore.builder(embeddingModel).build();
+        store.add(List.of(document));
+        return VectorStoreDocumentRetriever.builder().vectorStore(store).similarityThreshold(0.55).topK(1).build();
+    }
+
+    @Bean
+    RetrievalAugmentationAdvisor demoRagAdvisor(@Lazy @Qualifier("demoDocumentRetriever") DocumentRetriever retriever) {
         var augmenter = ContextualQueryAugmenter.builder().allowEmptyContext(true).build();
         return RetrievalAugmentationAdvisor.builder()
             .documentRetriever(retriever)
-            // 本地样例无阻塞 IO；真实并发检索使用由 Spring 管理的 TaskExecutor。
+            // 单路演示在当前线程检索；多路并发接入由 Spring 管理的 TaskExecutor。
             .taskExecutor(new SyncTaskExecutor())
             .queryAugmenter(new RetrievalEvidenceQueryAugmenter(augmenter,
                     source -> new RetrievalSource("demo-local", source.getId(), "support-manual", source.getId(),

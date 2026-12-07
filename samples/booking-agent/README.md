@@ -1,6 +1,6 @@
 # 复杂任务样例：订票状态与恢复
 
-先阅读[快速开始的任务接入](../../docs/api-quickstart.md#4-有业务状态时再接任务模块)。本例让最近消息随窗口淘汰，同时把日期、地点、人民币总预算、方案、确认和业务操作键保存到独立任务表。只用本地 H2 航空模拟器，不连接真实航空公司或支付系统。
+先阅读[快速开始的任务接入](../../docs/api-quickstart.md#4-有业务状态时再接任务模块)。本例让最近消息随窗口淘汰，同时把日期、地点、人民币总预算、方案、确认和业务操作键保存到独立任务表。只用 PostgreSQL 中的本地航空模拟器，不连接真实航空公司或支付系统。
 
 ## 执行边界
 
@@ -31,7 +31,7 @@ CAS 保存 SUBMITTING + operationKey -> 下游 purchase
 
 `BookingRunFlow` 将 `TaskRunStore` 和 `TaskRunLifecycle` 接入订票流程，记录等待补充出行信息、等待审批、明确恢复与终态事件。本例的交互步骤由 `BookingRunFlow` 组织；Web 流由 `BookingAssistantService` 处理收尾与回放，不使用 `TaskRunStreamSupport`。生命周期存储和 CAS 是框架能力；订票阶段、约束和订单操作仍由 `BookingRunFlow`、`TaskStateStore`、`BookingService` 管理。交互答复先经过应用校验并保存到业务状态，再解除输入等待。事件负载只包含交互 ID 或业务任务 ID，不保存输入正文。服务端必须用认证身份构造 `TaskKey`，并由应用决定何时启动后续 Agent 调用。
 
-demo-app 另提供一个自然语言 UI 作为接入样例：它将本地演示主体绑定到 `BookingAgent`，从 `/api/booking/stream` 接收回复，并通过任务快照和 `Last-Event-ID` 事件回放更新只读摘要。页面不提供字段编辑。演示以固定单一 owner 和 H2 文件库运行；生产应用应替换成认证主体、租户隔离和自己的迁移/存储配置。此订票对话仍是单一状态机，不需要 LiteFlow；完整的定时调度、跨服务重试或补偿出现后，再评估 Temporal 或 BPMN 引擎。
+demo-app 另提供一个自然语言 UI 作为接入样例：它将本地演示主体绑定到 `BookingAgent`，从 `/api/booking/stream` 接收回复，并通过任务快照和 `Last-Event-ID` 事件回放更新只读摘要。页面不提供字段编辑。演示以固定单一 owner 和公共 PostgreSQL 中的独立 schema 运行；生产应用应替换成认证主体、租户隔离和自己的迁移/存储配置。此订票对话仍是单一状态机，不需要 LiteFlow；完整的定时调度、跨服务重试或补偿出现后，再评估 Temporal 或 BPMN 引擎。
 
 原生 ToolCallingAdvisor 使用外层 ToolContext，因此 `TaskStateSlot` 在请求进入工具循环前创建，后置状态 Advisor 每轮刷新同一个引用；不能用单例保存这个引用。工具读取其中的模型所见版本，业务服务再检查最新数据库版本。只有先 CAS 成功的提交者能调用下游。
 
@@ -42,19 +42,19 @@ demo-app 另提供一个自然语言 UI 作为接入样例：它将本地演示�
 ```powershell
 mvn -pl samples/booking-agent -am test
 mvn -pl samples/booking-agent -am install -DskipTests
-mvn -f samples/booking-agent/pom.xml org.codehaus.mojo:exec-maven-plugin:3.5.0:java '-Dexec.mainClass=quick.start.boot.agentplatform.sample.booking.BookingDemo'
-mvn -f samples/booking-agent/pom.xml org.codehaus.mojo:exec-maven-plugin:3.5.0:java '-Dexec.mainClass=quick.start.boot.agentplatform.sample.booking.BookingRunDemo' '-Dexec.args=start target/booking-run-manual'
-mvn -f samples/booking-agent/pom.xml org.codehaus.mojo:exec-maven-plugin:3.5.0:java '-Dexec.mainClass=quick.start.boot.agentplatform.sample.booking.BookingRunDemo' '-Dexec.args=answer target/booking-run-manual'
-mvn -f samples/booking-agent/pom.xml org.codehaus.mojo:exec-maven-plugin:3.5.0:java '-Dexec.mainClass=quick.start.boot.agentplatform.sample.booking.BookingRunDemo' '-Dexec.args=approve target/booking-run-manual'
+./scripts/run-pg-sample.ps1 -Sample booking
+./scripts/run-pg-sample.ps1 -Sample booking-run -Command start
+./scripts/run-pg-sample.ps1 -Sample booking-run -Command answer
+./scripts/run-pg-sample.ps1 -Sample booking-run -Command approve
 ```
 
-BookingDemo 使用确定性 ChatModel 展示真实 Spring AI 工具循环，程序明确模拟用户确认。当前工作目录下 `target/booking-demo/` 生成 tasks、airline 两个独立文件库，末行 JSON 给出服务端状态。再次运行显示同一订单，不重复提交；演示订单固定 taskId。BookingRunDemo 的 `start`、`answer`、`approve` 分三次启动，分别停在输入等待、审批等待和完成状态；它使用固定的模拟答复/审批，不提供 HTTP 身份认证或用户界面。三次调用必须使用相同工作目录参数，示例使用 `target/booking-run-manual/`；完成后如需重演，改用新的目录。它验证进程重建后的状态恢复和事件分页；不带参数的 `all` 在一次运行中顺序演示三个阶段。真实模型可通过 `BookingAgentFactory` 接入，仍需单独评估抽取、歧义澄清和工具选择。
+BookingDemo 使用确定性 ChatModel 展示真实 Spring AI 工具循环并模拟用户确认。先按[统一数据库管理](../../docs/database-management.md)初始化公共 PG 和私有连接；Web 预订、基础 CLI、跨阶段 CLI 各用自己的 schema，避免固定演示任务键互相覆盖。BookingRunDemo 的 start、answer、approve 分三次启动，状态和事件保存在同库；文件 workspace 参数已退役，已完成任务再次运行恢复原结果，不重复下单。三阶段演示使用模拟答复和审批，不提供 HTTP 身份认证；真实模型仍需单独评估。
 
 测试覆盖 100 轮窗口淘汰、跨会话、同步/流式状态刷新、日期单改、预算/路线/日期/过期校验、旧确认、并发提交、身份隔离、恶意参数、结果投影、下游不确定结果恢复，以及输入/审批等待重建、用户决定校验、事件游标续传和 BookingRunDemo 跨阶段重启。Maven 验收报告在本模块 `target/surefire-reports/`；框架与样例的恢复边界见[架构文档](../../docs/architecture.md#5-正常结束断连与恢复)。
 
 ## 恢复契约
 
-AirlineGateway 必须提供持久化幂等与回执查询：同 key 同 payload 返回原结果，同 key 异 payload 拒绝。模拟器使用独立数据库与唯一键；下游事务不与任务表共享。没有这些下游能力时，客户端无法凭自己的状态表保证不重复下单。
+AirlineGateway 必须提供持久化幂等与回执查询：同 key 同 payload 返回原结果，同 key 异 payload 拒绝。模拟器使用独立 schema 与唯一键；下游事务不与任务表共享。没有这些下游能力时，客户端无法凭自己的状态表保证不重复下单。
 
 SUBMITTING/UNCERTAIN 只允许查询核实；ABSENT 可能代表尚未可见，不能推断“从未下单”。本例有意不自动重送；长期无回执交给人工或经业务验证的恢复流程。查询失败原样报错并保留原状态。并发 reconcile 的 CAS 冲突需要重读，不应重放 purchase。此方案不声称跨系统 exactly-once，也不提供通用持久化工作流。
 

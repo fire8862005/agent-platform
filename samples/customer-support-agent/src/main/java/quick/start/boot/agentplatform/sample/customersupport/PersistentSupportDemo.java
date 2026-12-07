@@ -1,7 +1,5 @@
 package quick.start.boot.agentplatform.sample.customersupport;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
@@ -20,16 +18,23 @@ import quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimator;
 import reactor.core.publisher.Flux;
 import tools.jackson.databind.ObjectMapper;
 
-/** 离线演示文件型 H2、多轮授权检索和公开 SSE，无需模型服务。 */
+/** PostgreSQL 持久会话、多轮授权检索和公开 SSE 演示，无需模型服务。 */
 public final class PersistentSupportDemo {
 
     private PersistentSupportDemo() {
     }
 
     public static void main(String[] args) throws Exception {
-        var database = Path.of("target", "customer-support-history").toAbsolutePath().normalize();
-        Files.createDirectories(database.getParent());
-        var dataSource = new DriverManagerDataSource("jdbc:h2:file:" + database, "sa", "");
+        var source = new DriverManagerDataSource(
+                java.util.Objects.requireNonNull(System.getenv("AGENT_DB_URL"), "AGENT_DB_URL"),
+                System.getenv("AGENT_DB_USERNAME"), System.getenv("AGENT_DB_PASSWORD"));
+        var properties = new java.util.Properties();
+        properties.setProperty("currentSchema", "support_conversation");
+        source.setConnectionProperties(properties);
+        execute(source);
+    }
+
+    static void execute(javax.sql.DataSource dataSource) {
         new ResourceDatabasePopulator(new ClassPathResource("agent-conversation-schema.sql")).execute(dataSource);
         var history = new JdbcConversationHistoryStore(dataSource);
         var budget = new ContextBudgetAdvisor(new ContextBudget(8192, 128, 0),

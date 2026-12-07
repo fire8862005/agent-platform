@@ -16,7 +16,7 @@ java -jar samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0
 java -jar samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=handoff "--sample.question=RAG 如何保留资料来源？"
 ```
 
-从仓库根目录执行时，H2 文件位于 `target/context-rag-sample/`；也可传 `--sample.workspace=你的独立输出目录`。同一会话的两次 memory 命令展示进程重启后的恢复。模型地址和名称用 `--spring.ai.ollama.base-url=...`、`--spring.ai.ollama.chat.options.model=...`、`--spring.ai.ollama.embedding.options.model=...` 覆盖。模型窗口与 `num-ctx`、预算参数需保持一致；tokenizer 和安全余量需按实际模型校准。
+从仓库根目录执行，先按[统一数据库管理](../../docs/database-management.md)初始化公共 PG 并配置 .local/database.properties。memory 使用 quick_ai_local.context_memory，知识库使用 context_knowledge；两次命令复用同一个连接和 schema，验证进程重启后的恢复。模型地址和名称仍可用 Spring AI 属性覆盖。
 
 模式说明：
 
@@ -41,10 +41,10 @@ java -jar samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0
 
 ## 导入、发布与问答
 
-从仓库根目录运行。Compose 仅监听本机 `127.0.0.1:55432`，使用独立数据库和命名卷，不连接其他业务数据库。Ollama 需运行并已装好上述模型。
+从仓库根目录运行，与其他场景共用公共 PostgreSQL 的 quick_ai_local，schema 独立。Ollama 需运行并已装好上述模型。
 
 ```powershell
-docker compose -f samples/context-rag/compose.yml -p agent-platform-context-rag up -d --wait
+./scripts/initialize-agent-database.ps1 -ComposeFile 'D:/code/java/develop platform/quick-start-boot-framwork/docker/postgres/docker-compose.yml'
 $jar = 'samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0.2.0-SNAPSHOT.jar'
 $manifest = 'samples/context-rag/knowledge/refunds-v1.json'
 java -jar $jar --sample.mode=stage --sample.knowledge.version=v1 "--sample.knowledge.manifest=$manifest"
@@ -75,10 +75,11 @@ java -jar $jar --sample.mode=search
 
 文件格式决定用哪个 Reader，资料结构决定用哪种分块，两者不必一一对应。CLI 信任本机操作者提供的清单和文件路径；不适合作为文件上传服务。样例访问规则是同租户共享（清单不填 `subject`）或指定用户可读（清单填 `subject`）。服务端部署应从认证会话注入租户和用户，不能采信 CLI 参数、用户请求或模型提供的身份。样例使用本地初始账号、精确向量检索和单租户内全量快照，不提供数据库级 RLS、大规模异步导入、清理历史或审批系统。
 
-PostgreSQL 连接可用 `sample.knowledge.jdbc-url`、`username`、`password` 覆盖（都在 `sample.knowledge` 前缀下）。查询固定 `topK=4`、阈值 `0.35`，只是样例参数。换 Embedding 模型时用新的数据库重新导入，特别是向量维度变化时须同步调整 `sample.knowledge.dimensions`。实际评估要覆盖标题同义问法、规则与例外、跨权限和更新撤回场景，不能只依赖清单里的一条探针；`retrievedSources` 也不是逐结论核对的证明。
+PostgreSQL 连接统一由 config/database.properties 和 .local/database.properties 管理，不再接收 sample.knowledge 的独立连接参数。查询固定 topK=4、阈值 0.35；更换 Embedding 模型应准备新的 schema 与版本，并同步维度后重新导入。问题集仍应覆盖同义问法、规则例外、权限与更新撤回，检索来源不是逐结论事实证明。
 
 ```powershell
-docker compose -f samples/context-rag/compose.yml -p agent-platform-context-rag exec -T postgres createdb -U context_rag context_rag_test
+# 先在公共库中准备临时 agent_test_<8位随机值>_context schema 并授权。
+# AGENT_PG_TEST_URL/USER/PASSWORD/SCHEMA 通过当前进程环境提供，SCHEMA 是不带 _context 的前缀。
 $env:CONTEXT_RAG_PG_TEST = 'true'
 mvn -pl samples/context-rag -am test '-Dtest=KnowledgeFilesTest,PgKnowledgeLibraryTest,KnowledgeIndexTest,PersistentConversationTest,ResearchHandoffTest,ContextRagApplicationTest' '-Dsurefire.failIfNoSpecifiedTests=false'
 ```
@@ -92,3 +93,5 @@ Brief 只携带问题和最多 5 个资料片段，每片段最多 1200 字符�
 字段与来源 ID 校验只能约束结构和来源集合，不能证明 summary 内容正确。子模型结果也不会自动成为父 Agent 的事实证据。示例不新增 DAG、任务数据库、审批或可靠调度能力。
 
 小白对应：预算像出门前称行李；会话提交像核对完一页账再落账；RAG 像按权限和版本查资料；Brief 像只给同事一张任务单。专业上分别对应上下文预算、乐观并发控制及事务、检索增强生成、显式状态交接。
+
+真实 PostgreSQL 命令行历史恢复由 [ContextRagApplicationPgTest](src/test/java/quick/start/boot/agentplatform/sample/context/ContextRagApplicationPgTest.java) 独立验证，沿用 `MDS_STORAGE_PG_TEST=true` 和 `AGENT_PG_TEST_*` 环境配置，并要求专用测试 schema。它不混入日常离线场景，也不能把缺少环境时的跳过算作通过。

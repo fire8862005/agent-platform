@@ -128,7 +128,8 @@ class BookingAssistantControllerTest {
     @Test
     void bookingStreamShowsBusinessNoticeAndKeepsRawEvidenceInTheExecutionResult() {
         var evidence = new ToolEvidence("amend_booking_constraints", ToolEvidence.CALLBACK_SOURCE,
-                Map.of("date", "下周五"), Map.of("status", "rejected", "reason", "模型提议格式无效"),
+                Map.of("date", "下周五"),
+                Map.of("status", "rejected", "code", "INVALID_PROPOSAL", "reason", "invalid proposal JSON"),
                 EvidenceRecord.Status.SUCCEEDED, Instant.parse("2030-01-01T00:00:00Z"), 3);
         var failure = new AgentExecutionException("execution-booking", List.of(evidence),
                 new IllegalArgumentException("internal details"));

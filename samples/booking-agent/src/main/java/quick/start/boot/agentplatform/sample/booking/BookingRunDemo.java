@@ -1,7 +1,6 @@
 package quick.start.boot.agentplatform.sample.booking;
 
 import java.math.BigDecimal;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -26,15 +25,22 @@ public final class BookingRunDemo {
 
     private static final String OFFER_ID = "demo-flight";
 
-    private BookingRunDemo() {
+    private final java.util.function.BiFunction<Path, String, JdbcTemplate> database;
+
+    BookingRunDemo(java.util.function.BiFunction<Path, String, JdbcTemplate> database) {
+        this.database = java.util.Objects.requireNonNull(database, "database");
     }
 
     public static void main(String[] args) throws Exception {
-        var result = execute(args, Path.of("target", "booking-run-demo"));
+        if (args.length > 1)
+            throw new IllegalArgumentException("File workspaces are retired; configure PostgreSQL schemas");
+        var result = new BookingRunDemo((ignored, resource) -> BookingDemo
+            .database(resource.equals("airline-schema.sql") ? "booking_run_airline" : "booking_run_task", resource))
+            .execute(args, Path.of("target", "booking-run-demo"));
         System.out.println(new ObjectMapper().writeValueAsString(result));
     }
 
-    static Result execute(String[] args, Path defaultWorkspace) throws Exception {
+    Result execute(String[] args, Path defaultWorkspace) throws Exception {
         String command = args.length == 0 ? "all" : args[0];
         Path workspace = args.length < 2 ? defaultWorkspace : Path.of(args[1]);
         workspace = workspace.toAbsolutePath().normalize();
@@ -48,14 +54,13 @@ public final class BookingRunDemo {
         return result;
     }
 
-    static Result run(Path workspace) throws Exception {
+    Result run(Path workspace) throws Exception {
         start(workspace);
         answer(workspace);
         return approve(workspace);
     }
 
-    static Result start(Path workspace) throws Exception {
-        Files.createDirectories(workspace);
+    Result start(Path workspace) throws Exception {
         var json = new ObjectMapper();
         TaskKey runKey = runKey();
         var flow = new BookingRunFlow(runStore(workspace, json));
@@ -67,7 +72,7 @@ public final class BookingRunDemo {
         return result(flow, runKey, bookingStatus(workspace, json));
     }
 
-    static Result answer(Path workspace) throws Exception {
+    Result answer(Path workspace) throws Exception {
         var json = new ObjectMapper();
         var flow = new BookingRunFlow(runStore(workspace, json));
         TaskKey runKey = runKey();
@@ -98,7 +103,7 @@ public final class BookingRunDemo {
         return result(flow, runKey, bookingStatus(workspace, json));
     }
 
-    static Result approve(Path workspace) throws Exception {
+    Result approve(Path workspace) throws Exception {
         var json = new ObjectMapper();
         var flow = new BookingRunFlow(runStore(workspace, json));
         TaskKey runKey = runKey();
@@ -134,7 +139,7 @@ public final class BookingRunDemo {
                 events);
     }
 
-    private static String bookingStatus(Path workspace, ObjectMapper json) {
+    private String bookingStatus(Path workspace, ObjectMapper json) {
         try {
             return taskStore(workspace, json).load(bookingKey()).state().phase().name();
         }
@@ -143,20 +148,20 @@ public final class BookingRunDemo {
         }
     }
 
-    private static BookingServices bookingServices(Path workspace, ObjectMapper json) {
+    private BookingServices bookingServices(Path workspace, ObjectMapper json) {
         var tasks = taskStore(workspace, json);
-        var airline = new JdbcAirlineSimulator(BookingDemo.database(workspace.resolve("airline"), "airline-schema.sql"),
+        var airline = new JdbcAirlineSimulator(database.apply(workspace.resolve("airline"), "airline-schema.sql"),
                 Clock.systemUTC());
         return new BookingServices(tasks, new BookingService(tasks, airline, Clock.systemUTC()), airline);
     }
 
-    private static JdbcTaskStateStore<BookingTask> taskStore(Path workspace, ObjectMapper json) {
-        return new JdbcTaskStateStore<>(BookingDemo.database(workspace.resolve("tasks"), "task-state-schema.sql"), json,
+    private JdbcTaskStateStore<BookingTask> taskStore(Path workspace, ObjectMapper json) {
+        return new JdbcTaskStateStore<>(database.apply(workspace.resolve("tasks"), "task-state-schema.sql"), json,
                 BookingTask.class);
     }
 
-    private static JdbcTaskRunStore<BookingRunFlow.State> runStore(Path workspace, ObjectMapper json) {
-        JdbcTemplate jdbc = BookingDemo.database(workspace.resolve("tasks"), "task-state-schema.sql");
+    private JdbcTaskRunStore<BookingRunFlow.State> runStore(Path workspace, ObjectMapper json) {
+        JdbcTemplate jdbc = database.apply(workspace.resolve("tasks"), "task-state-schema.sql");
         return new JdbcTaskRunStore<>(jdbc, json, BookingRunFlow.State.class);
     }
 

@@ -6,11 +6,14 @@ demo 是业务应用，示例控制器、业务协议定制、工具分组、审
 
 ## 启动与请求
 
-在仓库根目录使用 JDK 25：
+默认 Web 预订入口需要先按[数据库管理](../docs/database-management.md)初始化公共 PG 和 `.local/database.properties`。在仓库根目录使用 JDK 25，并显式加载公共连接配置；Maven 的应用工作目录不一定是仓库根目录，因此配置路径先解析为绝对路径：
 
 ```powershell
+$databaseDefaults = (Resolve-Path ./config/database.properties).Path.Replace('\', '/')
+$databasePrivate = (Resolve-Path ./.local/database.properties).Path.Replace('\', '/')
+$env:SPRING_CONFIG_ADDITIONAL_LOCATION = "file:$databaseDefaults,file:$databasePrivate"
 python scripts/legacy-server.py
-# 在另一个终端运行；使用本机 Ollama 或通过环境变量指定模型地址和名称
+# 在另一个终端先设置上述三个配置变量，再运行；使用本机 Ollama 或通过环境变量指定模型地址和名称
 mvn -pl agent-platform-app -am install -DskipTests
 mvn -f agent-platform-app/pom.xml spring-boot:run
 ```
@@ -33,13 +36,13 @@ mvn -f agent-platform-app/pom.xml spring-boot:run '-Dspring-boot.run.profiles=gr
 
 ## 对话式订票助手
 
-服务启动后打开 <http://127.0.0.1:18180/>。页面只有自然语言输入；右侧任务信息只读展示服务端快照。可通过“预算改成 2200 元”等表达触发订票约束补丁，模糊或不合法的补丁会由助手继续澄清。任务状态保存在 `target/booking-assistant/` 的本地 H2 文件库，航空端也是无真实交易的模拟器。
+服务启动后打开 <http://127.0.0.1:18180/>。页面只有自然语言输入；右侧任务信息只读展示服务端快照。可通过“预算改成 2200 元”等表达触发订票约束补丁，模糊或不合法的补丁会由助手继续澄清。任务状态、run 与事件保存在公共 PG 的 `agent_task` schema；航空模拟器的报价与幂等订单保存在 `booking_demo`，不涉及真实交易。
 
 页面使用 `GET /api/booking/task` 读取快照、`POST /api/booking/stream` 发送 `{"interactionId":"<快照里的 pendingInteractionId>","message":"..."}`，并从 `GET /api/booking/events` 携带 `Last-Event-ID` 回放任务摘要。过期交互返回 `INTERACTION_STALE`，页面保留草稿并刷新，不会自动重发。没有字段写入 API；身份和任务 owner 固定为单一的本地演示主体，因此该接口不适合暴露到不可信网络或作为生产认证方案。Agent 流与任务事件分别使用短请求和事件游标；事件负载不保存用户消息正文。模型对话记忆保存在进程内，进程重启后任务快照与事件保留，正在执行中的模型调用不会自动恢复。
 
 断开 SSE 不会回滚订票工具已完成的写入。只要本轮还有本地同步工具未退出，任务就保持 `RUNNING`，不能开始下一轮。工具退出后，如方案有变更，先记 `TASK_STATE_UPDATED`，再记 `INPUT_REQUESTED`；客户端以快照中的新交互 ID 继续提交。该策略不保证跨进程或远端异步操作停止。
 
-订票字段由业务通过 task-state 的 `TaskStatePatchProposalValidator.FieldDefinition` 显式注册；字段描述、澄清问题、normalizer 和 patchFactory 都由业务提供，框架不自动发现字段，也不维护订票字段词典。订票 SSE 使用业务实现的 `AgentSseEventMapper` 转换失败文案：页面只显示业务 `notice`，原始 evidence 仍保留在服务端执行结果和日志中。
+订票字段由业务通过 task-state 的 `TaskStatePatchProposalValidator.FieldDefinition` 显式注册；字段描述、澄清问题、normalizer 和 patchFactory 都由业务提供，框架不自动发现字段，也不维护订票字段词典。补丁提议拒绝通过稳定 `code`（如 `INVALID_PROPOSAL`、`EVIDENCE_NOT_FOUND`）分类，`reason` 仅供说明。订票 SSE 使用业务实现的 `AgentSseEventMapper` 按错误码转换失败文案：页面只显示业务 `notice`，原始 evidence 仍保留在服务端执行结果和日志中。
 
 这个场景使用 BookingRunFlow 的明确状态转换，不接入 LiteFlow 或通用工作流引擎。只有需要定时唤醒、跨服务重试/补偿、租约或长时间自动推进时，才评估完整工作流运行时；代码优先的持久长流程优先评估 Temporal，需要 BPMN 和人工任务运营时评估 Flowable/Camunda。LiteFlow 适合可动态配置的业务规则链，不承担持久化任务恢复。
 
@@ -54,10 +57,10 @@ mvn -f agent-platform-app/pom.xml spring-boot:run '-Dspring-boot.run.profiles=gr
 | Runtime 子 Agent 委派 | `runtime-examples` + `POST /api/examples/runtime/coordinator`；CustomerAgentDelegationTool | 固定委派 customer，再由子 Agent 查询本地工具；子模型摘要不视为父执行的事实证据，父回答仍为 NO_SOURCE |
 | 并行子 Agent 与跨轮 scope | `ParallelAgentExample` / `ParallelExampleTest`，离线运行 | 每轮最多两个子调用，累计两轮，共享工具/子调用预算及截止时间；边界由 ParallelAgentTest、ExecutionScopeTest 验证 |
 | MCP 通用接入 | `mcp-example` + `POST /api/examples/mcp` 或 `/stream` | 公共客户端模块按执行准备连接；可信单操作者配置与工具白名单，参见 [统一指南](../docs/architecture.md#mcp-接入) |
-| 受治理准备与动态工具 | `PreparedAgentExample` / `PreparationExampleTest`，离线 Java 示例 | 本地资料匹配后生成显式准备结果，resolver 读取本轮上下文选工具；输出 `system=Use permitted references; tools=[lookup]` |
+| 受治理准备与动态工具 | `PreparedAgentExample` / `PreparationExampleTest`，离线 Java 示例 | 可信准备权限同时约束资料可见性与工具暴露，resolver 读取本轮上下文；问题措辞不授予权限 |
 | 准备治理及八入口一致性 | `PreparationContractTest` / `PreparationGovernanceTest` | 固定阶段、每订阅独立、共享期限、实际资源取消、阻塞/迟到生命周期、配置复制与工具门禁 |
 | 业务生命周期 | `runtime-examples` + `POST /api/examples/runtime/{agentId}/lifecycle`、`/{agentId}/lifecycle/stream`；DemoAnswerLifecycle | 每次执行独立实例，demo.task.* 展示启动、结果、成功、失败、取消与清理；customer/unknown 演示失败 |
-| 原生 RAG Advisor 与统一来源 | `POST /api/examples/rag`、`/api/examples/rag/stream` | 提问“如何退货”；本地语料经过原生 DocumentRetriever 与增强器，返回 RETRIEVAL_SOURCE_AVAILABLE |
+| 原生 RAG Advisor 与统一来源 | `POST /api/examples/rag`、`/api/examples/rag/stream` | 首次请求通过 EmbeddingModel 建立内存演示索引；原生向量检索命中后返回 RETRIEVAL_SOURCE_AVAILABLE |
 | 文本流、最终策略与交付错误 | `POST /api/agent/stream` | start/delta/complete/error，失败不发送 complete；心跳位于执行器之外 |
 | 自定义 SSE 协议 | `POST /api/examples/text/custom-stream`；DemoSseEventMapper | ready/content/finished/problem，业务 DTO 使用 requestId/value；复用同一心跳和取消处理 |
 | 任意 Flux 的 SSE 交付 | `/api/examples/governance/idle`、`/ticks` | 泛型映射保留业务 tick/error 协议，由 AgentSseSupport 管理交付生命周期 |
@@ -67,7 +70,7 @@ mvn -f agent-platform-app/pom.xml spring-boot:run '-Dspring-boot.run.profiles=gr
 | 原生响应流 | `POST /api/examples/native/stream` | `Flux<ChatResponse>` 直接交付；不补文本协议事件，不做证据过滤 |
 | demo 工具选择 | `POST /api/examples/tools/selected` | demo 显式绑定本地和远程 provider；返回实际执行的证据，选中集合查看 select 日志 |
 | 工具分组与 context 选择 | `grouped-tools` + `/api/examples/tools/selected` | body 中 toolGroup=local/remote；未知或缺失组为空集合 |
-| 业务分类器与工具组组合 | `custom-routing` + 同上入口 | message 以“本地”或“远程”开头选组；未匹配时为空集合 |
+| 显式工具组兼容入口 | `custom-routing` + 同上入口 | 与 `grouped-tools` 共用可信 `toolGroup`；缺失或未知组为空集合，问题前缀不参与选择 |
 | 单 callback 装饰 | `POST /api/examples/tools/callback` | 仅本地工具，不使用 resolver；观察证据及工具日志 |
 | provider 装饰 | `POST /api/examples/tools/provider` | 仅远程工具，不使用 resolver；观察证据及工具日志 |
 | 无模型的原生工具执行 | `GET /api/tools/local-customer/C1001`、`/remote-customer/C1001` | executionId、value、evidence；本地 unknown 或远程 missing 返回 500 和失败证据 |
@@ -101,13 +104,13 @@ Spring AI 原生多模态、特定模型 options、手动工具循环等仍直�
 | `strict-evidence` | StrictEvidencePolicy 与工具事实查询 system prompt |
 | `review-policy` | 业务自定义最终审核及流式过滤示例 |
 | `grouped-tools` | 按 toolGroup 选择 local/remote 组 |
-| `custom-routing` | 业务关键词分类器组合工具组 |
+| `custom-routing` | `grouped-tools` 的兼容别名，共用显式上下文选择 |
 | `custom-client` | 声明业务 ChatClient Bean，默认 Client 自动退让 |
 | `short-timeouts` | 同步/流式总期限 1500ms、流式空闲 500ms、定义查询 1s |
 | `short-limits` | 文本输入 20、输出 40 code unit |
 | `tool-recovery` | Spring AI throw-exception-on-error=false |
 
-`strict-evidence` 与 `review-policy` 分别提供一个策略，二选一；`grouped-tools` 与 `custom-routing` 分别提供一个 resolver，二选一。其余可组合。`short-timeouts` 用于确定性的治理入口；模型冷启动通常超过这些时间，不适合日常聊天。
+`strict-evidence` 与 `review-policy` 分别提供一个策略，二选一；`grouped-tools` 与 `custom-routing` 共享同一个 resolver，可以同时启用。其余可组合。`short-timeouts` 用于确定性的治理入口；模型冷启动通常超过这些时间，不适合日常聊天。
 
 ## 请求与错误边界
 
@@ -150,6 +153,8 @@ AgentRequest 聊天入口由 ManagedToolsAdvisor 将最终工具限制为 resolv
 mvn verify
 ```
 
-AgentFlowTest 用本地 Ollama 协议替身验证原生响应、entity、stream、两种工具包装、工具循环、独立记忆 ID、默认和自定义 SSE，以及 Runtime 原生流、父子完整工具循环、同步/流式生命周期与失败清理；DemoProfilesTest 验证默认装配、分组、分类器、Client 和策略；DemoGovernanceTest 验证实际 HTTP 错误、超时和断连取消；DemoRecoveryAndLimitsTest 验证工具失败后原生恢复、文本长度限制以及原生入口不受文本长度影响。Web 模块以虚拟时间验证心跳清理、取消、背压、映射失败和单次订阅。其他核心测试覆盖证据、重复订阅、并发工具日志配对和原生观测传播，无需真实模型在线。
+AgentFlowTest 用本地 Ollama 协议替身验证原生响应、entity、stream、两种工具包装、工具循环、独立记忆 ID、默认和自定义 SSE，以及 Runtime 原生流、父子完整工具循环、同步/流式生命周期与失败清理；DemoProfilesTest 验证默认装配、显式分组、兼容 profile、Client 和策略；DemoGovernanceTest 验证实际 HTTP 错误、超时和断连取消；DemoRecoveryAndLimitsTest 验证工具失败后原生恢复、文本长度限制以及原生入口不受文本长度影响。Web 模块以虚拟时间验证心跳清理、取消、背压、映射失败和单次订阅。其他核心测试覆盖证据、重复订阅、并发工具日志配对和原生观测传播，无需真实模型在线。
 
 AgentBindingTest 使用 factory 创建两个独立 Agent，验证 Client 的 system/options、工具、ToolContext、证据与策略隔离，并覆盖无工具 Agent。AgentLifecycleTest 验证无需数据库或记忆的结构化结果、原生空流、每次订阅独立实例、部分启动失败清理、结果提交失败、二次异常保留、取消与超时。应用生命周期是可选扩展，具体接口和失败边界见 [Spring AI 模块文档](../agent-platform-spring-ai/README.md#可选的请求级生命周期)。
+
+RAG 演示需要可用的 embedding 模型，可用 Spring 配置项 `spring.ai.ollama.embedding.model` 指定本机已安装的模型。索引延迟到首次 RAG 请求创建，embedding 失败会显式失败，不退回关键词匹配。该内存示例不承担持久化、多租户 ACL 或真实模型质量保证；持久化接入见 [场景 05](../docs/scenarios/05-rag-knowledge-qa.md)。

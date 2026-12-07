@@ -1,14 +1,12 @@
 package quick.start.boot.agentplatform.sample.booking;
 
 import java.math.BigDecimal;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import tools.jackson.databind.ObjectMapper;
-import org.h2.jdbcx.JdbcDataSource;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.ToolResponseMessage;
 import org.springframework.ai.chat.model.ChatModel;
@@ -27,13 +25,11 @@ public final class BookingDemo {
     }
 
     public static void main(String[] args) throws Exception {
-        Path workspace = Path.of("target", "booking-demo").toAbsolutePath().normalize();
-        Files.createDirectories(workspace);
         Clock clock = Clock.systemUTC();
         var json = new ObjectMapper();
-        var store = new JdbcTaskStateStore<>(database(workspace.resolve("tasks"), "task-state-schema.sql"), json,
+        var store = new JdbcTaskStateStore<>(database("booking_cli_task", "task-state-schema.sql"), json,
                 BookingTask.class);
-        var airline = new JdbcAirlineSimulator(database(workspace.resolve("airline"), "airline-schema.sql"), clock);
+        var airline = new JdbcAirlineSimulator(database("booking_cli_airline", "airline-schema.sql"), clock);
         var key = new TaskKey("demo-tenant", "demo-user", "demo-trip");
         var service = new BookingService(store, airline, clock);
         var trip = new Trip(LocalDate.now(clock).plusDays(30), "SHA", "PEK");
@@ -49,8 +45,8 @@ public final class BookingDemo {
             agent.answer(key, "demo-conversation", "提交已确认方案");
         }
         var result = service.reconcile(key);
-        System.out.println(json.writeValueAsString(
-                Map.of("workspace", workspace.toString(), "version", result.version(), "state", result.state())));
+        System.out.println(json
+            .writeValueAsString(Map.of("storage", "postgresql", "version", result.version(), "state", result.state())));
     }
 
     static ChatModel scriptedModel() {
@@ -66,10 +62,14 @@ public final class BookingDemo {
         };
     }
 
-    static JdbcTemplate database(Path file, String schema) {
-        var source = new JdbcDataSource();
-        source.setURL("jdbc:h2:file:" + file);
-        new ResourceDatabasePopulator(new ClassPathResource(schema)).execute(source);
+    static JdbcTemplate database(String schema, String resource) {
+        var source = new DriverManagerDataSource(
+                java.util.Objects.requireNonNull(System.getenv("AGENT_DB_URL"), "AGENT_DB_URL"),
+                System.getenv("AGENT_DB_USERNAME"), System.getenv("AGENT_DB_PASSWORD"));
+        var properties = new java.util.Properties();
+        properties.setProperty("currentSchema", schema);
+        source.setConnectionProperties(properties);
+        new ResourceDatabasePopulator(new ClassPathResource(resource)).execute(source);
         return new JdbcTemplate(source);
     }
 
