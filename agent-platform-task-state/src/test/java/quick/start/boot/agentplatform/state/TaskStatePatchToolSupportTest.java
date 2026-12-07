@@ -89,9 +89,16 @@ class TaskStatePatchToolSupportTest {
         var context = context(support, snapshot.get(), "change to new");
 
         assertThat(tool.getToolDefinition().inputSchema()).contains("value", "evidence", "status");
+        for (var malformed : List.of("null", "{", "{} {}", "{\"value\":{\"status\":\"UNKNOWN\"}}")) {
+            var invalid = JSON.readTree(tool.call(malformed, context));
+            assertThat(invalid.path("status").asString()).isEqualTo("rejected");
+            assertThat(invalid.path("code").asString()).isEqualTo("INVALID_PROPOSAL");
+            assertThat(snapshot.get()).isEqualTo(new TaskSnapshot<>(1, new State("old")));
+        }
         var rejected = JSON.readTree(tool
             .call("{\"value\":{\"status\":\"PROVIDED\",\"value\":\"new\",\"evidence\":\"not said\"}}", context));
         assertThat(rejected.path("status").asString()).isEqualTo("rejected");
+        assertThat(rejected.path("code").asString()).isEqualTo("EVIDENCE_NOT_FOUND");
         assertThat(snapshot.get().version()).isEqualTo(1);
 
         var applied = JSON.readTree(

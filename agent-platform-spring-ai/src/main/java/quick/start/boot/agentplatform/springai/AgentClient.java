@@ -132,8 +132,6 @@ public final class AgentClient {
     <T> T entity(AgentRequest request, ParameterizedTypeReference<T> type,
             Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentChildInvoker invoker) {
         Objects.requireNonNull(type, "type");
-        validate(request);
-        var prepared = request.materializeContext().bind(definition.id());
         var converter = new BeanOutputConverter<T>(type) {
             @Override
             public T convert(String source) {
@@ -145,6 +143,19 @@ public final class AgentClient {
                 }
             }
         };
+        return entity(request, converter, lifecycle, invoker);
+    }
+
+    /** 领域协议可以提供严格转换器，转换仍处于托管生命周期内。 */
+    public <T> T entity(AgentRequest request, org.springframework.ai.converter.StructuredOutputConverter<T> converter) {
+        return entity(request, converter, null, null);
+    }
+
+    private <T> T entity(AgentRequest request, org.springframework.ai.converter.StructuredOutputConverter<T> converter,
+            Supplier<? extends AgentExecutionLifecycle<T>> lifecycle, AgentChildInvoker invoker) {
+        Objects.requireNonNull(converter, "converter");
+        validate(request);
+        var prepared = request.materializeContext().bind(definition.id());
         return executor.managedCall(prepared.metadata(), execution -> {
             execution.childInvoker(invoker);
             var response = prompt(prepared, execution).call().responseEntity(converter);

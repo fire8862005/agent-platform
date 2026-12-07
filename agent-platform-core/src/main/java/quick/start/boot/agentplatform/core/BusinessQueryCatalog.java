@@ -23,7 +23,15 @@ public final class BusinessQueryCatalog<C> {
 
     private final List<CapabilityDescription> descriptions;
 
+    private final java.util.function.Consumer<Plan> validateDomain;
+
     public BusinessQueryCatalog(List<Capability<C>> capabilities) {
+        this(capabilities, plan -> {
+        });
+    }
+
+    public BusinessQueryCatalog(List<Capability<C>> capabilities, java.util.function.Consumer<Plan> validateDomain) {
+        this.validateDomain = Objects.requireNonNull(validateDomain, "validateDomain");
         this.capabilities = List.copyOf(Objects.requireNonNull(capabilities, "capabilities"));
         this.byId = this.capabilities.stream().collect(Collectors.toUnmodifiableMap(Capability::id, value -> value));
         this.descriptions = this.capabilities.stream().map(BusinessQueryCatalog::toDescription).toList();
@@ -81,6 +89,7 @@ public final class BusinessQueryCatalog<C> {
         }
         var capability = byId.get(plan.capability());
         var arguments = validateArguments(capability, plan.arguments());
+        validateDomain.accept(new Plan(plan.capability(), arguments));
         return capability.handler().apply(credential.get(), arguments);
     }
 
@@ -92,7 +101,8 @@ public final class BusinessQueryCatalog<C> {
             if (value.isEmpty() && parameter.required()) {
                 throw new InvalidPlan("MISSING_PARAMETER", parameter.description());
             }
-            if (!value.isEmpty() && !parameter.format().matcher(value).matches()) {
+            if (!value.isEmpty()
+                    && (!parameter.format().matcher(value).matches() || !matchesSchema(parameter.schema(), value))) {
                 throw new InvalidPlan("INVALID_PARAMETER", parameter.description());
             }
             arguments.put(parameter.name(), value);
@@ -101,6 +111,19 @@ public final class BusinessQueryCatalog<C> {
             throw new InvalidPlan("INVALID_PARAMETER", "Unexpected parameter");
         }
         return Map.copyOf(arguments);
+    }
+
+    private static boolean matchesSchema(ParameterSchema schema, String value) {
+        if (!schema.allowedValues().isEmpty() && !schema.allowedValues().contains(value)) {
+            return false;
+        }
+        if (schema.minLength() != null && value.length() < schema.minLength()) {
+            return false;
+        }
+        if (schema.maxLength() != null && value.length() > schema.maxLength()) {
+            return false;
+        }
+        return schema.pattern() == null || Pattern.matches(schema.pattern(), value);
     }
 
     private static <C> CapabilityDescription toDescription(Capability<C> capability) {

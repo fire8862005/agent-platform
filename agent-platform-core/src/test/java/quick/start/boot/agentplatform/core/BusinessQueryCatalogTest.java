@@ -57,6 +57,33 @@ class BusinessQueryCatalogTest {
     }
 
     @Test
+    void parameterSchemaConstraintsAreEnforcedBeforeCredentialsEvenWhenFormatIsBroad() {
+        for (var schema : List.of(BusinessQueryCatalog.ParameterSchema.stringEnum(List.of("OK")),
+                BusinessQueryCatalog.ParameterSchema.string(null, 1, 2),
+                BusinessQueryCatalog.ParameterSchema.string("^[A-Z]+$", 1, 10))) {
+            var credentialCalls = new AtomicInteger();
+            var handlerCalls = new AtomicInteger();
+            var parameter = new BusinessQueryCatalog.Parameter("ident", "Audit identifier", true, Pattern.compile(".*"),
+                    schema);
+            var catalog = new BusinessQueryCatalog<String>(List.of(BusinessQueryCatalog.Capability
+                .singleParameter("audit.read", "Audit", parameter, List.of(), (credential, value) -> {
+                    handlerCalls.incrementAndGet();
+                    return new AgentQueryResult<>(0, List.of(), "audit", "audit.read", "table");
+                })));
+            var rendered = new CapabilityPromptRenderer().renderFull(catalog.descriptions(), String::length, 10_000);
+            assertThatThrownBy(() -> catalog.plannerExecutor()
+                .execute(new BusinessQueryCatalog.Plan("audit.read", Map.of("ident", "bad")), rendered, () -> {
+                    credentialCalls.incrementAndGet();
+                    return "token";
+                })).isInstanceOf(BusinessQueryCatalog.InvalidPlan.class)
+                .extracting(error -> ((BusinessQueryCatalog.InvalidPlan) error).code())
+                .isEqualTo("INVALID_PARAMETER");
+            assertThat(credentialCalls).hasValue(0);
+            assertThat(handlerCalls).hasValue(0);
+        }
+    }
+
+    @Test
     void parameterSchemaRejectsUnsupportedNonStringTypesToPreventSchemaExecutionDrift() {
         for (var unsupportedType : java.util.Arrays.asList(null, "", "  ", "integer", "number", "boolean", "object")) {
             assertThatThrownBy(

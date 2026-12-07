@@ -101,17 +101,19 @@ public final class TaskStatePatchToolSupport {
                 try {
                     Map<String, TaskStatePatchProposal.Field> fields = reader.readValue(input);
                     if (fields == null)
-                        return encode(json, new TaskStatePatchResult.Rejected<>(observed,
-                                "invalid proposal JSON; task state was not changed"));
+                        return encodeRejected(json, observed,
+                                TaskStatePatchProposalValidator.RejectionCode.INVALID_PROPOSAL,
+                                "invalid proposal JSON; task state was not changed");
                     proposal = new TaskStatePatchProposal(fields);
                 }
                 catch (JacksonException invalidModelInput) {
-                    return encode(json, new TaskStatePatchResult.Rejected<>(observed,
-                            "invalid proposal JSON; task state was not changed"));
+                    return encodeRejected(json, observed,
+                            TaskStatePatchProposalValidator.RejectionCode.INVALID_PROPOSAL,
+                            "invalid proposal JSON; task state was not changed");
                 }
                 var validation = validator.validate(proposal, userMessage);
                 if (validation.rejectionReason() != null)
-                    return encode(json, new TaskStatePatchResult.Rejected<>(observed, validation.rejectionReason()));
+                    return encodeRejected(json, observed, validation.rejectionCode(), validation.rejectionReason());
                 if (!validation.clarificationQuestions().isEmpty())
                     return encode(json, new TaskStatePatchResult.ClarificationRequired<>(observed,
                             validation.clarificationQuestions()));
@@ -150,9 +152,19 @@ public final class TaskStatePatchToolSupport {
             .with(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
     }
 
+    private static String encodeRejected(ObjectMapper json, TaskSnapshot<?> observed,
+            TaskStatePatchProposalValidator.RejectionCode code, String reason) {
+        return encode(json,
+                Map.of("status", REJECTED, "version", observed.version(), "code", code.name(), "reason", reason));
+    }
+
     private static String encode(ObjectMapper json, TaskStatePatchResult<?> result) {
+        return encode(json, toToolResult(result));
+    }
+
+    private static String encode(ObjectMapper json, Map<String, Object> result) {
         try {
-            return json.writeValueAsString(toToolResult(result));
+            return json.writeValueAsString(result);
         }
         catch (JacksonException serializationFailure) {
             throw new IllegalStateException("cannot encode task state patch result", serializationFailure);

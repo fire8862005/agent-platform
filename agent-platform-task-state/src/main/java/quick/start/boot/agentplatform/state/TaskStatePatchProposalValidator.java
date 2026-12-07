@@ -57,37 +57,40 @@ public final class TaskStatePatchProposalValidator<P> {
         return buildPatch(values);
     }
 
-    private String validateField(String fieldName, TaskStatePatchProposal.Field field, String userMessage,
+    private Rejection validateField(String fieldName, TaskStatePatchProposal.Field field, String userMessage,
             Map<String, String> values, List<String> questions) {
         var definition = fields.get(fieldName);
         if (definition == null)
-            return "unregistered proposal field: " + fieldName;
+            return new Rejection(RejectionCode.UNREGISTERED_FIELD, "unregistered proposal field: " + fieldName);
         if (field == null)
-            return "proposal field must not be null: " + fieldName;
+            return new Rejection(RejectionCode.INVALID_FIELD, "proposal field must not be null: " + fieldName);
         if (field.status() == TaskStatePatchProposal.Status.UNCHANGED)
             return validateUnchanged(fieldName, field);
         if (!hasEvidence(field.evidence(), userMessage))
-            return "proposal field evidence is not present in the user message: " + fieldName;
+            return new Rejection(RejectionCode.EVIDENCE_NOT_FOUND,
+                    "proposal field evidence is not present in the user message: " + fieldName);
         if (field.status() == TaskStatePatchProposal.Status.MISSING
                 || field.status() == TaskStatePatchProposal.Status.AMBIGUOUS) {
             if (field.value() != null)
-                return "pending proposal field must not carry a value: " + fieldName;
+                return new Rejection(RejectionCode.INVALID_FIELD,
+                        "pending proposal field must not carry a value: " + fieldName);
             questions.add(definition.question().apply(field.status()));
             return null;
         }
         return validateProvided(fieldName, definition, field, values, questions);
     }
 
-    private static String validateUnchanged(String fieldName, TaskStatePatchProposal.Field field) {
+    private static Rejection validateUnchanged(String fieldName, TaskStatePatchProposal.Field field) {
         if (field.value() != null && !field.value().isBlank())
-            return "UNCHANGED field must not carry a value: " + fieldName;
+            return new Rejection(RejectionCode.INVALID_FIELD, "UNCHANGED field must not carry a value: " + fieldName);
         return null;
     }
 
-    private static String validateProvided(String fieldName, FieldDefinition definition,
+    private static Rejection validateProvided(String fieldName, FieldDefinition definition,
             TaskStatePatchProposal.Field field, Map<String, String> values, List<String> questions) {
         if (field.value() == null || field.value().isBlank())
-            return "provided proposal field must carry a value: " + fieldName;
+            return new Rejection(RejectionCode.INVALID_FIELD,
+                    "provided proposal field must carry a value: " + fieldName);
         Optional<String> normalizedValue;
         try {
             normalizedValue = Objects.requireNonNull(
@@ -95,7 +98,7 @@ public final class TaskStatePatchProposalValidator<P> {
                     "proposal field normalizer returned null");
         }
         catch (RuntimeException invalidValue) {
-            return invalidMessage(invalidValue);
+            return new Rejection(RejectionCode.INVALID_VALUE, invalidMessage(invalidValue));
         }
         if (normalizedValue.isEmpty()) {
             questions.add(definition.question().apply(TaskStatePatchProposal.Status.AMBIGUOUS));
@@ -110,7 +113,7 @@ public final class TaskStatePatchProposalValidator<P> {
             return Validation.valid(patchFactory.apply(Collections.unmodifiableMap(values)));
         }
         catch (RuntimeException invalidValue) {
-            return Validation.rejected(invalidMessage(invalidValue));
+            return Validation.rejected(new Rejection(RejectionCode.INVALID_VALUE, invalidMessage(invalidValue)));
         }
     }
 
@@ -186,12 +189,31 @@ public final class TaskStatePatchProposalValidator<P> {
         }
     }
 
-    public record Validation<P>(P patch, List<String> clarificationQuestions, String rejectionReason) {
+    public enum RejectionCode {
+
+        INVALID_PROPOSAL, UNREGISTERED_FIELD, INVALID_FIELD, EVIDENCE_NOT_FOUND, INVALID_VALUE, REJECTED
+
+    }
+
+    private record Rejection(RejectionCode code, String reason) {
+    }
+
+    public record Validation<P>(P patch, List<String> clarificationQuestions, String rejectionReason,
+            RejectionCode rejectionCode) {
+        public Validation(P patch, List<String> clarificationQuestions, String rejectionReason) {
+            this(patch, clarificationQuestions, rejectionReason,
+                    rejectionReason == null ? null : RejectionCode.REJECTED);
+        }
+
         public Validation {
             clarificationQuestions = List
                 .copyOf(Objects.requireNonNull(clarificationQuestions, "clarificationQuestions"));
             if (rejectionReason != null && rejectionReason.isBlank())
                 throw new IllegalArgumentException("rejectionReason must not be blank");
+            if ((rejectionReason == null) != (rejectionCode == null))
+                throw new IllegalArgumentException("rejection code and reason must occur together");
+            if (rejectionReason != null && !clarificationQuestions.isEmpty())
+                throw new IllegalArgumentException("validation result has conflicting outcomes");
             if (patch != null && (!clarificationQuestions.isEmpty() || rejectionReason != null))
                 throw new IllegalArgumentException("validation result has conflicting outcomes");
             if (patch == null && clarificationQuestions.isEmpty() && rejectionReason == null)
@@ -206,8 +228,8 @@ public final class TaskStatePatchProposalValidator<P> {
             return new Validation<>(null, questions, null);
         }
 
-        static <P> Validation<P> rejected(String reason) {
-            return new Validation<>(null, List.of(), Objects.requireNonNull(reason, "reason"));
+        static <P> Validation<P> rejected(Rejection rejection) {
+            return new Validation<>(null, List.of(), rejection.reason(), rejection.code());
         }
     }
 

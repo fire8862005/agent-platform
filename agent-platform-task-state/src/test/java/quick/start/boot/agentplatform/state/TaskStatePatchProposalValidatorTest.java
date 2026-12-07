@@ -97,7 +97,9 @@ class TaskStatePatchProposalValidatorTest {
                 "choose an aisle seat");
 
         assertThat(unknown.rejectionReason()).contains("unregistered");
+        assertThat(unknown.rejectionCode()).isEqualTo(TaskStatePatchProposalValidator.RejectionCode.UNREGISTERED_FIELD);
         assertThat(forged.rejectionReason()).contains("evidence");
+        assertThat(forged.rejectionCode()).isEqualTo(TaskStatePatchProposalValidator.RejectionCode.EVIDENCE_NOT_FOUND);
     }
 
     @Test
@@ -171,6 +173,35 @@ class TaskStatePatchProposalValidatorTest {
             .assertThatThrownBy(() -> new TaskStatePatchProposalValidator<>(fields, Map::copyOf, List.of(" ")))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("noFieldsQuestions");
+    }
+
+    @Test
+    void validationOutcomeKeepsCodeAndReasonTogetherAndPreservesLegacyConstruction() {
+        var legacy = new TaskStatePatchProposalValidator.Validation<String>(null, List.of(), "legacy reason");
+        assertThat(legacy.rejectionCode()).isEqualTo(TaskStatePatchProposalValidator.RejectionCode.REJECTED);
+        assertThat(legacy.rejectionReason()).isEqualTo("legacy reason");
+        var code = TaskStatePatchProposalValidator.RejectionCode.INVALID_FIELD;
+        org.assertj.core.api.Assertions
+            .assertThatThrownBy(
+                    () -> new TaskStatePatchProposalValidator.Validation<String>(null, List.of(), null, code))
+            .isInstanceOf(IllegalArgumentException.class);
+        org.assertj.core.api.Assertions
+            .assertThatThrownBy(
+                    () -> new TaskStatePatchProposalValidator.Validation<String>(null, List.of(), "reason", null))
+            .isInstanceOf(IllegalArgumentException.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                () -> new TaskStatePatchProposalValidator.Validation<String>(null, List.of("question"), "reason", code))
+            .isInstanceOf(IllegalArgumentException.class);
+        org.assertj.core.api.Assertions
+            .assertThatThrownBy(
+                    () -> new TaskStatePatchProposalValidator.Validation<String>("patch", List.of(), "reason", code))
+            .isInstanceOf(IllegalArgumentException.class);
+        org.assertj.core.api.Assertions
+            .assertThatThrownBy(() -> new TaskStatePatchProposalValidator.Validation<String>(null, List.of(), " "))
+            .isInstanceOf(IllegalArgumentException.class);
+        org.assertj.core.api.Assertions
+            .assertThatThrownBy(() -> new TaskStatePatchProposalValidator.Validation<String>(null, List.of(), null))
+            .isInstanceOf(IllegalArgumentException.class);
     }
 
     private TaskStatePatchProposalValidator<Map<String, String>> validator(
