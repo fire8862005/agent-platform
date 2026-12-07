@@ -7,7 +7,7 @@
 - 新增 `route.detail` 与 `recipe.detail`，业务目录由 20 项扩至 **22 项（14 单项、7 固定组合、1 横向查询）**；复用现有 Schema、领域格式、授权和延迟凭据机制，无新公共抽象、自然语言关键词兜底或自动 MCP 扩量。22 项指业务目录，不计独立的 `assistant.capabilities` 发现项；本轮 fixture 渲染二者共 23 项。
 - Route 只投影操作及默认配方 / EDC 引用，不追查关联对象。Machine Recipe 核对命名空间、ID 和版本，只公开白名单字段，过滤配方文件路径、用户组和原始 DTO。两项各一次下游调用，不扩大查询范围。
 - 子表仅展示前 50 条并保留总数与截断提示；缺失、null 与空集合如实为空，畸形子表、身份不匹配、权限和业务错误失败关闭。只有精确的对象不存在响应可返回空结果。
-- 契约与行为入口：[能力指南](../../mds-assistant-capability-guide.md#route-与-machine-recipe-定向详情2026-12-06)、[新增行为测试](../../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsObjectDetailsTest.java)、[语义样本说明](../../../samples/mds-assistant/evals/README.md#route--machine-recipe-扩展语义样本)。
+- 契约与行为入口：[能力指南](../../../site/content/docs/reference/mds-capabilities.md#route-与-machine-recipe-定向详情2026-12-06)、[新增行为测试](../../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsObjectDetailsTest.java)、[语义样本说明](../../../site/content/docs/samples/mds-assistant-evals.md#route--machine-recipe-扩展语义样本)。
 
 ## 代码与回归
 

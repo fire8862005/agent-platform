@@ -14,7 +14,7 @@
 
 ## 权威来源与结论范围
 
-[Gemini 独立复审](../../capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205) 已关闭 SP-P1-1～SP-P2-3；其中 462 条 Maven 记录、453 通过、9 跳过属于 Gemini 的独立复验。本轮不将其重复计作自己的新增测试。
+[Gemini 独立复审](../../../site/content/docs/reference/proposal-design.md) 已关闭 SP-P1-1～SP-P2-3；其中 462 条 Maven 记录、453 通过、9 跳过属于 Gemini 的独立复验。本轮不将其重复计作自己的新增测试。
 
 模块划分保持现状，职责、结构化协议、范围与验收方式已有实质变化。MDS 六字段提案属于应用层；框架提供托管转换、受控目录与参数/领域约束机制。LLM 负责语义，代码验证确定性约束；原文引用位置存在不证明否定或转折被正确理解。
 

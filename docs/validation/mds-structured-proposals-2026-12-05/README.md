@@ -31,4 +31,4 @@ node --test samples/mds-assistant/src/test/js/app.test.js
 python samples/mds-assistant/evals/evaluate.py --validate-only
 ~~~
 
-真实模型评测按 [evals 说明](../../../samples/mds-assistant/evals/README.md)执行。原文引用位置只证明某段文本存在，不证明模型理解了否定或转折。旧 capability-routing-* 矩阵与驱动是历史档案，依赖已删除 API，不参与当前回归。
+真实模型评测按 [evals 说明](../../../site/content/docs/samples/mds-assistant-evals.md)执行。原文引用位置只证明某段文本存在，不证明模型理解了否定或转折。旧 capability-routing-* 矩阵与驱动是历史档案，依赖已删除 API，不参与当前回归。

@@ -1,6 +1,6 @@
 # 能力路由系统审核证据（2026-12-04）
 
-本目录是审核证据与独立复验驱动，不参与生产装配或现役测试发现。对应 [设计 §8.2](../../capability-routing-architecture-design-2026-12-03.md#codex-stage-b-current-20261204) 与 [本轮审核](../../capability-routing-architecture-review-2026-12-03.md#codex-systematic-routing-review-20261204)。设计保持 v9。
+本目录是审核证据与独立复验驱动，不参与生产装配或现役测试发现。对应 [设计 §8.2](../../../site/content/docs/reference/proposal-design.md) 与 [本轮审核](../../../site/content/docs/reference/proposal-design.md)。设计保持 v9。
 
 ## 结果与口径
 

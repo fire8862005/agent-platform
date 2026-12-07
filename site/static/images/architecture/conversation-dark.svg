@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="865" viewBox="0 0 1200 865" role="img" aria-labelledby="title desc">
+<title id="title">会话与历史架构</title><desc id="desc">以完整文本轮次管理会话历史，提供版本提交和流式终态暂存能力。只保存普通文本会话；审批、外部操作回执和跨进程流程恢复使用独立机制。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#78d1bd"/></marker></defs>
+<rect width="1200" height="865" rx="24" fill="#101e24"/>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<text x="50" y="43" font-size="17" font-weight="600" fill="#8eb9fa">MODULE 04  /  CONVERSATION HISTORY</text>
+<text x="50" y="103" font-size="42" font-weight="700" fill="#e6f2ee">会话与历史</text>
+<text x="50" y="146" font-size="22" font-weight="400" fill="#a5bbb8">agent-platform-conversation</text>
+<rect x="1018" y="48" width="132" height="47" rx="23" fill="#101e24" stroke="#8eb9fa" stroke-width="1.5"/>
+<text x="1040" y="79" font-size="20" font-weight="600" fill="#8eb9fa">模块详解</text>
+<text x="50" y="204" font-size="20" font-weight="600" fill="#8eb9fa">读历史 → 执行 → 提交</text>
+<rect x="50" y="233" width="346" height="185" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="73" y="261" font-size="15" font-weight="700" fill="#8eb9fa">01</text>
+<text x="73" y="298" font-size="25" font-weight="600" fill="#e6f2ee">读取近期轮次</text>
+<text x="73" y="331" font-size="19" font-weight="500" fill="#8eb9fa">ConversationHistoryStore</text>
+<text x="73" y="368" font-size="19" font-weight="400" fill="#a5bbb8">按会话加载快照与预期版本</text>
+<polyline points="400,324 420,324" fill="none" stroke="#78d1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="427" y="233" width="346" height="185" rx="16" fill="#192c33" stroke="#8eb9fa" stroke-width="1.5"/>
+<text x="450" y="261" font-size="15" font-weight="700" fill="#8eb9fa">02</text>
+<text x="450" y="298" font-size="25" font-weight="600" fill="#e6f2ee">准备和执行本轮</text>
+<text x="450" y="331" font-size="19" font-weight="500" fill="#8eb9fa">ConversationSupport</text>
+<text x="450" y="368" font-size="19" font-weight="400" fill="#a5bbb8">将文本历史投影进当前请求</text>
+<polyline points="777,324 797,324" fill="none" stroke="#78d1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="804" y="233" width="346" height="185" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="827" y="261" font-size="15" font-weight="700" fill="#8eb9fa">03</text>
+<text x="827" y="298" font-size="25" font-weight="600" fill="#e6f2ee">成功提交完整轮次</text>
+<text x="827" y="331" font-size="19" font-weight="500" fill="#8eb9fa">JdbcConversationHistoryStore</text>
+<text x="827" y="368" font-size="19" font-weight="400" fill="#a5bbb8">按预期版本追加，拒绝并发覆盖</text>
+<text x="50" y="477" font-size="20" font-weight="600" fill="#8eb9fa">配套能力</text>
+<text x="170" y="477" font-size="18" font-weight="400" fill="#a5bbb8">围绕主流程组合使用</text>
+<rect x="50" y="504" width="346" height="183" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="73" y="547" font-size="24" font-weight="600" fill="#e6f2ee">存储边界</text>
+<text x="73" y="580" font-size="18" font-weight="400" fill="#8eb9fa">ConversationHistoryStore</text>
+<text x="73" y="621" font-size="19" font-weight="400" fill="#a5bbb8">文本消息与完整轮次契约</text>
+<rect x="427" y="504" width="346" height="183" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="450" y="547" font-size="24" font-weight="600" fill="#e6f2ee">流式交付</text>
+<text x="450" y="580" font-size="18" font-weight="400" fill="#8eb9fa">ConversationSupport</text>
+<text x="450" y="621" font-size="19" font-weight="400" fill="#a5bbb8">保留终态，提交后再交付完成</text>
+<rect x="804" y="504" width="346" height="183" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="827" y="547" font-size="24" font-weight="600" fill="#e6f2ee">应用侧会话策略</text>
+<text x="827" y="580" font-size="18" font-weight="400" fill="#8eb9fa">会话所有权 / 保留策略</text>
+<text x="827" y="621" font-size="19" font-weight="400" fill="#a5bbb8">由应用确定访问权和数据保留</text>
+<rect x="50" y="728" width="1100" height="86" rx="16" fill="#101e24" stroke="#344b50" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="72" y="758" font-size="17" font-weight="600" fill="#8eb9fa">接入边界</text>
+<text x="72" y="791" font-size="18" font-weight="400" fill="#a5bbb8">只保存普通文本会话；审批、外部操作回执和跨进程流程恢复使用独立机制。</text>
+<text x="50" y="842" font-size="16" font-weight="400" fill="#a5bbb8">阅读顺序  01 → 02 → 03     ·     具体依赖与接线见模块正文</text>
+</g></svg>

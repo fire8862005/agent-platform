@@ -1,0 +1,17 @@
+:root { --td-accent: #1b7168; --td-accent-rgb: 27, 113, 104; --td-accent-hover: #12564f; }
+[data-bs-theme="dark"] { --td-accent: #79c6b8; --td-accent-rgb: 121, 198, 184; --td-accent-hover: #a0e0d5; }
+.td-content h2, .td-content h3 { scroll-margin-top: 5rem; }
+.td-content img { height: auto; }
+
+/* 同一架构图的明暗版本共享 OINK 的缩放与阅读布局。 */
+.td-content .architecture-light, .td-content .architecture-dark { width: 100%; border-radius: 1rem; margin-block: 1.5rem 2rem; box-shadow: 0 12px 35px rgba(20, 55, 47, .06); }
+.td-content .architecture-dark { display: none; }
+[data-bs-theme="dark"] .td-content .architecture-light { display: none; }
+[data-bs-theme="dark"] .td-content .architecture-dark { display: block; }
+@media print { .td-content .architecture-light { display: block !important; box-shadow: none; } .td-content .architecture-dark { display: none !important; } }
+
+/* 主题为可放大图片增加按钮外壳，同步隐藏另一配色的外壳，避免空白与重复焦点。 */
+.td-content .td-image-zoom__trigger:has(> .architecture-dark) { display: none; }
+[data-bs-theme="dark"] .td-content .td-image-zoom__trigger:has(> .architecture-light) { display: none; }
+[data-bs-theme="dark"] .td-content .td-image-zoom__trigger:has(> .architecture-dark) { display: inline-block; }
+@media print { .td-content .td-image-zoom__trigger:has(> .architecture-light) { display: inline-block !important; } .td-content .td-image-zoom__trigger:has(> .architecture-dark) { display: none !important; } }

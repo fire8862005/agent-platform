@@ -8,10 +8,10 @@
 
 | 方向 | 状态 | 当前实现与缺口 |
 | --- | --- | --- |
-| 框架场景支持 | 9 类场景已完成接入核对与成组离线验证 | [场景总目录](scenarios/README.md#全场景离线验收)统一列出依赖、样例职责、成功/失败行为和边界；`python scripts/verify-scenarios.py` 一次覆盖各类现有样例，逐套件检查当轮报告。外部环境及新增业务需求保持独立待办。 |
+| 框架场景支持 | 9 类场景已完成接入核对与成组离线验证 | [场景总目录](../site/content/docs/reference/scenario-matrix.md#全场景离线验收)统一列出依赖、样例职责、成功/失败行为和边界；`python scripts/verify-scenarios.py` 一次覆盖各类现有样例，逐套件检查当轮报告。外部环境及新增业务需求保持独立待办。 |
 | MDS 业务覆盖 | 41 项已注册，单项、固定组合、Route 历史、CN 一层影响面、Fab 与跨域主数据整批已完成离线验证 | Route / Machine Recipe 详情、LRCP → EDC、[Route → Step](validation/mds-route-step-2026-12-06/README.md)已接入。真实成功读取待独立联调；Route 历史使用现有 Route_History 权限但未做真实数据联调；[CPO → LRCP / EDC](validation/mds-cpo-config-2026-12-06/README.md)已接入；[Route 最近操作历史](validation/mds-history-2026-12-06/README.md)固定读取服务端第一页、最多 20 条并省略快照与操作者字段；历史差异暂不开放，按历史ID读取缺少已核实的对象归属约束。 |
-| MDS 结构化提案与查询边界 | 历史 2A/2B 与 22 项目录模型证据保留；现行 41 项做离线验证 | 已删除词法语义路径和旧协议适配；20 项目录时的严格协议与默认拒绝授权通过 [Gemini 六项复审](capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205)。旧 28/32 与 39/39 只代表各自版本；历史 22 项目录为 36/44（新增分组 7/12、协议 44/44），详见[第一批验证](validation/mds-route-recipe-2026-12-06/README.md)。随后 Prompt / 目录候选降至 20/44（新增 5/12），未过冻结门槛并已回撤，见[语义对照实验](validation/mds-planner-semantics-ab-2026-12-06/README.md)；全局执行继续关闭。 |
-| Stage 0 MCP 目标环境验收 | 按需开展开发联调 | 保持默认关闭，仅保留两项工具；按[实机清单](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md)验证当前边界、每用户凭据、过期竞态及跨入口一致性。MCP 联调不阻塞 Web 业务功能开发。 |
+| MDS 结构化提案与查询边界 | 历史 2A/2B 与 22 项目录模型证据保留；现行 41 项做离线验证 | 已删除词法语义路径和旧协议适配；20 项目录时的严格协议与默认拒绝授权通过 [现行查询协议](../site/content/docs/reference/proposal-design.md)。旧 28/32 与 39/39 只代表各自版本；历史 22 项目录为 36/44（新增分组 7/12、协议 44/44），详见[第一批验证](validation/mds-route-recipe-2026-12-06/README.md)。随后 Prompt / 目录候选降至 20/44（新增 5/12），未过冻结门槛并已回撤，见[语义对照实验](validation/mds-planner-semantics-ab-2026-12-06/README.md)；全局执行继续关闭。 |
+| Stage 0 MCP 目标环境验收 | 按需开展开发联调 | 保持默认关闭，仅保留两项工具；按[实机清单](../site/content/docs/reference/mds-mcp-deployment.md#%E9%83%A8%E7%BD%B2%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95)验证当前边界、每用户凭据、过期竞态及跨入口一致性。MCP 联调不阻塞 Web 业务功能开发。 |
 | MDS 对话持久化与调用审计 | 新协议多身份、清空与重启复验通过 | 本轮独立测试库实机 39/39 通过；B 的当前 MDS ACL 拒绝符合预期，清空 A 时 B 的两个会话及 C 的会话 ID/历史均保持一致。保留原始 38/40 与本轮首次超时的中断报告，证据见[开发验证记录](validation/mds-development-2026-12-06/README.md)。 |
 | 可观测性和成本统计 | 框架机制及 MDS 业务聚合完成，成本规则待定义 | Agent 执行已有 Observation/Event 机制，并新增通用执行测量出口和 Micrometer 适配，覆盖耗时、结果状态、工具调用量及 provider 明确返回的 token。MDS 查询指标已按 capability、intent、受控 source_group 和 outcome 聚合；成本核算和预算告警尚未完成。 |
 | 基于真实 MDS 资料的 RAG | 持久化与 1.7B 开发链路验证通过，业务问题集待验收 | 已有 DOCX 解析、共享 PG 暂存/发布、按可信身份检索、低分拒答与公开引用投影，默认关闭；用户提供的 DOCX 已发布 926 个切片，现已迁入公共 PG 的 `mds_knowledge` schema，删除旧库后的真实链路 6 项检查通过，见[单库迁移验收](validation/pg-convergence-2026-12-07/README.md)。早期独立卷的重建验证保留为[历史记录](validation/mds-rag-persistent-2026-12-07/README.md)。`qwen3:1.7b` 的真实 OIDC→授权检索→引用回答→SSE→历史与重启恢复、无依据拒答已通过[链路修复复验](validation/mds-rag-repair-2026-12-07/README.md)；真实问题集质量、规模延迟与开发以外的资料治理仍待验证，仓库不分发内部资料。 |
@@ -20,14 +20,14 @@
 | 报表与异常预警 | 未开始 | 已有查询审计和运行指标，但没有业务报表、异常定义、阈值、通知对象和告警闭环。 |
 | NL2SQL | 暂缓评估 | 当前优先使用 `BusinessQueryCatalog` 白名单能力和业务 API。尚无经业务确认的语义视图、字段权限和查询预算，不应让模型生成的任意 SQL 直连业务库。 |
 | 查询目录生命周期观察接口 | 待验证 | `BusinessQueryCatalog.execute` 没有框架级观察回调。待第二个独立业务应用实际复用该目录并确认指标需求后，再评估通用接口。 |
-| 流式执行生命周期钩子增强 | 按需待定 | `AgentExecutionLifecycle`、`AgentRequest.prepare`、`ExecutionEventSink`、`TaskRunStreamSupport` 和 `streamExecution().toolsDrained()` 已覆盖绝大部分业务钩子；尚缺 `streamExecution` 的 `lifecycle` 重载以及 `answerStream` 的逐片 `Delta` 同步拦截钩子，待真实业务出现明确共性需求后再补，详见[执行生命周期与业务钩子指南](execution-hooks.md)。 |
+| 流式执行生命周期钩子增强 | 按需待定 | `AgentExecutionLifecycle`、`AgentRequest.prepare`、`ExecutionEventSink`、`TaskRunStreamSupport` 和 `streamExecution().toolsDrained()` 已覆盖绝大部分业务钩子；尚缺 `streamExecution` 的 `lifecycle` 重载以及 `answerStream` 的逐片 `Delta` 同步拦截钩子，待真实业务出现明确共性需求后再补，详见[执行生命周期与业务钩子指南](../site/content/docs/concepts/execution-hooks.md)。 |
 | RAG 检索与引用治理积木 | 框架积木已落地，业务评测与解析按需接入 | `agent-platform-spring-ai` 的 `rag` 包已提供 `HybridDocumentRetriever`、`RrfDocumentJoiner`、`CitedQueryAugmenter`、`CitationVerifier`、`ResilientDocumentPostProcessor`、`ResilientQueryTransformer`、`SynonymQueryTransformer` 与 `StructuredChunker`；文件格式解析器（PDF/Word/Excel）、按租户/ACL 隔离的语义缓存、离线金标准评测集以及 `maintenance/boot-3.5` 分支同步按需推进。 |
 
 ## 后续工作
 
 ### 框架按场景复杂度推进
 
-复杂度用于选择所需机制，不按目录大小决定架构。以现有 [9 类场景及样例](scenarios/README.md)为起点，每轮明确已支持的行为与真实缺口；已有机制直接复用，需要新增公共机制时用实际调用方和失败用例证明必要性。
+复杂度用于选择所需机制，不按目录大小决定架构。以现有 [9 类场景及样例](../site/content/docs/reference/scenario-matrix.md)为起点，每轮明确已支持的行为与真实缺口；已有机制直接复用，需要新增公共机制时用实际调用方和失败用例证明必要性。
 
 | 场景 | 优先复用的机制 | 本轮之后的核对重点 |
 | --- | --- | --- |
@@ -38,14 +38,14 @@
 | 长任务、人工确认、外部操作 | task-state、CAS、幂等键与回执恢复；Booking / Legal 样例 | 并发冲突、审批授权、重复操作与不确定回执；MDS 写接口契约未明确不阻塞框架样例演进 |
 | 多 Agent 协作、MCP 跨系统接入 | 受控委派、有界并行、MCP 身份与工具 scope | 子任务预算继承、失败传播、凭据隔离；跨进程持久化编排与 provider 切换另行证明需求 |
 
-- [x] **先核对接入路径。** 九类公共 API / 样例 / 测试已按最小依赖、启动与调用入口、业务接口/配置、成功及失败行为、离线命令和不支持行为核对；保持[场景总目录](scenarios/README.md#全场景离线验收)为权威入口，各指南补成组验收命令并修正 11 条定向 Maven 命令。证据见[九类场景验证](validation/framework-scenarios-2026-12-07/README.md)。
+- [x] **先核对接入路径。** 九类公共 API / 样例 / 测试已按最小依赖、启动与调用入口、业务接口/配置、成功及失败行为、离线命令和不支持行为核对；保持[场景总目录](../site/content/docs/reference/scenario-matrix.md#全场景离线验收)为权威入口，各指南补成组验收命令并修正 11 条定向 Maven 命令。证据见[九类场景验证](validation/framework-scenarios-2026-12-07/README.md)。
 - [x] **用具体业务验证复用。** 已把 Runtime/Native、Local/Remote Customer、Persistent Support、Context RAG、MDS 固定组合、Booking/Legal、Research Handoff 和若依/MDS MCP 映射到全部九类场景，并验证成功及拒绝/恢复路径。结论均为既有机制直接接入，本轮未发现需新增公共 API 的缺口；provider 故障切换、跨进程持久化编排/自动续跑、跨 Store 事务等明确边界继续保留。模型提案的语义正确率仍作为独立效果指标。
 - [x] **成组快速验证。** 新增单一源码路径清单及一次 Maven reactor 的验收入口，共享套件去重运行；本轮 Java 与前端均有真实执行报告，漏跑、旧报告、零测试、跳过、失败及非零退出均不能算通过。可按场景 ID 选子集，不逐能力搭建验证脚手架。
 - [ ] 对核实的框架缺口先补失败行为测试，再做最小公共实现和样例接入；MDS 专属字段、权限码、状态含义与查询组合留在业务层。没有缺口则增加业务接入，不另建公共抽象。日常验证使用确定性模型/受控下游，真实模型效果和真实业务联调分别按需运行，不用模拟结果冒充实机证据。
 
 ### MDS 单项与固定组合扩展
 
-当前 41 项是已实现基线（29 单项、11 固定组合、1 横向查询），外部 513 个只读交易组合是候选来源。按照[现行覆盖与候选域](mds-service-capability-inventory-2026-12-03.md#mds-coverage-20261206)持续推进，不等待用户重新提供完整需求清单。源码契约可自行核对；只有资料许可、真实身份/数据或业务规则无法从现有证据确定时，才记录该项缺少的输入，继续其他已明确项。
+当前 41 项是已实现基线（29 单项、11 固定组合、1 横向查询），MDS 底层只读交易是候选来源。按照[能力接入指南](../site/content/docs/reference/mds-capabilities.md)持续推进，不等待用户重新提供完整需求清单。源码契约可自行核对；只有资料许可、真实身份/数据或业务规则无法从现有证据确定时，才记录该项缺少的输入，继续其他已明确项。
 
 - [x] **第一批代码与契约回归：Route / Machine Recipe 详情。** `route.detail` / `recipe.detail` 已复用现有 Schema、领域校验、授权和延迟凭据机制接入；新增行为测试 26/26，完整 MDS 回归 184 通过、7 条件跳过、0 失败，runner 测试 4/4。不自动展开关联或扩大 MCP 暴露集，代码与回归证据见[第一批验证](validation/mds-route-recipe-2026-12-06/README.md)。
 - [ ] **第一批真实成功读取（独立联调项）。** A/B 四次底层读取均被当前 MDS ACL 拒绝，临时会话已回收；待具备既有权限的身份验证两类对象真实成功读取，不扩权。未完成时不能宣称两类对象已通过真实数据联调，但不阻塞第二批代码与契约开发。
@@ -66,7 +66,7 @@
 
 ### 结构化提案与查询边界
 
-- [x] LLM 返回完整六字段提案（含澄清与不支持）；删除代码历史补参、词法语义复判与旧协议适配。严格 JSON、Schema/领域格式、显式范围、预算与默认拒绝的账号能力授权在执行前验证；当时目录收口为 20 项，本轮第一批扩至 22 项，全局执行仍关闭。Gemini 的 SP-P1-1～SP-P2-3 已独立复审关闭，见[复审结论](capability-routing-architecture-review-2026-12-03.md#gemini-structured-proposal-recheck-20261205)。
+- [x] LLM 返回完整六字段提案（含澄清与不支持）；删除代码历史补参、词法语义复判与旧协议适配。严格 JSON、Schema/领域格式、显式范围、预算与默认拒绝的账号能力授权在执行前验证；当时目录收口为 20 项，本轮第一批扩至 22 项，全局执行仍关闭。Gemini 的 SP-P1-1～SP-P2-3 已独立复审关闭，见[复审结论](../site/content/docs/reference/proposal-design.md)。
 - [x] **硬性执行/协议边界**：当前目录仅暴露只读查询能力；严格六字段解析失败、未知/未暴露能力、Schema/领域格式非法和账号能力未授权，均须在凭据或业务调用前拒绝。已用本轮 JDK 25 定向回归 33/33 验证提案边界、Planner 上下文与授权；真实 MDS ACL 仍由下游按身份执行。该底线是代码/业务权限能力，不要求模型在所有自然语言中零误解，也不声称样本穷尽。模型语义误判仍记录为评测失败，不能被结构测试抵消。
 - [x] **历史 20 项目录的模型语义参考门槛**：按当时 32 项评测集设定 **80% 逐项通过率**，作为本地模型的实用参考线，不是自然语言覆盖承诺或安全/权限替代项。`qwen3:8b` 达到 28/32（87.5%），六字段结构合规 32/32；`business-deploy`、`business-missing-version`、`business-multiple`、`business-ambiguous` 四项仍失败，详见[扩展评测报告](validation/mds-proposal-eval-2026-12-05/README.md#qwen3-8b-expanded-eval-20261206)。不加关键词兜底或穷举样本；更换模型、Prompt、Schema 或目录后再用同一冻结集复测。
 - [x] **新协议真实身份与数据权限（当前测试配置）**：本轮独立 Web/测试库、真实 MaxKey/OIDC、MDS/Oracle 与 `qwen3:8b` 实机 **39/39** 通过。A 查询与追问成功；B 未获 Web 能力时凭据/下游调用均为 0，授予 Web 能力后仍由 MDS ACL 拒绝；B/C 拒绝不新增或改写历史。清空 A 时 B 的两个会话及 C 的会话 ID/历史保持一致，重启恢复和清空后重启无复活均通过。未改变 MDS 权限；旧 38/40 和本轮首次超时记录均保留，见[开发验证记录](validation/mds-development-2026-12-06/README.md)。
@@ -86,7 +86,7 @@
 - [x] planner 窗口由 JDBC 直接读取最近 10 个完整轮次；`MDS_PLANNER_CONTEXT_WINDOW` 默认 8192，预留 384 个输出 Token 和 512 个安全余量，超预算时在调用模型前停止规划。
 - [x] 使用真实 MaxKey A/B/C 测试身份验证会话隔离、跨身份历史/删除边界；清空本人会话不影响其他主体，运行中实例重启恢复 3 轮历史，清空后再重启 A/B/C 均为空。本轮实机 39/39，见[开发验证记录](validation/mds-development-2026-12-06/README.md)。
 - [x] 聊天正文与调用审计分开存储和授权；审计 schema 不包含问答正文或结构化查询行。
-- [x] 运行时存储统一使用公共 PostgreSQL 的 quick_ai_local，以 schema 区分会话、审计、RAG、任务和独立演示；Compose 归公共 docker/postgres 目录维护，项目管理账号、初始化与迁移，见[数据库管理](database-management.md)。13 表、985 行迁移前后指纹一致；真实 OIDC/RAG、旧会话、拒答、Agent 重启、旧知识库停用及跨进程预订/客服持久化已通过[迁移验收](validation/pg-convergence-2026-12-07/README.md)，已按授权完成[已验收旧库清理](validation/pg-convergence-2026-12-07/legacy-cleanup.json)，其他未纳入迁移的历史测试库未动。
+- [x] 运行时存储统一使用公共 PostgreSQL 的 quick_ai_local，以 schema 区分会话、审计、RAG、任务和独立演示；Compose 归公共 docker/postgres 目录维护，项目管理账号、初始化与迁移，见[数据库管理](../site/content/docs/reference/database.md)。13 表、985 行迁移前后指纹一致；真实 OIDC/RAG、旧会话、拒答、Agent 重启、旧知识库停用及跨进程预订/客服持久化已通过[迁移验收](validation/pg-convergence-2026-12-07/README.md)，已按授权完成[已验收旧库清理](validation/pg-convergence-2026-12-07/legacy-cleanup.json)，其他未纳入迁移的历史测试库未动。
 
 旧协议历史注记（不计入现役待办完成项）：
 
@@ -98,7 +98,7 @@
 - [x] 两项冻结暴露工具、统一目录与参数/领域校验、延迟凭据及固定计划已有本地回归；2026-12-04 实机记录作为对应版本历史证据保留。
 - [ ] 按真实 MCP 使用需求验证身份解析、audience/scope、每用户短期凭据与过期竞态，检查拒绝时凭据/下游调用计数；不把 Web 账号能力配置当作 MCP 准入。
 - [ ] 用当前构建重验两项工具的暴露范围、Schema/领域格式与失败无副作用。L-14 前置：给已认证且会话有效的主体 A/B/C 在 Web 显式授予 `equipment.master` / `flow.step.overview`，再对照下游 MDS 数据 ACL 与投影；MCP 不读取 Web 的 `mds.query-capabilities`，Web 未获能力授权时的凭据前拒绝与 MCP 入口差异属设计预期。L-14 与 32+ 项真实模型语义评测分别留存报告，不能相互替代；旧协议结果不能关闭本项。
-- [ ] 按需核对开发 MDS 版本、真实错误包、超时和脱敏；用[实机清单](mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#当前基线与执行顺序)验证两项工具，再按业务需求逐项扩量。
+- [ ] 按需核对开发 MDS 版本、真实错误包、超时和脱敏；用[实机清单](../site/content/docs/reference/mds-mcp-deployment.md#%E9%83%A8%E7%BD%B2%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95)验证两项工具，再按业务需求逐项扩量。
 
 ### 可观测性与成本
 
@@ -111,8 +111,8 @@
 ### 基于真实 MDS 资料的 RAG
 
 - [x] 可选 `agent-platform-knowledge-pgvector` 统一实现四操作、唯一 DDL、事务外预计算、版本 CAS 和租户/主体过滤；MDS 与 Context RAG 已接到同一仓库。
-- [x] MDS 通过 `MDS_KNOWLEDGE_ENABLED` 条件启用 DOCX 结构化分块、知识问答路由、拒答与引用投影，未启用时保持原业务查询路径；实现及配置见[MDS 能力指南](mds-assistant-capability-guide.md#可选知识问答)。
-- [x] 按用户提供资料的开发验证要求，补齐 MDS RAG 持久化、私有配置与重复启动入口；支持显式 CAS 切版和主体范围，接入场景 05 回归。初次独立 PG 命名卷的验证保留在[历史记录](validation/mds-rag-persistent-2026-12-07/README.md)；现行存储统一使用公共 PG，连接和宿主机挂载归属见[数据库管理](database-management.md)，迁移及旧卷清理见[验收记录](validation/pg-convergence-2026-12-07/README.md)。
+- [x] MDS 通过 `MDS_KNOWLEDGE_ENABLED` 条件启用 DOCX 结构化分块、知识问答路由、拒答与引用投影，未启用时保持原业务查询路径；实现及配置见[MDS 能力指南](../site/content/docs/reference/mds-capabilities.md#可选知识问答)。
+- [x] 按用户提供资料的开发验证要求，补齐 MDS RAG 持久化、私有配置与重复启动入口；支持显式 CAS 切版和主体范围，接入场景 05 回归。初次独立 PG 命名卷的验证保留在[历史记录](validation/mds-rag-persistent-2026-12-07/README.md)；现行存储统一使用公共 PG，连接和宿主机挂载归属见[数据库管理](../site/content/docs/reference/database.md)，迁移及旧卷清理见[验收记录](validation/pg-convergence-2026-12-07/README.md)。
 - [x] 修复 1.7B Planner 完整目录预填充超时及混合意图提案：由可信账号授权与原渲染范围交集生成每请求目录，原生生成与服务端转换共用严格 Schema；保留执行前授权与原预算。真实知识回答使用显式 `GROUNDED` / `NO_EVIDENCE` 状态，无依据拒答不写成功历史。验证和边界见[本轮记录](validation/mds-rag-repair-2026-12-07/README.md)。
 - [ ] 由业务确认开发以外的资料负责人、访问范围、版本发布与撤回规则。内部 DOCX 从外部路径加载，本次开发授权不扩展到其他资料或部署环境。
 - [ ] 用真实问题集、模型和身份链路验收召回、来源准确性、权限隔离、版本切换和撤回；检索命中与确定性模型回归不能替代业务回答质量。

@@ -1,0 +1,15 @@
+brand:
+  name: 知行笔记
+  logo: favicon.svg
+  tagline: 把系统看清，把场景跑通。
+columns:
+  - title: 开始探索
+    links:
+      - { label: 快速开始, url: docs/start/quickstart/ }
+      - { label: 系统全景, url: docs/architecture/ }
+      - { label: 九类场景, url: docs/scenarios/ }
+  - title: 随手查阅
+    links:
+      - { label: 关键机制, url: docs/concepts/ }
+      - { label: 术语与源码, url: docs/reference/ }
+      - { label: 关于手册, url: about/ }

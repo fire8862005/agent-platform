@@ -41,7 +41,7 @@ mvn -o -B -ntp -pl samples/mds-assistant -am '-Dtest=MdsPlannerFixtureExportTest
 
 ## 文档与交付检查
 
-[TODO](../../todo.md#mds-单项与固定组合扩展)、[场景 06](../../scenarios/06-readonly-business-query.md#5-本地验收与参考源码)、[能力指南](../../mds-assistant-capability-guide.md)、[覆盖盘点](../../mds-service-capability-inventory-2026-12-03.md#mds-coverage-20261206)、[历史设计的现行入口](../../mds-assistant-capability-expansion-design-2026-12-02.md)及 [MCP 当前边界](../../mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#当前基线与执行顺序)区分当前目录、历史证据与真实联调状态。
+[TODO](../../todo.md#mds-单项与固定组合扩展)、[场景 06](../../../site/content/docs/scenarios/06-readonly-business-query.md#5-本地验收与参考源码)、[能力指南](../../../site/content/docs/reference/mds-capabilities.md)、[覆盖盘点](../../../site/content/docs/reference/mds-mcp-deployment.md#%E5%B7%A5%E5%85%B7%E6%9A%B4%E9%9C%B2%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C)、[历史设计的现行入口](../../../site/content/docs/reference/mds-capabilities.md#%E5%AF%B9%E8%B1%A1%E6%A0%87%E8%AF%86%E4%B8%8E%E8%AF%BB%E5%8F%96%E5%A5%91%E7%BA%A6)及 [MCP 当前边界](../../../site/content/docs/reference/mds-mcp-deployment.md#%E9%83%A8%E7%BD%B2%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95)区分当前目录、历史证据与真实联调状态。
 
 [检查汇总](checks.json)、[本地链接与锚点](links.json)、[全局编码工具](encoding.log)、[差异检查](diff-check.log)及[检查脚本](check_delivery.py)记录最终检查。全局编码工具仅按支持类型扫描；跳过的 JS / 日志 / patch 等另做严格 UTF-8 解码，不声称它们已由工具扫描。[本次收口差异](continuation-change.patch)仅比较接手时保存的文件与当前文件，不混入此前其他未提交工作；完整原因与基线 SHA-256 见[行动日志](action-log.json)。
 

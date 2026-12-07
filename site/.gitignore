@@ -1,0 +1,6 @@
+/public/
+/resources/
+/.hugo_build.lock
+/.hugo_cache/
+/go.work
+/go.work.sum

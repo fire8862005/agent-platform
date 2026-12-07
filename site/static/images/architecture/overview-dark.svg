@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1210" viewBox="0 0 1200 1210" role="img" aria-labelledby="title desc">
+<title id="title">Agent Platform 系统总览</title><desc id="desc">业务应用、可信身份、执行治理、公开交付、会话、知识、任务、核心契约与 MCP 连接的协作关系。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#78d1bd"/></marker></defs>
+<rect width="1200" height="1210" rx="24" fill="#101e24"/>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<text x="40" y="45" font-size="17" font-weight="600" fill="#78d1bd">THE ARCHITECTURE AT A GLANCE</text>
+<text x="40" y="104" font-size="40" font-weight="700" fill="#e6f2ee">一条执行主线，按需组合能力。</text>
+<text x="40" y="146" font-size="22" font-weight="400" fill="#a5bbb8">先看业务与执行，再展开模块内部结构。</text>
+<rect x="40" y="183" width="1120" height="132" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="64" y="222" font-size="25" font-weight="600" fill="#e6f2ee">01  业务应用与装配</text>
+<text x="64" y="260" font-size="22" font-weight="600" fill="#78d1bd">app / samples</text>
+<text x="460" y="225" font-size="23" font-weight="400" fill="#e6f2ee">登录与资源授权 · Prompt 与工具 · 领域流程</text>
+<text x="460" y="265" font-size="20" font-weight="400" fill="#a5bbb8">应用选择执行方式，并装配所需的可选模块</text>
+<polyline points="600,316 600,359" fill="none" stroke="#78d1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="160,316 160,359" fill="none" stroke="#78d1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="6 5"/>
+<polyline points="1040,316 1040,359" fill="none" stroke="#78d1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="6 5"/>
+<rect x="40" y="366" width="240" height="170" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="60" y="404" font-size="26" font-weight="600" fill="#e6f2ee">可信身份</text>
+<text x="60" y="441" font-size="22" font-weight="400" fill="#78d1bd">identity</text>
+<text x="60" y="479" font-size="19" font-weight="400" fill="#a5bbb8">OIDC · 业务账号</text>
+<text x="60" y="510" font-size="19" font-weight="400" fill="#a5bbb8">下游会话租约</text>
+<rect x="330" y="366" width="540" height="170" rx="16" fill="#192c33" stroke="#78d1bd" stroke-width="1.5"/>
+<text x="354" y="404" font-size="27" font-weight="700" fill="#e6f2ee">02  执行与治理</text>
+<text x="354" y="442" font-size="23" font-weight="600" fill="#78d1bd">spring-ai</text>
+<text x="354" y="479" font-size="20" font-weight="400" fill="#e6f2ee">AgentClient / AgentRuntime → ChatClient</text>
+<text x="354" y="511" font-size="19" font-weight="400" fill="#a5bbb8">请求准备 · 预算 · 模型 · 受管工具 · 生命周期</text>
+<rect x="920" y="366" width="240" height="170" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="940" y="404" font-size="25" font-weight="600" fill="#e6f2ee">03  公开交付</text>
+<text x="940" y="441" font-size="22" font-weight="400" fill="#78d1bd">web</text>
+<text x="940" y="479" font-size="19" font-weight="400" fill="#a5bbb8">结果投影 · HTTP</text>
+<text x="940" y="510" font-size="19" font-weight="400" fill="#a5bbb8">SSE · 任务回放</text>
+<polyline points="283,450 323,450" fill="none" stroke="#78d1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="873,450 913,450" fill="none" stroke="#78d1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="40" y="590" font-size="22" font-weight="600" fill="#78d1bd">按需能力</text>
+<text x="180" y="590" font-size="20" font-weight="400" fill="#a5bbb8">由应用装配，共同参与一次请求或业务流程</text>
+<rect x="40" y="617" width="346" height="143" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="60" y="657" font-size="24" font-weight="600" fill="#e6f2ee">会话与历史</text>
+<text x="60" y="693" font-size="21" font-weight="400" fill="#78d1bd">conversation</text>
+<text x="60" y="730" font-size="17" font-weight="400" fill="#a5bbb8">完整文本轮次 · 版本提交</text>
+<rect x="417" y="617" width="346" height="143" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="437" y="657" font-size="24" font-weight="600" fill="#e6f2ee">知识发布与检索</text>
+<text x="437" y="693" font-size="21" font-weight="400" fill="#78d1bd">knowledge-pgvector</text>
+<text x="437" y="730" font-size="17" font-weight="400" fill="#a5bbb8">不可变版本 · 发布 CAS · 身份过滤</text>
+<rect x="794" y="617" width="366" height="143" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="814" y="657" font-size="24" font-weight="600" fill="#e6f2ee">任务与人工确认</text>
+<text x="814" y="693" font-size="21" font-weight="400" fill="#78d1bd">task-state</text>
+<text x="814" y="730" font-size="17" font-weight="400" fill="#a5bbb8">状态 CAS · 审批 · 幂等 · 事件</text>
+<rect x="40" y="802" width="1120" height="95" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="62" y="841" font-size="25" font-weight="600" fill="#e6f2ee">共享核心契约</text>
+<text x="62" y="874" font-size="21" font-weight="600" fill="#78d1bd">core</text>
+<text x="365" y="839" font-size="22" font-weight="400" fill="#e6f2ee">执行关联与事件 · 证据 · 查询目录 · 固定计划 · 有界循环</text>
+<text x="365" y="874" font-size="19" font-weight="400" fill="#a5bbb8">纯 Java 核心；上层按实际需要使用共同契约</text>
+<text x="40" y="949" font-size="22" font-weight="600" fill="#78d1bd">外部工具路径</text>
+<text x="230" y="949" font-size="20" font-weight="400" fill="#a5bbb8">Agent 执行可按请求准备 MCP 工具</text>
+<rect x="40" y="978" width="346" height="112" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="60" y="1021" font-size="24" font-weight="600" fill="#e6f2ee">mcp-client</text>
+<text x="60" y="1061" font-size="18" font-weight="400" fill="#a5bbb8">按执行连接 · 发现与筛选工具</text>
+<polyline points="390,1034 410,1034" fill="none" stroke="#78d1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="417" y="978" width="346" height="112" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="437" y="1021" font-size="24" font-weight="600" fill="#e6f2ee">原生 MCP / mcp-adapter</text>
+<text x="437" y="1061" font-size="18" font-weight="400" fill="#a5bbb8">独立服务 · 认证与凭据委托</text>
+<polyline points="767,1034 787,1034" fill="none" stroke="#78d1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="794" y="978" width="366" height="112" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="814" y="1021" font-size="24" font-weight="600" fill="#e6f2ee">业务 API</text>
+<text x="814" y="1061" font-size="18" font-weight="400" fill="#a5bbb8">下游授权 · 数据范围 · 业务审计</text>
+<text x="40" y="1145" font-size="19" font-weight="400" fill="#a5bbb8">实线：主调用与交付路径     虚线：应用按场景接入</text>
+<text x="40" y="1179" font-size="17" font-weight="400" fill="#a5bbb8">运行协作视图；Maven 直接依赖在各模块页单独列出。</text>
+</g></svg>

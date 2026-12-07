@@ -1,6 +1,6 @@
 # PostgreSQL 单库迁移验收（2026-12-07）
 
-Agent Platform 自身持久化已切换到公共 PostgreSQL 的 `quick_ai_local`，按 12 个 schema 管理。公共 Compose 仍在用户指定的公共仓库维护；现存 MDS 业务服务和 MaxKey 内部数据库、架构未改。连接、职责与操作入口见[数据库管理](../../database-management.md)。
+Agent Platform 自身持久化已切换到公共 PostgreSQL 的 `quick_ai_local`，按 12 个 schema 管理。公共 Compose 仍在用户指定的公共仓库维护；现存 MDS 业务服务和 MaxKey 内部数据库、架构未改。连接、职责与操作入口见[数据库管理](../../../site/content/docs/reference/database.md)。
 
 ## 数据迁移
 
@@ -51,7 +51,7 @@ MDS 启动时的配置列表拼接缺陷已按真实失败修复。CLI 入口改
 
 | 核对项 | 权威依据 | 处理 |
 | --- | --- | --- |
-| 审计连接说明仍指向 H2 与独立凭据 | [MdsQueryAuditConfiguration](../../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryAuditConfiguration.java) | 修正快速开始、身份与查询指南；连接和 schema 统一引用[数据库管理](../../database-management.md)。 |
+| 审计连接说明仍指向 H2 与独立凭据 | [MdsQueryAuditConfiguration](../../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsQueryAuditConfiguration.java) | 修正快速开始、身份与查询指南；连接和 schema 统一引用[数据库管理](../../../site/content/docs/reference/database.md)。 |
 | Web Demo 仍描述文件库，且未说明如何加载公共连接 | [BookingAssistantConfiguration](../../../agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/config/BookingAssistantConfiguration.java)、[公共默认值](../../../config/database.properties) | 修正 Demo README 的 PG schema 与绝对配置路径示例；明确仅从根目录启动不会自动导入 database.properties。 |
 | 知识配置残留三个未被实现读取的独立连接项 | [MdsKnowledgeConfiguration](../../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsKnowledgeConfiguration.java) | 移除旧 jdbc-url、username、password 项，显式列出 schema；仍共用 spring.datasource 连接。 |
 | TODO、历史交接与当前迁移状态混用 | [旧库清理记录](legacy-cleanup.json)、本目录迁移记录 | TODO 改为公共 PG 的现状，原 MySQL 与独立卷结果标明历史；旧交接记录增加现行入口。完整备份恢复未验收的边界保留在数据库管理，不纳入声明排除运维任务的功能 TODO。 |

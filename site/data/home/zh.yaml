@@ -1,0 +1,77 @@
+sections: [hero, cards, capabilities, steps, cta]
+hero:
+  eyebrow: PERSONAL KNOWLEDGE BASE / AGENT PLATFORM
+  title_lines:
+    - words: [{ text: 把系统看清， }]
+    - words: [{ text: 把场景跑通。 }]
+  lead: 从架构与分层，到能运行的第一条请求。把理解系统所需的线索，整理成一本可以顺着读、随时查的技术手册。
+  note: Java 25 · Spring Boot 4.1.2 · Spring AI 2.0.2
+  image:
+    light: images/system-map.svg
+    dark: images/system-map-dark.svg
+    alt: Agent Platform 分层示意：业务应用连接执行框架，再按需接入工具、知识与状态。
+  media:
+    ratio: 1fr 440px
+    max_width: 440px
+    hide_below: md
+  actions:
+    - { label: 跑通第一个场景, url: docs/start/quickstart/, icon: fa-solid fa-arrow-right, style: primary }
+    - { label: 先看系统全景, url: docs/architecture/, style: ghost }
+cards:
+  eyebrow: THE READING MAP
+  title: 带着问题，找到入口
+  desc: 不必从头背下所有模块。先选你正在解决的问题。
+  columns: 3
+  items:
+    - { title: 第一次接入, desc: 环境准备、离线验证，再接入自己的 Spring Boot 应用。, icon: fa-solid fa-play, url: docs/start/ }
+    - { title: 看懂系统, desc: 从一次请求出发，理解各层职责与信任边界。, icon: fa-solid fa-layer-group, url: docs/architecture/ }
+    - { title: 找到场景, desc: 九类核心场景，按业务复杂度选最少的机制。, icon: fa-solid fa-compass, url: docs/scenarios/ }
+    - { title: 理解关键机制, desc: 能力契约、证据、状态与审批，讲清为什么这样设计。, icon: fa-solid fa-lightbulb, url: docs/concepts/ }
+    - { title: 查概念与入口, desc: 术语表、模块速查和源码导航，把阅读接回实现。, icon: fa-solid fa-book-open, url: docs/reference/ }
+    - { title: 了解这本手册, desc: 适用范围与阅读方式。, icon: fa-solid fa-feather-pointed, url: about/ }
+capabilities:
+  eyebrow: ONE REQUEST, CLEAR BOUNDARIES
+  title: 先理解主线，再展开细节
+  items:
+    - ref: 01 / 最小接入
+      title: 一份定义，一次调用
+      url: docs/start/quickstart/
+      motto: 从最短的可验证路径开始
+      bullets:
+        - 用 AgentDefinition 绑定模型与执行规则
+        - 用 AgentRequest 传入本次请求
+        - 固定定义交给 AgentClient 执行
+      value: 需要多定义路由时，再引入 AgentRuntime。
+      visual:
+        type: code
+        title: FirstRequest.java
+        lang: java
+        code: |
+          var request = AgentRequest.of("你好，请介绍你的能力");
+          var answer = agent.answer(request);
+    - ref: 02 / 职责边界
+      title: 业务定义含义，框架执行约束
+      url: docs/concepts/capability-contracts/
+      motto: 一项业务决策有一个明确的归属
+      bullets:
+        - 业务声明能力、参数、权限与结果解释
+        - 框架提供注册、校验、执行与观测机制
+        - 模型理解意图，代码验证契约与边界
+      value: 从 MDS 能力契约看一份声明如何服务多个入口。
+      visual:
+        type: image
+        src: images/boundaries.svg
+        alt: 模型、业务应用与框架机制的职责分界
+steps:
+  eyebrow: A SMALL, COMPLETE PATH
+  title: 用一次接入，把知识串起来
+  items:
+    - { title: 跑通离线样例, desc: 不需要 API Key 或模型服务，先验证框架调用与交付。 }
+    - { title: 读懂请求路径, desc: 对照架构图，找到身份、工具、模型和结果各自的位置。 }
+    - { title: 接入一个业务场景, desc: 先提供业务契约与受控实现，再独立验证真实身份和数据。 }
+cta:
+  title: 从一个可以验证的结果开始。
+  text: 先跑通，再理解；需要什么，就读到哪一层。
+  label: 打开快速开始
+  url: docs/start/quickstart/
+  style: primary

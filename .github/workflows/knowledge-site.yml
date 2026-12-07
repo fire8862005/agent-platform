@@ -1,0 +1,92 @@
+name: Deploy knowledge site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'docs/**'
+      - '**/README.md'
+      - 'scripts/check_site.py'
+      - 'scripts/check_docs.py'
+      - 'scripts/scenarios.json'
+      - 'scripts/render_architecture.py'
+      - 'scripts/architecture-modules.json'
+      - '.github/workflows/knowledge-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+env:
+  GOWORK: 'off'
+  HUGO_MODULE_WORKSPACE: 'off'
+  HUGO_CACHEDIR: ${{ github.workspace }}/.hugo_cache
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Check documentation and architecture assets
+        working-directory: .
+        run: |
+          python scripts/render_architecture.py --check
+          python scripts/check_docs.py
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: '1.27.4'
+          cache-dependency-path: site/go.sum
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v6
+      - name: Install Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.171.1'
+      - name: Record and verify dependencies
+        run: |
+          go version
+          hugo version
+          go mod verify
+          hugo mod graph
+      - name: Build production site
+        env:
+          HUGO_MODULE_REPLACEMENTS: ''
+        run: >-
+          hugo --cleanDestinationDir --gc --minify
+          --environment production --printPathWarnings --panicOnWarning
+          --baseURL "${{ steps.pages.outputs.base_url }}/"
+      - name: Check links, assets and search output
+        working-directory: .
+        run: python scripts/check_site.py --base-url "${{ steps.pages.outputs.base_url }}/"
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5

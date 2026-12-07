@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="660" viewBox="0 0 640 660" role="img" aria-labelledby="title desc">
+<title id="title">Agent Platform 模块总览</title><desc id="desc">从业务装配到执行治理、可选机制与外部工具的模块阅读地图。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#16786a"/></marker></defs>
+<rect width="640" height="660" rx="24" fill="#f4f8f7"/>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<text x="36" y="45" font-size="15" font-weight="600" fill="#16786a">AGENT PLATFORM  /  READING MAP</text>
+<text x="36" y="90" font-size="30" font-weight="700" fill="#183c37">先看主线，再读模块。</text>
+<rect x="36" y="124" width="568" height="96" rx="16" fill="#ffffff" stroke="#d6e4df" stroke-width="1.5"/>
+<text x="55" y="155" font-size="22" font-weight="600" fill="#183c37">业务应用</text>
+<text x="55" y="182" font-size="17" font-weight="400" fill="#16786a">app / samples</text>
+<text x="55" y="207" font-size="15" font-weight="400" fill="#607d77">登录授权 · 领域流程 · Prompt 与工具</text>
+<rect x="36" y="251" width="568" height="115" rx="16" fill="#ffffff" stroke="#16786a" stroke-width="1.5"/>
+<text x="55" y="282" font-size="22" font-weight="600" fill="#183c37">执行与治理</text>
+<text x="55" y="309" font-size="17" font-weight="400" fill="#16786a">spring-ai</text>
+<text x="55" y="334" font-size="15" font-weight="400" fill="#607d77">AgentClient / AgentRuntime → ChatClient</text>
+<rect x="36" y="397" width="568" height="94" rx="16" fill="#ffffff" stroke="#d6e4df" stroke-width="1.5"/>
+<text x="55" y="428" font-size="22" font-weight="600" fill="#183c37">共享与交付</text>
+<text x="55" y="455" font-size="17" font-weight="400" fill="#16786a">core · identity · web</text>
+<text x="55" y="480" font-size="15" font-weight="400" fill="#607d77">核心契约 · 可信身份 · HTTP / SSE</text>
+<rect x="36" y="519" width="568" height="99" rx="16" fill="#ffffff" stroke="#d6e4df" stroke-width="1.5"/>
+<text x="55" y="550" font-size="22" font-weight="600" fill="#183c37">按需组合</text>
+<text x="55" y="577" font-size="17" font-weight="400" fill="#16786a">conversation · knowledge-pgvector · task-state</text>
+<text x="55" y="602" font-size="15" font-weight="400" fill="#607d77">外部工具：mcp-client → 原生 MCP / mcp-adapter</text>
+<polyline points="320,222 320,245" fill="none" stroke="#16786a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="320,368 320,391" fill="none" stroke="#16786a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="320,493 320,516" fill="none" stroke="#16786a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="6 5"/>
+<text x="36" y="646" font-size="15" font-weight="400" fill="#607d77">总览 → 模块架构 → 场景实践</text>
+</g></svg>

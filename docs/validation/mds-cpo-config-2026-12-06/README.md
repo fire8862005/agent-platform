@@ -16,7 +16,7 @@
 
 外部工程只读核对了 `CpoFlowOperationDTO`、`CpoFlowEndpoint`、`CpoFlowServiceImpl` 和 `FlowServiceImpl`：父端点 `/utility/cpo-flow/searchDetail` 使用当前视图，权限为 **`U_Cpo_Flow_Query`**；子对象分别使用 `Logical_Recipe_Search`、`EDC_Plan_Search`、`EDC_Specifications_Search`。注册能力不授予下游权限；未改外部工程或 ACL，MCP 默认关闭与既有两项暴露集保持原样。
 
-[场景 06](../../scenarios/06-readonly-business-query.md)、[能力指南](../../mds-assistant-capability-guide.md)、[覆盖盘点](../../mds-service-capability-inventory-2026-12-03.md#mds-coverage-20261206)与 [TODO](../../todo.md#mds-单项与固定组合扩展)已同步。其他 8 类场景未据此计为全部完成。
+[场景 06](../../../site/content/docs/scenarios/06-readonly-business-query.md)、[能力指南](../../../site/content/docs/reference/mds-capabilities.md)、[覆盖盘点](../../../site/content/docs/reference/mds-mcp-deployment.md#%E5%B7%A5%E5%85%B7%E6%9A%B4%E9%9C%B2%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C)与 [TODO](../../todo.md#mds-单项与固定组合扩展)已同步。其他 8 类场景未据此计为全部完成。
 
 ## 实际验证
 

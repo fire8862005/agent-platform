@@ -4,7 +4,7 @@
 
 ## 本轮范围
 
-- 更新 [TODO](../../todo.md)、[MCP 开发实机清单](../../mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md)、[能力指南](../../mds-assistant-capability-guide.md)、[结构化设计](../../capability-routing-architecture-design-2026-12-03.md)及[原验证索引](../mds-architecture-roadmap-2026-12-05/README.md)。
+- 更新 [TODO](../../todo.md)、[MCP 开发实机清单](../../../site/content/docs/reference/mds-mcp-deployment.md#%E9%83%A8%E7%BD%B2%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95)、[能力指南](../../../site/content/docs/reference/mds-capabilities.md)、[结构化设计](../../../site/content/docs/reference/proposal-design.md)及[原验证索引](../mds-architecture-roadmap-2026-12-05/README.md)。
 - 只新增开发联调探针和断言测试，不修改应用/框架 Java、Prompt、Schema 或账号 MDS 权限。
 - 2A 的 28/32（87.5%）及前轮 Java 33/33 为历史证据，不计入本轮新增测试。
 

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="865" viewBox="0 0 1200 865" role="img" aria-labelledby="title desc">
+<title id="title">知识发布与检索架构</title><desc id="desc">用不可变知识版本、发布 CAS 与租户/主体过滤，管理 PostgreSQL 中的知识快照。资料解析和回答引用属于上层；知识发布不提供跨 Store 事务或模型超时保证。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#78d1bd"/></marker></defs>
+<rect width="1200" height="865" rx="24" fill="#101e24"/>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<text x="50" y="43" font-size="17" font-weight="600" fill="#bea5ed">MODULE 06  /  KNOWLEDGE RELEASES</text>
+<text x="50" y="103" font-size="42" font-weight="700" fill="#e6f2ee">知识发布与检索</text>
+<text x="50" y="146" font-size="22" font-weight="400" fill="#a5bbb8">agent-platform-knowledge-pgvector</text>
+<rect x="1018" y="48" width="132" height="47" rx="23" fill="#101e24" stroke="#bea5ed" stroke-width="1.5"/>
+<text x="1040" y="79" font-size="20" font-weight="600" fill="#bea5ed">模块详解</text>
+<text x="50" y="204" font-size="20" font-weight="600" fill="#bea5ed">知识版本从暂存到读取</text>
+<rect x="50" y="233" width="346" height="185" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="73" y="261" font-size="15" font-weight="700" fill="#bea5ed">01</text>
+<text x="73" y="298" font-size="25" font-weight="600" fill="#e6f2ee">暂存并验证版本</text>
+<text x="73" y="331" font-size="19" font-weight="500" fill="#bea5ed">stage</text>
+<text x="73" y="368" font-size="19" font-weight="400" fill="#a5bbb8">事务外算向量，事务内写入并探针</text>
+<polyline points="400,324 420,324" fill="none" stroke="#78d1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="427" y="233" width="346" height="185" rx="16" fill="#192c33" stroke="#bea5ed" stroke-width="1.5"/>
+<text x="450" y="261" font-size="15" font-weight="700" fill="#bea5ed">02</text>
+<text x="450" y="298" font-size="25" font-weight="600" fill="#e6f2ee">切换活动版本</text>
+<text x="450" y="331" font-size="19" font-weight="500" fill="#bea5ed">publish</text>
+<text x="450" y="368" font-size="19" font-weight="400" fill="#a5bbb8">使用 expectedVersion 执行 CA</text>
+<text x="450" y="396" font-size="19" font-weight="400" fill="#a5bbb8">S</text>
+<polyline points="777,324 797,324" fill="none" stroke="#78d1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="804" y="233" width="346" height="185" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="827" y="261" font-size="15" font-weight="700" fill="#bea5ed">03</text>
+<text x="827" y="298" font-size="25" font-weight="600" fill="#e6f2ee">按可信身份检索</text>
+<text x="827" y="331" font-size="19" font-weight="500" fill="#bea5ed">retrieve</text>
+<text x="827" y="368" font-size="19" font-weight="400" fill="#a5bbb8">固定活动版本，再按 Reader 过滤</text>
+<text x="50" y="477" font-size="20" font-weight="600" fill="#bea5ed">配套能力</text>
+<text x="170" y="477" font-size="18" font-weight="400" fill="#a5bbb8">围绕主流程组合使用</text>
+<rect x="50" y="504" width="346" height="183" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="73" y="547" font-size="24" font-weight="600" fill="#e6f2ee">仓库公共契约</text>
+<text x="73" y="580" font-size="18" font-weight="400" fill="#bea5ed">KnowledgeReleaseRepository</text>
+<text x="73" y="621" font-size="19" font-weight="400" fill="#a5bbb8">stage / publish / activeVers</text>
+<text x="73" y="649" font-size="19" font-weight="400" fill="#a5bbb8">ion / retrieve</text>
+<rect x="427" y="504" width="346" height="183" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="450" y="547" font-size="24" font-weight="600" fill="#e6f2ee">唯一 DDL 来源</text>
+<text x="450" y="580" font-size="18" font-weight="400" fill="#bea5ed">PgVectorKnowledgeSchema</text>
+<text x="450" y="621" font-size="19" font-weight="400" fill="#a5bbb8">版本、活动指针和向量三张表</text>
+<rect x="804" y="504" width="346" height="183" rx="16" fill="#192c33" stroke="#344b50" stroke-width="1.5"/>
+<text x="827" y="547" font-size="24" font-weight="600" fill="#e6f2ee">向量存储实现</text>
+<text x="827" y="580" font-size="18" font-weight="400" fill="#bea5ed">PgVectorKnowledgeRepository</text>
+<text x="827" y="621" font-size="19" font-weight="400" fill="#a5bbb8">数量、维度、指纹和 profile 约</text>
+<text x="827" y="649" font-size="19" font-weight="400" fill="#a5bbb8">束</text>
+<rect x="50" y="728" width="1100" height="86" rx="16" fill="#101e24" stroke="#344b50" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="72" y="758" font-size="17" font-weight="600" fill="#bea5ed">接入边界</text>
+<text x="72" y="791" font-size="18" font-weight="400" fill="#a5bbb8">资料解析和回答引用属于上层；知识发布不提供跨 Store 事务或模型超时保证。</text>
+<text x="50" y="842" font-size="16" font-weight="400" fill="#a5bbb8">阅读顺序  01 → 02 → 03     ·     具体依赖与接线见模块正文</text>
+</g></svg>

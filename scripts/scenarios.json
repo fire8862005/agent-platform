@@ -2,7 +2,7 @@
   {
     "id": "01",
     "name": "单轮、结构化与多模态",
-    "guide": "docs/scenarios/01-basic-structured-multimodal.md",
+    "guide": "site/content/docs/scenarios/01-basic-structured-multimodal.md",
     "java": [
       "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentRequestImageTest.java",
       "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/AgentRequestExecutorTest.java",
@@ -16,7 +16,7 @@
   {
     "id": "02",
     "name": "HTTP 与 SSE 交付",
-    "guide": "docs/scenarios/02-http-sse-delivery.md",
+    "guide": "site/content/docs/scenarios/02-http-sse-delivery.md",
     "java": [
       "agent-platform-web/src/test/java/quick/start/boot/agentplatform/web/AgentSseSupportTest.java",
       "agent-platform-web/src/test/java/quick/start/boot/agentplatform/web/TaskRunSseSupportTest.java",
@@ -29,7 +29,7 @@
   {
     "id": "03",
     "name": "本地与 HTTP 工具",
-    "guide": "docs/scenarios/03-local-and-http-tools.md",
+    "guide": "site/content/docs/scenarios/03-local-and-http-tools.md",
     "java": [
       "samples/local-sample/src/test/java/quick/start/boot/agentplatform/sample/local/LocalCustomerToolTest.java",
       "samples/remote-sample/src/test/java/quick/start/boot/agentplatform/sample/remote/RemoteCustomerClientTest.java",
@@ -45,7 +45,7 @@
   {
     "id": "04",
     "name": "多轮记忆与持久历史",
-    "guide": "docs/scenarios/04-conversations-and-history.md",
+    "guide": "site/content/docs/scenarios/04-conversations-and-history.md",
     "java": [
       "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/AgentConversationsTest.java",
       "agent-platform-conversation/src/test/java/quick/start/boot/agentplatform/conversation/ConversationSupportTest.java",
@@ -58,7 +58,7 @@
   {
     "id": "05",
     "name": "RAG 知识问答",
-    "guide": "docs/scenarios/05-rag-knowledge-qa.md",
+    "guide": "site/content/docs/scenarios/05-rag-knowledge-qa.md",
     "java": [
       "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/CitationVerifierTest.java",
       "agent-platform-spring-ai/src/test/java/quick/start/boot/agentplatform/springai/rag/CitedQueryAugmenterTest.java",
@@ -84,7 +84,7 @@
   {
     "id": "06",
     "name": "实时只读与固定组合查询",
-    "guide": "docs/scenarios/06-readonly-business-query.md",
+    "guide": "site/content/docs/scenarios/06-readonly-business-query.md",
     "java": [
       "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryCatalogTest.java",
       "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BusinessQueryPlanExecutorTest.java",
@@ -104,7 +104,7 @@
   {
     "id": "07",
     "name": "任务、审批与恢复",
-    "guide": "docs/scenarios/07-task-state-approval-recovery.md",
+    "guide": "site/content/docs/scenarios/07-task-state-approval-recovery.md",
     "java": [
       "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/JdbcTaskStateStoreTest.java",
       "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/JdbcTaskRunStoreTest.java",
@@ -127,7 +127,7 @@
   {
     "id": "08",
     "name": "委派与有界并行",
-    "guide": "docs/scenarios/08-multi-agent-delegation.md",
+    "guide": "site/content/docs/scenarios/08-multi-agent-delegation.md",
     "java": [
       "agent-platform-core/src/test/java/quick/start/boot/agentplatform/core/BoundedExecutionLoopTest.java",
       "samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ResearchHandoffTest.java",
@@ -140,7 +140,7 @@
   {
     "id": "09",
     "name": "MCP 客户端与业务适配",
-    "guide": "docs/scenarios/09-mcp-client-and-adapter.md",
+    "guide": "site/content/docs/scenarios/09-mcp-client-and-adapter.md",
     "java": [
       "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpAgentToolsTest.java",
       "agent-platform-mcp-client/src/test/java/quick/start/boot/agentplatform/mcp/client/McpClientFactoryTest.java",

@@ -1,6 +1,6 @@
 # 能力路由系统复核 R2（2026-12-04）
 
-基于 Gemini 系统审核修复后的工作区进行独立复核。设计 v9 不升版，当前**整体未通过**：B-R7/B-R8 仍有同根因缺口，B-R9/B-R10/C-1 在本文明确的验证范围关闭。对应[设计 §8.2](../../capability-routing-architecture-design-2026-12-03.md#codex-stage-b-current-20261204)与[本轮审核](../../capability-routing-architecture-review-2026-12-03.md#codex-systematic-routing-r2-review-20261204)。
+基于 Gemini 系统审核修复后的工作区进行独立复核。设计 v9 不升版，当前**整体未通过**：B-R7/B-R8 仍有同根因缺口，B-R9/B-R10/C-1 在本文明确的验证范围关闭。对应[设计 §8.2](../../../site/content/docs/reference/proposal-design.md)与[本轮审核](../../../site/content/docs/reference/proposal-design.md)。
 
 ## 结果与证据口径
 

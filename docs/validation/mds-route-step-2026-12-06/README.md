@@ -12,7 +12,7 @@
 
 外部契约只读核对了 `RouteOperationDTO.stepIdent`、`StepSearchParam.idents`、`StepSearchListService` 与 `StepEndpoint`。Route 父权限为 `Route_Search`，Step 批量接口 `/utility/flow/step/searchStepList` 由 MDS 校验 **`Flow_Modelling`**。能力注册不会授予这些权限；未修改外部工程、MDS ACL 或账号授权，MCP 默认关闭与既有两项暴露集保持原样。
 
-[场景 06](../../scenarios/06-readonly-business-query.md)已加入第二个可运行固定组合及双组合离线命令；[能力指南](../../mds-assistant-capability-guide.md)同步契约，[TODO](../../todo.md#mds-单项与固定组合扩展)区分代码完成与真实联调。此次验证场景 06 的复用，未将其他 8 类场景计为已完成。
+[场景 06](../../../site/content/docs/scenarios/06-readonly-business-query.md)已加入第二个可运行固定组合及双组合离线命令；[能力指南](../../../site/content/docs/reference/mds-capabilities.md)同步契约，[TODO](../../todo.md#mds-单项与固定组合扩展)区分代码完成与真实联调。此次验证场景 06 的复用，未将其他 8 类场景计为已完成。
 
 ## 实际验证
 

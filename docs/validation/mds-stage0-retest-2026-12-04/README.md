@@ -1,6 +1,6 @@
 # MDS Stage 0 独立实机复测与 Gemini 交接（2026-12-04）
 
-**当前结论：MCP JSON 错误码、MCP 查询指标、Web null capability 指标修复已按本机实机范围关闭；Stage A 未放行。** 本轮于北京时间 11:15–11:28 执行回归、打包、协议和 Web 探针。文档及脚本交付检查另记于文末。主清单见[第 5.2 节](../../mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#52-2026-12-04-codex-独立复测与交接当前结论)，架构复核见[最新审核结论](../../capability-routing-architecture-review-2026-12-03.md#codex-stage0-protocol-metrics-retest-20261204)。
+**当前结论：MCP JSON 错误码、MCP 查询指标、Web null capability 指标修复已按本机实机范围关闭；Stage A 未放行。** 本轮于北京时间 11:15–11:28 执行回归、打包、协议和 Web 探针。文档及脚本交付检查另记于文末。主清单见[第 5.2 节](../../../site/content/docs/reference/mds-mcp-deployment.md#%E9%83%A8%E7%BD%B2%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95)，架构复核见[最新审核结论](../../../site/content/docs/reference/proposal-design.md)。
 
 ## 1. 执行对象与范围
 

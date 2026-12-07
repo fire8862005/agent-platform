@@ -9,7 +9,7 @@
 - 默认设置只使用实际返回的 Plan / Spec 标识，特殊机台设置只使用 Spec；按类型和标识去重，最多 10 个子对象 / 11 次业务读取。共享既有默认 20 秒整单预算，超限和非法关联在首次子查询前拒绝。该预算包含步骤和 HTTP 剩余超时检查，不是抢占式硬实时取消。
 - 父缺失返回空；精确子对象缺失保留原始引用、计数并提示；拒绝、其他业务错误、畸形响应、身份不匹配及超时均使整单失败。LRCP 原始设置与子对象公开主数据、量测项、规格上下限保留，每个子表最多展示 50 行，保留真实总数与截断提示。Formula、前置 Plan 或更深关系不展开。
 - 新测试复现了旧的 LRCP / EDC 子表畸形响应可被当作空表的问题；本轮仅将相关四个列表解析改为复用已有 `detailItems` 校验。
-- [场景 06](../../scenarios/06-readonly-business-query.md) 用当前真实计划、注册方式替换失效类型与旧接口说明，列明最小业务接入点和无需真实模型的命令。此次验证的是该场景，未声称全部 9 类指南已完成核对。
+- [场景 06](../../../site/content/docs/scenarios/06-readonly-business-query.md) 用当前真实计划、注册方式替换失效类型与旧接口说明，列明最小业务接入点和无需真实模型的命令。此次验证的是该场景，未声称全部 9 类指南已完成核对。
 
 外部 MDS 契约只读核对：`lrcp/struct/infos/LogicalRecipeDefaultSetDTO.java`、`LogicalRecipeSpecialSetDTO.java` 与 LRCP / Plan / Spec 的 `GET_OBJECT_INFO` 注册。父权限码为 `Logical_Recipe_Search`，子权限为 `EDC_Plan_Search` / `EDC_Specifications_Search`，使用当前视图。没有修改外部工程、ACL 或账号授权；MCP 默认关闭及两项暴露集不变。
 

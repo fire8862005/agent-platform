@@ -1,6 +1,6 @@
 # 持久多轮、授权 RAG 与 SSE 组合落地记录（2026-11-29）
 
-> 历史落地记录：本文的文件型 H2、依赖和运行命令对应 2026-11-29 的实现，不是现行启动说明。当前持久化统一使用公共 PostgreSQL；接入见[数据库管理](../database-management.md)，迁移与旧库清理见[验收记录](../validation/pg-convergence-2026-12-07/README.md)。
+> 历史落地记录：本文的文件型 H2、依赖和运行命令对应 2026-11-29 的实现，不是现行启动说明。当前持久化统一使用公共 PostgreSQL；接入见[数据库管理](../../site/content/docs/reference/database.md)，迁移与旧库清理见[验收记录](../validation/pg-convergence-2026-12-07/README.md)。
 
 ## 结论与范围
 
@@ -8,7 +8,7 @@
 
 能力收益是可检查的：普通知识问答可以继续使用单路授权检索；需要追问、持久历史或流式展示时，有完整组合样例。接入方不再自行筛选和重排引用证据，也不必先理解混合检索、LLM 改写、RRF 和重排。这里证明的是接线与失败行为，尚未量化真实用户的学习成本，也不声称覆盖所有业务场景或提高真实模型的回答质量。
 
-基线：仓库 `D:\code\ai\agent-platform`，分支 `codex/upgrade-spring-boot-4-spring-ai-2`，HEAD `39f02d39c9181d333b7bd0c98d521b6e833e791e`。本轮开始时，会话模块、RAG 组件及多份说明已经存在于未提交工作区；这些基础能力不能算作本轮新建。原有审查文档 [workspace-review-2026-11-29.md](../workspace-review-2026-11-29.md) 保留历史含义，不把其中的旧现象当作当前仍存在的缺陷。
+基线：仓库 `D:\code\ai\agent-platform`，分支 `codex/upgrade-spring-boot-4-spring-ai-2`，HEAD `39f02d39c9181d333b7bd0c98d521b6e833e791e`。本轮开始时，会话模块、RAG 组件及多份说明已经存在于未提交工作区；这些基础能力不能算作本轮新建。当时审查中的仍适用约束已并入 [RAG 运行说明](../../site/content/docs/concepts/rag-operations.md)，旧现象不作为当前仍存在的缺陷。
 
 ## 实际改动
 
@@ -20,7 +20,7 @@
 | 客服原有 `CustomerSupportAgent` / `CustomerSupportDemo` | 只开放同包复用的 client、source 和 factory 接线；保留原有内存会话与工具演示 |
 | [CustomerSupportDemoTest.java](../../samples/customer-support-agent/src/test/java/quick/start/boot/agentplatform/sample/customersupport/CustomerSupportDemoTest.java) | 对两个实际 Demo 入口断言公开输出，验证原有内存与工具入口仍可使用、新入口可重读持久历史 |
 | 客服样例 `pom.xml` | 接入 conversation、web、JDBC、运行时 H2；WebFlux 与 reactor-test 仅用于测试 |
-| [RAG 指南](../scenarios/05-rag-knowledge-qa.md)、[场景矩阵](../scenarios/README.md)、[会话指南](../conversation-history.md)、[客服 README](../../samples/customer-support-agent/README.md)、Spring AI README | 最小接入放前面，复杂治理按需添加；同步事实、运行入口与失败边界 |
+| [RAG 指南](../../site/content/docs/scenarios/05-rag-knowledge-qa.md)、[场景矩阵](../../site/content/docs/reference/scenario-matrix.md)、[会话指南](../../site/content/docs/concepts/conversations.md)、[客服 README](../../site/content/docs/samples/customer-support-agent.md)、Spring AI README | 最小接入放前面，复杂治理按需添加；同步事实、运行入口与失败边界 |
 
 ### 减少接入决策的具体方式
 

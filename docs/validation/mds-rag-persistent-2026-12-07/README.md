@@ -2,7 +2,7 @@
 
 > 历史验证记录：下文的独立知识库 PG、H2 路径与容器状态属于单库迁移前。当前运行已切换到公共 PostgreSQL 的 `quick_ai_local`，会话、审计和 RAG 以 schema 区分；现行结果见[单库迁移验收](../pg-convergence-2026-12-07/README.md)。
 
-用户提供的 DOCX 已导入并发布到独立 PostgreSQL/pgvector 命名卷，当前版本包含 **926 个切片**。MDS 复用框架的 KnowledgeReleaseRepository、身份过滤检索、引用校验和公开来源投影；没有新增按问题关键词分流或伪造回答。持久化接入属于[场景 05](../../scenarios/05-rag-knowledge-qa.md)，真实模型问答与持久化分别记录结果。
+用户提供的 DOCX 已导入并发布到独立 PostgreSQL/pgvector 命名卷，当前版本包含 **926 个切片**。MDS 复用框架的 KnowledgeReleaseRepository、身份过滤检索、引用校验和公开来源投影；没有新增按问题关键词分流或伪造回答。持久化接入属于[场景 05](../../../site/content/docs/scenarios/05-rag-knowledge-qa.md)，真实模型问答与持久化分别记录结果。
 
 ## 已确认的结果
 
@@ -34,7 +34,7 @@
 .\scripts\start-mds-rag.ps1 -ApplicationConfigPath .local/mds-rag/application.properties
 ~~~
 
-首次构建使用 -Build，显式导入使用 -DocPath；版本更新同时配置 expected-version 做 CAS，避免覆盖其他发布者。脚本及配置说明见 [MDS 能力指南](../../mds-assistant-capability-guide.md)。不要运行 docker compose down -v 或将集成测试指向资料库。
+首次构建使用 -Build，显式导入使用 -DocPath；版本更新同时配置 expected-version 做 CAS，避免覆盖其他发布者。脚本及配置说明见 [MDS 能力指南](../../../site/content/docs/reference/mds-capabilities.md)。不要运行 docker compose down -v 或将集成测试指向资料库。
 
 [verify-web.mjs](verify-web.mjs) 使用既有真实 MaxKey/OIDC 测试账号，原始会话和 SSE 只写私有目录；公开报告仅保留状态、计数和摘要。after-restart 必须以上一次成功的真实问答为前置，不能以空会话存在替代成功历史持久化。
 

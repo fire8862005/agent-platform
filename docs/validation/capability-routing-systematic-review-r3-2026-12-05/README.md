@@ -1,6 +1,6 @@
 # 能力路由独立系统复核 R3（2026-12-05）
 
-复核 Gemini 最新修复，设计保持 v9。当前**整体未通过**：原二十矩阵 5,464/5,464 独立重放全绿；新增六矩阵 1,737 条中 552 通过、1,185 失败；合计 **7,201 条：6,016 通过、1,185 失败**。失败归并为 B-R7（720）与 B-R8（465），两项业务根因仍未关闭。对应[设计 §8.2](../../capability-routing-architecture-design-2026-12-03.md#codex-stage-b-current-20261204)与[R3 审核](../../capability-routing-architecture-review-2026-12-03.md#codex-systematic-routing-r3-review-20261205)。[前轮归档](../capability-routing-systematic-review-r2-2026-12-04/README.md)保持原样。
+复核 Gemini 最新修复，设计保持 v9。当前**整体未通过**：原二十矩阵 5,464/5,464 独立重放全绿；新增六矩阵 1,737 条中 552 通过、1,185 失败；合计 **7,201 条：6,016 通过、1,185 失败**。失败归并为 B-R7（720）与 B-R8（465），两项业务根因仍未关闭。对应[设计 §8.2](../../../site/content/docs/reference/proposal-design.md)与[R3 审核](../../../site/content/docs/reference/proposal-design.md)。[前轮归档](../capability-routing-systematic-review-r2-2026-12-04/README.md)保持原样。
 
 ## 证据口径
 

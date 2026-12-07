@@ -47,7 +47,7 @@ mvn -o -B -ntp -pl samples/mds-assistant -am '-Dtest=MdsPlannerFixtureExportTest
 
 ## 交付检查
 
-[TODO](../../todo.md#mds-单项与固定组合扩展)、[场景 06](../../scenarios/06-readonly-business-query.md#5-本地验收与参考源码)、[能力指南](../../mds-assistant-capability-guide.md)、[现行覆盖](../../mds-service-capability-inventory-2026-12-03.md#mds-coverage-20261206)已同步当前目录与离线 / 真实联调边界。旧模型分数、旧 fixture 只代表其原始版本。
+[TODO](../../todo.md#mds-单项与固定组合扩展)、[场景 06](../../../site/content/docs/scenarios/06-readonly-business-query.md#5-本地验收与参考源码)、[能力指南](../../../site/content/docs/reference/mds-capabilities.md)、[现行覆盖](../../../site/content/docs/reference/mds-mcp-deployment.md#%E5%B7%A5%E5%85%B7%E6%9A%B4%E9%9C%B2%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C)已同步当前目录与离线 / 真实联调边界。旧模型分数、旧 fixture 只代表其原始版本。
 
 [检查脚本](check_delivery.py)、[结果](checks.json)、[本地链接及锚点](links.json)、[编码](encoding.log)、[差异](diff-check.log)及[编码/差异命令脚本](run_delivery_guards.py)记录本轮交付核对：191 个本地链接及锚点零失效，encoding_guard 返回 0，差异及本轮新增/修改行空白检查通过；8 个外部契约文件哈希未变。全局 encoding_guard 按支持类型扫描本轮文件；跳过的 JS、日志、patch 等额外严格 UTF-8 解码。[本轮 patch](change.patch)与开始时保存的 12 文件基线比较，另含 3 个新增源码 / 测试文件，不混入其他未提交变更。
 

@@ -1,0 +1,70 @@
+title: 知行笔记
+baseURL: https://fire8862005.github.io/agent-platform/
+defaultContentLanguage: zh
+locale: zh-CN
+timeZone: Asia/Shanghai
+hasCJKLanguage: true
+enableRobotsTXT: true
+languages:
+  zh:
+    label: 简体中文
+    locale: zh-CN
+    weight: 1
+    title: 知行笔记
+    params:
+      description: 从系统架构到场景实践，一本持续更新的 Agent Platform 个人知识手册。
+    menus:
+      main:
+        - name: 开始阅读
+          pageRef: /docs/start
+          weight: 10
+          params: { icon: fa-solid fa-play }
+        - name: 系统架构
+          pageRef: /docs/architecture
+          weight: 20
+          params: { icon: fa-solid fa-layer-group }
+        - name: 场景实践
+          pageRef: /docs/scenarios
+          weight: 30
+          params: { icon: fa-solid fa-compass }
+        - name: 重点讲解
+          pageRef: /docs/concepts
+          weight: 40
+          params: { icon: fa-solid fa-lightbulb }
+        - name: 关于
+          pageRef: /about
+          weight: 50
+          params: { icon: fa-solid fa-feather-pointed }
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+    parser:
+      attribute:
+        block: true
+      wrapStandAloneImageWithinParagraph: false
+  highlight:
+    noClasses: false
+params:
+  offline_search: true
+  repo:
+    url: https://github.com/fire8862005/agent-platform
+    branch: main
+    subdir: site
+  copyright:
+    authors: fire8862005
+    from_year: 2026
+  ui:
+    preset: paper
+    preset_menu: [paper, slate]
+    dark_mode: true
+    image_zoom: true
+    sidebar_menu_foldable: true
+    section_index: cards
+outputs:
+  home: [HTML, markdown, LLMS, NAVJSON]
+  page: [HTML, markdown]
+  section: [HTML, RSS, print, markdown]
+module:
+  imports:
+    - path: github.com/pgsty/oink

@@ -1,0 +1,580 @@
+[
+  {
+    "id": "core",
+    "title": "核心契约",
+    "en": "CORE CONTRACTS",
+    "color": "teal",
+    "role": "用纯 Java 契约连接执行、证据和受控查询，为上层模块提供共同语言。",
+    "lane": "结构化业务查询",
+    "flow": [
+      [
+        "注册能力与参数",
+        "BusinessQueryCatalog",
+        "声明能力、Schema 与领域约束"
+      ],
+      [
+        "限制可执行范围",
+        "ScopedBusinessQueryExecutor",
+        "校验 scope，再执行受控查询"
+      ],
+      [
+        "组合固定依赖",
+        "BusinessQueryPlanExecutor",
+        "沿真实关联键按计划顺序读取"
+      ]
+    ],
+    "supports": [
+      [
+        "执行关联",
+        "ExecutionContext",
+        "执行标识、父子关联与元数据"
+      ],
+      [
+        "证据与事件",
+        "EvidenceTrace",
+        "请求内证据轨迹与同步事件通知"
+      ],
+      [
+        "有界续传",
+        "BoundedExecutionLoop",
+        "限制轮次，业务决定何时继续"
+      ]
+    ],
+    "inputs": [
+      "能力定义、参数 Schema、领域约束与只读 handler",
+      "可信调用上下文、执行元数据和明确的执行 scope"
+    ],
+    "boundary": "领域授权、HTTP 与模型接入由上层实现；事件成功不等于业务事实正确。",
+    "next": [
+      [
+        "只读与组合查询",
+        "../scenarios/06-readonly-business-query.md"
+      ],
+      [
+        "身份与结果投影",
+        "../identity-and-query-result.md"
+      ]
+    ]
+  },
+  {
+    "id": "identity",
+    "title": "可信身份",
+    "en": "TRUSTED IDENTITY",
+    "color": "blue",
+    "role": "从可信 OIDC 登录态建立业务身份，并按浏览器会话隔离下游会话租约。",
+    "lane": "从登录态到下游会话",
+    "flow": [
+      [
+        "接收可信主身份",
+        "OidcUser",
+        "由应用完成登录与 OIDC 校验"
+      ],
+      [
+        "解析业务身份",
+        "OidcAgentIdentityResolver",
+        "验证 issuer、subject 与账号字段"
+      ],
+      [
+        "管理下游租约",
+        "OidcBusinessSessions",
+        "按会话缓存、过期和撤销"
+      ]
+    ],
+    "supports": [
+      [
+        "身份值对象",
+        "AgentIdentity",
+        "明确 issuer、subject 与 accountId"
+      ],
+      [
+        "业务映射接口",
+        "BusinessIdentityResolver",
+        "应用选择可信账号字段和映射"
+      ],
+      [
+        "会话签发接口",
+        "BusinessSessionIssuer",
+        "应用对接下游签发与撤销 API"
+      ]
+    ],
+    "inputs": [
+      "受信任的 OIDC issuer、账号 claim 和认证主体",
+      "下游会话签发、有效期与撤销实现"
+    ],
+    "boundary": "业务账号映射和资源 ACL 由应用与下游系统实施；身份字段不取自模型参数。",
+    "next": [
+      [
+        "身份与结果投影",
+        "../identity-and-query-result.md"
+      ],
+      [
+        "MCP 客户端与适配",
+        "../scenarios/09-mcp-client-and-adapter.md"
+      ]
+    ]
+  },
+  {
+    "id": "spring-ai",
+    "title": "执行与治理",
+    "en": "AGENT EXECUTION",
+    "color": "teal",
+    "role": "把 Agent 定义、请求准备、模型调用、受管工具和生命周期组织在同一执行边界内。",
+    "lane": "一次受管模型调用",
+    "flow": [
+      [
+        "选择执行定义",
+        "AgentClient / AgentRuntime",
+        "固定定义调用，或顶层策略路由"
+      ],
+      [
+        "准备并约束请求",
+        "AgentRequestExecutor",
+        "装配上下文、预算与受管工具"
+      ],
+      [
+        "模型与结果交付",
+        "ChatClient",
+        "托管调用、转换和生命周期回调"
+      ]
+    ],
+    "supports": [
+      [
+        "定义与准备",
+        "AgentDefinition",
+        "Prompt、工具组和请求准备器"
+      ],
+      [
+        "执行范围与委派",
+        "AgentExecutionScope",
+        "轮次、工具、子调用与期限预算"
+      ],
+      [
+        "上下文与 RAG",
+        "ContextBudget",
+        "上下文裁剪、检索与引用治理"
+      ]
+    ],
+    "inputs": [
+      "模型 ChatClient、AgentDefinition 和 AgentRequest",
+      "工具解析、准备逻辑、治理策略和生命周期扩展"
+    ],
+    "boundary": "子调用保持指定目标；不自动切换模型提供商，也不持久恢复跨进程编排。",
+    "next": [
+      [
+        "执行与信任边界",
+        "../architecture.md"
+      ],
+      [
+        "执行钩子",
+        "../execution-hooks.md"
+      ],
+      [
+        "RAG 知识问答",
+        "../scenarios/05-rag-knowledge-qa.md"
+      ]
+    ]
+  },
+  {
+    "id": "conversation",
+    "title": "会话与历史",
+    "en": "CONVERSATION HISTORY",
+    "color": "blue",
+    "role": "以完整文本轮次管理会话历史，提供版本提交和流式终态暂存能力。",
+    "lane": "读历史 → 执行 → 提交",
+    "flow": [
+      [
+        "读取近期轮次",
+        "ConversationHistoryStore",
+        "按会话加载快照与预期版本"
+      ],
+      [
+        "准备和执行本轮",
+        "ConversationSupport",
+        "将文本历史投影进当前请求"
+      ],
+      [
+        "成功提交完整轮次",
+        "JdbcConversationHistoryStore",
+        "按预期版本追加，拒绝并发覆盖"
+      ]
+    ],
+    "supports": [
+      [
+        "存储边界",
+        "ConversationHistoryStore",
+        "文本消息与完整轮次契约"
+      ],
+      [
+        "流式交付",
+        "ConversationSupport",
+        "保留终态，提交后再交付完成"
+      ],
+      [
+        "应用侧会话策略",
+        "会话所有权 / 保留策略",
+        "由应用确定访问权和数据保留"
+      ]
+    ],
+    "inputs": [
+      "可信会话归属、会话标识和历史存储",
+      "模型执行逻辑、轮次保留与并发冲突处理策略"
+    ],
+    "boundary": "只保存普通文本会话；审批、外部操作回执和跨进程流程恢复使用独立机制。",
+    "next": [
+      [
+        "持久会话与内存记忆",
+        "../conversation-history.md"
+      ],
+      [
+        "多轮与历史",
+        "../scenarios/04-conversations-and-history.md"
+      ]
+    ]
+  },
+  {
+    "id": "task-state",
+    "title": "任务状态与审批",
+    "en": "TASK STATE & APPROVAL",
+    "color": "amber",
+    "role": "持久化任务状态、人工交互与事件，并用 CAS、幂等键和回执约束外部操作。",
+    "lane": "持久运行记录与事件交付",
+    "flow": [
+      [
+        "建立运行快照",
+        "TaskRunStore",
+        "记录状态、版本和待处理交互"
+      ],
+      [
+        "驱动本轮生命周期",
+        "TaskRunLifecycle",
+        "按版本提交状态和运行事件"
+      ],
+      [
+        "按游标读取事件",
+        "TaskRunStreamSupport",
+        "支持断连后的事件回放"
+      ]
+    ],
+    "supports": [
+      [
+        "状态补丁",
+        "TaskStatePatchExecutor",
+        "提案、校验、审阅与 CAS 应用"
+      ],
+      [
+        "操作与审批",
+        "TaskOperationExecutor",
+        "先审批，再按幂等键执行操作"
+      ],
+      [
+        "业务操作接口",
+        "TaskOperationAdapter",
+        "应用提供实际操作与回执查询"
+      ]
+    ],
+    "inputs": [
+      "业务状态、字段规则、审批权限和任务归属",
+      "持久化 DataSource、幂等操作与回执恢复逻辑"
+    ],
+    "boundary": "存储与事件回放不自动续跑模型；进程重启后的认领和恢复由应用组织。",
+    "next": [
+      [
+        "任务、审批与恢复",
+        "../scenarios/07-task-state-approval-recovery.md"
+      ],
+      [
+        "执行钩子",
+        "../execution-hooks.md"
+      ]
+    ]
+  },
+  {
+    "id": "knowledge-pgvector",
+    "title": "知识发布与检索",
+    "en": "KNOWLEDGE RELEASES",
+    "color": "violet",
+    "role": "用不可变知识版本、发布 CAS 与租户/主体过滤，管理 PostgreSQL 中的知识快照。",
+    "lane": "知识版本从暂存到读取",
+    "flow": [
+      [
+        "暂存并验证版本",
+        "stage",
+        "事务外算向量，事务内写入并探针"
+      ],
+      [
+        "切换活动版本",
+        "publish",
+        "使用 expectedVersion 执行 CAS"
+      ],
+      [
+        "按可信身份检索",
+        "retrieve",
+        "固定活动版本，再按 Reader 过滤"
+      ]
+    ],
+    "supports": [
+      [
+        "仓库公共契约",
+        "KnowledgeReleaseRepository",
+        "stage / publish / activeVersion / retrieve"
+      ],
+      [
+        "唯一 DDL 来源",
+        "PgVectorKnowledgeSchema",
+        "版本、活动指针和向量三张表"
+      ],
+      [
+        "向量存储实现",
+        "PgVectorKnowledgeRepository",
+        "数量、维度、指纹和 profile 约束"
+      ]
+    ],
+    "inputs": [
+      "可信 Reader、Release、切片、探针与权限元数据",
+      "PG DataSource、EmbeddingModel、维度与 embeddingProfile"
+    ],
+    "boundary": "资料解析和回答引用属于上层；知识发布不提供跨 Store 事务或模型超时保证。",
+    "next": [
+      [
+        "RAG 知识问答",
+        "../scenarios/05-rag-knowledge-qa.md"
+      ],
+      [
+        "RAG 运行与发布",
+        "../rag-operations.md"
+      ],
+      [
+        "数据库管理",
+        "../database-management.md"
+      ]
+    ]
+  },
+  {
+    "id": "web",
+    "title": "HTTP 与 SSE 交付",
+    "en": "PUBLIC DELIVERY",
+    "color": "blue",
+    "role": "将已有执行结果与事件流转换为公开 HTTP/SSE 负载，集中处理错误、心跳和任务游标。",
+    "lane": "上游事件到公开交付",
+    "flow": [
+      [
+        "接收已有执行结果",
+        "AgentStreamEvent",
+        "上游执行由应用明确创建"
+      ],
+      [
+        "投影公开字段",
+        "AgentPublicAnswer",
+        "通过 mapper 限制输出与错误信息"
+      ],
+      [
+        "适配 HTTP / SSE",
+        "AgentSseSupport",
+        "订阅上游、映射事件并发送心跳"
+      ]
+    ],
+    "supports": [
+      [
+        "负载与事件映射",
+        "AgentSseEventMapper",
+        "可替换事件名、消息和公开负载"
+      ],
+      [
+        "HTTP 错误边界",
+        "AgentHttpExceptionHandler",
+        "返回安全错误码和消息"
+      ],
+      [
+        "持久任务交付",
+        "TaskRunSseSupport",
+        "结合授权和事件游标回放"
+      ]
+    ],
+    "inputs": [
+      "应用控制器、公开 DTO 和已有执行 Publisher",
+      "任务归属授权、事件映射、心跳与断连策略"
+    ],
+    "boundary": "适配器订阅上游；上游是冷流时重新订阅可能再次执行。认证与业务终态由应用负责。",
+    "next": [
+      [
+        "HTTP 与 SSE",
+        "../scenarios/02-http-sse-delivery.md"
+      ],
+      [
+        "任务、审批与恢复",
+        "../scenarios/07-task-state-approval-recovery.md"
+      ]
+    ]
+  },
+  {
+    "id": "mcp-client",
+    "title": "MCP 客户端",
+    "en": "OUTBOUND MCP",
+    "color": "violet",
+    "role": "在每次 Agent 执行中建立隔离的 MCP 连接，发现并筛选工具，结束后回收资源。",
+    "lane": "按执行准备远程工具",
+    "flow": [
+      [
+        "解析本次用户凭据",
+        "McpTokenResolver",
+        "按连接与可信调用身份取短期 token"
+      ],
+      [
+        "连接并发现工具",
+        "McpAgentTools",
+        "使用受信任目标和官方 Provider"
+      ],
+      [
+        "包装为受管工具",
+        "ManagedMcpToolCallback",
+        "限定工具名、元数据与错误边界"
+      ]
+    ],
+    "supports": [
+      [
+        "连接工厂",
+        "McpClientFactory",
+        "创建本次执行独立的连接"
+      ],
+      [
+        "凭据与元数据",
+        "McpAccessToken",
+        "禁止跨用户复用业务凭据"
+      ],
+      [
+        "准备与清理",
+        "AgentRequestPreparer",
+        "失败关闭已建连接，结束释放"
+      ]
+    ],
+    "inputs": [
+      "可信服务地址、连接配置和工具白名单",
+      "当前用户短期 MCP token 解析及等待上限"
+    ],
+    "boundary": "客户端筛选不替代服务端授权；凭据和连接按执行隔离，不使用跨用户 Client 缓存。",
+    "next": [
+      [
+        "MCP 客户端与适配",
+        "../scenarios/09-mcp-client-and-adapter.md"
+      ],
+      [
+        "本地与 HTTP 工具",
+        "../scenarios/03-local-and-http-tools.md"
+      ]
+    ]
+  },
+  {
+    "id": "mcp-adapter",
+    "title": "MCP 服务适配",
+    "en": "BUSINESS MCP ADAPTER",
+    "color": "amber",
+    "role": "作为独立业务 MCP 服务的认证与凭据委托边界，把固定业务 API 提供给 Agent。",
+    "lane": "入站认证到业务凭据",
+    "flow": [
+      [
+        "认证入站 MCP 请求",
+        "McpRequestAuthenticator",
+        "校验资源与受信任请求主体"
+      ],
+      [
+        "绑定请求内委托",
+        "BusinessDelegation",
+        "保留可信主体与凭据有效期"
+      ],
+      [
+        "按需解析业务凭据",
+        "BusinessCredentials",
+        "在工具实际执行时解析并应用"
+      ]
+    ],
+    "supports": [
+      [
+        "生产凭据桥接",
+        "HttpBusinessCredentialResolver",
+        "按用户请求可信凭据 broker"
+      ],
+      [
+        "本机联调",
+        "LocalDelegationStore",
+        "loopback 与短期委托文件"
+      ],
+      [
+        "固定业务工具",
+        "ToolContext",
+        "业务工具限定 API、参数和结果"
+      ]
+    ],
+    "inputs": [
+      "issuer、audience、资源标识和可信凭据 broker",
+      "固定业务工具、下游授权和超时配置"
+    ],
+    "boundary": "模块独立于 Agent 执行核心；业务系统继续校验接口权限、数据范围与审计规则。",
+    "next": [
+      [
+        "MCP 客户端与适配",
+        "../scenarios/09-mcp-client-and-adapter.md"
+      ],
+      [
+        "MDS MCP 部署",
+        "../mds-mcp-deployment.md"
+      ]
+    ]
+  },
+  {
+    "id": "app",
+    "title": "示例应用装配",
+    "en": "APPLICATION ASSEMBLY",
+    "color": "teal",
+    "role": "用可运行的 Spring Boot 应用展示执行、工具、RAG、SSE 和任务能力如何组合。",
+    "lane": "从控制器进入业务装配",
+    "flow": [
+      [
+        "接收应用请求",
+        "AgentChatController",
+        "确定请求入口和公开协议"
+      ],
+      [
+        "装配定义与策略",
+        "DemoConfiguration",
+        "模型、Prompt、工具与业务规则"
+      ],
+      [
+        "调用执行并交付",
+        "AgentClient / AgentRuntime",
+        "按需求连接 web 与可选机制"
+      ]
+    ],
+    "supports": [
+      [
+        "专项示例入口",
+        "RuntimeExamplesController",
+        "路由、委派、并行与执行准备"
+      ],
+      [
+        "知识与工具示例",
+        "RagExamplesController",
+        "受控检索、工具与 MCP 接线"
+      ],
+      [
+        "任务业务示例",
+        "BookingAssistantService",
+        "Booking 状态、审批和操作流程"
+      ]
+    ],
+    "inputs": [
+      "运行配置、模型连接和各样例需要的服务",
+      "应用登录授权、领域工具和公开结果字段"
+    ],
+    "boundary": "app 展示装配方式；独立业务样例位于 samples/，核心模块不反向依赖示例应用。",
+    "next": [
+      [
+        "快速开始",
+        "../api-quickstart.md"
+      ],
+      [
+        "场景总目录",
+        "../scenarios/README.md"
+      ]
+    ]
+  }
+]

@@ -1,6 +1,6 @@
 # Gemini 结构化提案边界复核修复（2026-12-05）
 
-本轮针对架构复核新增的 SP-P1-1～SP-P2-3 修复，不恢复自然语言解析或旧协议兼容。Gemini 的原始复核保留在 [复核文档](../../capability-routing-architecture-review-2026-12-03.md)，本轮结论是本地实现与验证通过，待独立复核。
+本轮针对架构复核新增的 SP-P1-1～SP-P2-3 修复，不恢复自然语言解析或旧协议兼容。Gemini 的原始复核保留在 [复核文档](../../../site/content/docs/reference/proposal-design.md)，本轮结论是本地实现与验证通过，待独立复核。
 
 ## 修复与边界
 

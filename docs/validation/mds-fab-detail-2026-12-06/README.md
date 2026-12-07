@@ -10,7 +10,7 @@
 - 不公开 BaseClassDTO 继承的 owner、角色 / 权限、CDA、classLog、操作者或快照；不展开区域、设备、部门或人员，不扫描列表，不扩关联报告白名单。既有 10 类关联对象和 Stage 0 的两项 MCP 暴露范围保持原样。
 - 只有精确 `Fab [请求标识] does not exist` 返回空。错误对象、其他业务错误、权限拒绝和畸形响应均失败；空结果沿用统一的“未返回匹配记录”摘要，不声称对象已找到。
 
-实现：[Fab 读取 / 严格解析 / 纯投影](../../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsFabDetail.java)、[类型元数据](../../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java)、[注册](../../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java)、[行为测试](../../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsFabDetailTest.java)。外部 10 个契约文件的只读核对及 SHA-256 见[行动日志](action-log.json)。
+实现：[当前主数据读取 / 严格解析 / 纯投影](../../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsMasterData.java)、[类型元数据](../../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsObjectType.java)、[注册](../../../samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/MdsCapabilityCatalog.java)、[行为测试](../../../samples/mds-assistant/src/test/java/quick/start/boot/mdsassistant/MdsFabDetailTest.java)。外部 10 个契约文件的只读核对及 SHA-256 见[行动日志](action-log.json)。
 
 ## 实际验证
 
@@ -43,7 +43,7 @@ Fixture SHA-256：`ad724c930b0cc5608f81baa5e10d55cccb7e697e51fab18af307b07776c05
 
 ## 交付与未完成项
 
-[TODO](../../todo.md#mds-单项与固定组合扩展)、[场景 06](../../scenarios/06-readonly-business-query.md#5-本地验收与参考源码)、[能力指南](../../mds-assistant-capability-guide.md)、[覆盖盘点](../../mds-service-capability-inventory-2026-12-03.md#mds-coverage-20261206)、[设计现行入口](../../mds-assistant-capability-expansion-design-2026-12-02.md)及 [MCP 边界](../../mds-mcp-stage0-live-acceptance-checklist-2026-12-04.md#当前基线与执行顺序)同步现行目录。旧批次数字及历史验证报告保持其原版本口径。
+[TODO](../../todo.md#mds-单项与固定组合扩展)、[场景 06](../../../site/content/docs/scenarios/06-readonly-business-query.md#5-本地验收与参考源码)、[能力指南](../../../site/content/docs/reference/mds-capabilities.md)、[覆盖盘点](../../../site/content/docs/reference/mds-mcp-deployment.md#%E5%B7%A5%E5%85%B7%E6%9A%B4%E9%9C%B2%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C)、[设计现行入口](../../../site/content/docs/reference/mds-capabilities.md#%E5%AF%B9%E8%B1%A1%E6%A0%87%E8%AF%86%E4%B8%8E%E8%AF%BB%E5%8F%96%E5%A5%91%E7%BA%A6)及 [MCP 边界](../../../site/content/docs/reference/mds-mcp-deployment.md#%E9%83%A8%E7%BD%B2%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95)同步现行目录。旧批次数字及历史验证报告保持其原版本口径。
 
 [检查脚本](check_delivery.py)、[编码 / 差异命令脚本](run_delivery_guards.py)、[检查结果](checks.json)、[链接及锚点](links.json)、[全局编码工具](encoding.log)与[差异](diff-check.log)记录本轮验证：196 个本地链接及锚点零失效，全局编码工具返回 0，本轮新增 / 修改行无空白问题，git diff --check 通过；10 个外部契约文件哈希未变。全局 encoding_guard 对本轮文件按支持类型扫描，跳过的 JS / 日志 / patch 等额外严格 UTF-8 解码。[本轮 patch](change.patch)仅比较开始时保存的 13 个已有文件基线，另含两个新增源码 / 测试文件；不混入其他已有未提交工作。
 
