@@ -63,7 +63,8 @@ public final class BookingRunDemo {
     Result start(Path workspace) throws Exception {
         var json = new ObjectMapper();
         TaskKey runKey = runKey();
-        var flow = new BookingRunFlow(runStore(workspace, json));
+        var flow = new BookingRunFlow(runStore(workspace, json), "sample-" + java.util.UUID.randomUUID(),
+                java.time.Duration.ofSeconds(30));
         var run = flow.start(runKey, BOOKING_ID, "run-created");
         if (run.status() == TaskRunStatus.CREATED) {
             run = flow.requestInput(runKey, run, "trip-details", "请提供日期、航线和预算；格式：yyyy-MM-dd,SHA,PEK,1800.00",
@@ -74,7 +75,8 @@ public final class BookingRunDemo {
 
     Result answer(Path workspace) throws Exception {
         var json = new ObjectMapper();
-        var flow = new BookingRunFlow(runStore(workspace, json));
+        var flow = new BookingRunFlow(runStore(workspace, json), "sample-" + java.util.UUID.randomUUID(),
+                java.time.Duration.ofSeconds(30));
         TaskKey runKey = runKey();
         var run = flow.load(runKey);
         if (run.status() == TaskRunStatus.WAITING_FOR_INPUT) {
@@ -105,7 +107,8 @@ public final class BookingRunDemo {
 
     Result approve(Path workspace) throws Exception {
         var json = new ObjectMapper();
-        var flow = new BookingRunFlow(runStore(workspace, json));
+        var flow = new BookingRunFlow(runStore(workspace, json), "sample-" + java.util.UUID.randomUUID(),
+                java.time.Duration.ofSeconds(30));
         TaskKey runKey = runKey();
         var run = flow.load(runKey);
         if (run.status() == TaskRunStatus.WAITING_FOR_APPROVAL) {

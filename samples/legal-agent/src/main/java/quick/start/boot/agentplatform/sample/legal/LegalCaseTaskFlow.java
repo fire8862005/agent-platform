@@ -5,7 +5,9 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
+import quick.start.boot.agentplatform.springai.AgentStreamExecution;
 import quick.start.boot.agentplatform.state.TaskKey;
+import quick.start.boot.agentplatform.state.TaskRunEventData;
 import quick.start.boot.agentplatform.state.TaskRunEvent;
 import quick.start.boot.agentplatform.state.TaskRunInteraction;
 import quick.start.boot.agentplatform.state.TaskRunSnapshot;
@@ -24,9 +26,9 @@ public final class LegalCaseTaskFlow {
 
     private final TaskRunStreamSupport<State> streams;
 
-    public LegalCaseTaskFlow(TaskRunStore<State> runs) {
+    public LegalCaseTaskFlow(TaskRunStore<State> runs, String owner, java.time.Duration lifetime) {
         lifecycle = new TaskRunLifecycle<>(runs);
-        streams = new TaskRunStreamSupport<>(runs);
+        streams = new TaskRunStreamSupport<>(runs, owner, lifetime);
     }
 
     public TaskRunSnapshot<State> create(TaskKey key, String caseId, String eventId) {
@@ -39,15 +41,16 @@ public final class LegalCaseTaskFlow {
 
     public TaskRunSnapshot<State> begin(TaskKey key, TaskRunSnapshot<State> observed, String eventId) {
         require(observed, TaskRunStatus.CREATED, Stage.INTAKE);
-        return lifecycle.transition(key, observed, TaskRunStatus.RUNNING, observed.state(), null, eventId,
-                "RUN_STARTED", observed.state().caseId());
+        return lifecycle.transition(key, observed, TaskRunStatus.RUNNING, observed.state(), null,
+                List.of(new TaskRunEventData(eventId, "RUN_STARTED", observed.state().caseId())));
     }
 
     public TaskRunSnapshot<State> requestMaterials(TaskKey key, TaskRunSnapshot<State> observed, String interactionId,
             String prompt, String eventId) {
         require(observed, TaskRunStatus.RUNNING, Stage.INTAKE);
         return lifecycle.transition(key, observed, TaskRunStatus.WAITING_FOR_INPUT, observed.state(),
-                TaskRunInteraction.input(interactionId, prompt), eventId, "CASE_MATERIALS_REQUESTED", interactionId);
+                TaskRunInteraction.input(interactionId, prompt),
+                List.of(new TaskRunEventData(eventId, "CASE_MATERIALS_REQUESTED", interactionId)));
     }
 
     /** * 应用先校验并保存材料，再恢复任务。 */
@@ -61,17 +64,16 @@ public final class LegalCaseTaskFlow {
         return transition(key, observed, reviewRequested(observed, interactionId, prompt, eventId));
     }
 
-    /**
-     * 流式分析已校验并保存的材料，并持久化复核请求。
-     */
+    /** 使用受管工具退出信号；分析中断保留 RUNNING，等待可信入口核对材料与后续处置。 */
     public Flux<AgentStreamEvent> analyzeMaterials(TaskKey key, String interactionId, String materialsReference,
-            Supplier<Flux<AgentStreamEvent>> analysis) {
+            Supplier<AgentStreamExecution> analysis) {
         Objects.requireNonNull(analysis, "analysis");
         return streams.resumeInput(key, interactionId, observed -> materialsReceived(observed, materialsReference),
-                "CASE_MATERIALS_RECEIVED", interactionId, started -> analysis.get(), (started, answer) -> {
+                "CASE_MATERIALS_RECEIVED", interactionId,
+                started -> TaskRunStreamSupport.ManagedExecution.from(analysis.get()), (started, answer) -> {
                     var reviewId = UUID.randomUUID().toString();
                     return reviewRequested(started, reviewId, "确认案件分析后继续。", reviewId);
-                });
+                }, (claimed, current, termination) -> null);
     }
 
     public TaskRunSnapshot<State> decideReview(TaskKey key, TaskRunSnapshot<State> observed, String interactionId,
@@ -81,14 +83,15 @@ public final class LegalCaseTaskFlow {
         var nextStage = approved ? Stage.APPROVED : Stage.REJECTED;
         var next = new State(observed.state().caseId(), nextStage, observed.state().materialsReference());
         var eventType = approved ? "CASE_REVIEW_APPROVED" : "CASE_REVIEW_REJECTED";
-        return lifecycle.transition(key, observed, nextStatus, next, null, eventId, eventType, interactionId);
+        return lifecycle.transition(key, observed, nextStatus, next, null,
+                List.of(new TaskRunEventData(eventId, eventType, interactionId)));
     }
 
     public TaskRunSnapshot<State> complete(TaskKey key, TaskRunSnapshot<State> observed, String eventId) {
         require(observed, TaskRunStatus.RUNNING, Stage.APPROVED);
         var next = new State(observed.state().caseId(), Stage.COMPLETED, observed.state().materialsReference());
-        return lifecycle.transition(key, observed, TaskRunStatus.COMPLETED, next, null, eventId,
-                "CASE_ANALYSIS_COMPLETED", observed.state().caseId());
+        return lifecycle.transition(key, observed, TaskRunStatus.COMPLETED, next, null,
+                List.of(new TaskRunEventData(eventId, "CASE_ANALYSIS_COMPLETED", observed.state().caseId())));
     }
 
     public List<TaskRunEvent> eventsAfter(TaskKey key, long cursor, int limit) {
@@ -105,13 +108,14 @@ public final class LegalCaseTaskFlow {
         require(observed, TaskRunStatus.RUNNING, Stage.ANALYZING);
         var next = new State(observed.state().caseId(), Stage.REVIEW, observed.state().materialsReference());
         return new TaskRunStreamSupport.Update<>(TaskRunStatus.WAITING_FOR_APPROVAL, next,
-                TaskRunInteraction.approval(interactionId, prompt), eventId, "CASE_REVIEW_REQUESTED", interactionId);
+                TaskRunInteraction.approval(interactionId, prompt),
+                List.of(new TaskRunEventData(eventId, "CASE_REVIEW_REQUESTED", interactionId)));
     }
 
     private TaskRunSnapshot<State> transition(TaskKey key, TaskRunSnapshot<State> observed,
             TaskRunStreamSupport.Update<State> update) {
         return lifecycle.transition(key, observed, update.status(), update.state(), update.pendingInteraction(),
-                update.eventId(), update.eventType(), update.eventPayload());
+                update.events());
     }
 
     private static void require(TaskRunSnapshot<State> observed, TaskRunStatus status, Stage stage) {

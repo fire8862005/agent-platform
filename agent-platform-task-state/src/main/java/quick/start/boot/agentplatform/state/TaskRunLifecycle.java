@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
+import java.time.Duration;
 import org.springframework.dao.OptimisticLockingFailureException;
 
 /**
@@ -26,10 +27,10 @@ public final class TaskRunLifecycle<S> {
     }
 
     public TaskRunSnapshot<S> transition(TaskKey key, TaskRunSnapshot<S> observed, TaskRunStatus status, S state,
-            TaskRunInteraction pendingInteraction, String eventId, String eventType, String eventPayload) {
+            TaskRunInteraction pendingInteraction, List<TaskRunEventData> events) {
         Objects.requireNonNull(observed, "observed");
-        return store.transition(key, new TaskRunCommand<>(observed.version(), status, state, pendingInteraction,
-                eventId, eventType, eventPayload));
+        return store.transition(key, new TaskRunCommand<>(observed.version(), status, state, pendingInteraction, events,
+                observed.lease() == null ? null : observed.lease().token()));
     }
 
     public List<TaskRunEvent> eventsAfter(TaskKey key, long cursor, int limit) {
@@ -41,14 +42,27 @@ public final class TaskRunLifecycle<S> {
      */
     public TaskRunSnapshot<S> resumeInput(TaskKey key, String interactionId, Function<TaskRunSnapshot<S>, S> nextState,
             String eventType, String eventPayload) {
+        return acceptInput(key, interactionId, nextState, eventType, eventPayload, store::transition);
+    }
+
+    public TaskRunSnapshot<S> claimInput(TaskKey key, String interactionId, Function<TaskRunSnapshot<S>, S> nextState,
+            String eventType, String eventPayload, String owner, Duration lifetime) {
+        return acceptInput(key, interactionId, nextState, eventType, eventPayload,
+                (task, command) -> store.claim(task, command, owner, lifetime));
+    }
+
+    private TaskRunSnapshot<S> acceptInput(TaskKey key, String interactionId, Function<TaskRunSnapshot<S>, S> nextState,
+            String eventType, String eventPayload,
+            java.util.function.BiFunction<TaskKey, TaskRunCommand<S>, TaskRunSnapshot<S>> accept) {
         var observed = load(key);
         if (!matchesPending(observed, TaskRunStatus.WAITING_FOR_INPUT, interactionId))
             throw new StaleInteractionException();
         var state = nextState.apply(observed);
         try {
             // 为本次认领生成独立标识，避免把存储层的幂等重放误判为认领成功。
-            return transition(key, observed, TaskRunStatus.RUNNING, state, null, UUID.randomUUID().toString(),
-                    eventType, eventPayload);
+            var command = new TaskRunCommand<>(observed.version(), TaskRunStatus.RUNNING, state, null,
+                    List.of(new TaskRunEventData(UUID.randomUUID().toString(), eventType, eventPayload)), null);
+            return accept.apply(key, command);
         }
         catch (OptimisticLockingFailureException conflict) {
             throw new StaleInteractionException();

@@ -20,13 +20,15 @@ class LegalCaseTaskFlowTest {
     void intakeCanWaitAcrossStoreRecreationThenResumeThroughHumanReview() {
         var jdbc = database("legal-case-lifecycle");
         var flow = new LegalCaseTaskFlow(
-                new JdbcTaskRunStore<>(jdbc, new ObjectMapper(), LegalCaseTaskFlow.State.class));
+                new JdbcTaskRunStore<>(jdbc, new ObjectMapper(), LegalCaseTaskFlow.State.class),
+                "sample-" + java.util.UUID.randomUUID(), java.time.Duration.ofSeconds(30));
         var created = flow.create(KEY, "case-1042", "created");
         var running = flow.begin(KEY, created, "started");
         var waiting = flow.requestMaterials(KEY, running, "materials", "请补充案件材料。", "input-requested");
 
         var restarted = new LegalCaseTaskFlow(
-                new JdbcTaskRunStore<>(jdbc, new ObjectMapper(), LegalCaseTaskFlow.State.class));
+                new JdbcTaskRunStore<>(jdbc, new ObjectMapper(), LegalCaseTaskFlow.State.class),
+                "sample-" + java.util.UUID.randomUUID(), java.time.Duration.ofSeconds(30));
         var restored = restarted.load(KEY);
         assertThat(restored.status()).isEqualTo(TaskRunStatus.WAITING_FOR_INPUT);
         assertThat(restored.pendingInteraction().id()).isEqualTo("materials");
@@ -45,8 +47,10 @@ class LegalCaseTaskFlowTest {
 
     @Test
     void rejectedHumanReviewCannotCompleteTheCaseRun() {
-        var flow = new LegalCaseTaskFlow(new JdbcTaskRunStore<>(database("legal-case-rejected"), new ObjectMapper(),
-                LegalCaseTaskFlow.State.class));
+        var flow = new LegalCaseTaskFlow(
+                new JdbcTaskRunStore<>(database("legal-case-rejected"), new ObjectMapper(),
+                        LegalCaseTaskFlow.State.class),
+                "sample-" + java.util.UUID.randomUUID(), java.time.Duration.ofSeconds(30));
         var run = flow.begin(KEY, flow.create(KEY, "case-1042", "created"), "started");
         run = flow.requestMaterials(KEY, run, "materials", "请补充案件材料。", "input-requested");
         run = flow.submitMaterials(KEY, "materials", "sha256:case-docs");

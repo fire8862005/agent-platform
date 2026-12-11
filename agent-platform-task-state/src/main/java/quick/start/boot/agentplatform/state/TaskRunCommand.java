@@ -1,30 +1,32 @@
 package quick.start.boot.agentplatform.state;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 
 /**
  * 一次比较并更新的生命周期命令及其幂等事件标识。事件类型使用大写标识符。
  */
 public record TaskRunCommand<S>(long expectedVersion, TaskRunStatus status, S state,
-        TaskRunInteraction pendingInteraction, String eventId, String eventType, String eventPayload) {
+        TaskRunInteraction pendingInteraction, List<TaskRunEventData> events, String leaseToken) {
 
     public TaskRunCommand {
         if (expectedVersion < 0 || expectedVersion == Long.MAX_VALUE)
             throw new IllegalArgumentException("expectedVersion must be in [0, Long.MAX_VALUE)");
         Objects.requireNonNull(status, "status");
         Objects.requireNonNull(state, "state");
+        if (leaseToken != null && (leaseToken.isBlank() || leaseToken.length() > 128))
+            throw new IllegalArgumentException("invalid lease token");
         TaskRunSnapshot.requirePendingInteraction(status, pendingInteraction);
-        requireToken(eventId, "eventId", 128);
-        if (eventType == null || !eventType.matches("[A-Z][A-Z0-9_]{0,63}"))
-            throw new IllegalArgumentException("eventType must be an uppercase identifier of at most 64 characters");
-        Objects.requireNonNull(eventPayload, "eventPayload");
-        if (eventPayload.length() > 65_536)
-            throw new IllegalArgumentException("eventPayload exceeds 65536 characters");
-    }
-
-    private static void requireToken(String value, String name, int maximum) {
-        if (value == null || value.isBlank() || value.length() > maximum)
-            throw new IllegalArgumentException(name + " must contain 1.." + maximum + " characters");
+        events = List.copyOf(Objects.requireNonNull(events, "events"));
+        if (events.isEmpty())
+            throw new IllegalArgumentException("at least one task event is required");
+        var eventIds = new HashSet<String>();
+        for (var event : events) {
+            Objects.requireNonNull(event, "event");
+            if (!eventIds.add(event.eventId()))
+                throw new IllegalArgumentException("duplicate eventId in task command");
+        }
     }
 
 }

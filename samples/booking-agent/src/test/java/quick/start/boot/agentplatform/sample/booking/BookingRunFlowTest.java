@@ -163,7 +163,7 @@ class BookingRunFlowTest {
         source.setURL("jdbc:h2:file:" + directory.resolve("tasks").toAbsolutePath());
         new ResourceDatabasePopulator(new ClassPathResource("task-state-schema.sql")).execute(source);
         var runs = new JdbcTaskRunStore<>(new JdbcTemplate(source), new ObjectMapper(), BookingRunFlow.State.class);
-        return new BookingRunFlow(runs);
+        return new BookingRunFlow(runs, "sample-" + java.util.UUID.randomUUID(), java.time.Duration.ofSeconds(30));
     }
 
 }

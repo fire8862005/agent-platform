@@ -7,6 +7,7 @@ import java.util.concurrent.TimeUnit;
 import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -17,6 +18,203 @@ import static org.assertj.core.api.Assertions.*;
 class JdbcTaskRunStoreTest {
 
     private final TaskKey key = new TaskKey("tenant-a", "alice", "order-1");
+
+    @Test
+    void singleEventUsesTheSameBatchDigestFormatAsMultipleEvents() {
+        var source = new DriverManagerDataSource("jdbc:h2:mem:uniform-digest;DB_CLOSE_DELAY=-1", "sa", "");
+        new ResourceDatabasePopulator(new ClassPathResource("task-state-schema.sql")).execute(source);
+        var jdbc = new JdbcTemplate(source);
+        var json = new ObjectMapper();
+        var store = new JdbcTaskRunStore<>(jdbc, json, Order.class);
+        var created = store.create(key, new Order("draft", null), "created");
+        var state = new Order("working", null);
+        var event = new TaskRunEventData("started", "RUN_STARTED", "");
+        var command = new TaskRunCommand<>(created.version(), TaskRunStatus.RUNNING, state, null, List.of(event), null);
+
+        store.transition(key, command);
+
+        var expected = quick.start.boot.agentplatform.core.StructuredDigests.sha256Hex(Long.toString(created.version()),
+                TaskRunStatus.RUNNING.name(), json.writeValueAsString(state), "", "", "", "", event.eventId(),
+                event.eventType(), event.payload());
+        assertThat(jdbc.queryForObject("SELECT request_digest FROM AGENT_TASK_RUN_EVENT WHERE event_id = 'started'",
+                String.class))
+            .isEqualTo(expected);
+    }
+
+    @Test
+    void commitsMultipleOrderedEventsWithOneStateVersionAndReplaysTheBatchExactlyOnce() {
+        var store = open("event-batch");
+        var created = store.create(key, new Order("draft", null), "created-1");
+        var command = new TaskRunCommand<>(created.version(), TaskRunStatus.RUNNING, new Order("planning", "Osaka"),
+                null, List.of(new TaskRunEventData("state-changed", "TASK_STATE_UPDATED", "4"),
+                        new TaskRunEventData("input-requested", "INPUT_REQUESTED", "interaction-1")),
+                null);
+
+        var committed = store.transition(key, command);
+
+        assertThat(committed.version()).isEqualTo(created.version() + 1);
+        assertThat(committed.eventCursor()).isEqualTo(created.eventCursor() + 2);
+        assertThat(committed.state()).isEqualTo(new Order("planning", "Osaka"));
+        assertThat(store.eventsAfter(key, created.eventCursor(), 10))
+            .extracting(TaskRunEvent::cursor, TaskRunEvent::eventId, TaskRunEvent::eventType,
+                    TaskRunEvent::resultingVersion)
+            .containsExactly(tuple(2L, "state-changed", "TASK_STATE_UPDATED", committed.version()),
+                    tuple(3L, "input-requested", "INPUT_REQUESTED", committed.version()));
+        assertThat(store.transition(key, command)).isEqualTo(committed);
+        assertThat(store.eventsAfter(key, created.eventCursor(), 10)).hasSize(2);
+    }
+
+    @Test
+    void rejectsBatchWhenAnyEventIdWasPreviouslyUsedWithoutChangingTheRun() {
+        var store = open("partial-event-replay");
+        var created = store.create(key, new Order("draft", null), "created-1");
+        var running = store.transition(key, command(created, TaskRunStatus.RUNNING, new Order("working", null), null,
+                "already-used", "TASK_STARTED", ""));
+        var partialReplay = new TaskRunCommand<>(running.version(), TaskRunStatus.WAITING_FOR_INPUT,
+                new Order("waiting", null), TaskRunInteraction.input("next", "Continue?"),
+                List.of(new TaskRunEventData("new-event", "STATE_RECORDED", "state"),
+                        new TaskRunEventData("already-used", "INPUT_REQUESTED", "next")),
+                null);
+
+        assertThatThrownBy(() -> store.transition(key, partialReplay)).isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("eventId");
+
+        assertThat(store.load(key)).isEqualTo(running);
+        assertThat(store.eventsAfter(key, 0, 10)).hasSize(2);
+    }
+
+    @Test
+    void batchReplayDigestIncludesEveryOrderedEvent() {
+        var store = open("batch-digest");
+        var created = store.create(key, new Order("draft", null), "created-1");
+        var command = new TaskRunCommand<>(created.version(), TaskRunStatus.RUNNING, new Order("planning", "Osaka"),
+                null, List.of(new TaskRunEventData("state-changed", "TASK_STATE_UPDATED", "4"),
+                        new TaskRunEventData("input-requested", "INPUT_REQUESTED", "interaction-1")),
+                null);
+        store.transition(key, command);
+        var changedBatch = new TaskRunCommand<>(created.version(), TaskRunStatus.RUNNING,
+                new Order("planning", "Osaka"), null,
+                List.of(new TaskRunEventData("state-changed", "TASK_STATE_UPDATED", "4"),
+                        new TaskRunEventData("input-requested", "INPUT_REQUESTED", "interaction-2")),
+                null);
+
+        assertThatThrownBy(() -> store.transition(key, changedBatch)).isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("different task update");
+    }
+
+    @Test
+    void rollsBackStateCursorAndFirstEventWhenTheSecondBatchInsertViolatesACheckConstraint() {
+        var source = new DriverManagerDataSource("jdbc:h2:mem:batch-insert-rollback;DB_CLOSE_DELAY=-1", "sa", "");
+        new ResourceDatabasePopulator(new ClassPathResource("task-state-schema.sql")).execute(source);
+        var jdbc = new JdbcTemplate(source);
+        var store = new JdbcTaskRunStore<>(jdbc, new ObjectMapper(), Order.class);
+        var created = store.create(key, new Order("draft", null), "created-1");
+        var originalEvents = store.eventsAfter(key, 0, 10);
+        var command = new TaskRunCommand<>(created.version(), TaskRunStatus.WAITING_FOR_INPUT,
+                new Order("waiting", "Osaka"), TaskRunInteraction.input("destination", "Confirm Osaka?"),
+                List.of(new TaskRunEventData("state-changed", "TASK_STATE_UPDATED", "4"),
+                        new TaskRunEventData("input-requested", "INPUT_REQUESTED", "destination")),
+                null);
+        jdbc.execute("""
+                ALTER TABLE AGENT_TASK_RUN_EVENT ADD CONSTRAINT REJECT_SECOND_BATCH_EVENT
+                CHECK (event_type <> 'INPUT_REQUESTED')
+                """);
+
+        assertThatThrownBy(() -> store.transition(key, command)).isInstanceOf(DataIntegrityViolationException.class)
+            .rootCause()
+            .isInstanceOf(java.sql.SQLException.class)
+            .hasMessageContaining("REJECT_SECOND_BATCH_EVENT");
+
+        assertThat(store.load(key)).isEqualTo(created);
+        assertThat(store.load(key).eventCursor()).isEqualTo(created.eventCursor());
+        assertThat(store.eventsAfter(key, 0, 10)).containsExactlyElementsOf(originalEvents);
+        assertThat(store.eventsAfter(key, created.eventCursor(), 10)).isEmpty();
+
+        // 解除故障后可用同一命令重试，证明首事件的幂等标识和游标也已回滚。
+        jdbc.execute("ALTER TABLE AGENT_TASK_RUN_EVENT DROP CONSTRAINT REJECT_SECOND_BATCH_EVENT");
+        var committed = store.transition(key, command);
+        assertThat(committed.version()).isEqualTo(created.version() + 1);
+        assertThat(committed.eventCursor()).isEqualTo(created.eventCursor() + 2);
+        assertThat(committed.status()).isEqualTo(command.status());
+        assertThat(committed.state()).isEqualTo(command.state());
+        assertThat(committed.pendingInteraction()).isEqualTo(command.pendingInteraction());
+        assertThat(store.eventsAfter(key, created.eventCursor(), 10))
+            .extracting(TaskRunEvent::cursor, TaskRunEvent::eventId, TaskRunEvent::resultingVersion)
+            .containsExactly(tuple(2L, "state-changed", committed.version()),
+                    tuple(3L, "input-requested", committed.version()));
+    }
+
+    @Test
+    void rejectsReorderedOrReducedBatchReplaysWithoutChangingTheCommittedRunOrEvents() {
+        var store = open("batch-shape-replay");
+        var created = store.create(key, new Order("draft", null), "created-1");
+        var first = new TaskRunEventData("state-changed", "TASK_STATE_UPDATED", "4");
+        var second = new TaskRunEventData("input-requested", "INPUT_REQUESTED", "interaction-1");
+        var third = new TaskRunEventData("audit-recorded", "DECISION_AUDITED", "waiting");
+        var command = new TaskRunCommand<>(created.version(), TaskRunStatus.WAITING_FOR_INPUT,
+                new Order("waiting", "Osaka"), TaskRunInteraction.input("interaction-1", "Continue?"),
+                List.of(first, second, third), null);
+        var committed = store.transition(key, command);
+        var committedEvents = store.eventsAfter(key, 0, 10);
+
+        for (var alteredEvents : List.of(List.of(first, third, second), List.of(second, first, third),
+                List.of(first, second), List.of(first, third), List.of(second, third), List.of(first))) {
+            var altered = new TaskRunCommand<>(command.expectedVersion(), command.status(), command.state(),
+                    command.pendingInteraction(), alteredEvents, null);
+
+            assertThatThrownBy(() -> store.transition(key, altered)).isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("different task update");
+            assertThat(store.load(key)).isEqualTo(committed);
+            assertThat(store.eventsAfter(key, 0, 10)).containsExactlyElementsOf(committedEvents);
+        }
+
+        assertThat(store.transition(key, command)).isEqualTo(committed);
+        assertThat(store.eventsAfter(key, 0, 10)).containsExactlyElementsOf(committedEvents);
+    }
+
+    @Test
+    void concurrentRetriesOfTheSameBatchCommitOneVersionAndOneCopyOfEveryOrderedEvent() throws Exception {
+        var first = open("duplicate-batch");
+        var second = open("duplicate-batch");
+        var created = first.create(key, new Order("draft", null), "created-1");
+        var command = new TaskRunCommand<>(created.version(), TaskRunStatus.WAITING_FOR_INPUT,
+                new Order("waiting", "Osaka"), TaskRunInteraction.input("destination", "Confirm Osaka?"),
+                List.of(new TaskRunEventData("state-changed", "TASK_STATE_UPDATED", "4"),
+                        new TaskRunEventData("input-requested", "INPUT_REQUESTED", "destination")),
+                null);
+        var ready = new CountDownLatch(2);
+        var start = new CountDownLatch(1);
+        try (var workers = Executors.newVirtualThreadPerTaskExecutor()) {
+            var futures = List.of(first, second).stream().map(store -> workers.submit(() -> {
+                ready.countDown();
+                if (!start.await(5, TimeUnit.SECONDS))
+                    throw new AssertionError("test timeout");
+                return store.transition(key, command);
+            })).toList();
+            try {
+                assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
+            }
+            finally {
+                start.countDown();
+            }
+            assertThat(futures.getFirst().get(5, TimeUnit.SECONDS))
+                .isEqualTo(futures.getLast().get(5, TimeUnit.SECONDS));
+        }
+
+        var committed = first.load(key);
+        assertThat(second.load(key)).isEqualTo(committed);
+        assertThat(committed.version()).isEqualTo(created.version() + 1);
+        assertThat(committed.eventCursor()).isEqualTo(created.eventCursor() + 2);
+        assertThat(committed.status()).isEqualTo(command.status());
+        assertThat(committed.state()).isEqualTo(command.state());
+        assertThat(committed.pendingInteraction()).isEqualTo(command.pendingInteraction());
+        assertThat(first.eventsAfter(key, 0, 10))
+            .extracting(TaskRunEvent::cursor, TaskRunEvent::eventId, TaskRunEvent::resultingVersion)
+            .containsExactly(tuple(1L, "created-1", created.version()), tuple(2L, "state-changed", committed.version()),
+                    tuple(3L, "input-requested", committed.version()));
+        assertThat(second.transition(key, command)).isEqualTo(committed);
+        assertThat(first.eventsAfter(key, 0, 10)).hasSize(3);
+    }
 
     @Test
     void parksAndResumesTaskAfterStoreRestartWithReplayableEvents() {
@@ -115,7 +313,8 @@ class JdbcTaskRunStoreTest {
         var second = new TaskRunLifecycle<>(open("input-race"));
         var created = first.create(key, new Order("draft", null), "created");
         var waiting = first.transition(key, created, TaskRunStatus.WAITING_FOR_INPUT, created.state(),
-                TaskRunInteraction.input("destination", "Where to?"), "question", "INPUT_REQUESTED", "");
+                TaskRunInteraction.input("destination", "Where to?"),
+                List.of(new TaskRunEventData("question", "INPUT_REQUESTED", "")));
         var bothObserved = new CountDownLatch(2);
         try (var workers = Executors.newVirtualThreadPerTaskExecutor()) {
             var claims = List.of(first, second).stream().map(lifecycle -> workers.submit(() -> {
@@ -222,7 +421,8 @@ class JdbcTaskRunStoreTest {
 
     private static TaskRunCommand<Order> command(TaskRunSnapshot<Order> current, TaskRunStatus status, Order state,
             TaskRunInteraction interaction, String eventId, String eventType, String eventPayload) {
-        return new TaskRunCommand<>(current.version(), status, state, interaction, eventId, eventType, eventPayload);
+        return new TaskRunCommand<>(current.version(), status, state, interaction,
+                List.of(new TaskRunEventData(eventId, eventType, eventPayload)), null);
     }
 
     public record Order(String phase, String destination) {

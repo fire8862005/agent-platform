@@ -6,7 +6,7 @@ import java.util.Objects;
  * 持久化任务状态及单调递增的事件游标，用于客户端重连。
  */
 public record TaskRunSnapshot<S>(long version, long eventCursor, TaskRunStatus status, S state,
-        TaskRunInteraction pendingInteraction) {
+        TaskRunInteraction pendingInteraction, TaskRunLease lease) {
 
     public TaskRunSnapshot {
         if (version < 0 || eventCursor < 1)
@@ -14,6 +14,8 @@ public record TaskRunSnapshot<S>(long version, long eventCursor, TaskRunStatus s
         Objects.requireNonNull(status, "status");
         Objects.requireNonNull(state, "state");
         requirePendingInteraction(status, pendingInteraction);
+        if (lease != null && status != TaskRunStatus.RUNNING)
+            throw new IllegalArgumentException("only RUNNING tasks may hold a lease");
     }
 
     static void requirePendingInteraction(TaskRunStatus status, TaskRunInteraction interaction) {

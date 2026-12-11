@@ -19,8 +19,14 @@ CREATE TABLE IF NOT EXISTS AGENT_TASK_RUN (
     pending_type VARCHAR(32),
     pending_id VARCHAR(128),
     pending_prompt TEXT,
+    lease_owner VARCHAR(128),
+    lease_token VARCHAR(128),
+    lease_expires_at BIGINT,
     PRIMARY KEY (tenant_id, subject_id, task_id)
 );
+
+CREATE INDEX IF NOT EXISTS AGENT_TASK_RUN_LEASE_EXPIRY
+    ON AGENT_TASK_RUN (tenant_id, subject_id, status, lease_expires_at);
 
 CREATE TABLE IF NOT EXISTS AGENT_TASK_RUN_EVENT (
     tenant_id VARCHAR(128) NOT NULL,

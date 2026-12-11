@@ -84,7 +84,8 @@ class BookingAssistantServiceTest {
                 return reactor.core.publisher.Flux.just(new ChatResponse(List.of(new Generation(answerFor(request)))));
             }
         };
-        var assistant = new BookingAssistantService(bookings, taskState, new BookingRunFlow(runStore),
+        var assistant = new BookingAssistantService(bookings, taskState,
+                new BookingRunFlow(runStore, "test-node", Duration.ofSeconds(30)),
                 new BookingAgentFactory(model, MessageWindowChatMemory.builder().maxMessages(10).build()), clock);
         assistant.initialize(OWNER);
 
@@ -108,6 +109,9 @@ class BookingAssistantServiceTest {
         assertThat(task.runStatus()).isEqualTo(TaskRunStatus.WAITING_FOR_INPUT.name());
         assertThat(assistant.eventsAfter(OWNER, 0, 100)).extracting("eventType")
             .contains("INPUT_RECEIVED", "TASK_STATE_UPDATED", "INPUT_REQUESTED");
+        var durable = assistant.eventsAfter(OWNER, 0, 100);
+        assertThat(durable.get(durable.size() - 2).resultingVersion()).isEqualTo(durable.getLast().resultingVersion());
+        assertThat(runStore.load(OWNER).lease()).isNull();
         assertThat(assistant.eventsAfter(OWNER, 0, 100)).extracting("payload").doesNotContain("请把预算调整到 2200 元");
     }
 
@@ -132,7 +136,8 @@ class BookingAssistantServiceTest {
                 return Flux.defer(() -> Flux.just(call(request)));
             }
         };
-        var assistant = new BookingAssistantService(bookings, taskState, new BookingRunFlow(runStore),
+        var assistant = new BookingAssistantService(bookings, taskState,
+                new BookingRunFlow(runStore, "sample-" + java.util.UUID.randomUUID(), java.time.Duration.ofSeconds(30)),
                 new BookingAgentFactory(model, MessageWindowChatMemory.builder().maxMessages(10).build()), clock);
         assistant.initialize(OWNER);
 
@@ -161,7 +166,8 @@ class BookingAssistantServiceTest {
         var jdbc = database();
         var json = new ObjectMapper();
         var state = new JdbcTaskStateStore<>(jdbc, json, BookingTask.class);
-        var runs = new BookingRunFlow(new JdbcTaskRunStore<>(jdbc, json, BookingRunFlow.State.class));
+        var runs = new BookingRunFlow(new JdbcTaskRunStore<>(jdbc, json, BookingRunFlow.State.class),
+                "sample-" + java.util.UUID.randomUUID(), java.time.Duration.ofSeconds(30));
         var clock = Clock.fixed(Instant.parse("2030-01-01T00:00:00Z"), ZoneOffset.UTC);
         var modelCalls = new AtomicInteger();
         var started = new CountDownLatch(1);
@@ -222,7 +228,8 @@ class BookingAssistantServiceTest {
         var jdbc = database();
         var json = new ObjectMapper();
         var state = spy(new JdbcTaskStateStore<>(jdbc, json, BookingTask.class));
-        var runs = new BookingRunFlow(new JdbcTaskRunStore<>(jdbc, json, BookingRunFlow.State.class));
+        var runs = new BookingRunFlow(new JdbcTaskRunStore<>(jdbc, json, BookingRunFlow.State.class),
+                "sample-" + java.util.UUID.randomUUID(), java.time.Duration.ofSeconds(30));
         var clock = Clock.fixed(Instant.parse("2030-01-01T00:00:00Z"), ZoneOffset.UTC);
         var saving = new CountDownLatch(1);
         var releaseSave = new CompletableFuture<Void>();
@@ -301,7 +308,8 @@ class BookingAssistantServiceTest {
         var jdbc = database();
         var json = new ObjectMapper();
         var state = new JdbcTaskStateStore<>(jdbc, json, BookingTask.class);
-        var runs = new BookingRunFlow(new JdbcTaskRunStore<>(jdbc, json, BookingRunFlow.State.class));
+        var runs = new BookingRunFlow(new JdbcTaskRunStore<>(jdbc, json, BookingRunFlow.State.class),
+                "sample-" + java.util.UUID.randomUUID(), java.time.Duration.ofSeconds(30));
         var clock = Clock.fixed(Instant.parse("2030-01-01T00:00:00Z"), ZoneOffset.UTC);
         var modelCalls = new AtomicInteger();
         ChatModel model = request -> {
@@ -369,7 +377,8 @@ class BookingAssistantServiceTest {
                 return reactor.core.publisher.Flux.just(call(request));
             }
         };
-        var assistant = new BookingAssistantService(bookings, taskState, new BookingRunFlow(runStore),
+        var assistant = new BookingAssistantService(bookings, taskState,
+                new BookingRunFlow(runStore, "sample-" + java.util.UUID.randomUUID(), java.time.Duration.ofSeconds(30)),
                 new BookingAgentFactory(model, MessageWindowChatMemory.builder().maxMessages(10).build()), clock);
         assistant.initialize(OWNER);
 
@@ -406,7 +415,8 @@ class BookingAssistantServiceTest {
                 return reactor.core.publisher.Flux.just(call(request));
             }
         };
-        var assistant = new BookingAssistantService(bookings, taskState, new BookingRunFlow(runStore),
+        var assistant = new BookingAssistantService(bookings, taskState,
+                new BookingRunFlow(runStore, "sample-" + java.util.UUID.randomUUID(), java.time.Duration.ofSeconds(30)),
                 new BookingAgentFactory(model, MessageWindowChatMemory.builder().maxMessages(10).build()), clock);
         assistant.initialize(OWNER);
 

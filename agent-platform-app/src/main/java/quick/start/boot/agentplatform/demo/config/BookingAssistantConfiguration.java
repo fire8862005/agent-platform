@@ -1,6 +1,8 @@
 package quick.start.boot.agentplatform.demo.config;
 
 import java.time.Clock;
+import java.time.Duration;
+import java.util.UUID;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import javax.sql.DataSource;
@@ -99,7 +101,7 @@ public class BookingAssistantConfiguration {
 
     @Bean
     BookingRunFlow bookingRunFlow(TaskRunStore<BookingRunFlow.State> bookingTaskRunStore) {
-        return new BookingRunFlow(bookingTaskRunStore);
+        return new BookingRunFlow(bookingTaskRunStore, "booking-" + UUID.randomUUID(), Duration.ofSeconds(30));
     }
 
     @Bean

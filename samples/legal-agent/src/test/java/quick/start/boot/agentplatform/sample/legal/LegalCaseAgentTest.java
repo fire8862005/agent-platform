@@ -164,7 +164,8 @@ class LegalCaseAgentTest {
                 new SyncTaskExecutor()), model);
 
         var runStore = runStore("legal-stream-run");
-        var runFlow = new LegalCaseTaskFlow(runStore);
+        var runFlow = new LegalCaseTaskFlow(runStore, "sample-" + java.util.UUID.randomUUID(),
+                java.time.Duration.ofSeconds(30));
         var created = runFlow.create(OWNER, initial.caseId(), "run-created");
         var running = runFlow.begin(OWNER, created, "run-started");
         var waiting = runFlow.requestMaterials(OWNER, running, "materials", "请补充案件材料。", "materials-requested");
@@ -176,7 +177,7 @@ class LegalCaseAgentTest {
         assertThat(runFlow.load(OWNER)).isEqualTo(waiting);
 
         var events = runFlow
-            .analyzeMaterials(OWNER, "materials", "sha256:materials", () -> agent.answerStream(OWNER, "分析租赁物返还争议"))
+            .analyzeMaterials(OWNER, "materials", "sha256:materials", () -> agent.streamExecution(OWNER, "分析租赁物返还争议"))
             .collectList()
             .block();
 

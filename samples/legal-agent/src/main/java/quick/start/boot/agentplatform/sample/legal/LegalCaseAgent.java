@@ -26,6 +26,7 @@ import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
+import quick.start.boot.agentplatform.springai.AgentStreamExecution;
 import quick.start.boot.agentplatform.springai.RetrievalEvidenceQueryAugmenter;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
 import quick.start.boot.agentplatform.springai.context.ContextBudget;
@@ -142,6 +143,10 @@ public final class LegalCaseAgent {
 
     public Flux<AgentStreamEvent> answerStream(TaskKey owner, String conversationId, String message) {
         return client.answerStream(taskAgent.request(owner, conversationId, message));
+    }
+
+    public AgentStreamExecution streamExecution(TaskKey owner, String message) {
+        return client.streamExecution(taskAgent.request(owner, message));
     }
 
     private static String project(TaskSnapshot<CaseContext> snapshot) {
