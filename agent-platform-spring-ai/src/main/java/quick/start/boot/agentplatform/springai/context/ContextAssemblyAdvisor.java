@@ -14,6 +14,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClientRequest;
 import org.springframework.ai.chat.client.ChatClientResponse;
+import org.springframework.ai.chat.client.advisor.ToolCallingAdvisor;
+import org.springframework.ai.chat.client.advisor.api.Advisor;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisor;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisorChain;
 import org.springframework.ai.chat.client.advisor.api.StreamAdvisor;
@@ -41,6 +43,16 @@ public final class ContextAssemblyAdvisor implements CallAdvisor, StreamAdvisor 
             if (!ids.add(Objects.requireNonNull(source, "source").id()))
                 throw new IllegalArgumentException("duplicate context section id: " + source.id());
         }
+    }
+
+    public static List<Advisor> managedPipeline(ContextBudgetAdvisor budget, List<ContextSectionSource> sources) {
+        Objects.requireNonNull(budget, "budget");
+        return List.of(ToolCallingAdvisor.builder().build(), new ManagedToolLoopAdvisor(),
+                new ContextAssemblyAdvisor(sources), budget);
+    }
+
+    public static boolean isManagedToolLoop(Advisor advisor) {
+        return advisor instanceof ManagedToolLoopAdvisor;
     }
 
     public String getName() {
@@ -76,8 +88,7 @@ public final class ContextAssemblyAdvisor implements CallAdvisor, StreamAdvisor 
 
     private void requireManagedToolLoop(ChatClientRequest request) {
         if (!Boolean.TRUE.equals(request.context().get(ManagedToolLoopAdvisor.CONTEXT_KEY))) {
-            throw new IllegalArgumentException(
-                    "ContextAssemblyAdvisor requires ToolCallingAdvisor via AgentContextSupport");
+            throw new IllegalArgumentException("ContextAssemblyAdvisor requires ToolCallingAdvisor managed loop");
         }
     }
 

@@ -18,7 +18,6 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentExecutionLifecycle;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestContext;
@@ -83,8 +82,7 @@ public final class AgentUsageExample {
         var properties = new AgentProperties(2000, 32000, "", timeout, timeout, timeout);
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        var agent = new AgentClientFactory(executor, properties)
-            .create(AgentDefinition.builder("usage", ChatClient.builder(model).build()).build());
+        var agent = new AgentClientFactory(executor, properties).builder("usage", ChatClient.builder(model)).build();
         var reports = new CopyOnWriteArrayList<Report>();
         agent.chatResponse(AgentRequest.of("missing usage"), () -> usageLifecycle(reports::add));
         agent.chatResponse(AgentRequest.of("explicit zero"), () -> usageLifecycle(reports::add));

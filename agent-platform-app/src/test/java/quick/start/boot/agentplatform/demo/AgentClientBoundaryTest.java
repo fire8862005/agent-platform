@@ -37,8 +37,9 @@ class AgentClientBoundaryTest {
         var response = new ChatResponse(List.of(new Generation(new AssistantMessage("answer"))));
         when(model.call(any(Prompt.class))).thenReturn(response);
         when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response));
-        return new AgentClientFactory(executor, settings).create(
-                AgentDefinition.builder("boundary", ChatClient.builder(model).build()).evidencePolicy(policy).build());
+        return new AgentClientFactory(executor, settings).builder("boundary", ChatClient.builder(model))
+            .evidencePolicy(policy)
+            .build();
     }
 
     @ParameterizedTest
@@ -79,10 +80,8 @@ class AgentClientBoundaryTest {
     void runtimeRejectsMissingIdentifiersBeforeRegistryLookup(String id) {
         var settings = new AgentProperties(100, 100, "", Duration.ofSeconds(5), Duration.ofSeconds(5),
                 Duration.ofSeconds(5));
-        var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), settings,
-                ObservationRegistry.NOOP);
         var registry = mock(AgentRegistry.class);
-        var runtime = new AgentRuntime(registry, new AgentClientFactory(executor, settings));
+        var runtime = new AgentRuntime(registry, settings);
         var request = AgentRequest.builder("question").agentId(id).build();
         assertThatThrownBy(() -> runtime.answer(request)).isInstanceOf(AgentRequestValidationException.class);
         assertThatThrownBy(() -> runtime.answerStream(request)).isInstanceOf(AgentRequestValidationException.class);
@@ -105,7 +104,12 @@ class AgentClientBoundaryTest {
         assertThat(registry.find(null)).isEmpty();
         assertThat(registry.find(" ")).isEmpty();
         assertThat(registry.remove("absent")).isFalse();
-        registry.register(AgentDefinition.builder("registered", ChatClient.builder(model).build()).build());
+        var settings = new AgentProperties(100, 100, "", Duration.ofSeconds(5), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
+        var factory = new AgentClientFactory(
+                new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), settings, ObservationRegistry.NOOP),
+                settings);
+        registry.register(factory.builder("registered", ChatClient.builder(model)).build());
         assertThat(registry.remove("registered")).isTrue();
         assertThat(registry.find("registered")).isEmpty();
         assertThat(registry.remove("registered")).isFalse();

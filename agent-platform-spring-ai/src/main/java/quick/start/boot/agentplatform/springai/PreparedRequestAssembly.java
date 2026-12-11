@@ -1,13 +1,16 @@
 package quick.start.boot.agentplatform.springai;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Set;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.DefaultChatClient;
 import org.springframework.ai.chat.client.advisor.api.Advisor;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 
@@ -17,22 +20,32 @@ final class PreparedRequestAssembly {
     private PreparedRequestAssembly() {
     }
 
-    static ChatClient.ChatClientRequestSpec assemble(AgentDefinition definition, AgentRequest request,
+    static ChatClient.ChatClientRequestSpec assemble(AgentClientConfig config, AgentRequest request,
             AgentRequestContext execution) {
+        return assemble(config, request, execution, List.of());
+    }
+
+    static ChatClient.ChatClientRequestSpec assemble(AgentClientConfig config, AgentRequest request,
+            AgentRequestContext execution, List<Message> historyMessages) {
         var result = request.prepare(execution);
         var context = new LinkedHashMap<String, Object>(request.toolContext());
         if (context.containsKey(AgentRequestContext.ADVISOR_CONTEXT_KEY)) {
             throw new IllegalArgumentException("request context contains platform reserved key");
         }
         context.putAll(result.toolContext());
-        var prompt = definition.client().prompt().user(request.message());
+        var prompt = config.client().prompt().user(request.message());
         request.configure(prompt);
-        apply(prompt, result);
+        apply(prompt, result, config);
         request.appendImages(prompt);
         String memory = result.memoryConversationId() != null ? result.memoryConversationId()
                 : request.memoryConversationId();
         if (memory != null) {
             prompt.advisors(spec -> spec.param(ChatMemory.CONVERSATION_ID, memory));
+        }
+        prependHistory(prompt, historyMessages);
+        if (prompt instanceof DefaultChatClient.DefaultChatClientRequestSpec nativeSpec) {
+            AdvisorCompositionValidator.validate(nativeSpec.getAdvisors(), config.managedContext(),
+                    config.answerHistory() != null);
         }
         execution.ensureActive();
         context.put(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution);
@@ -43,22 +56,41 @@ final class PreparedRequestAssembly {
                 .advisors(new ManagedToolsAdvisor(callbacks, context)));
     }
 
-    private static void apply(ChatClient.ChatClientRequestSpec prompt, AgentPreparationResult result) {
-        var system = result.system();
-        var user = result.user();
-        var options = result.options();
+    private static void prependHistory(ChatClient.ChatClientRequestSpec prompt, List<Message> historyMessages) {
+        if (historyMessages == null || historyMessages.isEmpty()) {
+            return;
+        }
         if (!(prompt instanceof DefaultChatClient.DefaultChatClientRequestSpec nativeSpec)) {
-            if (system == null && user == null && options == null && result.advisors().isEmpty()) {
-                return;
-            }
             throw new IllegalArgumentException(
                     "unsupported ChatClient request implementation: " + prompt.getClass().getName());
         }
-        if (system != null || user != null) {
-            replaceMessages(nativeSpec, system, user);
+        var existing = new ArrayList<>(nativeSpec.getMessages());
+        nativeSpec.getMessages().clear();
+        nativeSpec.messages(historyMessages);
+        if (!existing.isEmpty()) {
+            nativeSpec.messages(existing);
         }
-        addAdvisors(nativeSpec, result);
-        applyOptions(prompt, options);
+    }
+
+    private static void apply(ChatClient.ChatClientRequestSpec prompt, AgentPreparationResult result,
+            AgentClientConfig config) {
+        if (!(prompt instanceof DefaultChatClient.DefaultChatClientRequestSpec nativeSpec)) {
+            if (hasNativeSlots(result)) {
+                throw new IllegalArgumentException(
+                        "unsupported ChatClient request implementation: " + prompt.getClass().getName());
+            }
+            return;
+        }
+        if (result.system() != null || result.user() != null) {
+            replaceMessages(nativeSpec, result.system(), result.user());
+        }
+        addAdvisors(nativeSpec, result, config);
+        applyOptions(prompt, result.options());
+    }
+
+    private static boolean hasNativeSlots(AgentPreparationResult result) {
+        return result.system() != null || result.user() != null || result.options() != null
+                || !result.advisors().isEmpty();
     }
 
     private static void applyOptions(ChatClient.ChatClientRequestSpec prompt,
@@ -101,10 +133,11 @@ final class PreparedRequestAssembly {
     }
 
     private static void addAdvisors(DefaultChatClient.DefaultChatClientRequestSpec prompt,
-            AgentPreparationResult result) {
-        // 包括 Client 默认 Advisor；按实例去重，不合并不同实例的同类策略。
+            AgentPreparationResult result, AgentClientConfig config) {
+        // 先校验内置职责唯一性，再对普通自定义 Advisor 按实例去重。
         var all = new java.util.ArrayList<>(prompt.getAdvisors());
         all.addAll(result.advisors());
+        AdvisorCompositionValidator.validate(all, config.managedContext(), config.answerHistory() != null);
         Set<Advisor> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         prompt.getAdvisors().clear();
         for (var advisor : all) {

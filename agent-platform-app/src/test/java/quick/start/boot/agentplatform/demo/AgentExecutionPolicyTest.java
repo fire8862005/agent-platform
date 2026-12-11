@@ -36,10 +36,11 @@ class AgentExecutionPolicyTest {
         });
         when(model.stream(any(Prompt.class)))
             .thenReturn(Flux.just(response("late")).delaySubscription(Duration.ofMillis(600)));
-        var definition = AgentDefinition.builder("slow", ChatClient.builder(model).build())
+        var factory = factory();
+        var slow = factory.builder("slow", ChatClient.builder(model))
             .executionPolicy(AgentExecutionPolicy.builder().executionTimeout(Duration.ofMillis(120)).build())
             .build();
-        var runtime = runtime(definition);
+        var runtime = runtime(slow);
         var relaxed = AgentRequest.builder("question")
             .agentId("slow")
             .executionPolicy(AgentExecutionPolicy.builder().executionTimeout(Duration.ofSeconds(4)).build())
@@ -51,13 +52,12 @@ class AgentExecutionPolicyTest {
             else
                 runtime.chatResponse(relaxed);
         }).hasStackTraceContaining("TimeoutException");
-        var fastDefinition = AgentDefinition.builder("fast", ChatClient.builder(model).build()).build();
+        var fast = factory.builder("fast", ChatClient.builder(model)).build();
         var restricted = AgentRequest.builder("question")
             .agentId("fast")
             .executionPolicy(AgentExecutionPolicy.builder().executionTimeout(Duration.ofMillis(120)).build())
             .build();
-        assertThatThrownBy(() -> runtime(fastDefinition).chatResponse(restricted))
-            .hasStackTraceContaining("TimeoutException");
+        assertThatThrownBy(() -> runtime(fast).chatResponse(restricted)).hasStackTraceContaining("TimeoutException");
     }
 
     @Test
@@ -65,10 +65,10 @@ class AgentExecutionPolicyTest {
         var model = TestChatModels.create();
         when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response("first"))
             .concatWith(Flux.just(response("late")).delaySubscription(Duration.ofMillis(600))));
-        var definition = AgentDefinition.builder("stream", ChatClient.builder(model).build()).build();
+        var client = factory().builder("stream", ChatClient.builder(model)).build();
         var received = new AtomicInteger();
         assertThatThrownBy(
-                () -> runtime(definition)
+                () -> runtime(client)
                     .chatResponseStream(AgentRequest.builder("question")
                         .agentId("stream")
                         .executionPolicy(
@@ -89,10 +89,10 @@ class AgentExecutionPolicyTest {
             invoke(call.getArgument(0), 0);
             return response("ok");
         });
-        var definition = AgentDefinition.builder("tools", ChatClient.builder(model).build())
+        var client = factory().builder("tools", ChatClient.builder(model))
             .toolResolver(input -> List.of(tool("lookup", calls::incrementAndGet)))
             .build();
-        var runtime = runtime(definition);
+        var runtime = runtime(client);
         var restricted = AgentRequest.builder("question")
             .agentId("tools")
             .executionPolicy(AgentExecutionPolicy.builder().limits(new AgentExecutionLimits(1, 0, 0)).build())
@@ -113,7 +113,8 @@ class AgentExecutionPolicyTest {
         var rootModel = TestChatModels.create();
         var childModel = TestChatModels.create();
         var calls = new AtomicInteger();
-        var child = AgentDefinition.builder("child", ChatClient.builder(childModel).build())
+        var factory = factory();
+        var child = factory.builder("child", ChatClient.builder(childModel))
             .executionPolicy(AgentExecutionPolicy.builder().limits(new AgentExecutionLimits(childTools, 0, 0)).build())
             .toolResolver(input -> List.of(tool("lookup", calls::incrementAndGet)))
             .build();
@@ -143,7 +144,7 @@ class AgentExecutionPolicyTest {
                     .getText();
             }
         };
-        var root = AgentDefinition.builder("root", ChatClient.builder(rootModel).build())
+        var root = factory.builder("root", ChatClient.builder(rootModel))
             .executionPolicy(AgentExecutionPolicy.builder().limits(new AgentExecutionLimits(rootTools, 1, 1)).build())
             .toolResolver(input -> List.of(delegation))
             .build();
@@ -175,9 +176,8 @@ class AgentExecutionPolicyTest {
         var factory = new AgentClientFactory(
                 new AgentRequestExecutor(input -> List.of(), new ObjectMapper(), properties, ObservationRegistry.NOOP),
                 properties);
-        var definition = AgentDefinition.builder("test", ChatClient.builder(model).build()).build();
-        var client = factory.create(definition);
-        var runtime = runtime(definition);
+        var client = factory.builder("test", ChatClient.builder(model)).build();
+        var runtime = runtime(client);
         var request = AgentRequest.builder("question")
             .agentId("test")
             .executionPolicy(AgentExecutionPolicy.builder().executionTimeout(Duration.ofMillis(120)).build())
@@ -247,15 +247,16 @@ class AgentExecutionPolicyTest {
                 return AgentPreparationResult.empty();
             })
             .build();
-        var root = AgentDefinition.builder("root", ChatClient.builder(rootModel).build())
+        var factory = factory();
+        var root = factory.builder("root", ChatClient.builder(rootModel))
             .executionPolicy(AgentExecutionPolicy.builder().limits(new AgentExecutionLimits(2, 2, 2)).build())
             .toolResolver(input -> List.of(delegation(childRequest)))
             .build();
-        var child = AgentDefinition.builder("child", ChatClient.builder(childModel).build())
+        var child = factory.builder("child", ChatClient.builder(childModel))
             .executionPolicy(AgentExecutionPolicy.builder().limits(new AgentExecutionLimits(1, 1, 1)).build())
             .toolResolver(input -> List.of(delegation(AgentRequest.builder("leaf task").agentId("leaf").build())))
             .build();
-        var leaf = AgentDefinition.builder("leaf", ChatClient.builder(leafModel).build()).build();
+        var leaf = factory.builder("leaf", ChatClient.builder(leafModel)).build();
         when(rootModel.call(any(Prompt.class))).thenAnswer(call -> response(invoke(call.getArgument(0), 0)));
         when(childModel.call(any(Prompt.class))).thenAnswer(call -> response(invoke(call.getArgument(0), 0)));
         when(leafModel.call(any(Prompt.class))).thenReturn(response("{\"title\":\"nested\"}"));
@@ -291,15 +292,21 @@ class AgentExecutionPolicyTest {
         };
     }
 
-    private AgentRuntime runtime(AgentDefinition... definitions) {
+    private AgentClientFactory factory() {
         var properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(5), Duration.ofSeconds(5),
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(input -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
+        return new AgentClientFactory(executor, properties);
+    }
+
+    private AgentRuntime runtime(AgentClient... clients) {
+        var properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(5), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
         var registry = new InMemoryAgentRegistry();
-        for (var definition : definitions)
-            registry.register(definition);
-        return new AgentRuntime(registry, new AgentClientFactory(executor, properties));
+        for (var client : clients)
+            registry.register(client);
+        return new AgentRuntime(registry, properties);
     }
 
     private String invoke(Prompt prompt, int index) {

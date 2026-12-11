@@ -1,7 +1,6 @@
 package quick.start.boot.agentplatform.demo;
 
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentPreparationResult;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
@@ -62,8 +61,7 @@ class PreparationSnapshotRegressionTest {
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        var client = new AgentClientFactory(executor, properties)
-            .create(AgentDefinition.builder("media", ChatClient.builder(model).build()).build());
+        var client = new AgentClientFactory(executor, properties).builder("media", ChatClient.builder(model)).build();
         var request = AgentRequest.builder("question").prepare((input, context) -> result).build();
 
         if (streaming) {

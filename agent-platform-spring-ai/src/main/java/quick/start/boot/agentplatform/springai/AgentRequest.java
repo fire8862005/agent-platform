@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.springframework.ai.chat.client.ChatClient;
@@ -37,6 +38,8 @@ public final class AgentRequest {
 
     private final List<RequestImage> images;
 
+    private final UUID turnId;
+
     private AgentRequest(Builder builder) {
         metadata = new ExecutionMetadata(builder.agentId, builder.conversationId, builder.subjectId, builder.tenantId);
         message = builder.message;
@@ -49,6 +52,7 @@ public final class AgentRequest {
         executionScope = builder.executionScope;
         contentFormat = builder.contentFormat;
         images = builder.images;
+        turnId = builder.turnId;
     }
 
     public static AgentRequest of(String message) {
@@ -104,6 +108,11 @@ public final class AgentRequest {
         return memoryConversationId;
     }
 
+    /** 本轮持久会话提交标识；仅由请求透传，未安装自动历史时可为空。 */
+    public UUID turnId() {
+        return turnId;
+    }
+
     public Map<String, Object> toolContext() {
         return toolContext;
     }
@@ -134,10 +143,11 @@ public final class AgentRequest {
     }
 
     AgentRequest childMetadata(ExecutionMetadata owner) {
-        return copy()
-            .metadata(new ExecutionMetadata(metadata.agentId(), owner.conversationId(), owner.subjectId(),
-                    owner.tenantId()))
-            .build();
+        var builder = copy().metadata(
+                new ExecutionMetadata(metadata.agentId(), owner.conversationId(), owner.subjectId(), owner.tenantId()));
+        // 子调用不默认继承顶层 turnId，避免意外代写父会话轮次。
+        builder.turnId = null;
+        return builder.build();
     }
 
     private Builder copy() {
@@ -149,6 +159,7 @@ public final class AgentRequest {
         builder.executionScope = executionScope;
         builder.contentFormat = contentFormat;
         builder.images = images;
+        builder.turnId = turnId;
         return builder;
     }
 
@@ -198,6 +209,8 @@ public final class AgentRequest {
         private AgentContentFormat contentFormat = AgentContentFormat.PLAIN_TEXT;
 
         private List<RequestImage> images = List.of();
+
+        private UUID turnId;
 
         private Map<String, Object> toolContext = Map.of();
 
@@ -282,6 +295,12 @@ public final class AgentRequest {
 
         public Builder contentFormat(AgentContentFormat value) {
             contentFormat = Objects.requireNonNull(value, "contentFormat");
+            return this;
+        }
+
+        /** 设置本轮持久会话提交标识；新业务轮次应使用新 UUID。 */
+        public Builder turnId(UUID value) {
+            turnId = Objects.requireNonNull(value, "turnId");
             return this;
         }
 

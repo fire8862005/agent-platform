@@ -1,5 +1,6 @@
 package quick.start.boot.agentplatform.springai;
 
+import java.util.Objects;
 import quick.start.boot.agentplatform.core.EvidenceTrace;
 
 /** 文本便捷入口的回答策略；默认标记来源，不拦截原始回答。 */
@@ -20,6 +21,11 @@ public class EvidencePolicy {
         }
         return new AgentClient.Answer(answer, AnswerEvidenceStatus.NO_SOURCE, "未记录成功工具或检索来源。", trace.snapshot(),
                 executionId);
+    }
+
+    /** 处理 Advisor 提交的覆盖回答；默认沿用该覆盖结果，严格业务策略可覆写以防止绕过校验。 */
+    public AgentClient.Answer evaluateOverride(AgentClient.Answer override, EvidenceTrace trace, String executionId) {
+        return Objects.requireNonNull(override, "override");
     }
 
     public boolean allowStream(EvidenceTrace trace) {

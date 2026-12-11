@@ -334,8 +334,9 @@ class McpAgentToolsTest {
         var properties = new AgentProperties(2000, 32000, "", timeout, timeout, timeout);
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        return new AgentClientFactory(executor, properties).create(
-                AgentDefinition.builder("mcp", ChatClient.builder(model).build()).toolResolver(tools::resolve).build());
+        return new AgentClientFactory(executor, properties).builder("mcp", ChatClient.builder(model))
+            .toolResolver(tools::resolve)
+            .build();
     }
 
     static final class ProtocolServer implements AutoCloseable {

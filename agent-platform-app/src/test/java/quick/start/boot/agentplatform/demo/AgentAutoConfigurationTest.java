@@ -9,7 +9,6 @@ import quick.start.boot.agentplatform.springai.AgentStreamEvent;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.AgentToolResolver;
 import quick.start.boot.agentplatform.springai.AgentExecutionException;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRegistry;
 import quick.start.boot.agentplatform.springai.MutableAgentRegistry;
 import quick.start.boot.agentplatform.springai.AgentRuntime;
@@ -83,13 +82,13 @@ class AgentAutoConfigurationTest {
     }
 
     @Test
-    void runtimeAndDefaultServiceUseTheSameRegisteredDefaultDefinition() {
+    void runtimeAndDefaultServiceUseTheSameRegisteredDefaultClient() {
         var events = new java.util.concurrent.CopyOnWriteArrayList<AgentExecutionEvent>();
         context.withBean(ExecutionEventSink.class, () -> events::add).run(application -> {
             assertThat(application).hasSingleBean(AgentRuntime.class).hasSingleBean(AgentRegistry.class);
             var registry = application.getBean(AgentRegistry.class);
             assertThat(application).hasSingleBean(MutableAgentRegistry.class);
-            assertThat(registry.find("default")).contains(application.getBean(AgentDefinition.class));
+            assertThat(registry.find("default")).contains(application.getBean(AgentClient.class));
             when(application.getBean(ChatModel.class).call(any(Prompt.class))).thenReturn(response());
             application.getBean(AgentRuntime.class).answer(AgentRequest.builder("question").agentId("default").build());
             assertThat(events).hasSize(2)
@@ -98,31 +97,28 @@ class AgentAutoConfigurationTest {
     }
 
     @Test
-    void definitionBeansAreRegisteredWithoutAnExtraRegistryConfiguration() {
-        var client = ChatClient.builder(TestChatModels.create()).build();
-        var first = AgentDefinition.builder("first", client).build();
-        var second = AgentDefinition.builder("second", client).build();
-        context.withBean("firstDefinition", AgentDefinition.class, () -> first)
-            .withBean("secondDefinition", AgentDefinition.class, () -> second)
-            .run(application -> {
-                assertThat(application).hasNotFailed()
-                    .hasSingleBean(AgentRuntime.class)
-                    .doesNotHaveBean(AgentClient.class);
-                var registry = application.getBean(AgentRegistry.class);
-                assertThat(registry.find("first")).contains(first);
-                assertThat(registry.find("second")).contains(second);
-                assertThat(registry.find("default")).isEmpty();
-            });
+    void clientBeansAreRegisteredWithoutCreatingDefaultClientWhileKeepingNativeChatClient() {
+        context.withUserConfiguration(TwoBusinessAgentsConfiguration.class).run(application -> {
+            assertThat(application).hasNotFailed()
+                .hasSingleBean(AgentRuntime.class)
+                .hasSingleBean(ChatClient.class)
+                .doesNotHaveBean("agentClient");
+            var registry = application.getBean(AgentRegistry.class);
+            assertThat(registry.find("first")).contains(application.getBean("firstAgent", AgentClient.class));
+            assertThat(registry.find("second")).contains(application.getBean("secondAgent", AgentClient.class));
+            assertThat(registry.find("default")).isEmpty();
+        });
     }
 
     @Test
     void agentsCanBeRegisteredAndRemovedThroughTheRegistryInterfaceAtRuntime() {
         var model = TestChatModels.create();
-        var definition = AgentDefinition.builder("dynamic", ChatClient.builder(model).build()).build();
         context.run(application -> {
+            var factory = application.getBean(AgentClientFactory.class);
+            var dynamic = factory.builder("dynamic", ChatClient.builder(model)).build();
             var registry = application.getBean(MutableAgentRegistry.class);
-            registry.register(definition);
-            assertThatThrownBy(() -> registry.register(definition)).isInstanceOf(IllegalStateException.class)
+            registry.register(dynamic);
+            assertThatThrownBy(() -> registry.register(dynamic)).isInstanceOf(IllegalStateException.class)
                 .hasMessage("agent already registered: dynamic");
             when(model.call(any(Prompt.class))).thenReturn(response());
 
@@ -130,34 +126,32 @@ class AgentAutoConfigurationTest {
                 .answer(AgentRequest.builder("question").agentId("dynamic").build())
                 .answer()).isEqualTo("未经工具查询的模型文本");
 
-            var replacement = AgentDefinition.builder("dynamic", ChatClient.builder(TestChatModels.create()).build())
-                .build();
+            var replacement = factory.builder("dynamic", ChatClient.builder(TestChatModels.create())).build();
             registry.replace(replacement);
             assertThat(registry.find("dynamic")).contains(replacement);
             assertThat(registry.remove("dynamic")).isTrue();
             assertThat(registry.find("dynamic")).isEmpty();
-            assertThatThrownBy(() -> registry.replace(definition)).isInstanceOf(IllegalStateException.class)
+            assertThatThrownBy(() -> registry.replace(dynamic)).isInstanceOf(IllegalStateException.class)
                 .hasMessage("agent is not registered: dynamic");
         });
     }
 
     @Test
-    void duplicateDefinitionIdsFailAtStartup() {
-        var client = ChatClient.builder(TestChatModels.create()).build();
-        context
-            .withBean("firstDefinition", AgentDefinition.class, () -> AgentDefinition.builder("same", client).build())
-            .withBean("secondDefinition", AgentDefinition.class, () -> AgentDefinition.builder("same", client).build())
-            .run(application -> {
-                assertThat(application).hasFailed();
-                assertThat(application.getStartupFailure()).hasRootCauseMessage("agent already registered: same");
-            });
+    void duplicateClientIdsFailAtStartup() {
+        context.withUserConfiguration(DuplicateAgentsConfiguration.class).run(application -> {
+            assertThat(application).hasFailed();
+            assertThat(application.getStartupFailure()).hasRootCauseMessage("agent already registered: same");
+        });
     }
 
     @Test
-    void businessRegistryReplacesTheDefaultRegistry() {
+    void businessRegistryReplacesTheDefaultRegistryAndSkipsDefaultClientWhileKeepingNativeChatClient() {
         AgentRegistry registry = ignored -> java.util.Optional.empty();
         context.withBean(AgentRegistry.class, () -> registry).run(application -> {
-            assertThat(application).hasSingleBean(AgentRuntime.class).doesNotHaveBean(MutableAgentRegistry.class);
+            assertThat(application).hasSingleBean(AgentRuntime.class)
+                .hasSingleBean(ChatClient.class)
+                .doesNotHaveBean(MutableAgentRegistry.class)
+                .doesNotHaveBean(AgentClient.class);
             assertThat(application.getBean(AgentRegistry.class)).isSameAs(registry);
         });
     }
@@ -177,7 +171,8 @@ class AgentAutoConfigurationTest {
             });
             when(model.stream(any(Prompt.class))).thenReturn(Flux.never());
             var explicit = application.getBean(AgentClientFactory.class)
-                .create(application.getBean(AgentDefinition.class));
+                .builder("explicit", application.getBean(ChatClient.class).mutate())
+                .build();
             for (var agent : List.of(application.getBean(AgentClient.class), explicit)) {
                 assertThatThrownBy(() -> agent.answer(AgentRequest.builder("查询").build()))
                     .isInstanceOf(AgentExecutionException.class)
@@ -282,11 +277,14 @@ class AgentAutoConfigurationTest {
     @Test
     void applicationServiceAndExceptionProcessorTakePrecedence() {
         context.withUserConfiguration(BusinessServiceConfiguration.class).run(application -> {
-            assertThat(application).hasSingleBean(AgentClient.class)
+            assertThat(application).hasSingleBean(ChatClient.class)
+                .hasSingleBean(AgentClient.class)
                 .doesNotHaveBean("agentClient")
                 .hasSingleBean(ToolExecutionExceptionProcessor.class)
                 .doesNotHaveBean("toolExecutionExceptionProcessor");
             assertThat(application.getBean(AgentClient.class)).isSameAs(application.getBean("businessAgentService"));
+            assertThat(application.getBean(AgentRegistry.class).find("business"))
+                .contains(application.getBean(AgentClient.class));
         });
     }
 
@@ -394,7 +392,9 @@ class AgentAutoConfigurationTest {
 
         @Bean
         AgentClient businessAgentService() {
-            return mock(AgentClient.class);
+            var client = mock(AgentClient.class);
+            when(client.id()).thenReturn("business");
+            return client;
         }
 
         @Bean
@@ -415,6 +415,36 @@ class AgentAutoConfigurationTest {
         @Bean
         AgentToolResolver businessToolResolver() {
             return request -> List.of();
+        }
+
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    static class TwoBusinessAgentsConfiguration {
+
+        @Bean
+        AgentClient firstAgent(AgentClientFactory factory, ChatClient.Builder builder) {
+            return factory.builder("first", builder).build();
+        }
+
+        @Bean
+        AgentClient secondAgent(AgentClientFactory factory, ChatClient.Builder builder) {
+            return factory.builder("second", builder).build();
+        }
+
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    static class DuplicateAgentsConfiguration {
+
+        @Bean
+        AgentClient firstAgent(AgentClientFactory factory, ChatClient.Builder builder) {
+            return factory.builder("same", builder).build();
+        }
+
+        @Bean
+        AgentClient secondAgent(AgentClientFactory factory, ChatClient.Builder builder) {
+            return factory.builder("same", builder).build();
         }
 
     }

@@ -18,7 +18,6 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
 import quick.start.boot.agentplatform.springai.context.ContextBudget;
@@ -76,13 +75,13 @@ class TaskAgentSupportRequestTest {
         };
         var budget = new ContextBudgetAdvisor(new ContextBudget(4096, 100, 100), prompt -> 200);
         var builder = ChatClient.builder(model).defaultOptions(ToolCallingChatOptions.builder().maxTokens(100));
-        var client = support.configure(builder, budget).build();
         var timeout = Duration.ofSeconds(5);
         var properties = new AgentProperties(2000, 32000, "", timeout, timeout, timeout);
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        var agent = new AgentClientFactory(executor, properties)
-            .create(AgentDefinition.builder("task-vision", client).build());
+        var agent = new AgentClientFactory(executor, properties).builder("task-vision", builder)
+            .context(budget, support.stateSource())
+            .build();
 
         assertThat(agent.answer(request).answer()).isEqualTo("ok");
     }

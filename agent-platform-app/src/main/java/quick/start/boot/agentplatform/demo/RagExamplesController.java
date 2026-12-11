@@ -1,6 +1,5 @@
 package quick.start.boot.agentplatform.demo;
 
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
@@ -30,7 +29,7 @@ public class RagExamplesController {
 
     public RagExamplesController(AgentClientFactory factory, ChatClient client, EvidencePolicy policy,
             RetrievalAugmentationAdvisor rag, AgentSseSupport sse) {
-        this.agent = factory.create(AgentDefinition.builder("rag", client).evidencePolicy(policy).build());
+        this.agent = factory.builder("rag", client.mutate()).evidencePolicy(policy).build();
         this.rag = rag;
         this.sse = sse;
     }

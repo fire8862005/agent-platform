@@ -18,7 +18,6 @@ import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentPreparationResult;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
@@ -68,8 +67,8 @@ class OpenAiImageIntegrationTest {
             var timeout = Duration.ofSeconds(10);
             var properties = new AgentProperties(2000, 32000, "", timeout, timeout, timeout);
             var executor = new AgentRequestExecutor(ignored -> List.of(), json, properties, ObservationRegistry.NOOP);
-            var client = new AgentClientFactory(executor, properties)
-                .create(AgentDefinition.builder("vision", ChatClient.builder(model).build()).build());
+            var client = new AgentClientFactory(executor, properties).builder("vision", ChatClient.builder(model))
+                .build();
             byte[] png = image("png");
             byte[] jpeg = image("jpeg");
             var request = AgentRequest.builder("original text")

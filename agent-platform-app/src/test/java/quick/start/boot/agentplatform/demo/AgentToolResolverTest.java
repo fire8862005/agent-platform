@@ -1,7 +1,6 @@
 package quick.start.boot.agentplatform.demo;
 
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.AgentExecutionException;
@@ -30,7 +29,7 @@ class AgentToolResolverTest {
     @Test
     void resolverSelectsToolsFromQuestionAndTrustedContextForOneRequest() {
         var model = TestChatModels.create();
-        var client = ChatClient.builder(model).build();
+        var clientBuilder = ChatClient.builder(model);
         ToolCallback customer = tool("crm.customer.query");
         ToolCallback order = tool("oms.order.query");
         AtomicReference<List<ToolCallback>> selected = new AtomicReference<>();
@@ -51,10 +50,10 @@ class AgentToolResolverTest {
         var properties = new AgentProperties(2000, 32000, "测试", Duration.ofMinutes(3), Duration.ofSeconds(5),
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(resolver, new ObjectMapper(), properties, ObservationRegistry.NOOP);
-        var agent = new AgentClientFactory(executor, properties).create(AgentDefinition.builder("test", client)
+        var agent = new AgentClientFactory(executor, properties).builder("test", clientBuilder)
             .toolResolver(resolver)
             .evidencePolicy(new EvidencePolicy())
-            .build());
+            .build();
 
         var result = agent.answer(AgentRequest.builder("查询客户 C1001").toolContext(Map.of("tenant", "tenant-a")).build());
 
@@ -67,16 +66,16 @@ class AgentToolResolverTest {
     @Test
     void duplicateToolNamesFailClosedBeforeCallingTheModel() {
         var model = TestChatModels.create();
-        var client = ChatClient.builder(model).build();
+        var clientBuilder = ChatClient.builder(model);
         ToolCallback customer = tool("crm.customer.query");
         var properties = new AgentProperties(2000, 32000, "测试", Duration.ofMinutes(3), Duration.ofSeconds(5),
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(request -> List.of(customer, customer), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        var agent = new AgentClientFactory(executor, properties).create(AgentDefinition.builder("test", client)
+        var agent = new AgentClientFactory(executor, properties).builder("test", clientBuilder)
             .toolResolver(request -> List.of(customer, customer))
             .evidencePolicy(new EvidencePolicy())
-            .build());
+            .build();
 
         assertThatThrownBy(() -> agent.answer(AgentRequest.builder("查询").build()))
             .isInstanceOf(AgentExecutionException.class)

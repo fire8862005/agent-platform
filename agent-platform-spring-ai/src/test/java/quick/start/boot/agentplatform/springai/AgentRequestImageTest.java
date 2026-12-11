@@ -153,7 +153,7 @@ class AgentRequestImageTest {
         var properties = new AgentProperties(2000, 32000, "", timeout, timeout, timeout);
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        return new AgentClientFactory(executor, properties).create(AgentDefinition.builder("vision", client).build());
+        return new AgentClientFactory(executor, properties).builder("vision", client.mutate()).build();
     }
 
 }

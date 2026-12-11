@@ -54,16 +54,59 @@ class TaskAgentSupportTest {
                 return new ChatResponse(List.of(new Generation(new AssistantMessage("ok"))));
             }
         };
-        var client = support
-            .configure(ChatClient.builder(model).defaultOptions(ToolCallingChatOptions.builder().maxTokens(100)),
-                    new ContextBudgetAdvisor(new ContextBudget(4096, 100, 100),
-                            prompt -> prompt.getContents().length()))
+        var client = ChatClient.builder(model)
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(100))
+            .defaultAdvisors(
+                    ContextAssemblyAdvisor.managedPipeline(new ContextBudgetAdvisor(new ContextBudget(4096, 100, 100),
+                            prompt -> prompt.getContents().length()), List.of(support.stateSource())))
             .build();
         var slot = new TaskStateSlot();
         var context = support.taskContext(KEY, "hello", slot);
 
         assertThat(client.prompt().user("hello").toolContext(context).call().content()).isEqualTo("ok");
         assertThat(support.observedSnapshot(new ToolContext(context), String.class)).isEqualTo(snapshot.get());
+    }
+
+    @Test
+    void stateSourceComposesWithAgentClientFactoryBuilderWithoutDuplicateBudget() {
+        var snapshot = new AtomicReference<>(new TaskSnapshot<>(0, "budget=75"));
+        TaskStateStore<String> store = new TaskStateStore<>() {
+            public TaskSnapshot<String> create(TaskKey key, String state) {
+                throw new UnsupportedOperationException();
+            }
+
+            public TaskSnapshot<String> load(TaskKey key) {
+                assertThat(key).isEqualTo(KEY);
+                return snapshot.get();
+            }
+
+            public TaskSnapshot<String> save(TaskKey key, StateUpdate<String> update) {
+                throw new UnsupportedOperationException();
+            }
+        };
+        var support = TaskAgentSupport.of(store, TaskSnapshot::state);
+        ChatModel model = new ChatModel() {
+            public ToolCallingChatOptions getOptions() {
+                return ToolCallingChatOptions.builder().build();
+            }
+
+            public ChatResponse call(Prompt prompt) {
+                assertThat(prompt.getContents()).contains("budget=75", "extra=yes");
+                return new ChatResponse(List.of(new Generation(new AssistantMessage("ok"))));
+            }
+        };
+        var properties = new AgentProperties(2000, 32000, "", java.time.Duration.ofSeconds(5),
+                java.time.Duration.ofSeconds(5), java.time.Duration.ofSeconds(5));
+        var factory = new AgentClientFactory(new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(),
+                properties, ObservationRegistry.NOOP), properties);
+        var budget = new ContextBudgetAdvisor(new ContextBudget(4096, 100, 100), p -> p.getContents().length());
+        var agent = factory
+            .builder("task-builder",
+                    ChatClient.builder(model).defaultOptions(ToolCallingChatOptions.builder().maxTokens(100)))
+            .context(budget, support.stateSource(), ContextSectionSource.of("extra", () -> "extra=yes"))
+            .build();
+
+        assertThat(agent.answer(support.request(KEY, "hello")).answer()).isEqualTo("ok");
     }
 
     @ParameterizedTest
@@ -143,18 +186,19 @@ class TaskAgentSupportTest {
         var builder = ChatClient.builder(model)
             .defaultSystem("base-system-prompt")
             .defaultOptions(ToolCallingChatOptions.builder().maxTokens(100));
-        var client = support.configure(builder,
-                new ContextBudgetAdvisor(new ContextBudget(4096, 100, 100), p -> p.getContents().length()),
-                ContextSectionSource.of("profile", () -> "profile-edition=" + profileEdition.get()),
-                ContextSectionSource.optional("optional-state",
-                        () -> java.util.Optional.ofNullable(optionalContext.get())))
-            .build();
         var properties = new AgentProperties(2000, 32000, "", java.time.Duration.ofSeconds(10),
                 java.time.Duration.ofSeconds(5), java.time.Duration.ofSeconds(5));
         var agent = new AgentClientFactory(
                 new AgentRequestExecutor(r -> List.of(), new ObjectMapper(), properties, ObservationRegistry.NOOP),
                 properties)
-            .create(AgentDefinition.builder("task", client).toolResolver(r -> List.of(tool)).build());
+            .builder("task", builder)
+            .context(new ContextBudgetAdvisor(new ContextBudget(4096, 100, 100), p -> p.getContents().length()),
+                    support.stateSource(),
+                    ContextSectionSource.of("profile", () -> "profile-edition=" + profileEdition.get()),
+                    ContextSectionSource.optional("optional-state",
+                            () -> java.util.Optional.ofNullable(optionalContext.get())))
+            .toolResolver(r -> List.of(tool))
+            .build();
         var request = support.request(KEY, "change");
         assertThat(request.metadata().tenantId()).isEqualTo(KEY.tenant());
         assertThat(request.metadata().subjectId()).isEqualTo(KEY.subject());

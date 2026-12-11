@@ -12,7 +12,6 @@ import quick.start.boot.agentplatform.mcp.client.McpAgentTools;
 import quick.start.boot.agentplatform.mcp.client.McpTokenResolver;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 
 /** 本机单操作者示例；生产应用从认证上下文取得主体，通过企业凭据服务实现 resolver。 */
 @Configuration(proxyBeanMethods = false)
@@ -34,10 +33,9 @@ public class DemoMcpConfiguration {
 
     @Bean
     McpExampleAgent mcpExampleAgent(ChatClient.Builder builder, AgentClientFactory factory, McpAgentTools mcp) {
-        return new McpExampleAgent(
-                factory.create(AgentDefinition.builder("mcp", builder.clone().defaultSystem("使用允许的远程工具回答问题").build())
-                    .toolResolver(mcp::resolve)
-                    .build()));
+        return new McpExampleAgent(factory.builder("mcp", builder.clone().defaultSystem("使用允许的远程工具回答问题"))
+            .toolResolver(mcp::resolve)
+            .build());
     }
 
     public record McpExampleAgent(AgentClient client) {

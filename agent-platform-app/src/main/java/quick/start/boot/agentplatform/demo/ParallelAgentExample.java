@@ -27,21 +27,21 @@ public final class ParallelAgentExample {
     }
 
     public static String run() {
-        var registry = new InMemoryAgentRegistry();
-        registry
-            .register(AgentDefinition.builder("worker", model(prompt -> prompt.getUserMessage().getText())).build());
-        var coordinator = model(prompt -> {
-            var options = (ToolCallingChatOptions) prompt.getOptions();
-            return options.getToolCallbacks().getFirst().call("{}", new ToolContext(options.getToolContext()));
-        });
-        registry.register(AgentDefinition.builder("coordinator", coordinator)
-            .toolResolver(request -> List.of(new ParallelWorkTool()))
-            .build());
         var properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(5), Duration.ofSeconds(5),
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(request -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        var runtime = new AgentRuntime(registry, new AgentClientFactory(executor, properties));
+        var factory = new AgentClientFactory(executor, properties);
+        var registry = new InMemoryAgentRegistry();
+        registry.register(factory.builder("worker", model(prompt -> prompt.getUserMessage().getText())).build());
+        var coordinator = model(prompt -> {
+            var options = (ToolCallingChatOptions) prompt.getOptions();
+            return options.getToolCallbacks().getFirst().call("{}", new ToolContext(options.getToolContext()));
+        });
+        registry.register(factory.builder("coordinator", coordinator)
+            .toolResolver(request -> List.of(new ParallelWorkTool()))
+            .build());
+        var runtime = new AgentRuntime(registry, properties);
         var answers = new ArrayList<String>();
         try (var scope = new AgentExecutionScope(Duration.ofSeconds(10), new AgentExecutionLimits(2, 4, 1), 2)) {
             var result = scope.run(round -> AgentRequest.builder("round " + round).agentId("coordinator").build(),
@@ -59,10 +59,10 @@ public final class ParallelAgentExample {
         }
     }
 
-    private static ChatClient model(Function<Prompt, String> respond) {
+    private static ChatClient.Builder model(Function<Prompt, String> respond) {
         ChatModel model = prompt -> new ChatResponse(
                 List.of(new Generation(new AssistantMessage(respond.apply(prompt)))));
-        return ChatClient.builder(model).build();
+        return ChatClient.builder(model);
     }
 
     private static final class ParallelWorkTool implements AgentDelegationTool {

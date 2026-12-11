@@ -51,14 +51,15 @@ class ManagedEntityTest {
             options.getToolCallbacks().getFirst().call("{}", new ToolContext(options.getToolContext()));
             return response("{\"title\":\"found\"}");
         });
-        var factory = factory();
-        var definition = AgentDefinition.builder("report", ChatClient.builder(model).build()).toolResolver(input -> {
+        var properties = properties();
+        var factory = factory(properties);
+        var client = factory.builder("report", ChatClient.builder(model)).toolResolver(input -> {
             assertThat(input.context()).containsEntry("lookup", true);
             return List.of(tool);
         }).build();
         var registry = new InMemoryAgentRegistry();
-        registry.register(definition);
-        var runtime = new AgentRuntime(registry, factory);
+        registry.register(client);
+        var runtime = new AgentRuntime(registry, properties);
         var request = AgentRequest.builder("summarize")
             .agentId("report")
             .toolContextFactory(() -> Map.of("request", new Object()))
@@ -89,8 +90,7 @@ class ManagedEntityTest {
             }
         };
         assertThat(runtime.entity(request, Summary.class, lifecycle)).isEqualTo(new Summary("found"));
-        assertThat(factory.create(definition).entity(request, Summary.class, lifecycle))
-            .isEqualTo(new Summary("found"));
+        assertThat(client.entity(request, Summary.class, lifecycle)).isEqualTo(new Summary("found"));
         assertThat(prepared).hasValue(2);
         assertThat(toolCalls).hasValue(2);
         assertThat(values).containsExactly(new Summary("found"), new Summary("found"));
@@ -103,7 +103,7 @@ class ManagedEntityTest {
         var model = TestChatModels.create();
         when(model.call(any(Prompt.class))).thenReturn(response("[{\"title\":\"one\"}]"), response("invalid json"),
                 response("{\"title\":[]}"));
-        var client = factory().create(AgentDefinition.builder("report", ChatClient.builder(model).build()).build());
+        var client = factory(properties()).builder("report", ChatClient.builder(model)).build();
         var type = new ParameterizedTypeReference<List<Summary>>() {
         };
         assertThat(client.entity(AgentRequest.of("summarize"), type)).containsExactly(new Summary("one"));
@@ -137,7 +137,7 @@ class ManagedEntityTest {
         var providerError = catchThrowable(() -> new ObjectMapper().readTree("invalid provider payload"));
         var businessError = catchThrowable(() -> new ObjectMapper().readTree("invalid business payload"));
         when(model.call(any(Prompt.class))).thenThrow(providerError).thenReturn(response("{\"title\":\"ok\"}"));
-        var client = factory().create(AgentDefinition.builder("report", ChatClient.builder(model).build()).build());
+        var client = factory(properties()).builder("report", ChatClient.builder(model)).build();
         var request = AgentRequest.of("summarize");
 
         assertThatThrownBy(() -> client.entity(request, Summary.class)).isInstanceOf(AgentExecutionException.class)
@@ -150,9 +150,12 @@ class ManagedEntityTest {
             .satisfies(error -> assertThat(error.getCause()).isSameAs(businessError));
     }
 
-    private AgentClientFactory factory() {
-        var properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(5), Duration.ofSeconds(5),
+    private AgentProperties properties() {
+        return new AgentProperties(2000, 32000, "", Duration.ofSeconds(5), Duration.ofSeconds(5),
                 Duration.ofSeconds(5));
+    }
+
+    private AgentClientFactory factory(AgentProperties properties) {
         return new AgentClientFactory(
                 new AgentRequestExecutor(input -> List.of(), new ObjectMapper(), properties, ObservationRegistry.NOOP),
                 properties);

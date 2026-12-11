@@ -1,23 +1,25 @@
 package quick.start.boot.agentplatform.demo.config;
 
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Bean;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
+import quick.start.boot.agentplatform.springai.AgentClient;
+import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import quick.start.boot.agentplatform.springai.AgentToolResolver;
 import quick.start.boot.agentplatform.springai.EvidencePolicy;
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.context.annotation.Primary;
 
-/** 示例业务所需的会话记忆；SSE 默认配置由可选 Web 模块装配。 */
+/** 示例业务所需的会话记忆与默认 demo 助手；SSE 默认配置由可选 Web 模块装配。 */
 @Configuration(proxyBeanMethods = false)
 public class DemoConfiguration {
 
     @Bean
     @Primary
-    AgentDefinition demoAgentDefinition(ChatClient client, AgentToolResolver resolver, EvidencePolicy policy) {
-        return AgentDefinition.builder("demo", client).toolResolver(resolver).evidencePolicy(policy).build();
+    AgentClient demoAgentClient(AgentClientFactory factory, ChatClient client, AgentToolResolver resolver,
+            EvidencePolicy policy) {
+        return factory.builder("demo", client.mutate()).toolResolver(resolver).evidencePolicy(policy).build();
     }
 
     @Bean

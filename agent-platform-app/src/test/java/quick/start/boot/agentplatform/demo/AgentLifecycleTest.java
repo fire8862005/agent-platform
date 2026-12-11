@@ -151,10 +151,11 @@ class AgentLifecycleTest {
     }
 
     @Test
-    void timeoutReportsErrorAndClosesWithoutCallingResultOrCancel() {
+    void timeoutReportsErrorAndClosesWithoutCallingResultOrCancel() throws Exception {
         var settings = new AgentProperties(2000, 32000, "", Duration.ofSeconds(5), Duration.ofMillis(100),
                 Duration.ofMillis(100));
         var events = new CopyOnWriteArrayList<String>();
+        var closedLatch = new CountDownLatch(1);
         StepVerifier
             .create(executor(settings).<String>stream(context -> Flux.never(), () -> new AgentExecutionLifecycle<>() {
                 public void onResult(String value) {
@@ -171,11 +172,13 @@ class AgentLifecycleTest {
 
                 public void close() {
                     events.add("close");
+                    closedLatch.countDown();
                 }
             }))
             .expectErrorSatisfies(
                     error -> assertThat(error).hasRootCauseInstanceOf(java.util.concurrent.TimeoutException.class))
             .verify(Duration.ofSeconds(5));
+        assertThat(closedLatch.await(5, TimeUnit.SECONDS)).isTrue();
         assertThat(events).containsExactly("error", "close");
     }
 
@@ -219,20 +222,23 @@ class AgentLifecycleTest {
     }
 
     @Test
-    void totalDeadlineStillAppliesWhenNativeStreamKeepsProducingValues() {
+    void totalDeadlineStillAppliesWhenNativeStreamKeepsProducingValues() throws Exception {
         var settings = new AgentProperties(2000, 32000, "", Duration.ofMillis(250), Duration.ofSeconds(1),
                 Duration.ofSeconds(1));
         var closed = new AtomicInteger();
+        var closedLatch = new CountDownLatch(1);
         StepVerifier.create(executor(settings).stream(context -> Flux.interval(Duration.ofMillis(25)),
                 () -> new AgentExecutionLifecycle<Long>() {
                     public void close() {
                         closed.incrementAndGet();
+                        closedLatch.countDown();
                     }
                 }))
             .thenConsumeWhile(value -> value >= 0)
             .expectErrorSatisfies(
                     error -> assertThat(error).hasRootCauseInstanceOf(java.util.concurrent.TimeoutException.class))
             .verify(Duration.ofSeconds(5));
+        assertThat(closedLatch.await(5, TimeUnit.SECONDS)).isTrue();
         assertThat(closed).hasValue(1);
     }
 
@@ -241,6 +247,7 @@ class AgentLifecycleTest {
         var settings = new AgentProperties(2000, 32000, "", Duration.ofMillis(100), Duration.ofSeconds(5),
                 Duration.ofSeconds(5));
         var finished = new CountDownLatch(1);
+        var closedLatch = new CountDownLatch(1);
         var events = new CopyOnWriteArrayList<String>();
         assertThatThrownBy(() -> executor(settings).call(context -> {
             try {
@@ -264,10 +271,12 @@ class AgentLifecycleTest {
 
             public void close() {
                 events.add("close");
+                closedLatch.countDown();
             }
         })).isInstanceOf(AgentExecutionException.class)
             .hasRootCauseInstanceOf(java.util.concurrent.TimeoutException.class);
         assertThat(finished.await(5, TimeUnit.SECONDS)).isTrue();
+        assertThat(closedLatch.await(5, TimeUnit.SECONDS)).isTrue();
         assertThat(events).containsExactly("error", "close");
     }
 

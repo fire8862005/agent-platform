@@ -46,10 +46,9 @@ class ExecutionScopeTest {
             calls.incrementAndGet();
             return Flux.just(response);
         });
-        var definition = AgentDefinition.builder("scope", ChatClient.builder(model).build()).build();
         var factory = factory(input -> List.of());
-        var agent = factory.create(definition);
-        var runtime = new AgentRuntime(id -> Optional.of(definition), factory);
+        var agent = factory.builder("scope", ChatClient.builder(model)).build();
+        var runtime = new AgentRuntime(id -> Optional.of(agent), properties);
         java.util.function.Function<AgentRequest, Object> execute = switch (entry) {
             case "client.text" -> agent::answer;
             case "client.textStream" -> request -> agent.answerStream(request).blockLast();
@@ -81,8 +80,7 @@ class ExecutionScopeTest {
         when(model.stream(any(Prompt.class))).thenReturn(Flux.interval(Duration.ofMillis(20))
             .map(i -> new ChatResponse(List.of(new Generation(new AssistantMessage("tick")))))
             .doOnCancel(stopped::countDown));
-        var agent = factory(input -> List.of())
-            .create(AgentDefinition.builder("scope", ChatClient.builder(model).build()).build());
+        var agent = factory(input -> List.of()).builder("scope", ChatClient.builder(model)).build();
         try (var scope = new AgentExecutionScope(Duration.ofMillis(180), AgentExecutionLimits.DEFAULT, 1)) {
             assertThatThrownBy(
                     () -> agent.chatResponseStream(AgentRequest.builder("ticks").executionScope(scope).build())
@@ -199,7 +197,7 @@ class ExecutionScopeTest {
         try (var scope = new AgentExecutionScope(Duration.ofMillis(180), AgentExecutionLimits.DEFAULT, 3)) {
             var request = AgentRequest.builder("question").agentId("slow").executionScope(scope).build();
             var model = TestChatModels.create();
-            var definition = AgentDefinition.builder("slow", ChatClient.builder(model).build()).build();
+            var slowClient = factory(input -> List.of()).builder("slow", ChatClient.builder(model)).build();
             AgentRegistry registry = id -> {
                 try {
                     Thread.sleep(1000);
@@ -207,9 +205,9 @@ class ExecutionScopeTest {
                 catch (InterruptedException error) {
                     Thread.currentThread().interrupt();
                 }
-                return Optional.of(definition);
+                return Optional.of(slowClient);
             };
-            var runtime = new AgentRuntime(registry, factory(input -> List.of()));
+            var runtime = new AgentRuntime(registry, properties);
             assertThatThrownBy(() -> runtime.chatResponse(request)).hasStackTraceContaining("TimeoutException");
             verify(model, never()).call(any(Prompt.class));
         }
@@ -230,8 +228,7 @@ class ExecutionScopeTest {
         var model = TestChatModels.create();
         when(model.stream(any(Prompt.class))).thenReturn(
                 Flux.<ChatResponse>never().doOnSubscribe(s -> started.countDown()).doOnCancel(stopped::countDown));
-        var agent = factory(input -> List.of())
-            .create(AgentDefinition.builder("scope", ChatClient.builder(model).build()).build());
+        var agent = factory(input -> List.of()).builder("scope", ChatClient.builder(model)).build();
         var scope = new AgentExecutionScope(Duration.ofSeconds(5), AgentExecutionLimits.DEFAULT, 3);
         var errors = new CopyOnWriteArrayList<Throwable>();
         var subscription = agent.answerStream(AgentRequest.builder("first").executionScope(scope).build())
@@ -317,8 +314,7 @@ class ExecutionScopeTest {
         when(model.call(any(Prompt.class))).thenAnswer(call -> respond.apply(call.getArgument(0)));
         when(model.stream(any(Prompt.class))).thenAnswer(call -> Flux.just(respond.apply(call.getArgument(0))));
         AgentToolResolver resolver = input -> tools ? List.of(tool) : List.of();
-        return factory(resolver)
-            .create(AgentDefinition.builder("scope", ChatClient.builder(model).build()).toolResolver(resolver).build());
+        return factory(resolver).builder("scope", ChatClient.builder(model)).toolResolver(resolver).build();
     }
 
     private AgentClientFactory factory(AgentToolResolver resolver) {

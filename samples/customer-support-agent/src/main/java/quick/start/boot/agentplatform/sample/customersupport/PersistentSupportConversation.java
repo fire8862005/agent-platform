@@ -1,20 +1,24 @@
 package quick.start.boot.agentplatform.sample.customersupport;
 
 import java.time.Duration;
-import java.util.Optional;
+import java.util.Objects;
 import java.util.UUID;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
 import org.springframework.http.codec.ServerSentEvent;
 import quick.start.boot.agentplatform.conversation.ConversationHistoryStore;
 import quick.start.boot.agentplatform.conversation.ConversationHistoryStore.Key;
 import quick.start.boot.agentplatform.conversation.ConversationSupport;
+import quick.start.boot.agentplatform.core.EvidenceTrace;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
+import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestContext;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
 import quick.start.boot.agentplatform.springai.AnswerEvidenceStatus;
+import quick.start.boot.agentplatform.springai.EvidencePolicy;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
 import quick.start.boot.agentplatform.springai.rag.CitationVerifier;
 import quick.start.boot.agentplatform.springai.rag.CitedQueryAugmenter;
@@ -27,7 +31,9 @@ import reactor.core.publisher.Flux;
 /** 单路授权检索、持久多轮与 SSE 的最小组合；调用方先完成身份和会话归属校验。 */
 public final class PersistentSupportConversation {
 
-    private final ConversationSupport conversations;
+    static final String NAMESPACE = "customer-support";
+
+    private static final PublicEvents PUBLIC_EVENTS = new PublicEvents();
 
     private final AgentClient policy;
 
@@ -36,7 +42,6 @@ public final class PersistentSupportConversation {
 
     public PersistentSupportConversation(AgentClientFactory factory, ChatModel model, ConversationHistoryStore history,
             SupportKnowledge knowledge, ContextBudgetAdvisor budget) {
-        conversations = new ConversationSupport(history, 2);
         var rag = RetrievalAugmentationAdvisor.builder().documentRetriever(query -> {
             var caller = AgentRequestContext.fromContext(query.context()).executionContext().metadata();
             var documents = knowledge.refundPolicies(caller);
@@ -50,31 +55,74 @@ public final class PersistentSupportConversation {
             .taskExecutor(Runnable::run)
             .scheduler(reactor.core.scheduler.Schedulers.immediate())
             .build();
-        var client = CustomerSupportAgent.client(model, budget,
-                "Explain the retrieved refund policy with source numbers. Never issue refunds.");
-        policy = factory
-            .create(AgentDefinition.builder("support-persistent-policy", client.defaultAdvisors(rag).build()).build());
+        var nativeBuilder = ChatClient.builder(Objects.requireNonNull(model, "model"))
+            .defaultSystem("Explain the retrieved refund policy with source numbers. Never issue refunds.")
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(CustomerSupportAgent.OUTPUT_TOKENS));
+        policy = Objects.requireNonNull(factory, "factory")
+            .builder("support-persistent-policy", nativeBuilder)
+            .context(budget)
+            .advisors(rag)
+            .evidencePolicy(verifiedCitationPolicy())
+            .apply(ConversationSupport.history(history, NAMESPACE, 2))
+            .build();
+    }
+
+    AgentClient client() {
+        return policy;
     }
 
     public CustomerSupportAgent.Reply answer(Key key, UUID turnId, String question) {
-        return conversations.execute(key, turnId, question,
-                snapshot -> reply(policy.answer(ConversationSupport.request(key, question, snapshot).build())),
-                result -> Optional.of(result.answer()));
+        return publicReply(policy.answer(request(key, turnId, question)));
     }
 
     public Flux<ServerSentEvent<Object>> answerStream(Key key, UUID turnId, String question) {
-        var stream = conversations.answerStream(key, turnId, question, builder -> policy.answerStream(builder.build()),
-                result -> Optional.of(reply(result).answer()));
-        return sse.adapt(stream, new PublicEvents());
+        return sse.adapt(policy.answerStream(request(key, turnId, question)), PUBLIC_EVENTS);
     }
 
-    private static CustomerSupportAgent.Reply reply(AgentClient.Answer answer) {
-        var projection = CitationVerifier.project(answer,
-                source -> new CustomerSupportAgent.Source(source.sourceId(), (String) source.metadata().get("title")));
-        if (answer.evidenceStatus() == AnswerEvidenceStatus.BLOCKED || !projection.verification().isGrounded()) {
-            throw new IllegalStateException("answer has missing or invalid citations");
+    private static AgentRequest request(Key key, UUID turnId, String question) {
+        Objects.requireNonNull(key, "key");
+        if (!NAMESPACE.equals(key.namespace())) {
+            throw new IllegalArgumentException("unexpected conversation namespace: " + key.namespace());
         }
-        return new CustomerSupportAgent.Reply(answer.answer(), projection.sources());
+        return AgentRequest.builder(question)
+            .tenantId(key.tenant())
+            .subjectId(key.subject())
+            .conversationId(key.conversationId())
+            .turnId(turnId)
+            .build();
+    }
+
+    /** 构建期固定的引用校验策略；覆盖常规回答与 Advisor override 候选，校验失败直接抛异常阻断历史提交与成功终态。 */
+    static EvidencePolicy verifiedCitationPolicy() {
+        return new EvidencePolicy() {
+            @Override
+            public AgentClient.Answer evaluate(String answer, EvidenceTrace trace, String executionId) {
+                return verifyGrounded(super.evaluate(answer, trace, executionId));
+            }
+
+            @Override
+            public AgentClient.Answer evaluateOverride(AgentClient.Answer override, EvidenceTrace trace,
+                    String executionId) {
+                return verifyGrounded(Objects.requireNonNull(override, "override"));
+            }
+
+            private AgentClient.Answer verifyGrounded(AgentClient.Answer candidate) {
+                if (candidate.evidenceStatus() == AnswerEvidenceStatus.BLOCKED
+                        || !CitationVerifier.verify(candidate).isGrounded()) {
+                    throw new IllegalStateException("answer has missing or invalid citations");
+                }
+                return candidate;
+            }
+        };
+    }
+
+    /** 公开层无状态脱敏投影：仅基于已认可回答按首次引用顺序选择来源字段，不重新做策略校验。 */
+    static CustomerSupportAgent.Reply publicReply(AgentClient.Answer answer) {
+        var sources = CitationVerifier.referencedSources(answer)
+            .stream()
+            .map(source -> new CustomerSupportAgent.Source(source.sourceId(), (String) source.metadata().get("title")))
+            .toList();
+        return new CustomerSupportAgent.Reply(answer.answer(), sources);
     }
 
     private static final class PublicEvents implements AgentSseEventMapper<Object> {
@@ -84,7 +132,7 @@ public final class PersistentSupportConversation {
         @Override
         public ServerSentEvent<Object> map(AgentStreamEvent event) {
             var mapped = defaults.map(event);
-            Object data = event instanceof AgentStreamEvent.Complete complete ? reply(complete.result())
+            Object data = event instanceof AgentStreamEvent.Complete complete ? publicReply(complete.result())
                     : mapped.data();
             return ServerSentEvent.builder(data).event(mapped.event()).build();
         }

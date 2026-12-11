@@ -61,16 +61,16 @@ class AgentRequestIntegrationTest {
                 return "{}";
             }
         };
-        var definition = AgentDefinition.builder("agent", ChatClient.builder(model).build()).toolResolver(request -> {
+        var client = factory().builder("agent", ChatClient.builder(model)).toolResolver(request -> {
             resolverScopes.add(request.context().get("scope"));
             return List.of(callback);
         }).build();
         AgentRegistry registry = new AgentRegistry() {
-            public Optional<AgentDefinition> find(String id) {
-                return Optional.of(definition);
+            public Optional<AgentClient> find(String id) {
+                return Optional.of(client);
             }
 
-            public Optional<AgentDefinition> find(String id, AgentToolRequest request) {
+            public Optional<AgentClient> find(String id, AgentToolRequest request) {
                 registryScopes.add(request.context().get("scope"));
                 return find(id);
             }
@@ -80,7 +80,7 @@ class AgentRequestIntegrationTest {
             options.getToolCallbacks().getFirst().call("{}", new ToolContext(options.getToolContext()));
             return Flux.just(response());
         });
-        var runtime = new AgentRuntime(registry, factory());
+        var runtime = new AgentRuntime(registry, settings);
         var request = AgentRequest.builder("question").agentId("agent").toolContextFactory(() -> {
             allocations.incrementAndGet();
             return Map.of("scope", new Object());
@@ -109,10 +109,8 @@ class AgentRequestIntegrationTest {
             return response();
         });
         var memory = MessageWindowChatMemory.builder().build();
-        var client = ChatClient.builder(model)
-            .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build())
-            .build();
-        var service = factory().create(AgentDefinition.builder("memory", client).build());
+        var clientBuilder = ChatClient.builder(model).defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build());
+        var service = factory().builder("memory", clientBuilder).build();
         var metadata = new CopyOnWriteArrayList<quick.start.boot.agentplatform.core.ExecutionMetadata>();
         service.answer(memoryRequest("first-question", "a", metadataLast), () -> new AgentExecutionLifecycle<>() {
             public void onStart(AgentRequestContext context) {
@@ -149,7 +147,7 @@ class AgentRequestIntegrationTest {
     void boundServiceRejectsAnotherAgentIdBeforeAllocatingContextOrStartingResources() {
         var model = TestChatModels.create();
         var allocations = new AtomicInteger();
-        var service = factory().create(AgentDefinition.builder("bound", ChatClient.builder(model).build()).build());
+        var service = factory().builder("bound", ChatClient.builder(model)).build();
         var request = AgentRequest.builder("question").agentId("other").toolContextFactory(() -> {
             allocations.incrementAndGet();
             return Map.of();

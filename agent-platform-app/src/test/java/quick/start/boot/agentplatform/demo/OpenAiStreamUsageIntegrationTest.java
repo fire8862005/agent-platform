@@ -1,7 +1,6 @@
 package quick.start.boot.agentplatform.demo;
 
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentPreparationResult;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
@@ -116,10 +115,10 @@ class OpenAiStreamUsageIntegrationTest {
                     Duration.ofSeconds(10));
             var executor = new AgentRequestExecutor(ignored -> List.of(tool), JSON, properties,
                     ObservationRegistry.NOOP);
-            var client = new AgentClientFactory(executor, properties).create(AgentDefinition
-                .builder("usage", ChatClient.builder(model).defaultAdvisors(new CopyingAdvisor()).build())
+            var client = new AgentClientFactory(executor, properties)
+                .builder("usage", ChatClient.builder(model).defaultAdvisors(new CopyingAdvisor()))
                 .toolResolver(ignored -> List.of(tool))
-                .build());
+                .build();
             var options = OpenAiChatOptions.builder().model("prepared").temperature(0.25).build();
             if (!usage.equals("unset")) {
                 options = options.mutate().streamUsage(Boolean.parseBoolean(usage)).build();

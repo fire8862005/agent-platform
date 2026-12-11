@@ -18,7 +18,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.web.client.RestClient;
 import quick.start.boot.agentplatform.core.CapabilityPromptRenderer;
 import quick.start.boot.agentplatform.springai.AgentClient;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
+import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import quick.start.boot.agentplatform.springai.AgentExecutionPolicy;
 import quick.start.boot.agentplatform.springai.AgentPreparationResult;
 import quick.start.boot.agentplatform.springai.AgentRequest;
@@ -58,9 +58,10 @@ public class MdsAssistant {
     }
 
     @Bean
-    AgentDefinition mdsPlanner(ChatClient.Builder builder, @Value("${mds.planner.context-window}") int contextWindow) {
+    AgentClient mdsPlanner(AgentClientFactory factory, ChatClient.Builder builder,
+            @Value("${mds.planner.context-window}") int contextWindow) {
         var budget = new ContextBudget(contextWindow, PLANNER_OUTPUT_TOKENS, PLANNER_CONTEXT_MARGIN_TOKENS);
-        var client = builder
+        var plannerBuilder = builder.clone()
             .defaultSystem(
                     """
                             你负责理解自然语言和会话历史，只生成 MDS 只读查询提案，不调用工具。
@@ -80,11 +81,9 @@ public class MdsAssistant {
                 .disableThinking()
                 .format(MdsProposalProtocol.schema())
                 .numCtx(contextWindow)
-                .numPredict(PLANNER_OUTPUT_TOKENS))
-            .defaultAdvisors(
-                    new ContextBudgetAdvisor(budget, new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())))
-            .build();
-        return AgentDefinition.builder("mds-query-planner", client)
+                .numPredict(PLANNER_OUTPUT_TOKENS));
+        return factory.builder("mds-query-planner", plannerBuilder)
+            .advisors(new ContextBudgetAdvisor(budget, new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())))
             .executionPolicy(AgentExecutionPolicy.builder().executionTimeout(Duration.ofSeconds(90)).build())
             .build();
     }

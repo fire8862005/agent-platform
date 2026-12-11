@@ -1,7 +1,6 @@
 package quick.start.boot.agentplatform.demo;
 
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.core.EvidenceRecord;
 import quick.start.boot.agentplatform.core.EvidenceTrace;
@@ -84,11 +83,10 @@ class EvidencePolicyTest {
         for (EvidencePolicy policy : List.of(new EvidencePolicy(), new StrictEvidencePolicy())) {
             var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                     ObservationRegistry.NOOP);
-            var agent = new AgentClientFactory(executor, properties)
-                .create(AgentDefinition.builder("test", ChatClient.builder(model).build())
-                    .toolResolver(ignored -> List.of())
-                    .evidencePolicy(policy)
-                    .build());
+            var agent = new AgentClientFactory(executor, properties).builder("test", ChatClient.builder(model))
+                .toolResolver(ignored -> List.of())
+                .evidencePolicy(policy)
+                .build();
             var sync = agent.answer(AgentRequest.builder("你好").build());
             var stream = agent.answerStream(AgentRequest.builder("你好").build())
                 .collectList()
@@ -112,7 +110,7 @@ class EvidencePolicyTest {
     @Test
     void customPolicyCanRejectSuccessfulEvidenceInSyncAndStreaming() {
         var model = TestChatModels.create();
-        var client = ChatClient.builder(model).build();
+        var clientBuilder = ChatClient.builder(model);
         var tool = mock(ToolCallback.class);
         when(tool.getToolDefinition())
             .thenReturn(ToolDefinition.builder().name("test.query").description("查询").inputSchema("{}").build());
@@ -140,10 +138,10 @@ class EvidencePolicyTest {
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(ignored -> List.of(tool), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        var agent = new AgentClientFactory(executor, properties).create(AgentDefinition.builder("test", client)
+        var agent = new AgentClientFactory(executor, properties).builder("test", clientBuilder)
             .toolResolver(ignored -> List.of(tool))
             .evidencePolicy(policy)
-            .build());
+            .build();
         var sync = agent.answer(AgentRequest.builder("查询").build());
         var chunks = agent.answerStream(AgentRequest.builder("查询").build()).collectList().block(Duration.ofSeconds(5));
         for (var answer : List.of(sync, ((AgentStreamEvent.Complete) chunks.getLast()).result())) {

@@ -84,13 +84,13 @@ class ResearchHandoffTest {
                 .toolCalls(List.of(new AssistantMessage.ToolCall("handoff-1", "function", "research_brief", "{}")))
                 .build())));
         };
-        registry.register(AgentDefinition
-            .builder("coordinator",
-                    ChatClient.builder(parent).defaultAdvisors(ToolCallingAdvisor.builder().build()).build())
+        var factory = new AgentClientFactory(executor, properties);
+        registry.register(factory
+            .builder("coordinator", ChatClient.builder(parent).defaultAdvisors(ToolCallingAdvisor.builder().build()))
             .toolResolver(request -> List.of(tool))
             .build());
-        registry.register(AgentDefinition.builder(ResearchHandoff.TARGET, ChatClient.builder(child).build()).build());
-        var runtime = new AgentRuntime(registry, new AgentClientFactory(executor, properties));
+        registry.register(factory.builder(ResearchHandoff.TARGET, ChatClient.builder(child)).build());
+        var runtime = new AgentRuntime(registry, properties);
         return runtime.chatResponse(AgentRequest.builder("private parent history").agentId("coordinator").build())
             .chatResponse()
             .getResult()

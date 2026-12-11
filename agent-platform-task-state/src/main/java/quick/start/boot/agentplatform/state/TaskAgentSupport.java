@@ -1,16 +1,11 @@
 package quick.start.boot.agentplatform.state;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ToolContext;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestContext;
-import quick.start.boot.agentplatform.springai.context.AgentContextSupport;
-import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
 import quick.start.boot.agentplatform.springai.context.ContextSectionSource;
 
 /** 可跨任务共享的静态任务配置；身份、原文和可变状态只存在于单次执行上下文。 */
@@ -37,22 +32,15 @@ public final class TaskAgentSupport<S> {
         return new TaskAgentSupport<>(store, projection);
     }
 
-    public ChatClient.Builder configure(ChatClient.Builder client, ContextBudgetAdvisor budget) {
-        return configure(client, budget, new ContextSectionSource[0]);
-    }
-
-    public ChatClient.Builder configure(ChatClient.Builder client, ContextBudgetAdvisor budget,
-            ContextSectionSource... additionalSources) {
-        var sources = new ArrayList<ContextSectionSource>();
-        sources.add(ContextSectionSource.fromContext("task-state", context -> {
+    /** 提供每轮读取任务状态并刷新可信槽的上下文来源，不安装预算或重复配置。 */
+    public ContextSectionSource stateSource() {
+        return ContextSectionSource.fromContext("task-state", context -> {
             var request = requestContext(context);
             var snapshot = Objects.requireNonNull(store.load(request.owner()), "task snapshot");
             String text = project(snapshot);
             request.slot().refresh(snapshot);
             return java.util.Optional.of(text);
-        }));
-        sources.addAll(List.of(Objects.requireNonNull(additionalSources, "additionalSources")));
-        return AgentContextSupport.configure(client, budget, sources.toArray(ContextSectionSource[]::new));
+        });
     }
 
     public AgentRequest request(TaskKey owner, String message) {

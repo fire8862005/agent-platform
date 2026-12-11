@@ -81,7 +81,7 @@ public final class McpAgentTools {
         }
     }
 
-    /** 显式绑定到 AgentDefinition，不替换平台默认 resolver。 */
+    /** 显式绑定到 AgentClientFactory.Builder.toolResolver，不替换平台默认 resolver。 */
     public List<ToolCallback> resolve(AgentToolRequest request) {
         if (request.context().get(CONTEXT_KEY) instanceof PreparedTools prepared && prepared.owner == this) {
             prepared.context.ensureActive();

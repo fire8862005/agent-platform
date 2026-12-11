@@ -10,7 +10,6 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.AgentRoutePolicy;
@@ -33,12 +32,15 @@ class AgentRuntimeRoutingTest {
         var model = TestChatModels.create();
         when(model.call(any(Prompt.class)))
             .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage("general answer")))));
+        var properties = properties();
         var registry = new InMemoryAgentRegistry();
-        registry.register(new AgentDefinition("general", ChatClient.builder(model).build(), ignored -> List.of(),
-                new EvidencePolicy()));
+        registry.register(factory(properties).builder("general", ChatClient.builder(model))
+            .toolResolver(ignored -> List.of())
+            .evidencePolicy(new EvidencePolicy())
+            .build());
         var observed = new AtomicReference<AgentRequest>();
         var contextEvaluations = new java.util.concurrent.atomic.AtomicInteger();
-        var runtime = new AgentRuntime(registry, factory(), request -> {
+        var runtime = new AgentRuntime(registry, properties, request -> {
             observed.set(request);
             assertThat(request.toolContext()).containsEntry("route", "general");
             return "general";
@@ -57,15 +59,18 @@ class AgentRuntimeRoutingTest {
     @Test
     void rejectsEmptyRouteBeforeLookingUpOrCallingAModel() {
         var registry = new InMemoryAgentRegistry();
-        var runtime = new AgentRuntime(registry, factory(), request -> " ");
+        var runtime = new AgentRuntime(registry, properties(), request -> " ");
 
         assertThatThrownBy(() -> runtime.answer(AgentRequest.builder("question").agentId("support").build()))
             .hasMessageContaining("路由必须返回非空 Agent ID");
     }
 
-    private AgentClientFactory factory() {
-        var properties = new AgentProperties(2000, 32000, "", Duration.ofMinutes(3), Duration.ofSeconds(5),
+    private AgentProperties properties() {
+        return new AgentProperties(2000, 32000, "", Duration.ofMinutes(3), Duration.ofSeconds(5),
                 Duration.ofSeconds(5));
+    }
+
+    private AgentClientFactory factory(AgentProperties properties) {
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
         return new AgentClientFactory(executor, properties);

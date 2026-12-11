@@ -26,18 +26,17 @@ class AgentTimeoutPolicyTest {
 
     private final ChatModel model = TestChatModels.create();
 
-    private final AgentDefinition definition = AgentDefinition.builder("agent", ChatClient.builder(model).build())
-        .build();
-
     private final AgentRequest request = AgentRequest.builder("question").agentId("agent").build();
 
     private ChatResponse response() {
         return new ChatResponse(List.of(new Generation(new AssistantMessage("answer"))));
     }
 
-    private AgentClientFactory factory(AgentProperties properties) {
+    private AgentClient client(AgentProperties properties) {
         return new AgentClientFactory(new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
-                ObservationRegistry.NOOP), properties);
+                ObservationRegistry.NOOP), properties)
+            .builder("agent", ChatClient.builder(model))
+            .build();
     }
 
     @ParameterizedTest
@@ -45,6 +44,7 @@ class AgentTimeoutPolicyTest {
     void registryLookupMayOutlastStreamIdleTimeout(boolean streaming) {
         var properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(3), Duration.ofMillis(250),
                 Duration.ofSeconds(2));
+        var client = client(properties);
         var runtime = new AgentRuntime(id -> {
             try {
                 new CountDownLatch(1).await(500, TimeUnit.MILLISECONDS);
@@ -52,8 +52,8 @@ class AgentTimeoutPolicyTest {
             catch (InterruptedException error) {
                 throw new AssertionError("stream idle timeout must not interrupt registry lookup", error);
             }
-            return Optional.of(definition);
-        }, factory(properties));
+            return Optional.of(client);
+        }, properties);
         when(model.call(any(Prompt.class))).thenReturn(response());
         when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response()));
         var result = streaming ? runtime.chatResponseStream(request).blockLast(Duration.ofSeconds(5))
@@ -66,6 +66,7 @@ class AgentTimeoutPolicyTest {
     void registryTimeoutRejectsLookupBeforeModelExecution(boolean streaming) {
         var properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(3), Duration.ofSeconds(2),
                 Duration.ofMillis(100));
+        var client = client(properties);
         var release = new CountDownLatch(1);
         var runtime = new AgentRuntime(id -> {
             try {
@@ -74,8 +75,8 @@ class AgentTimeoutPolicyTest {
             catch (InterruptedException error) {
                 Thread.currentThread().interrupt();
             }
-            return Optional.of(definition);
-        }, factory(properties));
+            return Optional.of(client);
+        }, properties);
         try {
             assertThatThrownBy(() -> {
                 if (streaming)
@@ -99,7 +100,8 @@ class AgentTimeoutPolicyTest {
             new CountDownLatch(1).await(300, TimeUnit.MILLISECONDS);
             return response();
         });
-        var runtime = new AgentRuntime(id -> Optional.of(definition), factory(properties));
+        var client = client(properties);
+        var runtime = new AgentRuntime(id -> Optional.of(client), properties);
         assertThat(runtime.chatResponse(request).chatResponse().getResult().getOutput().getText()).isEqualTo("answer");
     }
 

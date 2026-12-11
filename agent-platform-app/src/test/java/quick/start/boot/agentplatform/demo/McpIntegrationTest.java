@@ -232,8 +232,9 @@ class McpIntegrationTest {
     private AgentClient agent(ChatModel model, AgentToolResolver resolver, Duration timeout) {
         var properties = new AgentProperties(2000, 32000, "", timeout, timeout, timeout);
         var executor = new AgentRequestExecutor(resolver, new ObjectMapper(), properties, ObservationRegistry.NOOP);
-        return new AgentClientFactory(executor, properties)
-            .create(AgentDefinition.builder("mcp", ChatClient.builder(model).build()).toolResolver(resolver).build());
+        return new AgentClientFactory(executor, properties).builder("mcp", ChatClient.builder(model))
+            .toolResolver(resolver)
+            .build();
     }
 
     private ChatResponse response(String text) {

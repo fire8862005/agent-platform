@@ -2,7 +2,6 @@ package quick.start.boot.agentplatform.sample.ruoyi;
 
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentToolResolver;
@@ -122,14 +121,12 @@ final class McpAgentProbe implements AutoCloseable {
         var properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(15), Duration.ofSeconds(15),
                 Duration.ofSeconds(15));
         var executor = new AgentRequestExecutor(ignored -> List.of(), json, properties, ObservationRegistry.NOOP);
-        return new AgentClientFactory(executor,
-                properties)
-            .create(AgentDefinition.builder("ruoyi",
+        return new AgentClientFactory(executor, properties)
+            .builder("ruoyi",
                     ChatClient.builder(model)
-                        .defaultAdvisors(ToolCallingAdvisor.builder().toolCallingManager(manager).build())
-                        .build())
-                .toolResolver(resolver)
-                .build());
+                        .defaultAdvisors(ToolCallingAdvisor.builder().toolCallingManager(manager).build()))
+            .toolResolver(resolver)
+            .build();
     }
 
     @Override

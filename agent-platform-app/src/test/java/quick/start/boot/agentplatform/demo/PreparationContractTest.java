@@ -40,13 +40,13 @@ class PreparationContractTest {
 
     private final AgentClientFactory factory = new AgentClientFactory(executor, properties);
 
-    private AgentDefinition definition(ChatClient client) {
-        return new AgentDefinition("agent", client, request -> {
+    private AgentClient client(ChatClient.Builder builder) {
+        return factory.builder("agent", builder).toolResolver(request -> {
             order.add("resolve");
             assertThat(request.message()).isEqualTo("question");
             assertThat(request.context()).containsEntry("a", 2).containsEntry("b", 3);
             return List.of();
-        }, new EvidencePolicy());
+        }).evidencePolicy(new EvidencePolicy()).build();
     }
 
     @ParameterizedTest
@@ -62,11 +62,10 @@ class PreparationContractTest {
             assertPrompt(invocation.getArgument(0));
             return Flux.just(response);
         });
-        var definition = definition(ChatClient.builder(model).build());
-        var client = factory.create(definition);
+        var client = client(ChatClient.builder(model));
         var registry = new InMemoryAgentRegistry();
-        registry.register(definition);
-        var runtime = new AgentRuntime(registry, factory);
+        registry.register(client);
+        var runtime = new AgentRuntime(registry, properties);
         var factories = new AtomicInteger();
         var request = AgentRequest.builder("question").agentId("agent").memoryConversationId("request-memory")
             .toolContext(Map.of("a", 1, "b", 1)).toolContextFactory(() -> {
@@ -153,8 +152,10 @@ class PreparationContractTest {
             captured.set(invocation.getArgument(0));
             return response;
         });
-        var definition = new AgentDefinition("agent", ChatClient.builder(model).defaultAdvisors(advisor).build(),
-                ignored -> List.of(), new EvidencePolicy());
+        var client = factory.builder("agent", ChatClient.builder(model).defaultAdvisors(advisor))
+            .toolResolver(ignored -> List.of())
+            .evidencePolicy(new EvidencePolicy())
+            .build();
         var media = new byte[] { 1, 2, 3 };
         var message = UserMessage.builder()
             .text("prepared {literal}")
@@ -179,14 +180,13 @@ class PreparationContractTest {
         message.getMetadata().put("nested", List.of("changed"));
         result.user().getMetadata().put("nested", List.of("external change"));
         media[0] = 9;
-        factory.create(definition)
-            .chatResponse(AgentRequest.builder("question")
-                .configure(prompt -> prompt.messages(new UserMessage("history"), new AssistantMessage("past answer"))
-                    .user(spec -> spec.text("base {literal}")
-                        .param("literal", "rendered")
-                        .metadata(Map.of("old", "metadata"))))
-                .prepare((input, context) -> result)
-                .build());
+        client.chatResponse(AgentRequest.builder("question")
+            .configure(prompt -> prompt.messages(new UserMessage("history"), new AssistantMessage("past answer"))
+                .user(spec -> spec.text("base {literal}")
+                    .param("literal", "rendered")
+                    .metadata(Map.of("old", "metadata"))))
+            .prepare((input, context) -> result)
+            .build());
         assertThat(visits).hasValue(1);
         assertThat(memory.get()).isEqualTo("prepared-memory");
         assertThat(captured.get().getInstructions()).extracting(Message::getText)
@@ -203,8 +203,10 @@ class PreparationContractTest {
     void missingPreparerStillNotifiesPreparedAndNullResultsFailBeforeConfiguration() {
         var prepared = new AtomicInteger();
         when(model.call(any(Prompt.class))).thenReturn(response);
-        var client = factory.create(new AgentDefinition("agent", ChatClient.builder(model).build(),
-                ignored -> List.of(), new EvidencePolicy()));
+        var client = factory.builder("agent", ChatClient.builder(model))
+            .toolResolver(ignored -> List.of())
+            .evidencePolicy(new EvidencePolicy())
+            .build();
         client.chatResponse(AgentRequest.of("question"), () -> new AgentExecutionLifecycle<>() {
             public void onPrepared(AgentPreparationResult result, AgentPreparationContext context) {
                 prepared.incrementAndGet();

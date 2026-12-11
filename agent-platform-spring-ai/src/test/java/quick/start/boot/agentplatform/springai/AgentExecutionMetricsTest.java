@@ -85,8 +85,8 @@ class AgentExecutionMetricsTest {
                 return Flux.empty();
             }
         };
-        var agent = new AgentClientFactory(executor, properties)
-            .create(AgentDefinition.builder("usage-agent", ChatClient.builder(model).build()).build());
+        var agent = new AgentClientFactory(executor, properties).builder("usage-agent", ChatClient.builder(model))
+            .build();
 
         assertThat(agent.entity(AgentRequest.of("entity"), Entity.class).value()).isEqualTo("ok");
         assertThat(calls).hasValue(1);

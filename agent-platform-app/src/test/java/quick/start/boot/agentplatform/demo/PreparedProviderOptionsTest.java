@@ -51,8 +51,7 @@ class PreparedProviderOptionsTest {
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(input -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        var agent = new AgentClientFactory(executor, properties)
-            .create(AgentDefinition.builder("ollama", ChatClient.builder(model).build()).build());
+        var agent = new AgentClientFactory(executor, properties).builder("ollama", ChatClient.builder(model)).build();
         var request = AgentRequest.builder("question").prepare((input, context) -> result).build();
         if (stream) {
             var responses = agent.chatResponseStream(request);
@@ -115,8 +114,8 @@ class PreparedProviderOptionsTest {
             var properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(5), Duration.ofSeconds(5),
                     Duration.ofSeconds(5));
             var executor = new AgentRequestExecutor(input -> List.of(), json, properties, ObservationRegistry.NOOP);
-            var agent = new AgentClientFactory(executor, properties)
-                .create(AgentDefinition.builder("ollama", ChatClient.builder(model).build()).build());
+            var agent = new AgentClientFactory(executor, properties).builder("ollama", ChatClient.builder(model))
+                .build();
             var options = OllamaChatOptions.builder().model("prepared").numCtx(4096).temperature(0.2).build();
             var prepared = AgentPreparationResult.builder().options(options, value -> value.mutate().build()).build();
             var request = AgentRequest.builder("question").prepare((input, context) -> prepared).build();

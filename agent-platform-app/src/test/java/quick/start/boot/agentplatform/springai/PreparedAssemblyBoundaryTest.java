@@ -39,15 +39,16 @@ class PreparedAssemblyBoundaryTest {
             }
         }
         var result = builder.build();
-        var definition = AgentDefinition.builder("custom", client).build();
+        var config = new AgentClientConfig("custom", client, ignored -> List.of(), new EvidencePolicy(),
+                AgentExecutionPolicy.INHERIT, false, null);
         var request = AgentRequest.builder("question").prepare((input, context) -> result).build();
         var execution = new AgentRequestContext("custom", ignored -> List.of(), new ObjectMapper());
         if (slot == 0) {
-            assertThat(PreparedRequestAssembly.assemble(definition, request, execution)).isSameAs(spec);
+            assertThat(PreparedRequestAssembly.assemble(config, request, execution)).isSameAs(spec);
         }
         else {
             assertThatIllegalArgumentException()
-                .isThrownBy(() -> PreparedRequestAssembly.assemble(definition, request, execution))
+                .isThrownBy(() -> PreparedRequestAssembly.assemble(config, request, execution))
                 .withMessageContaining("unsupported ChatClient request implementation");
         }
     }
@@ -62,7 +63,8 @@ class PreparedAssemblyBoundaryTest {
             captured.set(invocation.getArgument(0));
             return response;
         });
-        var definition = AgentDefinition.builder("native", ChatClient.builder(model).build()).build();
+        var config = new AgentClientConfig("native", ChatClient.builder(model).build(), ignored -> List.of(),
+                new EvidencePolicy(), AgentExecutionPolicy.INHERIT, false, null);
         var result = replaceSystem
                 ? AgentPreparationResult.builder().system(new SystemMessage("prepared {literal}")).build()
                 : AgentPreparationResult.builder().user(new UserMessage("prepared {literal}")).build();
@@ -73,7 +75,7 @@ class PreparedAssemblyBoundaryTest {
             .prepare((input, context) -> result)
             .build();
         var execution = new AgentRequestContext("native", ignored -> List.of(), new ObjectMapper());
-        PreparedRequestAssembly.assemble(definition, request, execution).call().chatClientResponse();
+        PreparedRequestAssembly.assemble(config, request, execution).call().chatClientResponse();
         assertThat(captured.get().getSystemMessage().getText())
             .isEqualTo(replaceSystem ? "prepared {literal}" : "system rendered");
         assertThat(captured.get().getUserMessage().getText())

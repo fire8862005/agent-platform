@@ -27,7 +27,7 @@ import org.springframework.ai.rag.Query;
 import org.springframework.ai.tool.ToolCallback;
 import quick.start.boot.agentplatform.core.EvidenceRecord;
 import quick.start.boot.agentplatform.core.RetrievalSource;
-import quick.start.boot.agentplatform.springai.context.AgentContextSupport;
+import quick.start.boot.agentplatform.springai.context.ContextAssemblyAdvisor;
 import quick.start.boot.agentplatform.springai.context.ContextBudget;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
 import quick.start.boot.agentplatform.springai.context.ContextSectionSource;
@@ -72,12 +72,13 @@ class ContextDebugLoggingTest {
         var modelInput = new AtomicReference<Prompt>();
         var model = model(modelInput);
         var options = ToolCallingChatOptions.builder().maxTokens(10);
-        var client = AgentContextSupport
-            .configure(ChatClient.builder(model).defaultOptions(options), budget(),
-                    ContextSectionSource.of("state", () -> "private-required"),
-                    ContextSectionSource.of("profile\nFORGED", () -> "private-optional".repeat(8))
-                        .omittableUnderBudget(1),
-                    ContextSectionSource.optional("missing", Optional::empty))
+        var client = ChatClient.builder(model)
+            .defaultOptions(options)
+            .defaultAdvisors(ContextAssemblyAdvisor.managedPipeline(budget(),
+                    List.of(ContextSectionSource.of("state", () -> "private-required"),
+                            ContextSectionSource.of("profile\nFORGED", () -> "private-optional".repeat(8))
+                                .omittableUnderBudget(1),
+                            ContextSectionSource.optional("missing", Optional::empty))))
             .build();
         var request = client.prompt().user("private-question");
         if (contextInOptions)
@@ -101,18 +102,18 @@ class ContextDebugLoggingTest {
     void keepsSourceFailureAndBudgetRejectionPrivateForUnmanagedClients() {
         var modelInput = new AtomicReference<Prompt>();
         var failure = new IllegalStateException("private-source-error");
-        var failing = AgentContextSupport
-            .configure(ChatClient.builder(model(modelInput)), budget(), ContextSectionSource.of("source", () -> {
-                throw failure;
-            }))
+        var failing = ChatClient.builder(model(modelInput))
+            .defaultAdvisors(
+                    ContextAssemblyAdvisor.managedPipeline(budget(), List.of(ContextSectionSource.of("source", () -> {
+                        throw failure;
+                    }))))
             .build();
 
         assertThatThrownBy(() -> failing.prompt().user("private-question").call().content()).isSameAs(failure);
-        var oversized = AgentContextSupport
-            .configure(
-                    ChatClient.builder(model(modelInput))
-                        .defaultOptions(ToolCallingChatOptions.builder().maxTokens(10)),
-                    budget(), ContextSectionSource.of("state", () -> "private-state".repeat(20)))
+        var oversized = ChatClient.builder(model(modelInput))
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(10))
+            .defaultAdvisors(ContextAssemblyAdvisor.managedPipeline(budget(),
+                    List.of(ContextSectionSource.of("state", () -> "private-state".repeat(20)))))
             .build();
         assertThatThrownBy(() -> oversized.prompt().user("private-question").call().content())
             .hasMessageContaining("context budget exceeded");

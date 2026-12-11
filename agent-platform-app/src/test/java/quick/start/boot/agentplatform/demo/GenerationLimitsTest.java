@@ -1,7 +1,6 @@
 package quick.start.boot.agentplatform.demo;
 
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
@@ -29,8 +28,6 @@ import static org.mockito.Mockito.*;
 class GenerationLimitsTest {
 
     private final org.springframework.ai.chat.model.ChatModel model = TestChatModels.create();
-
-    private final ChatClient client = ChatClient.builder(model).build();
 
     private org.springframework.ai.chat.model.ChatResponse response(String text) {
         return new org.springframework.ai.chat.model.ChatResponse(
@@ -60,10 +57,10 @@ class GenerationLimitsTest {
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(ignored -> List.of(tool), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        return new AgentClientFactory(executor, properties).create(AgentDefinition.builder("test", client)
+        return new AgentClientFactory(executor, properties).builder("test", ChatClient.builder(model))
             .toolResolver(ignored -> List.of(tool))
             .evidencePolicy(new StrictEvidencePolicy())
-            .build());
+            .build();
     }
 
     @Test

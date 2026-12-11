@@ -58,11 +58,13 @@ public final class PreparedAgentExample {
                 java.time.Duration.ofSeconds(60), java.time.Duration.ofSeconds(60));
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
+        var factory = new AgentClientFactory(executor, properties);
         var registry = new InMemoryAgentRegistry();
-        registry.register(new AgentDefinition("reference", ChatClient.builder(model).build(),
-                request -> Boolean.TRUE.equals(request.context().get("lookupAllowed")) ? List.of(lookup) : List.of(),
-                new EvidencePolicy()));
-        var runtime = new AgentRuntime(registry, new AgentClientFactory(executor, properties));
+        registry.register(factory.builder("reference", ChatClient.builder(model))
+            .toolResolver(request -> Boolean.TRUE.equals(request.context().get("lookupAllowed")) ? List.of(lookup)
+                    : List.of())
+            .build());
+        var runtime = new AgentRuntime(registry, properties);
         var references = List.of("reference: a local note");
         var request = AgentRequest.builder(message).agentId("reference").prepare((input, context) -> {
             context.ensureActive();

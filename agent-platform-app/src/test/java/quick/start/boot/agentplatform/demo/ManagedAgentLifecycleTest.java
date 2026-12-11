@@ -38,11 +38,14 @@ class ManagedAgentLifecycleTest {
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP, events::add);
-        registry.register(new AgentDefinition("agent", ChatClient.builder(model).build(), ignored -> List.of(),
-                new EvidencePolicy()));
+        var factory = new AgentClientFactory(executor, properties);
+        registry.register(factory.builder("agent", ChatClient.builder(model))
+            .toolResolver(ignored -> List.of())
+            .evidencePolicy(new EvidencePolicy())
+            .build());
         when(model.call(any(Prompt.class))).thenReturn(response);
         when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response));
-        return new AgentRuntime(registry, new AgentClientFactory(executor, properties));
+        return new AgentRuntime(registry, properties);
     }
 
     @Test

@@ -1,16 +1,7 @@
 package quick.start.boot.agentplatform.demo;
 
-import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
-import quick.start.boot.agentplatform.springai.AgentRequest;
-import quick.start.boot.agentplatform.springai.AgentClient;
-import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
-import quick.start.boot.agentplatform.springai.AgentExecutionException;
-import quick.start.boot.agentplatform.springai.StrictEvidencePolicy;
-import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import tools.jackson.databind.ObjectMapper;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.micrometer.core.instrument.observation.DefaultMeterObservationHandler;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationHandler;
 import io.micrometer.observation.ObservationRegistry;
@@ -21,23 +12,33 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import quick.start.boot.agentplatform.springai.AgentClient;
+import quick.start.boot.agentplatform.springai.AgentClientFactory;
+import quick.start.boot.agentplatform.springai.AgentExecutionException;
+import quick.start.boot.agentplatform.springai.AgentRequest;
+import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
+import quick.start.boot.agentplatform.springai.StrictEvidencePolicy;
+import quick.start.boot.agentplatform.springai.config.AgentProperties;
 import reactor.core.publisher.Flux;
 import reactor.test.StepVerifier;
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import tools.jackson.databind.ObjectMapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(OutputCaptureExtension.class)
 class AgentObservabilityTest {
 
-    private final ChatClient client = mock(ChatClient.class);
-
-    private final ChatClient.ChatClientRequestSpec request = mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
-
-    private final ChatClient.StreamResponseSpec stream = mock(ChatClient.StreamResponseSpec.class);
-
-    private final ChatClient.CallResponseSpec call = mock(ChatClient.CallResponseSpec.class);
+    private final ChatModel model = TestChatModels.create();
 
     private final ObservationRegistry observations = ObservationRegistry.create();
 
@@ -45,7 +46,7 @@ class AgentObservabilityTest {
 
     private final List<Observation.Context> stopped = new CopyOnWriteArrayList<>();
 
-    private AgentClient service(Flux<String> content, Duration timeout) {
+    private AgentClient service(Flux<ChatResponse> responses, Duration timeout) {
         observations.observationConfig()
             .observationHandler(new DefaultMeterObservationHandler(meters))
             .observationHandler(new ObservationHandler<Observation.Context>() {
@@ -59,22 +60,23 @@ class AgentObservabilityTest {
                     stopped.add(context);
                 }
             });
-        when(client.prompt()).thenReturn(request);
-        when(request.stream()).thenReturn(stream);
-        when(stream.content()).thenReturn(content);
-        when(request.call()).thenReturn(call);
+        when(model.stream(any(Prompt.class))).thenReturn(responses);
         var properties = new AgentProperties(2000, 32000, "secret-system", Duration.ofMinutes(3), timeout, timeout);
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties, observations);
-        return new AgentClientFactory(executor, properties).create(AgentDefinition.builder("test", client)
+        return new AgentClientFactory(executor, properties).builder("test", ChatClient.builder(model))
             .toolResolver(ignored -> List.of())
             .evidencePolicy(new StrictEvidencePolicy())
-            .build());
+            .build();
+    }
+
+    private static ChatResponse response(String text) {
+        return new ChatResponse(List.of(new Generation(new AssistantMessage(text))));
     }
 
     @Test
     void syncExecutionLinksResultLogsAndMetricsWithoutLoggingContent(CapturedOutput output) {
         var agent = service(Flux.empty(), Duration.ofSeconds(5));
-        when(call.content()).thenReturn("secret-model-answer");
+        when(model.call(any(Prompt.class))).thenReturn(response("secret-model-answer"));
         var parent = Observation.start("test.http", observations);
         AgentClient.Answer result;
         try (var scope = parent.openScope()) {
@@ -99,10 +101,10 @@ class AgentObservabilityTest {
 
     @Test
     void streamingIsLazyAndEachSubscriptionHasOneIndependentTerminalRecord() {
-        var agent = service(Flux.just("unverified-answer"), Duration.ofSeconds(5));
+        var agent = service(Flux.just(response("unverified-answer")), Duration.ofSeconds(5));
         var response = agent.answerStream(AgentRequest.builder("查询").build());
         assertThat(stopped).isEmpty();
-        verifyNoInteractions(client);
+        verifyNoInteractions(model);
         var first = response.collectList().block(Duration.ofSeconds(5));
         var second = response.collectList().block(Duration.ofSeconds(5));
         assertThat(first.getFirst().executionId()).isEqualTo(first.getLast().executionId());
@@ -115,26 +117,40 @@ class AgentObservabilityTest {
 
     @Test
     void streamingFailureIsRecordedOnceAndCarriesTheStartedExecutionId(CapturedOutput output) {
-        var agent = service(Flux.error(new IllegalStateException("secret-downstream-body")), Duration.ofSeconds(5));
-        var id = new java.util.concurrent.atomic.AtomicReference<String>();
-        StepVerifier.create(agent.answerStream(AgentRequest.builder("查询").build()))
-            .assertNext(chunk -> id.set(chunk.executionId()))
-            .expectErrorSatisfies(error -> {
-                assertThat(error).isInstanceOf(AgentExecutionException.class);
-                assertThat(((AgentExecutionException) error).executionId()).isEqualTo(id.get());
-            })
-            .verify(Duration.ofSeconds(5));
-        assertThat(stopped).hasSize(1);
-        assertThat(meters.get("agent.execution").tag("outcome", "failed").timer().count()).isEqualTo(1);
-        assertThat(meters.get("agent.execution").tag("outcome", "failed").timer().getId().getTag("error"))
-            .isNotEqualTo("none")
-            .isNotNull();
-        assertThat(stopped.getFirst().getError()).isNotNull()
-            .hasMessage("java.lang.IllegalStateException")
-            .hasNoCause();
-        assertThat(stopped.getFirst().getError().getStackTrace()).isEmpty();
-        assertThat(output.getOut()).contains("outcome=failed", "java.lang.IllegalStateException")
-            .doesNotContain("secret-downstream-body");
+        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory
+            .getLogger("quick.start.boot.agentplatform");
+        var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            var agent = service(Flux.error(new IllegalStateException("secret-downstream-body")), Duration.ofSeconds(5));
+            var id = new java.util.concurrent.atomic.AtomicReference<String>();
+            StepVerifier.create(agent.answerStream(AgentRequest.builder("查询").build()))
+                .assertNext(chunk -> id.set(chunk.executionId()))
+                .expectErrorSatisfies(error -> {
+                    assertThat(error).isInstanceOf(AgentExecutionException.class);
+                    assertThat(((AgentExecutionException) error).executionId()).isEqualTo(id.get());
+                })
+                .verify(Duration.ofSeconds(5));
+            assertThat(stopped).hasSize(1);
+            assertThat(meters.get("agent.execution").tag("outcome", "failed").timer().count()).isEqualTo(1);
+            assertThat(meters.get("agent.execution").tag("outcome", "failed").timer().getId().getTag("error"))
+                .isNotEqualTo("none")
+                .isNotNull();
+            assertThat(stopped.getFirst().getError()).isNotNull()
+                .hasMessage("java.lang.IllegalStateException")
+                .hasNoCause();
+            assertThat(stopped.getFirst().getError().getStackTrace()).isEmpty();
+            assertThat(output.getOut()).contains("outcome=failed", "java.lang.IllegalStateException");
+            assertThat(appender.list).isNotEmpty().allSatisfy(event -> {
+                assertThat(event.getFormattedMessage()).doesNotContain("secret-downstream-body");
+                assertThat(event.getThrowableProxy()).isNull();
+            });
+        }
+        finally {
+            logger.detachAppender(appender);
+            appender.stop();
+        }
     }
 
     @Test

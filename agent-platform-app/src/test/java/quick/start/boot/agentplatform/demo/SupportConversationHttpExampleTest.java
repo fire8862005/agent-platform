@@ -36,7 +36,6 @@ import quick.start.boot.agentplatform.core.ExecutionMetadata;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import quick.start.boot.agentplatform.springai.AgentConversations;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestContext;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
@@ -145,9 +144,9 @@ class SupportConversationHttpExampleTest {
             .group("public", lookup)
             .group("staff", lookup, internalLookup)
             .build();
-        var agent = factory.create(AgentDefinition.builder("support", ChatClient.builder(model).build())
+        var agent = factory.builder("support", ChatClient.builder(model))
             .toolResolver(AgentToolGroupResolver.byContext(groups, TOOL_GROUP))
-            .build());
+            .build();
         return MockMvcBuilders
             .standaloneSetup(new Endpoint(agent, new AgentConversations("support", memory),
                     new AgentSseSupport(new AgentSseProperties(Duration.ZERO))))

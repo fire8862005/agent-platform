@@ -54,14 +54,14 @@ class ExecutionResourceContractTest {
         scope.prepared(AgentPreparationResult.empty(), context.preparation());
         scope.result("result");
         switch (terminal) {
-            case "complete" -> scope.complete();
+            case "complete" -> scope.complete(context);
             case "fail" -> scope.fail(new IllegalStateException());
             case "cancel" -> scope.cancel();
             default -> throw new AssertionError(terminal);
         }
         scope.prepared(AgentPreparationResult.empty(), context.preparation());
         scope.result("late");
-        scope.complete();
+        scope.complete(context);
         scope.fail(new IllegalStateException());
         scope.cancel();
         assertThat(calls).containsExactly("prepared", "result", terminal, "close");
@@ -102,8 +102,9 @@ class ExecutionResourceContractTest {
                 throw failure;
             }
         });
-        scope.start(execution());
-        assertThatThrownBy(scope::complete).isSameAs(failure);
+        var context = execution();
+        scope.start(context);
+        assertThatThrownBy(() -> scope.complete(context)).isSameAs(failure);
         scope.fail(failure);
         assertThat(errors).hasValue(1);
         assertThat(closes).hasValue(1);

@@ -101,13 +101,17 @@ public final class AgentRequestContext {
     }
 
     void abort(Throwable primary) {
+        abort(primary, null);
+    }
+
+    void abort(Throwable primary, AtomicBoolean delivered) {
         end();
         try {
             preparation.end(true);
         }
         catch (RuntimeException | Error error) {
-            if (primary != null && primary != error) {
-                primary.addSuppressed(error);
+            if (primary != null && primary != error && (delivered == null || !delivered.get())) {
+                ExecutionFailures.suppress(primary, error);
             }
             else {
                 log.warn("Agent 准备阶段的资源清理失败：{}。", ExecutionDiagnostics.typeName(error));
@@ -185,6 +189,15 @@ public final class AgentRequestContext {
 
     Mono<Void> termination() {
         return termination.asMono();
+    }
+
+    /** 根执行在模型阶段结束后关闭受管工具入口并等待已进入同步回调退出；子执行不关闭父 gate。 */
+    Mono<Void> drainRootTools() {
+        if (parent != null) {
+            return Mono.empty();
+        }
+        tools.close();
+        return tools.drained();
     }
 
     void end() {

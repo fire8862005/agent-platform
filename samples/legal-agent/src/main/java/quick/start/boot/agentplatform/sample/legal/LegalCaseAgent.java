@@ -22,7 +22,6 @@ import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.core.task.TaskExecutor;
 import quick.start.boot.agentplatform.core.RetrievalSource;
 import quick.start.boot.agentplatform.springai.AgentClient;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
@@ -101,16 +100,16 @@ public final class LegalCaseAgent {
             .defaultOptions(ToolCallingChatOptions.builder().maxTokens(OUTPUT_TOKENS))
             .defaultAdvisors(MessageChatMemoryAdvisor.builder(Objects.requireNonNull(memory, "memory")).build(),
                     retrieval);
-        taskAgent.configure(client, new ContextBudgetAdvisor(new ContextBudget(8192, OUTPUT_TOKENS, 512),
-                new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())));
+        var budget = new ContextBudgetAdvisor(new ContextBudget(8192, OUTPUT_TOKENS, 512),
+                new TextPromptTokenEstimator(new JTokkitTokenCountEstimator()));
         var patchTool = LegalCasePatchTool.create(casePatches);
-        var definition = AgentDefinition.builder(AGENT_ID, client.build())
-            .toolResolver(ignored -> List.of(patchTool))
-            .build();
         var properties = new AgentProperties(2000, 32000, "", Duration.ofMinutes(1), Duration.ofSeconds(30),
                 Duration.ofSeconds(10));
         var executor = new AgentRequestExecutor(ignored -> List.of(), JSON, properties, ObservationRegistry.NOOP);
-        this.client = new AgentClientFactory(executor, properties).create(definition);
+        this.client = new AgentClientFactory(executor, properties).builder(AGENT_ID, client)
+            .context(budget, taskAgent.stateSource())
+            .toolResolver(ignored -> List.of(patchTool))
+            .build();
     }
 
     private static TaskStatePatchResolution<CaseContext> reviewObjective(TaskSnapshot<CaseContext> observed,

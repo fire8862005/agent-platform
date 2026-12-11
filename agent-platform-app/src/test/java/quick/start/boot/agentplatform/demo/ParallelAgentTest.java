@@ -29,7 +29,7 @@ class ParallelAgentTest {
 
     private final List<AgentExecutionEvent> events = new CopyOnWriteArrayList<>();
 
-    private final InMemoryAgentRegistry registry = new InMemoryAgentRegistry();
+    private final Map<String, Function<AgentClientFactory, AgentClient>> specs = new LinkedHashMap<>();
 
     private final AtomicReference<List<AgentChildResult>> results = new AtomicReference<>();
 
@@ -335,9 +335,10 @@ class ParallelAgentTest {
                 .callAgent(request("grandchild", "worker"))
                 .chatResponse();
         });
-        registry.register(AgentDefinition.builder("nested", ChatClient.builder(nested).build())
-            .toolResolver(request -> List.of(marker("worker")))
-            .build());
+        specs.put("nested",
+                factory -> factory.builder("nested", ChatClient.builder(nested))
+                    .toolResolver(request -> List.of(marker("worker")))
+                    .build());
         var runtime = runtime(
                 context -> context.callAgents(List.of(request("nested", "nested")), 1, AgentChildFailureMode.COLLECT),
                 AgentExecutionLimits.DEFAULT, "nested");
@@ -402,15 +403,18 @@ class ParallelAgentTest {
             results.set(operation.apply(AgentRequestContext.fromContext(options.getToolContext())));
             return response("done");
         });
-        var tools = Arrays.stream(targets).map(this::marker).toList();
-        registry.register(AgentDefinition.builder("root", ChatClient.builder(model).build())
-            .toolResolver(input -> new ArrayList<>(tools))
-            .build());
         var properties = new AgentProperties(2000, 32000, "", Duration.ofSeconds(5), Duration.ofSeconds(5),
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(input -> List.of(), new ObjectMapper(), properties, observations,
                 events::add, limits);
-        return new AgentRuntime(registry, new AgentClientFactory(executor, properties));
+        var factory = new AgentClientFactory(executor, properties);
+        var registry = new InMemoryAgentRegistry();
+        specs.values().forEach(spec -> registry.register(spec.apply(factory)));
+        var tools = Arrays.stream(targets).map(this::marker).toList();
+        registry.register(factory.builder("root", ChatClient.builder(model))
+            .toolResolver(input -> new ArrayList<>(tools))
+            .build());
+        return new AgentRuntime(registry, properties);
     }
 
     private AgentDelegationTool marker(String target) {
@@ -436,7 +440,7 @@ class ParallelAgentTest {
     private void worker(String id, Function<Prompt, String> operation) {
         var model = TestChatModels.create();
         when(model.call(any(Prompt.class))).thenAnswer(call -> response(operation.apply(call.getArgument(0))));
-        registry.register(AgentDefinition.builder(id, ChatClient.builder(model).build()).build());
+        specs.put(id, factory -> factory.builder(id, ChatClient.builder(model)).build());
     }
 
     private AgentRequest request(String message, String id) {

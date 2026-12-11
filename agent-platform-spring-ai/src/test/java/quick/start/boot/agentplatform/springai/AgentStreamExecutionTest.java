@@ -102,7 +102,7 @@ class AgentStreamExecutionTest {
             lookup.complete(null);
             release.join();
             return Optional.empty();
-        }, factory());
+        }, properties());
         var execution = runtime.streamExecution(AgentRequest.builder("answer").agentId("lookup").build());
         var delivery = execution.events().subscribe(ignored -> {
         }, ignored -> {
@@ -119,15 +119,16 @@ class AgentStreamExecutionTest {
     }
 
     private static AgentClient client(ChatModel model, List<ToolCallback> tools) {
-        var definition = AgentDefinition.builder("drain-test", ChatClient.builder(model).build())
-            .toolResolver(ignored -> tools)
-            .build();
-        return factory().create(definition);
+        return factory().builder("drain-test", ChatClient.builder(model)).toolResolver(ignored -> tools).build();
+    }
+
+    private static AgentProperties properties() {
+        var timeout = Duration.ofSeconds(10);
+        return new AgentProperties(2000, 32000, "", timeout, timeout, timeout);
     }
 
     private static AgentClientFactory factory() {
-        var timeout = Duration.ofSeconds(10);
-        var properties = new AgentProperties(2000, 32000, "", timeout, timeout, timeout);
+        var properties = properties();
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
         return new AgentClientFactory(executor, properties);

@@ -1,7 +1,6 @@
 package quick.start.boot.agentplatform.demo;
 
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
@@ -61,17 +60,15 @@ class AgentPromptConfigurationTest {
         when(model.call(any(Prompt.class))).thenReturn(response);
         when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response));
         var memory = MessageWindowChatMemory.builder().build();
-        var client = ChatClient.builder(model)
-            .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build())
-            .build();
+        var clientBuilder = ChatClient.builder(model).defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build());
         var properties = new AgentProperties(2000, 32000, "", Duration.ofMinutes(3), Duration.ofSeconds(5),
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        var agent = new AgentClientFactory(executor, properties).create(AgentDefinition.builder("test", client)
+        var agent = new AgentClientFactory(executor, properties).builder("test", clientBuilder)
             .toolResolver(ignored -> List.of())
             .evidencePolicy(new StrictEvidencePolicy())
-            .build());
+            .build();
         Consumer<ChatClient.ChatClientRequestSpec> configure = prompt -> prompt
             .advisors(spec -> spec.param(ChatMemory.CONVERSATION_ID, "application-memory"));
         var result = streaming ? agent.answerStream(AgentRequest.builder("问题").configure(configure).build())
@@ -108,11 +105,10 @@ class AgentPromptConfigurationTest {
     };
 
     private AgentClient service() {
-        var client = ChatClient.builder(model)
+        var clientBuilder = ChatClient.builder(model)
             .defaultSystem("default-system")
             .defaultOptions(ChatOptions.builder().temperature(0.7).maxTokens(1024))
-            .defaultAdvisors(defaults)
-            .build();
+            .defaultAdvisors(defaults);
         when(model.call(any(Prompt.class))).thenAnswer(invocation -> respond(invocation.getArgument(0)));
         when(model.stream(any(Prompt.class)))
             .thenAnswer(invocation -> Flux.defer(() -> Flux.just(respond(invocation.getArgument(0)))));
@@ -122,11 +118,10 @@ class AgentPromptConfigurationTest {
             assertThat(request.context()).containsEntry("tenant", "tenant-a");
             return List.of(tool);
         }, new ObjectMapper(), properties, ObservationRegistry.NOOP);
-        return new AgentClientFactory(executor, properties)
-            .create(AgentDefinition.builder("test", client).toolResolver(request -> {
-                assertThat(request.context()).containsEntry("tenant", "tenant-a");
-                return List.of(tool);
-            }).evidencePolicy(new EvidencePolicy()).build());
+        return new AgentClientFactory(executor, properties).builder("test", clientBuilder).toolResolver(request -> {
+            assertThat(request.context()).containsEntry("tenant", "tenant-a");
+            return List.of(tool);
+        }).evidencePolicy(new EvidencePolicy()).build();
     }
 
     private ChatResponse respond(Prompt prompt) {

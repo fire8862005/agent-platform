@@ -26,8 +26,10 @@ class PreparationGovernanceTest {
         var properties = new AgentProperties(2000, 32000, "", deadline, Duration.ofSeconds(5), Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        var client = new AgentClientFactory(executor, properties).create(new AgentDefinition("isolated",
-                ChatClient.builder(model).build(), ignored -> List.of(), new EvidencePolicy()));
+        var client = new AgentClientFactory(executor, properties).builder("isolated", ChatClient.builder(model))
+            .toolResolver(ignored -> List.of())
+            .evidencePolicy(new EvidencePolicy())
+            .build();
         clearInvocations(model);
         return client;
     }
@@ -355,8 +357,10 @@ class PreparationGovernanceTest {
                 Duration.ofSeconds(5));
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
-        var client = new AgentClientFactory(executor, properties).create(new AgentDefinition("isolated",
-                ChatClient.builder(model).build(), ignored -> List.of(), new EvidencePolicy()));
+        var client = new AgentClientFactory(executor, properties).builder("isolated", ChatClient.builder(model))
+            .toolResolver(ignored -> List.of())
+            .evidencePolicy(new EvidencePolicy())
+            .build();
         when(model.call(any(org.springframework.ai.chat.prompt.Prompt.class)))
             .thenReturn(new org.springframework.ai.chat.model.ChatResponse(
                     List.of(new org.springframework.ai.chat.model.Generation(

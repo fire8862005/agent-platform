@@ -56,6 +56,21 @@ public final class CitationVerifier {
         return new Result(List.copyOf(valid), List.copyOf(invalid));
     }
 
+    /** 按成功检索来源的显式 citationIndex 核验回答引用有效性。 */
+    public static Result verify(Answer answer) {
+        Objects.requireNonNull(answer, "answer");
+        Map<Integer, RetrievalSource> sources = indexedSources(answer);
+        return verify(answer.answer(), sources::containsKey);
+    }
+
+    /** 从已认可回答中按首次合法引用顺序提取来源子集，不做额外策略判定。 */
+    public static List<RetrievalSource> referencedSources(Answer answer) {
+        Objects.requireNonNull(answer, "answer");
+        Map<Integer, RetrievalSource> sources = indexedSources(answer);
+        Result result = verify(answer.answer(), sources::containsKey);
+        return result.validIndices().stream().map(sources::get).toList();
+    }
+
     /** 按增强器分配的编号核验回答，只投影实际引用的成功来源；公开字段由应用选择。 */
     public static <T> Projection<T> project(Answer answer, Function<RetrievalSource, T> publicSource) {
         Objects.requireNonNull(answer, "answer");

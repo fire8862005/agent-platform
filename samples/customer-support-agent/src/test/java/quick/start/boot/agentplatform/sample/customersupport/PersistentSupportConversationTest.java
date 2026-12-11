@@ -193,6 +193,63 @@ class PersistentSupportConversationTest {
         assertThat(history.recent(ALICE, 1).version()).isEqualTo(observed);
     }
 
+    @Test
+    void directClientAnswerStreamExecutionAndOverrideCannotBypassBuiltInCitationPolicy() {
+        var initial = history.create(ALICE);
+        var invalid = support(prompt -> Flux.just(CustomerSupportDemo.text("Fabrication [99]")), 8192);
+        var req = quick.start.boot.agentplatform.springai.AgentRequest.builder("Refund?")
+            .tenantId(ALICE.tenant())
+            .subjectId(ALICE.subject())
+            .conversationId(ALICE.conversationId())
+            .turnId(UUID.randomUUID())
+            .build();
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> invalid.client().answer(req))
+            .hasRootCauseMessage("answer has missing or invalid citations");
+        StepVerifier.create(invalid.client().streamExecution(req).events())
+            .expectNextMatches(quick.start.boot.agentplatform.springai.AgentStreamEvent.Start.class::isInstance)
+            .expectNextMatches(quick.start.boot.agentplatform.springai.AgentStreamEvent.Delta.class::isInstance)
+            .expectErrorSatisfies(err -> assertThat(err).hasRootCauseMessage("answer has missing or invalid citations"))
+            .verify(Duration.ofSeconds(5));
+        assertThat(history.recent(ALICE, 1).version()).isEqualTo(initial);
+
+        // Even an Advisor setting answerOverride cannot bypass verifiedCitationPolicy
+        var overrideAdvisor = new org.springframework.ai.chat.client.advisor.api.CallAdvisor() {
+            @Override
+            public String getName() {
+                return "override";
+            }
+
+            @Override
+            public int getOrder() {
+                return 0;
+            }
+
+            @Override
+            public org.springframework.ai.chat.client.ChatClientResponse adviseCall(
+                    org.springframework.ai.chat.client.ChatClientRequest request,
+                    org.springframework.ai.chat.client.advisor.api.CallAdvisorChain chain) {
+                var ctx = quick.start.boot.agentplatform.springai.AgentRequestContext.from(request);
+                var resp = chain.nextCall(request);
+                ctx.setAnswerOverride(new quick.start.boot.agentplatform.springai.AgentClient.Answer("Override [999]",
+                        quick.start.boot.agentplatform.springai.AnswerEvidenceStatus.RETRIEVAL_SOURCE_AVAILABLE, "",
+                        ctx.evidence(), ctx.executionId()));
+                return resp;
+            }
+        };
+        var valid = support(prompt -> Flux.just(CustomerSupportDemo.text("14 days [1]")), 8192);
+        var overrideReq = quick.start.boot.agentplatform.springai.AgentRequest.builder("Refund?")
+            .tenantId(ALICE.tenant())
+            .subjectId(ALICE.subject())
+            .conversationId(ALICE.conversationId())
+            .turnId(UUID.randomUUID())
+            .configure(spec -> spec.advisors(overrideAdvisor))
+            .build();
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> valid.client().answer(overrideReq))
+            .hasRootCauseMessage("answer has missing or invalid citations");
+        assertThat(history.recent(ALICE, 1).version()).isEqualTo(initial);
+    }
+
     private PersistentSupportConversation support(Function<Prompt, Flux<ChatResponse>> replies, int window) {
         ChatModel model = new ChatModel() {
             @Override

@@ -126,6 +126,21 @@ class CitationVerifierTest {
         assertThat(projection.sources()).containsExactly("second");
     }
 
+    @Test
+    void verifyAndReferencedSourcesOperateDirectlyOnAnswerWithoutDuplicatingValidation() {
+        var third = cited("third", 3, EvidenceRecord.Status.SUCCEEDED);
+        var first = cited("first", 1, EvidenceRecord.Status.SUCCEEDED);
+        var answer = new Answer("Third [3], first [1], third again [3].",
+                AnswerEvidenceStatus.RETRIEVAL_SOURCE_AVAILABLE, null, List.of(third, first), "run");
+
+        var verified = CitationVerifier.verify(answer);
+        assertThat(verified.isGrounded()).isTrue();
+        assertThat(verified.validIndices()).containsExactly(3, 1);
+
+        assertThat(CitationVerifier.referencedSources(answer)).extracting(RetrievalSource::sourceId)
+            .containsExactly("third", "first");
+    }
+
     private static RetrievalSource cited(String id, int index, EvidenceRecord.Status status) {
         return new RetrievalSource("search", id, null, null, null, null,
                 Map.of(CitedQueryAugmenter.CITATION_INDEX_METADATA_KEY, index, "title", id, "private", "internal"),

@@ -91,12 +91,15 @@ class ExecutionContextEventsTest {
                 return 0;
             }
         };
-        registry.register(new AgentDefinition("assistant", ChatClient.builder(model).defaultAdvisors(advisor).build(),
-                request -> {
-                    seen.add(AgentRequestContext.fromContext(request.context()).executionContext());
-                    return List.of(tool);
-                }, new EvidencePolicy()));
-        var runtime = new AgentRuntime(registry, new AgentClientFactory(executor(properties, events::add), properties));
+        var factory = new AgentClientFactory(executor(properties, events::add), properties);
+        registry.register(factory.builder("assistant", ChatClient.builder(model).defaultAdvisors(advisor))
+            .toolResolver(request -> {
+                seen.add(AgentRequestContext.fromContext(request.context()).executionContext());
+                return List.of(tool);
+            })
+            .evidencePolicy(new EvidencePolicy())
+            .build());
+        var runtime = new AgentRuntime(registry, properties);
         var result = runtime.answer(AgentRequest.builder("question")
             .metadata(metadata)
             .toolContext(Map.of("business", "value"))
@@ -126,23 +129,26 @@ class ExecutionContextEventsTest {
     void streamsResolveDefinitionsLazilyAndGiveEachSubscriptionItsOwnIdentity() {
         var model = TestChatModels.create();
         when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response("first")));
+        var factory = new AgentClientFactory(executor(properties, events::add), properties);
         var registry = new InMemoryAgentRegistry();
-        var runtime = new AgentRuntime(registry, new AgentClientFactory(executor(properties, events::add), properties));
+        var runtime = new AgentRuntime(registry, properties);
         var input = new java.util.HashMap<String, Object>();
         input.put("business", "snapshot");
         var stream = runtime
             .answerStream(AgentRequest.builder("question").metadata(metadata).toolContext(input).build());
         input.put("business", "changed");
         assertThat(events).isEmpty();
-        registry.register(new AgentDefinition("assistant", ChatClient.builder(model).build(), request -> {
+        registry.register(factory.builder("assistant", ChatClient.builder(model)).toolResolver(request -> {
             assertThat(request.context()).containsEntry("business", "snapshot");
             return List.of();
-        }, new EvidencePolicy()));
+        }).evidencePolicy(new EvidencePolicy()).build());
         var first = stream.collectList().block(Duration.ofSeconds(5));
         var replacement = TestChatModels.create();
         when(replacement.stream(any(Prompt.class))).thenReturn(Flux.just(response("second")));
-        registry.replace(new AgentDefinition("assistant", ChatClient.builder(replacement).build(), ignored -> List.of(),
-                new EvidencePolicy()));
+        registry.replace(factory.builder("assistant", ChatClient.builder(replacement))
+            .toolResolver(ignored -> List.of())
+            .evidencePolicy(new EvidencePolicy())
+            .build());
         var second = stream.collectList().block(Duration.ofSeconds(5));
 
         assertThat(first.get(0).executionId()).isNotEqualTo(second.get(0).executionId());
@@ -157,9 +163,9 @@ class ExecutionContextEventsTest {
         var model = TestChatModels.create();
         when(model.stream(any(Prompt.class))).thenReturn(Flux.just(response("private draft")));
         var service = new AgentClientFactory(executor(properties, events::add), properties)
-            .create(AgentDefinition.builder("strict", ChatClient.builder(model).build())
-                .evidencePolicy(new StrictEvidencePolicy())
-                .build());
+            .builder("strict", ChatClient.builder(model))
+            .evidencePolicy(new StrictEvidencePolicy())
+            .build();
         service.answerStream(AgentRequest.builder("question").build()).collectList().block(Duration.ofSeconds(5));
         assertThat(events).extracting(Object::getClass)
             .containsExactly(AgentExecutionEvent.Started.class, AgentExecutionEvent.Completed.class);

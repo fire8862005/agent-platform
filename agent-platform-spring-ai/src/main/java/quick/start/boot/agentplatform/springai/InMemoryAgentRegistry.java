@@ -14,38 +14,38 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class InMemoryAgentRegistry implements MutableAgentRegistry {
 
-    private final Map<String, AgentDefinition> definitions = new ConcurrentHashMap<>();
+    private final Map<String, AgentClient> clients = new ConcurrentHashMap<>();
 
     @Override
-    public Optional<AgentDefinition> find(String agentId) {
+    public Optional<AgentClient> find(String agentId) {
         if (agentId == null || agentId.isBlank()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(definitions.get(agentId));
+        return Optional.ofNullable(clients.get(agentId));
     }
 
-    /** 注册新 Agent；重复 ID 由调用方显式使用 replace。 */
+    /** 注册新助手；重复 ID 由调用方显式使用 replace。 */
     @Override
-    public void register(AgentDefinition definition) {
-        Objects.requireNonNull(definition, "definition");
-        AgentDefinition previous = definitions.putIfAbsent(definition.id(), definition);
+    public void register(AgentClient client) {
+        Objects.requireNonNull(client, "client");
+        AgentClient previous = clients.putIfAbsent(client.id(), client);
         if (previous != null) {
-            throw new IllegalStateException("agent already registered: " + definition.id());
+            throw new IllegalStateException("agent already registered: " + client.id());
         }
     }
 
-    /** 替换已有 Agent 定义，适用于业务侧完成配置校验后的热更新。 */
+    /** 替换已有助手，适用于业务侧完成配置校验后的热更新；不影响已开始执行的请求。 */
     @Override
-    public void replace(AgentDefinition definition) {
-        Objects.requireNonNull(definition, "definition");
-        if (definitions.replace(definition.id(), definition) == null) {
-            throw new IllegalStateException("agent is not registered: " + definition.id());
+    public void replace(AgentClient client) {
+        Objects.requireNonNull(client, "client");
+        if (clients.replace(client.id(), client) == null) {
+            throw new IllegalStateException("agent is not registered: " + client.id());
         }
     }
 
     @Override
     public boolean remove(String agentId) {
-        return definitions.remove(agentId) != null;
+        return clients.remove(agentId) != null;
     }
 
 }

@@ -109,11 +109,12 @@ public class ContextRagApplication {
         var properties = new AgentProperties(10_000, 32_000, "", java.time.Duration.ofMinutes(2),
                 java.time.Duration.ofSeconds(60), java.time.Duration.ofSeconds(10));
         var executor = new AgentRequestExecutor(request -> List.of(), json, properties, ObservationRegistry.NOOP);
+        var factory = new AgentClientFactory(executor, properties);
         var registry = new InMemoryAgentRegistry();
         registry
-            .register(AgentDefinition.builder("coordinator", client).toolResolver(request -> List.of(tool)).build());
-        registry.register(AgentDefinition.builder(ResearchHandoff.TARGET, client).build());
-        var runtime = new AgentRuntime(registry, new AgentClientFactory(executor, properties));
+            .register(factory.builder("coordinator", client.mutate()).toolResolver(request -> List.of(tool)).build());
+        registry.register(factory.builder(ResearchHandoff.TARGET, client.mutate()).build());
+        var runtime = new AgentRuntime(registry, properties);
         return runtime
             .chatResponse(
                     AgentRequest.builder("先调用 research_brief，再根据其结构化结果回答：" + question).agentId("coordinator").build())

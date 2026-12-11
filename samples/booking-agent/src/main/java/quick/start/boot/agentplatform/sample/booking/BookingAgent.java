@@ -9,7 +9,6 @@ import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.AgentRequestValidationException;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
@@ -75,15 +74,15 @@ public final class BookingAgent {
                     + "不确定或存在多个解释时提交 AMBIGUOUS，等待用户确认。")
             .defaultOptions(ToolCallingChatOptions.builder().maxTokens(MAX_OUTPUT_TOKENS))
             .defaultAdvisors(MessageChatMemoryAdvisor.builder(Objects.requireNonNull(memory, "memory")).build());
-        taskAgent.configure(chatClient, new ContextBudgetAdvisor(new ContextBudget(8192, MAX_OUTPUT_TOKENS, 512),
-                new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())));
-        var configuredClient = chatClient.build();
+        var budget = new ContextBudgetAdvisor(new ContextBudget(8192, MAX_OUTPUT_TOKENS, 512),
+                new TextPromptTokenEstimator(new JTokkitTokenCountEstimator()));
         var callback = BookingTool.create(dependencies.service(), taskAgent);
         var patchCallback = BookingPatchTool.create(dependencies.service(), taskAgent);
-        var definition = AgentDefinition.builder(AGENT_ID, configuredClient)
+        this.client = Objects.requireNonNull(clientFactory, "clientFactory")
+            .builder(AGENT_ID, chatClient)
+            .context(budget, taskAgent.stateSource())
             .toolResolver(request -> List.of(callback, patchCallback))
             .build();
-        this.client = Objects.requireNonNull(clientFactory, "clientFactory").create(definition);
     }
 
     public AgentClient.Answer answer(TaskKey owner, String message) {

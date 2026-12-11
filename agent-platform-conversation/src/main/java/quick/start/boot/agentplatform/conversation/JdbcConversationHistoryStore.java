@@ -1,6 +1,7 @@
 package quick.start.boot.agentplatform.conversation;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
@@ -8,6 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.dao.QueryTimeoutException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -28,6 +30,8 @@ public final class JdbcConversationHistoryStore implements ConversationHistorySt
 
     private final JdbcTemplate jdbc;
 
+    private final DataSourceTransactionManager transactionManager;
+
     private final TransactionTemplate transactions;
 
     private final Clock clock;
@@ -39,7 +43,8 @@ public final class JdbcConversationHistoryStore implements ConversationHistorySt
     public JdbcConversationHistoryStore(DataSource source, Clock clock) {
         Objects.requireNonNull(source, "source");
         this.jdbc = new JdbcTemplate(source);
-        this.transactions = new TransactionTemplate(new DataSourceTransactionManager(source));
+        this.transactionManager = new DataSourceTransactionManager(source);
+        this.transactions = new TransactionTemplate(this.transactionManager);
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
@@ -53,9 +58,17 @@ public final class JdbcConversationHistoryStore implements ConversationHistorySt
 
     @Override
     public Snapshot recent(Key key, int limit) {
+        return recentWith(key, limit, transactions);
+    }
+
+    Snapshot recent(Key key, int limit, Duration timeout) {
+        return recentWith(key, limit, transactionTemplate(timeout));
+    }
+
+    private Snapshot recentWith(Key key, int limit, TransactionTemplate tx) {
         requirePositiveLimit(limit);
         var id = storageId(key);
-        return Objects.requireNonNull(transactions.execute(status -> {
+        return Objects.requireNonNull(tx.execute(status -> {
             var version = jdbc.query("""
                     SELECT generation, revision FROM AGENT_CONVERSATION WHERE conversation_key = ? FOR UPDATE
                     """, (row, index) -> new Version(UUID.fromString(row.getString(1)), row.getLong(2)), id)
@@ -90,12 +103,21 @@ public final class JdbcConversationHistoryStore implements ConversationHistorySt
 
     @Override
     public Turn append(Key key, Version expected, UUID turnId, String question, String answer) {
+        return appendWith(key, expected, turnId, question, answer, transactions);
+    }
+
+    Turn append(Key key, Version expected, UUID turnId, String question, String answer, Duration timeout) {
+        return appendWith(key, expected, turnId, question, answer, transactionTemplate(timeout));
+    }
+
+    private Turn appendWith(Key key, Version expected, UUID turnId, String question, String answer,
+            TransactionTemplate tx) {
         var id = storageId(key);
         String generation = expected.generation().toString();
         long revision = Math.incrementExact(expected.revision());
         var turn = new Turn(turnId, revision, question, answer, clock.instant());
         try {
-            transactions.executeWithoutResult(status -> {
+            tx.executeWithoutResult(status -> {
                 int changed = jdbc.update("""
                         UPDATE AGENT_CONVERSATION SET revision = ?
                         WHERE conversation_key = ? AND generation = ? AND revision = ?
@@ -115,6 +137,18 @@ public final class JdbcConversationHistoryStore implements ConversationHistorySt
             throw new Conflict();
         }
         return turn;
+    }
+
+    private TransactionTemplate transactionTemplate(Duration timeout) {
+        Objects.requireNonNull(timeout, "timeout");
+        if (timeout.isZero() || timeout.isNegative()) {
+            throw new QueryTimeoutException("conversation history deadline exceeded");
+        }
+        long ceilSeconds = (timeout.toNanos() + 999_999_999L) / 1_000_000_000L;
+        int seconds = (int) Math.min(Integer.MAX_VALUE, Math.max(1L, ceilSeconds));
+        var tx = new TransactionTemplate(transactionManager);
+        tx.setTimeout(seconds);
+        return tx;
     }
 
     @Override

@@ -14,8 +14,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import quick.start.boot.agentplatform.core.AgentExecutionEvent;
 import quick.start.boot.agentplatform.core.ExecutionMetadata;
+import quick.start.boot.agentplatform.springai.AgentAnswerHistory;
+import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
 import quick.start.boot.agentplatform.springai.AgentNotFoundException;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.AgentRuntime;
@@ -66,18 +67,20 @@ class AgentRuntimeTest {
         var model = TestChatModels.create();
         when(model.stream(any(Prompt.class))).thenReturn(Flux
             .just(new ChatResponse(List.of(new Generation(new AssistantMessage("[文档](https://example.com)"))))));
+        var properties = properties(2000, Duration.ofSeconds(5));
+        var events = new CopyOnWriteArrayList<AgentExecutionEvent>();
         var registry = new InMemoryAgentRegistry();
-        registry.register(new AgentDefinition("assistant", ChatClient.builder(model).build(), ignored -> List.of(),
-                new EvidencePolicy()));
-        var runtime = runtime(registry, properties(2000, Duration.ofSeconds(5)), new CopyOnWriteArrayList<>());
+        registry.register(client("assistant", model, properties, events));
+        var runtime = new AgentRuntime(registry, properties);
 
-        var events = runtime.answerStream(
+        var streamEvents = runtime.answerStream(
                 AgentRequest.builder("请给我链接").agentId("assistant").contentFormat(AgentContentFormat.MARKDOWN).build())
             .collectList()
             .block(Duration.ofSeconds(5));
 
-        assertThat(events).anySatisfy(event -> assertThat(event).isInstanceOfSatisfying(AgentStreamEvent.Delta.class,
-                delta -> assertThat(delta.format()).isEqualTo(AgentContentFormat.MARKDOWN)));
+        assertThat(streamEvents)
+            .anySatisfy(event -> assertThat(event).isInstanceOfSatisfying(AgentStreamEvent.Delta.class,
+                    delta -> assertThat(delta.format()).isEqualTo(AgentContentFormat.MARKDOWN)));
     }
 
     @Test
@@ -85,9 +88,8 @@ class AgentRuntimeTest {
         var model = TestChatModels.create();
         var registry = new InMemoryAgentRegistry();
         var properties = properties(2000, Duration.ofSeconds(5));
-        registry.register(new AgentDefinition("native", ChatClient.builder(model).build(), ignored -> List.of(),
-                new EvidencePolicy()));
-        var runtime = runtime(registry, properties, new CopyOnWriteArrayList<>());
+        registry.register(client("native", model, properties, new CopyOnWriteArrayList<>()));
+        var runtime = new AgentRuntime(registry, properties);
         var metadata = new ExecutionMetadata("native", "conversation", "subject", "tenant");
         var response = new ChatResponse(List.of(new Generation(new AssistantMessage("native response"))));
         when(model.call(any(Prompt.class))).thenReturn(response);
@@ -107,10 +109,18 @@ class AgentRuntimeTest {
         return new AgentProperties(maxMessageLength, 32000, "", Duration.ofMinutes(3), lookupTimeout, lookupTimeout);
     }
 
-    private AgentRuntime runtime(AgentRegistry registry, AgentProperties properties, List<AgentExecutionEvent> events) {
+    private AgentClient client(String id, ChatModel model, AgentProperties properties,
+            List<AgentExecutionEvent> events) {
         var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP, events::add);
-        return new AgentRuntime(registry, new AgentClientFactory(executor, properties));
+        return new AgentClientFactory(executor, properties).builder(id, ChatClient.builder(model))
+            .toolResolver(ignored -> List.of())
+            .evidencePolicy(new EvidencePolicy())
+            .build();
+    }
+
+    private AgentRuntime runtime(AgentRegistry registry, AgentProperties properties, List<AgentExecutionEvent> events) {
+        return new AgentRuntime(registry, properties);
     }
 
     @Test
@@ -176,8 +186,8 @@ class AgentRuntimeTest {
         var lookupWasNonBlocking = new AtomicReference<Boolean>();
         var model = TestChatModels.create();
         when(model.stream(any(Prompt.class))).thenReturn(Flux.empty());
-        var definition = new AgentDefinition("assistant", ChatClient.builder(model).build(), ignored -> List.of(),
-                new EvidencePolicy());
+        var settings = properties(2000, Duration.ofSeconds(10));
+        var client = client("assistant", model, settings, new CopyOnWriteArrayList<>());
         var runtime = runtime(id -> {
             lookupThread.set(Thread.currentThread());
             lookupWasNonBlocking.set(Schedulers.isInNonBlockingThread());
@@ -191,8 +201,8 @@ class AgentRuntimeTest {
                 Thread.currentThread().interrupt();
                 throw new IllegalStateException(failure);
             }
-            return Optional.of(definition);
-        }, properties(2000, Duration.ofSeconds(10)), new CopyOnWriteArrayList<>());
+            return Optional.of(client);
+        }, settings, new CopyOnWriteArrayList<>());
         var caller = Schedulers.newSingle("runtime-subscriber");
         var stream = runtime.answerStream(AgentRequest.builder("question").agentId("assistant").build());
         assertThat(lookupThread).hasValue(null);
@@ -215,13 +225,13 @@ class AgentRuntimeTest {
     }
 
     @Test
-    void registryTimeoutDoesNotStartAnExecutionOrDeliverALateDefinition() throws Exception {
+    void registryTimeoutDoesNotStartAnExecutionOrDeliverALateClient() throws Exception {
         var model = TestChatModels.create();
-        var definition = new AgentDefinition("assistant", ChatClient.builder(model).build(), ignored -> List.of(),
-                new EvidencePolicy());
+        var settings = properties(2000, Duration.ofMillis(250));
+        var events = new CopyOnWriteArrayList<AgentExecutionEvent>();
+        var client = client("assistant", model, settings, events);
         var finished = new CountDownLatch(1);
         var release = new CountDownLatch(1);
-        var events = new CopyOnWriteArrayList<AgentExecutionEvent>();
         var lifecycleCalls = new AtomicInteger();
         var runtime = runtime(id -> {
             try {
@@ -233,8 +243,8 @@ class AgentRuntimeTest {
             finally {
                 finished.countDown();
             }
-            return Optional.of(definition);
-        }, properties(2000, Duration.ofMillis(250)), events);
+            return Optional.of(client);
+        }, settings, events);
         try {
             StepVerifier.create(runtime.answerStream(
                     AgentRequest.builder("question").metadata(ExecutionMetadata.forAgent("assistant")).build(), () -> {
@@ -262,8 +272,8 @@ class AgentRuntimeTest {
         var release = new CountDownLatch(1);
         var model = TestChatModels.create();
         var events = new CopyOnWriteArrayList<AgentExecutionEvent>();
-        var definition = new AgentDefinition("assistant", ChatClient.builder(model).build(), ignored -> List.of(),
-                new EvidencePolicy());
+        var settings = properties(2000, Duration.ofSeconds(10));
+        var client = client("assistant", model, settings, events);
         var runtime = runtime(id -> {
             entered.countDown();
             try {
@@ -275,8 +285,8 @@ class AgentRuntimeTest {
             finally {
                 finished.countDown();
             }
-            return Optional.of(definition);
-        }, properties(2000, Duration.ofSeconds(10)), events);
+            return Optional.of(client);
+        }, settings, events);
         var error = new AtomicReference<Throwable>();
         var subscription = runtime.answerStream(AgentRequest.builder("question").agentId("assistant").build())
             .subscribe(ignored -> {
@@ -297,7 +307,7 @@ class AgentRuntimeTest {
     }
 
     @Test
-    void routesByRegisteredAgentDefinition() {
+    void routesByRegisteredAgentClient() {
         ChatModel model = TestChatModels.create();
         when(model.call(any(Prompt.class)))
             .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage("来自注册 Agent")))));
@@ -307,10 +317,12 @@ class AgentRuntimeTest {
                 ObservationRegistry.NOOP);
         AgentClientFactory factory = new AgentClientFactory(executor, properties);
         InMemoryAgentRegistry registry = new InMemoryAgentRegistry();
-        registry.register(new AgentDefinition("lingclaw", ChatClient.builder(model).build(), ignored -> List.of(),
-                new EvidencePolicy()));
+        registry.register(factory.builder("lingclaw", ChatClient.builder(model))
+            .toolResolver(ignored -> List.of())
+            .evidencePolicy(new EvidencePolicy())
+            .build());
 
-        AgentRuntime runtime = new AgentRuntime(registry, factory);
+        AgentRuntime runtime = new AgentRuntime(registry, properties);
 
         assertThat(runtime.answer(AgentRequest.builder("你好").agentId("lingclaw").build()).answer())
             .isEqualTo("来自注册 Agent");
@@ -320,28 +332,86 @@ class AgentRuntimeTest {
     void missingAgentFailsAtRuntimeBoundary() {
         AgentProperties properties = new AgentProperties(2000, 32000, "", Duration.ofMinutes(3), Duration.ofSeconds(5),
                 Duration.ofSeconds(5));
-        AgentRequestExecutor executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
-                ObservationRegistry.NOOP);
-        AgentRuntime runtime = new AgentRuntime(new InMemoryAgentRegistry(),
-                new AgentClientFactory(executor, properties));
+        AgentRuntime runtime = new AgentRuntime(new InMemoryAgentRegistry(), properties);
 
         assertThatThrownBy(() -> runtime.answer(AgentRequest.builder("你好").agentId("missing").build()))
             .isInstanceOf(AgentNotFoundException.class)
-            .hasMessageContaining("agent not found: missing", "AgentDefinition", "AgentRegistry",
+            .hasMessageContaining("agent not found: missing", "AgentClient", "AgentRegistry",
                     "ChatClient beans are not registered automatically");
     }
 
     @Test
     void duplicateRegistrationRequiresExplicitReplacement() {
         ChatModel model = TestChatModels.create();
-        AgentDefinition definition = new AgentDefinition("same", ChatClient.builder(model).build(),
-                ignored -> List.of(), new EvidencePolicy());
+        var properties = properties(2000, Duration.ofSeconds(5));
+        AgentClient client = client("same", model, properties, new CopyOnWriteArrayList<>());
         InMemoryAgentRegistry registry = new InMemoryAgentRegistry();
 
-        registry.register(definition);
+        registry.register(client);
 
-        assertThatThrownBy(() -> registry.register(definition)).isInstanceOf(IllegalStateException.class)
+        assertThatThrownBy(() -> registry.register(client)).isInstanceOf(IllegalStateException.class)
             .hasMessage("agent already registered: same");
+    }
+
+    @Test
+    void mismatchedRegistryClientIdFailsFast() {
+        var properties = properties(2000, Duration.ofSeconds(5));
+        var client = client("actual", TestChatModels.create(), properties, new CopyOnWriteArrayList<>());
+        var runtime = new AgentRuntime(id -> Optional.of(client), properties);
+
+        assertThatThrownBy(() -> runtime.answer(AgentRequest.builder("你好").agentId("expected").build()))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("expected")
+            .hasMessageContaining("actual");
+    }
+
+    @Test
+    void routedClientPreservesAutoHistoryAndDynamicRegistrySwap() {
+        var properties = properties(2000, Duration.ofSeconds(5));
+        var executor = new AgentRequestExecutor(ignored -> List.of(), new ObjectMapper(), properties,
+                ObservationRegistry.NOOP);
+        var factory = new AgentClientFactory(executor, properties);
+        var committed = new CopyOnWriteArrayList<String>();
+        AgentAnswerHistory history = new AgentAnswerHistory() {
+            @Override
+            public void validate(AgentRequest request) {
+                if (request.metadata().conversationId() == null) {
+                    throw new IllegalArgumentException("conversationId required");
+                }
+            }
+
+            @Override
+            public Session open(AgentRequest request,
+                    quick.start.boot.agentplatform.springai.AgentPreparationContext context) {
+                return new Session() {
+                    @Override
+                    public List<org.springframework.ai.chat.messages.Message> messages() {
+                        return List.of();
+                    }
+
+                    @Override
+                    public void commit(AgentClient.Answer answer,
+                            quick.start.boot.agentplatform.springai.AgentPreparationContext commitContext) {
+                        committed.add(request.metadata().agentId() + ":" + answer.answer());
+                    }
+                };
+            }
+        };
+        var firstModel = TestChatModels.create();
+        when(firstModel.call(any(Prompt.class)))
+            .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage("v1")))));
+        var secondModel = TestChatModels.create();
+        when(secondModel.call(any(Prompt.class)))
+            .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage("v2")))));
+        var registry = new InMemoryAgentRegistry();
+        registry.register(factory.builder("support", ChatClient.builder(firstModel)).answerHistory(history).build());
+        var runtime = new AgentRuntime(registry, properties);
+        var metadata = new ExecutionMetadata("support", "conv-1", "user-1", "tenant-1");
+
+        assertThat(runtime.answer(AgentRequest.builder("first").metadata(metadata).build()).answer()).isEqualTo("v1");
+        registry.replace(factory.builder("support", ChatClient.builder(secondModel)).answerHistory(history).build());
+        assertThat(runtime.answer(AgentRequest.builder("second").metadata(metadata).build()).answer()).isEqualTo("v2");
+        assertThat(committed).containsExactly("support:v1", "support:v2");
     }
 
 }

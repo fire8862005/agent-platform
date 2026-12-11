@@ -106,8 +106,8 @@ class MdsPlannerContextTest {
         var executor = new AgentRequestExecutor(request -> List.of(), new ObjectMapper(), properties,
                 ObservationRegistry.NOOP);
         var app = new MdsAssistant();
-        var planner = new AgentClientFactory(executor, properties)
-            .create(app.mdsPlanner(ChatClient.builder(model), contextWindow));
+        var factory = new AgentClientFactory(executor, properties);
+        var planner = app.mdsPlanner(factory, ChatClient.builder(model), contextWindow);
         return app.businessQuery(mock(MdsQueries.class), planner);
     }
 
