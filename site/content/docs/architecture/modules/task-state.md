@@ -10,11 +10,88 @@ weight: 50
 ![任务状态与审批架构](/images/architecture/task-state-dark.svg)
 {.architecture-dark}
 
+<!-- ARCHITECTURE_LOGIC_START -->
+
+## 逻辑流程与调用时序
+
+本模块包含两种相关但独立的状态流程：TaskRunStore 管等待、输入/审批和事件；TaskOperationExecutor 管已确认外部操作。事件回放不会自动续跑模型，也不会重放外部副作用。
+
+### 逻辑流程：分支与校验点
+
+~~~mermaid
+flowchart TD
+  subgraph RUN[TaskRun：等待与继续]
+    R[应用创建或读取运行快照] --> D{本轮是否等待输入或审批？}
+    D -->|是| W[CAS 提交 WAITING 与待处理交互]
+    W --> U[可信入口提交输入 / 审批]
+    U --> N[应用显式构造下一次 AgentRequest]
+    N --> R
+    D -->|否| T[提交状态与运行事件]
+    T --> E[按游标回放事件]
+  end
+  subgraph OP[外部操作：确认与回执]
+    P[保存 PROPOSED 提案] --> C[可信服务端确认并校验版本]
+    C --> S[先 CAS 持久化 SUBMITTING 与 operationKey]
+    S --> V{认领成功？}
+    V -->|否| X[不调用外部操作]
+    V -->|是| G[网关只执行本次外部操作]
+    G -->|明确回执| F[保存成功或拒绝]
+    G -->|结果未知| Q[保存 UNCERTAIN；失败则保留已持久化的 SUBMITTING]
+    Q --> A[返回调用方；等待应用后续决定]
+    A -. 应用显式调用 reconcile .-> L[按原 operationKey 查询回执]
+    L --> F
+  end
+~~~
+
+### 调用时序：组件怎样交接
+
+下图聚焦 TaskOperationExecutor。只有 SUBMITTING 与 operationKey 已成功持久化、且外部调用已可能发生时，应用才可后续显式调用 reconcile 查询原键；框架不会自动重试 execute 或自动 reconcile。
+
+~~~mermaid
+sequenceDiagram
+  autonumber
+  participant A as 已认证业务入口
+  participant E as OperationExecutor
+  participant S as TaskStateStore
+  participant G as OperationGateway
+  A->>E: confirm(key, version)
+  E->>S: CAS 保存 CONFIRMED 与审批有效期
+  A->>E: execute(key, confirmedVersion)
+  E->>E: 再验证版本、有效期与领域规则
+  E->>S: CAS 保存 SUBMITTING + operationKey
+  alt 认领/持久化失败
+    S-->>E: 冲突或失败
+    E-->>A: 返回失败；不调用 gateway
+  else 认领持久化成功
+    S-->>E: 认领成功
+    E->>G: execute(operationKey, proposal) 一次
+    alt 收到明确回执
+      G-->>E: SUCCEEDED / REJECTED
+      E->>S: CAS 保存终态
+    else 超时或结果未知
+      E->>S: 尝试保存 UNCERTAIN（失败时已存 SUBMITTING 与原键）
+      E-->>A: 返回/报告待核对状态，不重放操作
+      opt 应用后续显式请求 reconcile
+        A->>E: reconcile(key)
+        E->>S: 读取 SUBMITTING / UNCERTAIN 与原 operationKey
+        S-->>E: 原操作键
+        E->>G: lookup(原 operationKey)
+        G-->>E: 当前回执或仍未知
+        E->>S: 按回执更新状态
+      end
+    end
+  end
+~~~
+
+人工确认只能从可信服务端入口调用。TaskRunStore 的状态与事件在其事务边界内提交；它不与 TaskStateStore 或外部系统组成一个跨存储事务。
+
+<!-- ARCHITECTURE_LOGIC_END -->
+
 ## 主流程
 
 1. **建立运行快照**：记录状态、版本和待处理交互，入口为 `TaskRunStore`。
 2. **驱动本轮生命周期**：按版本提交状态和运行事件，入口为 `TaskRunLifecycle`。
-3. **按游标读取事件**：支持断连后的事件回放，入口为 `TaskRunStreamSupport`。
+3. **统一流式收尾**：排空工具、提交业务决定后再发完成和交互，入口为 `TaskRunStreamSupport`；事件回放由 `TaskRunStore.eventsAfter` 读取。
 
 ## 应用需要提供
 
@@ -23,7 +100,7 @@ weight: 50
 
 ## 能力边界
 
-存储与事件回放不自动续跑模型；进程重启后的认领和恢复由应用组织。
+存储与事件回放不自动续跑模型。流式运行租约由框架认领、续租并校验写回所有权；进程中断后，应用通过可信入口选择停放、失败或取消，框架再次校验租约到期与版本后提交。
 
 ## 直接依赖
 
@@ -40,7 +117,7 @@ Maven 坐标：`org.dw:quick-start-boot-agent-task-state`。
 | --- | --- |
 | [TaskRunStore](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-task-state/src/main/java/quick/start/boot/agentplatform/state/TaskRunStore.java) | 建立运行快照 |
 | [TaskRunLifecycle](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-task-state/src/main/java/quick/start/boot/agentplatform/state/TaskRunLifecycle.java) | 驱动本轮生命周期 |
-| [TaskRunStreamSupport](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-task-state/src/main/java/quick/start/boot/agentplatform/state/TaskRunStreamSupport.java) | 按游标读取事件 |
+| [TaskRunStreamSupport](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-task-state/src/main/java/quick/start/boot/agentplatform/state/TaskRunStreamSupport.java) | 认领、工具排空、流式收尾与自动续租 |
 | [TaskStatePatchExecutor](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-task-state/src/main/java/quick/start/boot/agentplatform/state/TaskStatePatchExecutor.java) | 状态补丁 |
 | [TaskOperationExecutor](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-task-state/src/main/java/quick/start/boot/agentplatform/state/operation/TaskOperationExecutor.java) | 操作与审批 |
 | [TaskOperationAdapter](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-task-state/src/main/java/quick/start/boot/agentplatform/state/operation/TaskOperationAdapter.java) | 业务操作接口 |
@@ -53,7 +130,7 @@ Maven 坐标：`org.dw:quick-start-boot-agent-task-state`。
 
 需要跨进程等待用户输入或审批时，可选用 `TaskRunStore<S>`。它把任务生命周期、待处理交互和可重放事件放在同一事务边界内；`JdbcTaskRunStore` 使用 `AGENT_TASK_RUN` 与 `AGENT_TASK_RUN_EVENT` 表保存状态和游标。`WAITING_FOR_INPUT`、`WAITING_FOR_APPROVAL` 只表示任务已经安全停放，应用收到可信输入或审批后显式提交下一次 `transition`，再按保存的状态构造新的 `AgentRequest`。重复 `eventId` 且内容相同会幂等返回，旧版本或非法状态跳转会拒绝；框架不会尝试恢复崩溃时正在运行的模型/工具调用，也不会自动重放外部副作用。
 
-`TaskRunLifecycle<S>` 是 `TaskRunStore` 上的轻量接线助手，统一创建、读取、基于观察版本转换和待处理交互校验；它不定义业务阶段、不判定输入/审批内容，也不调度或重新调用 Agent。订票和法律样例分别保留自己的状态 DTO、授权与转换规则，并共享这层存储原语。
+`TaskRunLifecycle<S>` 是 `TaskRunStore` 上的轻量接线助手，统一创建、读取、基于观察版本转换和待处理交互校验；它不定义业务阶段、不判定输入/审批内容，也不调度或重新调用 Agent。订票和法律样例分别保留自己的状态 DTO、授权与转换规则，并共享这层存储原语。应用可在一次迁移中附带多个 `TaskRunEventData`，例如先记录任务状态变化、再记录等待输入；框架让两条记录共享同一状态版本并原子提交。
 
 ```java
 var runs = new JdbcTaskRunStore<>(jdbc, objectMapper, BookingTask.class);
@@ -61,19 +138,45 @@ var created = runs.create(key, initialTask, "request-1");
 var waiting = runs.transition(key, new TaskRunCommand<>(created.version(),
         TaskRunStatus.WAITING_FOR_INPUT, created.state(),
         TaskRunInteraction.input("destination", "请提供目的地"),
-        "question-1", "INPUT_REQUESTED", "请提供目的地"));
+        List.of(new TaskRunEventData("question-1", "INPUT_REQUESTED", "请提供目的地")), null));
 // 应用把 waiting.pendingInteraction() 返回给客户端；下一次请求从认证主体重载 runs.load(key)。
 var resumed = runs.transition(key, new TaskRunCommand<>(waiting.version(), TaskRunStatus.RUNNING,
-        taskWithDestination, null, "answer-1", "USER_INPUT_RECEIVED", "Osaka"));
+        taskWithDestination, null,
+        List.of(new TaskRunEventData("answer-1", "USER_INPUT_RECEIVED", "Osaka")), null));
 var replay = runs.eventsAfter(key, lastCursor, 100);
 ```
 
-该协议只负责持久化任务交互和事件续传；队列调度、租约、超时唤醒、人工审批策略、事件发布和业务副作用幂等仍由接入应用或工作流系统提供。
+该协议负责持久化任务交互和事件续传，并提供流式运行租约；队列调度、超时唤醒、人工审批策略、向外部消息系统发布事件和业务副作用幂等由应用或工作流系统提供。
+
+### 统一流式收尾与运行租约
+
+`TaskRunStreamSupport` 把通用顺序放在框架里：订阅时 CAS 认领，认领成功才创建 Agent 执行；校验 `Start → Delta → Complete` 的顺序与 executionId；暂存候选 `Complete`，待上游正常结束、同步工具排空后提交业务决定，最后交付 `Complete` 和持久化快照对应的 `InteractionRequested`。持久化失败不会交付这两个终态事件，已经发出的 Delta 不会回滚。一个返回流只允许订阅一次。
+
+流式调用统一使用 `stream` 或 `resumeInput`，把 `AgentStreamExecution` 交给 `ManagedExecution.from(execution)`。框架在错误和取消时也等待工具退出，再调用业务的 `TerminationPolicy`；返回 `Update` 表示停放/失败等决定，返回 null 表示保留现状。旧认领版本已经变化时不调用旧策略；处置提交仍经过 CAS。取消后不会再向断开的订阅发事件，清理失败会记录日志；原执行错误保留，清理错误附加为 suppressed。两个入口统一要求执行事件和独立的工具排空信号。
+
+业务回调只计算状态与事件，不调用外部写接口，也不自行提交运行迁移。例如 Booking 的纯 `parkForInput` 决定是否追加 `TASK_STATE_UPDATED`，再追加 `INPUT_REQUESTED`，框架一次原子迁移提交整个批次。Legal 选择分析中断后保留 `RUNNING`，而成功分析后等待复核；框架不把所有中断都猜成 `FAILED`。
+
+装配流式执行时配置运行租约：
+
+```java
+var store = new JdbcTaskRunStore<>(jdbc, objectMapper, RunState.class);
+var streams = new TaskRunStreamSupport<>(store, instanceId, Duration.ofSeconds(30));
+```
+
+同一构造入口开启初次认领、输入恢复的租约与自动续租，不需要业务给每条流接定时器。租约包含 owner、随机 token 和到期时间；续租不递增业务版本、不追加事件。正常结束清除租约，续租失败取消 Agent，旧 token 或已到期 token 不能再提交新状态。token 只留在可信服务端，不投影给模型，不放进客户端事件。流式执行必须配置实例 ID 与租约时长。显式生命周期迁移独立使用，不启动 Agent 或续租定时器。
+
+可信入口可调用 `TaskRunStore.expiredRuns(tenant, subject, limit)` 发现某主体下过期运行，再调用 `streams.recoverExpired(key, observed -> update)` 提供处置决定；底层 `recover` 再次检查旧版本、token 与到期条件，多个恢复者只有一个能提交。恢复只允许等待输入、等待审批、失败或取消，不启动模型、不重复外部调用。Booking 本地 Web 装配已开启 30 秒租约；初始化不再无条件重开已有 `RUNNING`，核对后显式调用 `recoverInterrupted`。
+
+数据库直接使用 `task-state-schema.sql` 初始化当前表结构，包含租约三列和到期索引。框架面向全新接入，不提供旧表升级脚本或历史摘要兼容分支。租约使用注入的 Clock，部署实例需保持时钟同步；各存储调用仍应配置数据库超时。
+
+租约只阻止旧执行者向 TaskRun 写入新结果，不能撤销已经发出的远端调用，也不能阻止与 TaskRun 分离的 TaskStateStore 或外部系统自行写入。外部副作用继续通过 `TaskOperationExecutor` 的 operationKey、下游幂等与回执核对处理；这不构成分布式事务或 exactly-once 承诺。
 
 ```java
 var states = new JdbcTaskStateStore<>(jdbc, objectMapper, BookingTask.class);
 var tasks = TaskAgentSupport.of(states, snapshot -> renderPermittedTaskFields(snapshot.state()));
-tasks.configure(clientBuilder, contextBudgetAdvisor);
+var agent = factory.builder("booking", clientBuilder)
+    .context(contextBudgetAdvisor, tasks.stateSource())
+    .build();
 var request = tasks.request(owner, conversationId, message);
 ```
 
@@ -87,14 +190,16 @@ var request = tasks.request(owner, conversationId, message);
 
 ### 有副作用任务操作协议
 
-`TaskAgentSupport` 本身不绑定 owner，可与共享 Agent 配置一起复用；请求显式传入已认证的 `TaskKey`，每次调用/订阅都创建独立 `TaskStateSlot`，且默认记忆 ID 已纳入 owner 命名空间。它负责接线任务状态投影、上下文装配、原生 ToolCallingAdvisor 与预算 Advisor。`support.request(owner, message)` 或 `support.request(owner, conversationId, message)` 生成请求，`support.configure(clientBuilder, budget)` 安装 Advisor，工具从可信 `ToolContext` 通过 `support.owner(toolContext)`、`support.observedSnapshot(toolContext, State.class)` 和 `support.observedUserMessage(toolContext)` 读取本轮数据。它不会替应用做身份认证、记忆配置或工具授权。
+`TaskAgentSupport` 本身不绑定 owner，可与共享 Agent 配置一起复用；请求显式传入已认证的 `TaskKey`，每次调用/订阅都创建独立 `TaskStateSlot`，且默认记忆 ID 已纳入 owner 命名空间。构建 `AgentClient` 时，通过 `factory.builder(id, clientBuilder).context(budget, tasks.stateSource(), extraSources...)` 将任务状态来源与其他业务来源统一交给受管工具循环与预算 Advisor，避免重复安装。`support.request(owner, message)` 或 `support.request(owner, conversationId, message)` 生成请求，工具从可信 `ToolContext` 通过 `support.owner(toolContext)`、`support.observedSnapshot(toolContext, State.class)` 和 `support.observedUserMessage(toolContext)` 读取本轮数据。它不会替应用做身份认证、记忆配置或工具授权。
 
-`configure` 也可接收应用自定义的 `ContextSectionSource`，用于逐模型回合装配用户画像、任务外的可信业务事实等内容：
+`context(...)` 可同时组合 `tasks.stateSource()` 与应用自定义的 `ContextSectionSource`，用于逐模型回合装配用户画像、任务外的可信业务事实等内容：
 
 ```java
-tasks.configure(clientBuilder, contextBudget,
-    ContextSectionSource.fromContext("user-profile", context ->
-        java.util.Optional.ofNullable((String) context.get("app.user-profile"))));
+var agent = factory.builder("order", clientBuilder)
+    .context(contextBudget, tasks.stateSource(),
+        ContextSectionSource.fromContext("user-profile", context ->
+            java.util.Optional.ofNullable((String) context.get("app.user-profile"))))
+    .build();
 var additionalContext = Map.of("app.user-profile", profileService.loadSummary(owner));
 var request = tasks.request(owner, message, additionalContext);
 ```
@@ -107,7 +212,9 @@ var request = tasks.request(owner, message, additionalContext);
 
 ```java
 var tasks = TaskAgentSupport.of(store, this::allowedProjection);
-tasks.configure(clientBuilder, contextBudgetAdvisor);
+var agent = factory.builder("order", clientBuilder)
+    .context(contextBudgetAdvisor, tasks.stateSource())
+    .build();
 var request = tasks.request(owner, message);
 long observedVersion = tasks.observedVersion(toolContext);
 

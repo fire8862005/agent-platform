@@ -9,6 +9,8 @@ weight: 30
 > [!TIP] 先选择最少的机制
 > 固定查询足够时就使用固定计划。需要长任务、审批或协作时再增加对应机制。
 
+面对企业级 Agent 方案，先看[企业级能力地图](/docs/reference/enterprise-agent-playbook/)：它区分平台已有原语、应用必须承担的业务责任和仍可补强的框架能力。
+
 - [01 · 单轮与结构化](/docs/scenarios/01-basic-structured-multimodal/) — 文本问答、结构化 DTO、原生响应与图片输入。
 - [02 · HTTP 与 SSE](/docs/scenarios/02-http-sse-delivery/) — 同步响应、流式事件、错误脱敏与公开投影。
 - [03 · 本地与 HTTP 工具](/docs/scenarios/03-local-and-http-tools/) — 受控业务工具、HTTP 接入、参数与权限边界。

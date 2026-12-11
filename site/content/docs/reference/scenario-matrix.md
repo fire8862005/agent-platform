@@ -16,7 +16,7 @@ weight: 20
 
 | 业务复杂度 | 首选入口 | 业务方主要提供 | 先验证什么 |
 | --- | --- | --- | --- |
-| 单次问答、结构化结果 | [01](/docs/scenarios/01-basic-structured-multimodal/)：AgentDefinition + AgentClient | Prompt、输出 DTO 或严格转换器、模型配置 | 调用、解析失败与超时结果 |
+| 单次问答、结构化结果 | [01](/docs/scenarios/01-basic-structured-multimodal/)：AgentClientFactory + AgentClient | Prompt、输出 DTO 或严格转换器、模型配置 | 调用、解析失败与超时结果 |
 | 单个工具或业务查询 | [03](/docs/scenarios/03-local-and-http-tools/) / [06](/docs/scenarios/06-readonly-business-query/)：工具回调或 BusinessQueryCatalog | 工具/查询实现、参数契约、授权规则与结果投影 | 输入校验、授权前后调用及失败行为 |
 | 固定多步业务组合 | [06](/docs/scenarios/06-readonly-business-query/)：BusinessQueryPlanExecutor | 固定依赖、关联键、结果组装与整单预算 | 短路、子步骤失败、调用数与时间预算 |
 | 多轮、知识问答 | [04](/docs/scenarios/04-conversations-and-history/) / [05](/docs/scenarios/05-rag-knowledge-qa/)：会话与 RAG 机制 | 会话归属、存储/资料与访问规则 | 历史隔离、检索及来源边界 |
@@ -103,7 +103,7 @@ flowchart TD
 
 | 场景指南 | 必选平台模块 | 真实核心类（代码已实现） | 参考实现 | 当前支持度与主要缺口 |
 | --- | --- | --- | --- | --- |
-| [01 单轮文本、结构化输出与多模态](/docs/scenarios/01-basic-structured-multimodal/) | `quick-start-boot-spring-ai` | `AgentDefinition`、`AgentClient`、`AgentRuntime`、`AgentRequest.withImage`、`AgentProperties` | [NativeAgentService.java](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/NativeAgentService.java) | 基础完备；缺多厂商故障切换、多模态 Token 估算与成本计费 |
+| [01 单轮文本、结构化输出与多模态](/docs/scenarios/01-basic-structured-multimodal/) | `quick-start-boot-spring-ai` | `AgentClientFactory`、`AgentClient`、`AgentRuntime`、`AgentRequest.withImage`、`AgentProperties` | [NativeAgentService.java](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/NativeAgentService.java) | 基础完备；缺多厂商故障切换、多模态 Token 估算与成本计费 |
 | [02 HTTP 同步与 SSE 安全交付](/docs/scenarios/02-http-sse-delivery/) | `quick-start-boot-web` | `AgentPublicAnswer`、`AgentSseSupport`、`AgentSseEventMapper`、`AgentHttpExceptionHandler` | [AgentChatController.java](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/AgentChatController.java)、[DemoSseEventMapper.java](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/DemoSseEventMapper.java) | 基础完备；认证、限流与 Markdown 消毒需应用侧自配 |
 | [03 本地工具与既有 HTTP 系统接入](/docs/scenarios/03-local-and-http-tools/) | `quick-start-boot-spring-ai` | `AgentToolGroupRegistry`、`AgentToolGroupResolver`、`GuardedToolCallback`、`ToolResultPolicy` | [LocalCustomerTool.java](https://github.com/fire8862005/agent-platform/blob/main/samples/local-sample/src/main/java/quick/start/boot/agentplatform/sample/local/LocalCustomerTool.java)、[RemoteCustomerClient.java](https://github.com/fire8862005/agent-platform/blob/main/samples/remote-sample/src/main/java/quick/start/boot/agentplatform/sample/remote/RemoteCustomerClient.java) | 工具治理完备；无内置 RBAC 引擎，外部写副作用不可回滚 |
 | [04 普通多轮记忆与持久化聊天历史](/docs/scenarios/04-conversations-and-history/) | `quick-start-boot-spring-ai`，可选 `quick-start-boot-agent-conversation` | `AgentConversations`、`ConversationHistoryStore`、`ConversationSupport` | [持久会话开发指南](/docs/concepts/conversations/)、[持久 RAG + SSE 样例](/docs/samples/customer-support-agent/#持久多轮--rag--sse) | 支持文本历史分页、近期窗口、版本提交与单会话删除，应用管理会话目录及保留规则 |

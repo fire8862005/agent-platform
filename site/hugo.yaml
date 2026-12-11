@@ -23,6 +23,10 @@ languages:
           pageRef: /docs/architecture
           weight: 20
           params: { icon: fa-solid fa-layer-group }
+        - name: Agent 与样例
+          pageRef: /docs/samples
+          weight: 25
+          params: { icon: fa-solid fa-comments }
         - name: 场景实践
           pageRef: /docs/scenarios
           weight: 30

@@ -6,10 +6,10 @@ weight: 10
 
 | 术语 | 含义 | 常见边界 |
 | --- | --- | --- |
-| AgentDefinition | 一个 Agent 的模型客户端与执行规则 | 不携带本次用户输入 |
+| AgentClientFactory | 组合模型、工具、上下文、证据与自动历史的唯一 Builder 入口 | 每次构建隔离克隆底层 `ChatClient.Builder` |
 | AgentRequest | 一次输入及可信请求上下文 | 模型正文不能注入可信身份 |
-| AgentClient | 固定定义的执行入口 | 多定义选择使用 AgentRuntime |
-| AgentRuntime | 注册表和顶层定义路由 | 子调用不重复顶层路由 |
+| AgentClient | 不可变的单助手执行入口，持有唯一 `id()` | 多助手选择使用 AgentRuntime |
+| AgentRuntime | 基于 `AgentRegistry` 的顶层助手路由与受限子委派 | 子调用不重复顶层路由 |
 | AgentRequestContext | 单次执行的上下文与治理状态 | 不能跨请求复用可变执行状态 |
 | ExecutionMetadata | 执行、Agent、主体与会话关联 | 不代替认证凭据或记忆键 |
 | ToolContext | 服务端注入的可信运行值 | 不同于模型提供的工具参数 |

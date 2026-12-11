@@ -10,6 +10,73 @@ weight: 80
 ![MCP 客户端架构](/images/architecture/mcp-client-dark.svg)
 {.architecture-dark}
 
+<!-- ARCHITECTURE_LOGIC_START -->
+
+## 逻辑流程与调用时序
+
+MCP 连接在每次执行的 prepare 阶段创建。连接名与目标由可信应用选择，凭据来自当前用户；发现工具后执行白名单筛选，结束时回收本轮资源。
+
+### 逻辑流程：分支与校验点
+
+~~~mermaid
+flowchart TD
+  P[prepare：可信连接名] --> C[创建本轮独立 Client]
+  C --> T[默认工厂解析当前用户 token]
+  T --> I[initialize 握手]
+  I --> D[发现工具与 Schema]
+  D --> W[白名单筛选、命名和元数据约束]
+  W --> M[包装为受管工具供本轮使用]
+  M --> F[执行结束、失败或取消]
+  F --> X[关闭本轮 Client]
+  C -->|部分准备失败| X
+  I -->|失败| X
+  D -->|失败| X
+~~~
+
+### 调用时序：组件怎样交接
+
+图示默认 Bearer / Streamable HTTP 工厂。工具调用经 ManagedMcpToolCallback 和本轮 Client；Client 在 AgentPreparationContext 注册，由执行器正常完成或 abort 时统一回收，McpAgentTools 不单独接收结束回调。
+
+~~~mermaid
+sequenceDiagram
+  autonumber
+  participant E as AgentRequestExecutor
+  participant P as McpAgentTools
+  participant F as ClientFactory / TokenResolver
+  participant C as 本轮 MCP Client
+  participant S as MCP 服务
+  participant R as AgentPreparationContext
+  participant T as ManagedMcpToolCallback
+  E->>P: prepare(connectionName)
+  P->>F: 创建 Client 并按默认工厂解析当前用户 token
+  F-->>P: 独立 Client
+  P->>R: register(Client::close)
+  P->>C: initialize
+  C->>S: initialize / tools/list
+  S-->>C: 工具定义与 Schema
+  C-->>P: 发现结果
+  P-->>E: 白名单筛选后的 ManagedMcpToolCallback
+  opt 模型选择工具
+    E->>T: callback（含本轮 ToolContext）
+    T->>C: 转换并发送本轮可信元数据
+    C->>S: tools/call
+    S-->>C: 内容或受控错误
+    C-->>T: 调用结果
+    T-->>E: 受管工具结果与证据
+  end
+  alt 正常完成
+    E->>R: completeResources()
+  else 准备失败、执行失败或取消
+    E->>R: abort(...)
+  end
+  R->>C: close 本轮 Client
+  C->>S: SDK 关闭会话
+~~~
+
+客户端筛选不替代服务端授权。关闭请求不撤销已经发生的远端副作用，业务操作也不会因连接失败而自动重试。
+
+<!-- ARCHITECTURE_LOGIC_END -->
+
 ## 主流程
 
 1. **解析本次用户凭据**：按连接与可信调用身份取短期 token，入口为 `McpTokenResolver`。
@@ -94,8 +161,8 @@ agent:
 
 ```java
 @Bean
-AgentDefinition orders(ChatClient.Builder builder, McpAgentTools mcp) {
-    return AgentDefinition.builder("orders", builder.build())
+AgentClient orders(AgentClientFactory factory, ChatClient.Builder builder, McpAgentTools mcp) {
+    return factory.builder("orders", builder)
         .toolResolver(mcp::resolve)
         .build();
 }

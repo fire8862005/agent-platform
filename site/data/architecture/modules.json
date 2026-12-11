@@ -118,30 +118,30 @@
     "title": "执行与治理",
     "en": "AGENT EXECUTION",
     "color": "teal",
-    "role": "把 Agent 定义、请求准备、模型调用、受管工具和生命周期组织在同一执行边界内。",
+    "role": "把 AgentClient 构建、请求准备、模型调用、受管工具和生命周期组织在同一执行边界内。",
     "lane": "一次受管模型调用",
     "flow": [
       [
-        "选择执行定义",
+        "选择或路由助手",
         "AgentClient / AgentRuntime",
-        "固定定义调用，或顶层策略路由"
+        "固定调用，或按 ID 路由已注册 Client"
       ],
       [
         "准备并约束请求",
         "AgentRequestExecutor",
-        "装配上下文、预算与受管工具"
+        "装配上下文、预算、历史与受管工具"
       ],
       [
         "模型与结果交付",
         "ChatClient",
-        "托管调用、转换和生命周期回调"
+        "托管调用、转换和受控终结提交"
       ]
     ],
     "supports": [
       [
-        "定义与准备",
-        "AgentDefinition",
-        "Prompt、工具组和请求准备器"
+        "构建与组合",
+        "AgentClientFactory",
+        "Builder 组合模型、工具、上下文与历史"
       ],
       [
         "执行范围与委派",
@@ -155,7 +155,7 @@
       ]
     ],
     "inputs": [
-      "模型 ChatClient、AgentDefinition 和 AgentRequest",
+      "ChatClient.Builder、AgentClientFactory 与 AgentRequest",
       "工具解析、准备逻辑、治理策略和生命周期扩展"
     ],
     "boundary": "子调用保持指定目标；不自动切换模型提供商，也不持久恢复跨进程编排。",
@@ -179,7 +179,7 @@
     "title": "会话与历史",
     "en": "CONVERSATION HISTORY",
     "color": "blue",
-    "role": "以完整文本轮次管理会话历史，提供版本提交和流式终态暂存能力。",
+    "role": "以完整文本轮次管理会话历史，通过构建期 history 挂载或顶层 execute 提供版本提交能力。",
     "lane": "读历史 → 执行 → 提交",
     "flow": [
       [
@@ -188,9 +188,9 @@
         "按会话加载快照与预期版本"
       ],
       [
-        "准备和执行本轮",
+        "挂载自动历史或编排",
         "ConversationSupport",
-        "将文本历史投影进当前请求"
+        "history(...) 挂载执行器，execute(...) 支持多调用"
       ],
       [
         "成功提交完整轮次",
@@ -205,9 +205,9 @@
         "文本消息与完整轮次契约"
       ],
       [
-        "流式交付",
-        "ConversationSupport",
-        "保留终态，提交后再交付完成"
+        "执行器内提交",
+        "ConversationSupport.history",
+        "工具排空并提交后再交付 Complete"
       ],
       [
         "应用侧会话策略",

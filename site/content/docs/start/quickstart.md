@@ -54,16 +54,16 @@ mvn -B -ntp -pl agent-platform-app -am '-Dtest=SupportConversationHttpExampleTes
 </dependency>
 ~~~
 
-本地 Ollama 启动后运行 `ollama pull qwen3:1.7b`，在应用配置中设置 `spring.ai.ollama.base-url=http://127.0.0.1:11434` 和 `spring.ai.ollama.chat.options.model=qwen3:1.7b`。在应用自己的 `@Configuration` 类中注册定义，平台通过 Spring Boot 自动配置装配执行器和客户端。
+本地 Ollama 启动后运行 `ollama pull qwen3:1.7b`，在应用配置中设置 `spring.ai.ollama.base-url=http://127.0.0.1:11434` 和 `spring.ai.ollama.chat.options.model=qwen3:1.7b`。在应用自己的 `@Configuration` 类中通过 `AgentClientFactory.builder(...)` 注册 `AgentClient` Bean，平台通过 Spring Boot 自动配置装配执行器、工厂和注册表。
 
 ~~~java
 @Bean
-AgentDefinition helpAgent(ChatClient.Builder builder) {
-    return AgentDefinition.builder("help", builder.defaultSystem("你是帮助助手").build()).build();
+AgentClient helpAgent(AgentClientFactory factory, ChatClient.Builder builder) {
+    return factory.builder("help", builder.clone().defaultSystem("你是帮助助手")).build();
 }
 ~~~
 
-这段示例的平台类型位于 `quick.start.boot.agentplatform.springai`，`ChatClient` 来自 `org.springframework.ai.chat.client`。定义唯一或有 `@Primary` 时，可在应用服务中注入 `AgentClient` 并发起调用。
+这段示例的平台类型位于 `quick.start.boot.agentplatform.springai`，`ChatClient` 来自 `org.springframework.ai.chat.client`。应用服务直接注入 `AgentClient`（多助手时指定限定符、标注 `@Primary` 或使用 `AgentRuntime`）并发起调用。
 
 ~~~java
 var request = AgentRequest.of("请介绍你能提供什么帮助");
@@ -95,7 +95,7 @@ AgentRoutePolicy supportRoutingPolicy(SupportRequestClassifier classifier) {
 }
 ~~~
 
-`SupportRequestClassifier` 是应用自己的分类服务；`support` 和 `general-help` 都必须注册为 `AgentDefinition`。该策略用于**调用前的请求分类/兜底分派**，不会在一次业务 Agent 返回 `BLOCKED` 或缺少证据后自动重试另一个 Agent。路由选择不等于权限判断：每个目标 Agent 的工具集合及其服务端鉴权仍必须独立配置。固定注入 `AgentClient` 的调用不会经过 `AgentRuntime` 路由。
+`SupportRequestClassifier` 是应用自己的分类服务；`support` 和 `general-help` 都必须注册为 `AgentClient` Bean（或注册到 `AgentRegistry`）。该策略用于**调用前的请求分类/兜底分派**，不会在一次业务 Agent 返回 `BLOCKED` 或缺少证据后自动重试另一个 Agent。路由选择不等于权限判断：每个目标 Agent 的工具集合及其服务端鉴权仍必须独立配置。固定注入 `AgentClient` 的调用不会经过 `AgentRuntime` 路由。
 
 ### 切换大模型
 
@@ -123,15 +123,15 @@ import org.springframework.ai.ollama.api.OllamaChatOptions;
 
 ~~~java
 @Bean
-AgentDefinition helpFast(ChatClient.Builder builder) {
-    return AgentDefinition.builder("help-fast", builder.defaultSystem("你是帮助助手")
-        .defaultOptions(OllamaChatOptions.builder().model("qwen3:1.7b")).build()).build();
+AgentClient helpFast(AgentClientFactory factory, ChatClient.Builder builder) {
+    return factory.builder("help-fast", builder.clone().defaultSystem("你是帮助助手")
+        .defaultOptions(OllamaChatOptions.builder().model("qwen3:1.7b"))).build();
 }
 
 @Bean
-AgentDefinition helpDetailed(ChatClient.Builder builder) {
-    return AgentDefinition.builder("help-detailed", builder.defaultSystem("你是帮助助手")
-        .defaultOptions(OllamaChatOptions.builder().model("qwen3:4b")).build()).build();
+AgentClient helpDetailed(AgentClientFactory factory, ChatClient.Builder builder) {
+    return factory.builder("help-detailed", builder.clone().defaultSystem("你是帮助助手")
+        .defaultOptions(OllamaChatOptions.builder().model("qwen3:4b"))).build();
 }
 ~~~
 
@@ -140,7 +140,7 @@ String agentId = useDetailedModel ? "help-detailed" : "help-fast";
 var answer = runtime.answer(AgentRequest.builder(message).agentId(agentId).build());
 ~~~
 
-多个定义可以各自注入指定的厂商 `ChatModel`，用 `ChatClient.builder(chatModel)` 构造客户端。上面的 `spring.ai.model.chat` 选择一个自动配置的聊天模型，同时接入多个厂商时由应用显式装配其他模型实例并用限定符绑定。固定调用也可用 `AgentClientFactory.create(definition)`。超时或失败由调用方处理，如需降级，由应用决定允许重试或切换的场景。
+多个助手可以各自注入指定的厂商 `ChatModel`，用 `ChatClient.builder(chatModel)` 交给 `AgentClientFactory.builder(id, builder)` 构建。上面的 `spring.ai.model.chat` 选择一个自动配置的聊天模型，同时接入多个厂商时由应用显式装配其他模型实例并用限定符绑定。超时或失败由调用方处理，如需降级，由应用决定允许重试或切换的场景。
 
 换模型后，用真实输入复验所用的流式响应、结构化输出、工具调用和视觉能力，并按目标模型校准上下文窗口与 Token 估算。MDS 样例通过 `MDS_OLLAMA_MODEL` 切换 Ollama 模型，同时核对 `MDS_PLANNER_CONTEXT_WINDOW`。RAG 的 embedding 模型独立配置，更换 embedding 时需按新模型重新生成索引向量。
 
@@ -182,7 +182,7 @@ return AgentPublicAnswer.from(agent.answer(request));
 
 任务状态、确认及恢复按需引入 `org.dw:quick-start-boot-agent-task-state:0.2.0-SNAPSHOT`。
 
-配置时共享 `TaskAgentSupport.of(store, projection)`，用 `support.configure(builder, budgetAdvisor)` 接入逐轮状态投影；每次请求只传由服务端认证并授权的 `TaskKey`：
+配置时共享 `TaskAgentSupport.of(store, projection)`，通过 `factory.builder(id, builder).context(budgetAdvisor, support.stateSource()).build()` 接入逐轮状态投影；每次请求只传由服务端认证并授权的 `TaskKey`：
 
 ~~~java
 var request = support.request(authorizedTaskKey, conversationId, message);
@@ -191,15 +191,16 @@ return sse.adapt(agent.answerStream(request));
 
 明确的 DTO 补丁用 `directTool`；自然语言字段提议需要证据和澄清时用 `proposalTool`。需要持久等待再引入 `TaskRunStore`：客户端提交快照里的当前 `interactionId`；收到 `INTERACTION_STALE` 时刷新快照、保留草稿，不自动重发。
 
-正常完成只需一次状态与事件提交时，可参照 Legal 的 `TaskRunStreamSupport`。Booking 需要两条领域事件和自定义恢复，使用 `TaskRunLifecycle` 与受管同步工具退出信号：
+Legal 与 Booking 都使用 `TaskRunStreamSupport` 统一认领、排空工具与提交事件批次。装配时提供实例 ID 和租约时长，执行入口接收完整执行信号：
 
 ~~~java
-var execution = agent.streamExecution(request);
-var events = execution.events();            // 交给 SSE，仅允许订阅一次
-var toolsDrained = execution.toolsDrained(); // 独立观察，不启动执行
+var streams = new TaskRunStreamSupport<>(runs, instanceId, Duration.ofSeconds(30));
+return streams.resumeInput(key, interactionId, nextState, eventType, eventPayload,
+        claimed -> TaskRunStreamSupport.ManagedExecution.from(agent.streamExecution(request)),
+        completionDecision, terminationPolicy);
 ~~~
 
-断连后也要收尾时，将业务写回接在退出信号之后，写回订阅独立于 SSE，阻塞 JDBC 另行调度。不要把退出信号当作远端交易已回滚。完整路径见 [BookingAssistantService](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingAssistantService.java)。
+成功与中断回调只返回业务状态和事件决定，框架在同步工具退出后提交；断连清理中的 JDBC 在弹性线程池运行。工具退出信号不表示远端交易已回滚。完整路径见 [BookingAssistantService](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingAssistantService.java)。
 
 ## 5. 按需运行示例
 

@@ -10,6 +10,55 @@ weight: 10
 ![核心契约架构](/images/architecture/core-dark.svg)
 {.architecture-dark}
 
+<!-- ARCHITECTURE_LOGIC_START -->
+
+## 逻辑流程与调用时序
+
+以 Planner 查询入口为例，目录描述能力并绑定本次候选集。执行器先校验，再调用应用提供的凭据回调；身份认证与业务授权由应用负责。
+
+### 逻辑流程：分支与校验点
+
+~~~mermaid
+flowchart TD
+  P[结构化查询提案] --> C{属于本轮候选集？}
+  C -->|否| E[拒绝，不取凭据]
+  C -->|是| V{Schema 与领域约束通过？}
+  V -->|否| E
+  V -->|是| A[应用授权并提供凭据]
+  A --> H[调用固定只读 handler]
+  H --> R[投影 AgentQueryResult]
+  H -->|下游拒绝或异常| F[按契约失败]
+~~~
+
+### 调用时序：组件怎样交接
+
+图示 PlannerBusinessQueryExecutor 路径；显式 scope 的入口使用 ScopedBusinessQueryExecutor，固定组合读取使用 BusinessQueryPlanExecutor，不要求每条请求依次经过三个执行器。
+
+~~~mermaid
+sequenceDiagram
+  autonumber
+  participant A as 应用
+  participant E as Planner 执行器
+  participant V as 目录校验
+  participant C as 凭据回调
+  participant H as 固定 handler
+  A->>E: Plan + RenderedCandidates
+  E->>V: 候选能力、Schema、领域约束
+  alt 校验失败
+    V-->>A: 拒绝，不调用 credential
+  else 校验通过
+    E->>C: 请求本次凭据
+    C-->>E: 应用授权后的凭据
+    E->>H: 已验证参数与凭据
+    H-->>E: 查询投影或异常
+    E-->>A: AgentQueryResult
+  end
+~~~
+
+读图重点是“先验证，再取凭据”。模型不自由拼接 SQL 或任意 URL；组合计划的关联关系、读取上限和失败语义由业务契约确定。
+
+<!-- ARCHITECTURE_LOGIC_END -->
+
 ## 主流程
 
 1. **注册能力与参数**：声明能力、Schema 与领域约束，入口为 `BusinessQueryCatalog`。

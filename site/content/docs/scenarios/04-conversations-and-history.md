@@ -4,16 +4,19 @@ description: "记忆窗口、持久化历史与主体隔离。"
 weight: 40
 ---
 
-本指南依据 `AgentConversations`、`samples/context-rag` 的 `PersistentConversation` 以及 `samples/mds-assistant` 的 `JdbcMdsConversationStore`，说明平台当前支持的两条多轮会话接入路线及其能力边界。
+本指南说明轻量记忆、可选持久会话模块和应用自建会话库三条路线。先判断是否需要历史分页、完整轮次提交和业务专用保留策略，再选择存储方式。短期记忆、长期记忆、Token 预算与摘要的详细原理见[上下文管理、记忆与预算](/docs/concepts/context-management/)。
 
-## 1. 两条路线对比
+## 1. 三条路线对比
 
-| 维度 | 路线 A：框架 `AgentConversations` + `ChatMemory` | 路线 B：应用自建 JDBC 会话库 + Revision CAS |
-| --- | --- | --- |
-| 框架直接提供 | `AgentConversations`（键派生 `ac1_*` + 自动挂载 `MessageChatMemoryAdvisor`） | 仅提供公共摘要工具 `StructuredDigests` 与 `ContextBudgetAdvisor` |
-| 当前会话历史 / 清空会话 | `AgentConversations.history(key)` / `clear(key)`；不提供跨会话列表和保留策略 | 应用在业务库中实现（参考 `JdbcMdsConversationStore`） |
-| 并发写入保护 | 依赖外部 `ChatMemory` 实现 | 显式 `revision` / `generation` CAS，冲突抛 `ConcurrentModificationException` |
-| 仓库真实参考 | [AgentConversations.java](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentConversations.java) | [PersistentConversation.java](https://github.com/fire8862005/agent-platform/blob/main/samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PersistentConversation.java)、[JdbcMdsConversationStore.java](https://github.com/fire8862005/agent-platform/blob/main/samples/mds-assistant/src/main/java/quick/start/boot/mdsassistant/JdbcMdsConversationStore.java) |
+| 维度 | 路线 A：轻量记忆 | 路线 B：可选持久会话模块 | 路线 C：应用专用会话库 |
+| --- | --- | --- | --- |
+| 入口 | `AgentConversations` + 应用提供的 `ChatMemory` | `ConversationSupport` + `ConversationHistoryStore` | 应用自行实现存储和提交策略 |
+| 适合需求 | 当前会话追问与有限记忆窗口 | 完整问答、历史分页、近期窗口和版本提交 | 业务专用目录、保留期及存储模型 |
+| 并发保护 | 依赖应用提供的 `ChatMemory` 实现 | `JdbcConversationHistoryStore` 提供代次/版本 CAS | 应用负责，参考样例的 revision/generation CAS |
+| 历史与删除 | `history(key)` / `clear(key)` 操作当前记忆 | 单会话历史分页、轮次查询和按代次删除 | 按业务表和归属策略实现 |
+| 真实参考 | `AgentConversations`、客服轻量会话 | [持久会话开发指南](/docs/concepts/conversations/)、客服持久多轮 | Context RAG 的 `PersistentConversation`、MDS 的 `JdbcMdsConversationStore` |
+
+三条路线都需要应用执行身份认证和会话归属校验。会话目录、批量删除和滚动保留策略由应用管理；框架的存储键隔离不能替代鉴权。
 
 ## 2. 路线 A：使用 `AgentConversations` 快速接入轻量记忆
 
@@ -49,9 +52,15 @@ supportConversations.clear(key);
 
 > 注意：不要在 `ChatClient` 上重复安装 `MessageChatMemoryAdvisor`。
 
-## 3. 路线 B：持久化会话与并发 CAS
+## 3. 路线 B：可选持久会话模块与版本提交
 
-新业务可以通过可选的 `agent-platform-conversation` 模块接入会话历史、近期窗口及版本提交。下面两个样例也展示了使用原生记忆存储或业务专用表时的接线方式。[持久会话开发指南](/docs/concepts/conversations/)
+需要完整问答提交和单会话历史分页时，优先评估 `agent-platform-conversation`：`ConversationHistoryStore` 定义历史和版本契约，`JdbcConversationHistoryStore` 提供 JDBC 实现，普通文本助手通过 `factory.builder(...).apply(ConversationSupport.history(store, namespace, recentTurns))` 在构建期挂载自动历史，由执行器在受管终结阶段完成提交后再交付 `Complete`。同步模型调用在数据库事务外执行；多调用或非 `Answer` 编排继续使用 `new ConversationSupport(history, recentTurns).execute(...)`。完整 Bean 和服务层接线见[持久会话开发指南](/docs/concepts/conversations/)。
+
+例如 `ConversationSupport.history(history, "support", 10)` 最多加载 10 个已提交轮次。最终 Prompt 还要计入当前问题、检索和工具消息；是否再裁剪由预算配置决定。加载窗口、输入裁剪和历史保留是三个独立决策。
+
+### 路线 C：应用专用会话库
+
+当存储模型和保留策略需要业务自定义时，可参考下面两份样例。它们是应用层实现，不是接入通用模块必须复制的代码。
 
 仓库中已有两份经过验证的应用层持久化样例：
 
@@ -73,13 +82,14 @@ supportConversations.clear(key);
 
 ### 超预算时确定性裁剪旧轮次
 
+以下保留最小接线。预算公式、可省略段、裁剪顺序、摘要与长期记忆的完整说明见[上下文管理、记忆与预算](/docs/concepts/context-management/)。
+
 对话记忆继续由 `ChatMemory` 保存；可另外为最终模型输入配置预算 Advisor，超限时丢弃较早的完整用户轮次。下面保留最近 6 轮（包含当前轮）：
 
 ~~~java
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
-import quick.start.boot.agentplatform.springai.context.AgentContextSupport;
 import quick.start.boot.agentplatform.springai.context.ContextBudget;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
 import quick.start.boot.agentplatform.springai.context.RecentTurnsContextOverflowReducer;
@@ -90,10 +100,11 @@ var budget = ContextBudgetAdvisor.withOverflowReducer(
         new TextPromptTokenEstimator(new JTokkitTokenCountEstimator()),
         new RecentTurnsContextOverflowReducer(6));
 
-var client = AgentContextSupport.configure(
+var agent = factory.builder("chat",
         ChatClient.builder(model)
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(512)),
-        budget).build();
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(512)))
+    .context(budget)
+    .build();
 ~~~
 
 裁剪器保留系统消息，并按完整用户轮次保留其中的助手消息、工具调用和工具响应；它不做模型摘要，也不修改持久化历史。裁剪后仍超出预算时，Advisor 会拒绝调用模型，而不是继续删减必需上下文。文本 Token 估算不能代替多模态模型专用估算器。

@@ -1,52 +1,56 @@
 ---
-title: "上下文、持久化会话、RAG 与结构化交接"
-weight: 20
+title: Context RAG：让历史和知识持续可用
+description: 通过几次命令行实验，观察重启续聊、知识版本发布和子 Agent 交接。
+weight: 60
+linkTitle: Context RAG
 ---
 
-这是独立的教学样例，不改变 demo-app 或 starter 的默认装配。重点是把 Advisor 接线之外需要考虑的边界落成可验证代码。
+客服已经能回答一轮，接下来往往会遇到两个问题：服务重启后，刚才的对话还在吗？政策改了，助手什么时候开始使用新版？本样例把这两个问题拆成可以逐步观察的命令行实验。
 
-## 运行
+这是独立的 Spring Boot CLI，没有默认聊天网页。生成回答使用真实 Ollama，持久历史和知识库使用 PostgreSQL；先按[数据库指南](/docs/reference/database/)准备公共连接，再运行实验。
 
-需要 JDK 25 和 Maven。先在本地 Ollama 准备模型，样例不会自动下载：
+## 先问两次，观察重启后的历史 {#运行}
 
-```powershell
+准备 JDK 25、Maven 和本地 Ollama。模型由你显式下载，样例不会自动拉取：
+
+~~~powershell
 ollama pull qwen3:1.7b
 ollama pull qwen3-embedding:0.6b
 mvn -pl samples/context-rag -am package -DskipTests
 java -jar samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=help
+~~~
+
+第一次运行 memory，告诉助手一条信息；进程退出后再运行一次，追问刚才的内容：
+
+~~~powershell
 java -jar samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=memory "--sample.question=请记住我正在学习 Agent。"
 java -jar samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=memory "--sample.question=我正在学习什么？"
-java -jar samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=handoff "--sample.question=RAG 如何保留资料来源？"
-```
+~~~
 
-从仓库根目录执行，先按[统一数据库管理](/docs/reference/database/)初始化公共 PG 并配置 .local/database.properties。memory 使用 quick_ai_local.context_memory，知识库使用 context_knowledge；两次命令复用同一个连接和 schema，验证进程重启后的恢复。模型地址和名称仍可用 Spring AI 属性覆盖。
+两次命令从仓库根执行，使用相同连接与会话，历史保存在 `quick_ai_local.context_memory`。[PersistentConversation](https://github.com/fire8862005/agent-platform/blob/main/samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PersistentConversation.java) 读取最近轮次、调用模型，确认回答完整后，再把一对问答原子提交。
 
-模式说明：
+模型调用放在数据库事务外，避免生成期间长期占用事务。提交用 revision 做乐观并发控制：两个请求可以同时生成，但只有符合当前版本的一方提交；另一方明确返回冲突，不自动重试工具。
 
-| 模式 | 验证的机制 | 主要代码 |
-| --- | --- | --- |
-| memory | 读取历史 → 模型生成 → revision CAS 和完整问答原子提交 | `PersistentConversation` |
-| stage / publish | 文件分块 → pgvector 入库 → 检索验证 → 显式切换生效版本 | `KnowledgeFiles`、`PgKnowledgeLibrary` |
-| search / rag | 只查当前版本和有权限的片段；`search` 只返回来源，`rag` 也生成回答 | `PgKnowledgeLibrary`、`RagAnswerService` |
-| handoff | 固定目标工具 → 结构化 Brief → 托管子调用 → JSON 与来源白名单校验 | `ResearchHandoff` |
+这里仅保留最近十个完整问答对。持久化使重启后能读取历史，窗口策略仍会遗忘更早内容；它不是自动摘要或无限长期记忆。
 
-调用聊天模型的模式显式挂载 [上下文预算](/docs/architecture/request-lifecycle/#执行与扩展契约)，有工具时通过原生 ToolCallingAdvisor 逐轮检查。`memory` 的独立示例不挂 MessageChatMemoryAdvisor：它可能提前写入 user 消息，和此处“完整成功轮次才提交”的业务语义不同。`handoff` 沿用独立的内存知识示例，不依赖 PostgreSQL。
+> [!DETAILS] 需要接入自己的持久会话时
+> 可信 `ConversationKey(tenant, subject, conversation)` 使用无分隔碰撞的复合编码；示例固定身份仅用于本机教学。正式服务需认证并检查会话归属。
+>
+> 读取时短事务锁住 revision 行并取历史，提交时 CAS 更新 revision，再在同一 DataSource 事务中调用 `JdbcChatMemoryRepository.saveAll`。数据库、JdbcTemplate、TransactionTemplate 和 repository 必须共享同一 DataSource，全部写入经过此边界。
+>
+> 失败、空回答和 `finishReason=length` 的截断回答不入库。本例是同步文本，不实现流式提交、请求幂等键、业务审计或会话共享；数据库原子提交也不覆盖外部工具副作用。
+>
+> 本路径不叠加 `MessageChatMemoryAdvisor`，避免其提前写入 user 消息与“完整成功轮次才提交”的语义冲突。`sample-schema.sql` 使用 Spring AI 2 原生字段及 revision 表，不兼容 Spring AI 1.x 旧表；升级请使用新独立 schema。
 
-## 会话边界
+## 再导入一版政策，看看谁能读到 {#导入发布与问答}
 
-`ConversationKey(tenant, subject, conversation)` 使用无分隔碰撞的复合编码。租户和主体必须从服务端认证结果获取；本例中的固定身份只用于本机学习，不能直接作为公网接口的鉴权实现。
+现在把关注点从“说过什么”转到“依据什么回答”。管理员把资料按结构分块，计算 Embedding 后暂存到知识库；验证通过，再显式发布。用户检索时只读当前生效版本和有权限的片段。
 
-模型调用在数据库事务外；读取时短事务锁住 revision 行并读取历史，提交时 CAS 更新 revision，再在同一个 DataSource 事务中调用原生 JdbcChatMemoryRepository.saveAll。跨实例并发生成允许同时进行，但只有一个版本能提交；冲突明确抛出 ConcurrentModificationException，不自动重试工具。数据库、JdbcTemplate、TransactionTemplate 和 repository 必须使用同一 DataSource，且所有写入都经过该边界。
+Embedding 可以先理解为用于相似度检索的数值表示。它帮助系统找到与问题相近的片段；找到片段之后，`rag` 模式才把片段和问题一起交给聊天模型。你也可以先用 `search` 只看检索结果，分清问题出在召回还是生成。
 
-失败、空回答及 finishReason=length 的截断回答不入库。仅保留最近 10 个完整问答对；这是一种明确的遗忘策略，不是摘要或长期记忆。此处只演示同步文本，未实现流式提交、请求幂等键、业务审计日志或会话共享授权。数据库内的原子提交不等于模型调用、数据库和外部工具之间的分布式事务；副作用工具需要自己的幂等机制。
+按以下顺序导入 v1。初始化命令中的 Compose 路径是本机公共 PG 示例，其他环境替换为自己的公共配置：
 
-`sample-schema.sql` 使用 Spring AI 2 的原生 memory 字段（包含 `sequence_id`）并扩长会话 ID，额外增加 revision 表。该脚本供新版样例初始化新库使用；新版不兼容 Spring AI 1.x 的旧表结构，本项目也不提供旧表迁移脚本。升级版样例请在公共 PostgreSQL 中使用新的独立 schema，按[数据库管理](/docs/reference/database/)初始化。
-
-## 导入、发布与问答
-
-从仓库根目录运行，与其他场景共用公共 PostgreSQL 的 quick_ai_local，schema 独立。Ollama 需运行并已装好上述模型。
-
-```powershell
+~~~powershell
 ./scripts/initialize-agent-database.ps1 -ComposeFile 'D:/code/java/develop platform/quick-start-boot-framwork/docker/postgres/docker-compose.yml'
 $jar = 'samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0.2.0-SNAPSHOT.jar'
 $manifest = 'samples/context-rag/knowledge/refunds-v1.json'
@@ -55,46 +59,67 @@ java -jar $jar --sample.mode=search
 java -jar $jar --sample.mode=publish --sample.knowledge.version=v1
 java -jar $jar --sample.mode=search
 java -jar $jar --sample.mode=rag
-```
+~~~
 
-要验证更新，导入 `v2` 后先执行 `search`，来源版本仍是 `v1`；发布后再查，来源版本变为 `v2`：
+`stage` 读取完整资料清单，每条资料用探针问题验证能否命中自己的来源；它只准备版本。首次发布前还没有本次暂存的生效版，`publish` 之后的 search 才会读取它。已有生效版时，stage 也不会切换当前版本。
 
-```powershell
+解析和向量计算在数据库事务外完成，写入与探针验证在一个短事务内提交；任一探针失败会回滚这版，原生效版仍可读。[KnowledgeFiles](https://github.com/fire8862005/agent-platform/blob/main/samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/KnowledgeFiles.java) 负责资料解析，[PgKnowledgeLibrary](https://github.com/fire8862005/agent-platform/blob/main/samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PgKnowledgeLibrary.java) 把版本操作接到通用 pgvector 知识模块。
+
+## 政策更新了，先暂存再切换
+
+接着导入 v2，但先不发布。第一次 search 仍应看到 v1；带预期旧版本发布后，再查才是 v2：
+
+~~~powershell
 java -jar $jar --sample.mode=stage --sample.knowledge.version=v2 --sample.knowledge.manifest=samples/context-rag/knowledge/refunds-v2.json
 java -jar $jar --sample.mode=search
 java -jar $jar --sample.mode=publish --sample.knowledge.version=v2 --sample.knowledge.expected-version=v1
 java -jar $jar --sample.mode=search
-```
+~~~
 
-`stage` 读取清单和同目录资料；每条资料都需要一个探针问题，并须命中自己的来源。底层已委托给可选模块 `agent-platform-knowledge-pgvector`：所有文件解析与分批向量计算在数据库事务外完成，向量写入、版本登记和探针验证在同一个 `READ_COMMITTED` 短事务内原子提交，任何探针失败都回滚该版，旧版仍可查询。同一版本可重复导入内容相同的清单，但不允许修改已经暂存的内容；清单是完整知识快照，不是增量补丁。新指纹（`knowledge-release-fp-v2`）与旧版 JSON 序列化指纹不兼容：已有发布版本仍可正常检索，但对旧版本号重新 `stage` 会按不可变约束拒绝，新增发版请使用新版本号（不默认清库或重建表）。
+`expected-version=v1` 是一次 CAS：只有当前版本仍为 v1 才允许切换，避免两个管理员相互覆盖。`publish` 是管理员批准后的命令入口，本身不实现登录或审批。用户侧的 `search/rag` 不接收任意查询版本；同一批命中同时用于上下文和来源，未命中时不调用聊天模型。
 
-`publish` 单独切换生效版本。首次发布不带 `expected-version`；从 `v1` 切到 `v2` 加 `--sample.knowledge.expected-version=v1`，防止覆盖并发发布。这个命令相当于管理员批准后的动作，不实现身份认证或审批流。`search` 与 `rag` 都不接受查询版本，从 PostgreSQL 选择生效版；同一批命中同时用于模型上下文与来源。未命中不调用聊天模型。
+清单按资料结构选择分块方式：
 
-| 清单 `kind` | 分块单位 | 适用资料 |
+| kind | 怎样保留上下文 | 适用资料 |
 | --- | --- | --- |
-| `POLICY` | 以空行分隔小节，标题、规则、例外同块；超出预算时报错并人工调整小节 | 政策、制度、条款 |
-| `FAQ` | UTF-8 TSV，每行一个以 Tab 分隔的问答；问题和答案同块 | 客服问答 |
-| `TEXT` | `TokenTextSplitter` 按约 256 token 和标点分割 | 普通长文本 |
+| POLICY | 规则与例外同块，按空行分节；超预算需人工调整 | 政策和制度 |
+| FAQ | TSV 每行的问答保留在同一块 | 常见问题 |
+| TEXT | 按约 256 token 和标点切分 | 普通长文本 |
 
-文件格式决定用哪个 Reader，资料结构决定用哪种分块，两者不必一一对应。CLI 信任本机操作者提供的清单和文件路径；不适合作为文件上传服务。样例访问规则是同租户共享（清单不填 `subject`）或指定用户可读（清单填 `subject`）。服务端部署应从认证会话注入租户和用户，不能采信 CLI 参数、用户请求或模型提供的身份。样例使用本地初始账号、精确向量检索和单租户内全量快照，不提供数据库级 RLS、大规模异步导入、清理历史或审批系统。
+文件格式决定 Reader，资料结构决定分块方式。改分块后应重新检查探针和真实问题；来源存在，不代表模型解释的每条结论都正确。
 
-PostgreSQL 连接统一由 config/database.properties 和 .local/database.properties 管理，不再接收 sample.knowledge 的独立连接参数。查询固定 topK=4、阈值 0.35；更换 Embedding 模型应准备新的 schema 与版本，并同步维度后重新导入。问题集仍应覆盖同义问法、规则例外、权限与更新撤回，检索来源不是逐结论事实证明。
+> [!DETAILS] 正式维护知识版本时的约束
+> 清单是完整快照，不能当作增量补丁。同版本可重复导入相同内容，但不能修改已暂存内容。`knowledge-release-fp-v2` 与旧 JSON 序列化指纹不兼容，已有发布版仍可读；新增发版用新版本号，不默认清库。
+>
+> 知识库使用 `context_knowledge`，连接统一取 `config/database.properties` 和 `.local/database.properties`。查询固定 topK=4、阈值 0.35，精确向量检索；更换 Embedding 模型需同步维度并准备新的 schema 与版本。
+>
+> CLI 信任本机操作者提供的资料路径，不作为文件上传服务。清单 subject 为空表示同租户共享，非空只对指定主体可见；正式服务从认证上下文注入身份。本例不提供数据库级 RLS、大规模异步导入、历史清理或审批系统。
 
-```powershell
+## 把一个研究子问题交出去
+
+学会历史和资料后，再试 `handoff`。它使用独立内存知识示例，不依赖 PostgreSQL：
+
+~~~powershell
+java -jar samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=handoff "--sample.question=RAG 如何保留资料来源？"
+~~~
+
+父 Agent 通过固定目标工具发起子调用，把问题和有限资料封装成 `Brief`；子 Agent 返回结构化 `Findings`。这很像调用另一个服务并传 DTO：只传任务需要的信息，接收后检查结构和来源集合。
+
+[ResearchHandoff](https://github.com/fire8862005/agent-platform/blob/main/samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/ResearchHandoff.java) 限制 Brief 最多五个片段、每片段最多 1200 字符，不传父会话、身份或任意 agentId。子调用复用 Runtime 的目标检查、父子关联、期限与取消，工具和记忆由子定义独立设置。返回来源 ID 必须来自本次 Brief。
+
+这些检查能限制结构和来源范围，但无法证明摘要正确，子结果也不会自动成为父 Agent 的事实证据。样例不增加 DAG、持久任务调度或审批；需要这些机制时，再按具体业务接入。
+
+## 回到代码验证你的改动
+
+CLI 的模式入口在 [ContextRagApplication](https://github.com/fire8862005/agent-platform/blob/main/samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/ContextRagApplication.java)，生成资料回答的接线在 [RagAnswerService](https://github.com/fire8862005/agent-platform/blob/main/samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/RagAnswerService.java)。调用模型的路径配置上下文预算，有工具时逐轮检查，避免历史和资料越积越多。
+
+知识库的真实 PG 测试使用独立临时 schema 和词项向量替身，不需要 Ollama。准备并授权测试 schema 后再运行，避免测试接到现役表：
+
+~~~powershell
 # 先在公共库中准备临时 agent_test_<8位随机值>_context schema 并授权。
 # AGENT_PG_TEST_URL/USER/PASSWORD/SCHEMA 通过当前进程环境提供，SCHEMA 是不带 _context 的前缀。
 $env:CONTEXT_RAG_PG_TEST = 'true'
 mvn -pl samples/context-rag -am test '-Dtest=KnowledgeFilesTest,PgKnowledgeLibraryTest,KnowledgeIndexTest,PersistentConversationTest,ResearchHandoffTest,ContextRagApplicationTest' '-Dsurefire.failIfNoSpecifiedTests=false'
-```
+~~~
 
-`PgKnowledgeLibraryTest` 使用真实 PostgreSQL/pgvector 和可重复的词项向量替身，不依赖 Ollama；未设置变量时跳过。`KnowledgeIndexTest` 的内存评估用于验证接线，不代表实际模型的召回质量。
-
-## 编排边界
-
-Brief 只携带问题和最多 5 个资料片段，每片段最多 1200 字符；不传父会话、用户身份或任意 agentId。子 Agent 沿用现有 Runtime 的目标检查、父子关联、期限和取消机制，独立定义工具与记忆。Findings 必须是有界结构化 JSON，来源 ID 只能来自本次 Brief。
-
-字段与来源 ID 校验只能约束结构和来源集合，不能证明 summary 内容正确。子模型结果也不会自动成为父 Agent 的事实证据。示例不新增 DAG、任务数据库、审批或可靠调度能力。
-
-小白对应：预算像出门前称行李；会话提交像核对完一页账再落账；RAG 像按权限和版本查资料；Brief 像只给同事一张任务单。专业上分别对应上下文预算、乐观并发控制及事务、检索增强生成、显式状态交接。
-
-真实 PostgreSQL 命令行历史恢复由 [ContextRagApplicationPgTest](https://github.com/fire8862005/agent-platform/blob/main/samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ContextRagApplicationPgTest.java) 独立验证，沿用 `MDS_STORAGE_PG_TEST=true` 和 `AGENT_PG_TEST_*` 环境配置，并要求专用测试 schema。它不混入日常离线场景，也不能把缺少环境时的跳过算作通过。
+未配置环境时条件测试会跳过，不能视作真实 PG 验证通过。命令行跨进程历史恢复另由 [ContextRagApplicationPgTest](https://github.com/fire8862005/agent-platform/blob/main/samples/context-rag/src/test/java/quick/start/boot/agentplatform/sample/context/ContextRagApplicationPgTest.java) 验证，使用 `MDS_STORAGE_PG_TEST=true`、`AGENT_PG_TEST_*` 与专用 schema。真实模型仍要独立检查同义问法、政策例外、资料撤回和更新后的回答。

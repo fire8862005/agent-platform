@@ -12,6 +12,95 @@ weight: 60
 ![知识发布与检索架构](/images/architecture/knowledge-pgvector-dark.svg)
 {.architecture-dark}
 
+<!-- ARCHITECTURE_LOGIC_START -->
+
+## 逻辑流程与调用时序
+
+离线发布和在线检索使用独立路径。资料先计算向量、暂存并验证，再显式切换活动版本；在线请求固定本次版本与可信 Reader 范围。
+
+### 逻辑流程：分支与校验点
+
+~~~mermaid
+flowchart TD
+  subgraph OFF[离线发布]
+    D[应用提供已切片资料与探针] --> V[校验输入并计算 fingerprint]
+    V --> I{release 已暂存？}
+    I -->|相同 fingerprint 与 profile| R[幂等返回 newlyStaged=false；跳过 embedding]
+    I -->|已存在但 fingerprint/profile 不同| X[拒绝修改已暂存版本]
+    I -->|尚未暂存| E[事务外批量计算资料与探针向量]
+    E --> T[短写事务：预留版本并写入向量]
+    T --> Q{并发预留/写入结果？}
+    Q -->|预留成功| P[验证检索探针并提交暂存]
+    P --> Y[返回 newlyStaged=true]
+    Q -->|并发版本已存在| C{fingerprint/profile 相同？}
+    C -->|是| R2[返回 newlyStaged=false]
+    C -->|否| X
+    R --> U[应用显式调用 publish：expectedVersion CAS]
+    Y --> U
+    R2 --> U
+    U --> A[活动版本指针]
+  end
+  subgraph ON[在线检索]
+    QRY[可信 Reader 与问题] --> F[读取 active release / profile]
+    F -->|没有 active| N[返回空结果；不计算问题向量]
+    F -->|有 active| G{profile 匹配？}
+    G -->|否| Z[配置/发布不匹配错误]
+    G -->|是| VQ[事务外计算问题向量]
+    VQ --> H[只读事务：固定版本并按 tenant AND（公开 OR 本人）过滤检索]
+    H --> O[返回可见片段与来源]
+  end
+~~~
+
+### 调用时序：组件怎样交接
+
+stage 对已暂存且 fingerprint 相同的版本幂等返回；embedding 始终在事务外计算，写库/探针与 publish CAS 使用独立短事务。在线检索无 active 版本时直接返回空结果；profile 不匹配则报错，问题向量计算在只读相似度事务之外。
+
+~~~mermaid
+sequenceDiagram
+  autonumber
+  participant A as 应用
+  participant R as KnowledgeRepository
+  participant E as EmbeddingModel
+  participant D as PostgreSQL / pgvector
+  A->>R: stage(release, sources)
+  R->>R: 校验资料并计算 fingerprint
+  R->>D: 检查同版本已暂存记录
+  alt 相同 fingerprint 已存在
+    D-->>R: 已暂存且一致
+    R-->>A: newlyStaged=false；跳过 embedding
+  else 尚未暂存
+    R-->>A: 继续暂存
+    R->>E: 事务外分批计算资料与探针向量
+    E-->>R: 已校验向量
+    R->>D: 短事务：登记版本、写向量、验证探针
+    D-->>R: 提交或回滚
+    R-->>A: StageResult
+  end
+  A->>R: publish(release, expectedVersion)（显式调用）
+  R->>D: 独立短事务：CAS 切换活动指针
+  D-->>R: 新活动版本或冲突
+  A->>R: retrieve(reader, question)
+  R->>D: 读取 active release / embedding profile
+  alt 没有 active release
+    D-->>R: 无活动版本
+    R-->>A: 空结果（不计算问题向量）
+  else active profile 匹配
+    D-->>R: 固定版本与 profile
+    R->>E: 事务外计算问题向量
+    E-->>R: query vector
+    R->>D: 只读事务：固定版本 + tenant AND（公开 OR 本人）相似度查询
+    D-->>R: 可见片段
+    R-->>A: 检索结果
+  else active profile 不匹配
+    D-->>R: 配置/发布不匹配
+    R-->>A: 抛出配置错误
+  end
+~~~
+
+仓库不解析文档，也不生成答案或核验引用；这些由上层接线。构造仓库不执行 DDL，迁移必须显式使用统一 Schema 模板。
+
+<!-- ARCHITECTURE_LOGIC_END -->
+
 ## 主流程
 
 1. **暂存并验证版本**：事务外算向量，事务内写入并探针，入口为 `stage`。

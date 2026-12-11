@@ -176,6 +176,41 @@ def hero(dark):
     return d.end()
 
 
+def logic_documents(modules):
+    """从统一图示数据生成正文片段，保留片段之外的现有内容。"""
+    logic = json.loads((ROOT / 'site/data/architecture/logic.json').read_text(encoding='utf-8'))
+    if set(logic['modules']) != {item['id'] for item in modules}:
+        raise ValueError('逻辑图目录与 Maven 模块不一致')
+    begin = '<!-- ARCHITECTURE_LOGIC_START -->'
+    end = '<!-- ARCHITECTURE_LOGIC_END -->'
+    pages = [(ROOT / 'site/content/docs/architecture/_index.md', logic['overview'], '## 抓住一条主线')]
+    pages.extend((ROOT / f'site/content/docs/architecture/modules/{item["id"]}.md',
+                  logic['modules'][item['id']], '## 主流程') for item in modules)
+    outputs = {}
+    for path, entry, anchor in pages:
+        parts = [begin, '## 逻辑流程与调用时序', entry.get('intro', ''),
+                 '### ' + entry.get('flowTitle', '逻辑流程：分支与校验点'), entry.get('flowIntro', ''),
+                 '~~~mermaid' + '\n' + entry['flow'] + '\n~~~',
+                 '### ' + entry.get('sequenceTitle', '调用时序：组件怎样交接'), entry.get('seqIntro', ''),
+                 '~~~mermaid' + '\n' + entry['sequence'] + '\n~~~']
+        if 'extra' in entry:
+            parts.extend(['### ' + entry['extraTitle'], entry['extraIntro'],
+                          '~~~mermaid' + '\n' + entry['extra'] + '\n~~~'])
+        parts.extend([entry['after'], end])
+        block = '\n\n'.join(part for part in parts if part) + '\n\n'
+        current = path.read_text(encoding='utf-8')
+        if begin in current:
+            start = current.index(begin)
+            finish = current.index(end, start) + len(end)
+            updated = current[:start] + block + current[finish:].lstrip('\n')
+        else:
+            if anchor not in current:
+                raise ValueError(f'逻辑图插入位置不存在：{path}')
+            updated = current.replace(anchor, block + anchor, 1)
+        outputs[path] = updated
+    return outputs
+
+
 def render():
     modules = json.loads(CATALOG.read_text(encoding='utf-8'))
     actual = {p.name.removeprefix('agent-platform-') for p in ROOT.glob('agent-platform-*') if (p / 'pom.xml').exists()}
@@ -188,6 +223,7 @@ def render():
         outputs[OUTPUT.parent / f'system-map{suffix}.svg'] = hero(dark)
         for index, item in enumerate(modules, 1):
             outputs[OUTPUT / f'{item["id"]}{suffix}.svg'] = module_diagram(item, index, dark)
+    outputs.update(logic_documents(modules))
     return outputs
 
 
@@ -198,7 +234,8 @@ if __name__ == '__main__':
     outputs = render()
     stale = []
     for destination, content in outputs.items():
-        ET.fromstring(content)
+        if destination.suffix == '.svg':
+            ET.fromstring(content)
         if args.check:
             if not destination.exists() or destination.read_text(encoding='utf-8') != content:
                 stale.append(str(destination.relative_to(ROOT)))
@@ -207,4 +244,6 @@ if __name__ == '__main__':
             destination.write_text(content, encoding='utf-8', newline='\n')
     if stale:
         raise SystemExit('图示需要更新：' + ', '.join(stale))
-    print(f'{len(outputs)} SVG: ' + ('consistent' if args.check else 'generated'))
+    svg_count = sum(path.suffix == '.svg' for path in outputs)
+    page_count = len(outputs) - svg_count
+    print(f'{svg_count} SVG + {page_count} diagram pages: ' + ('consistent' if args.check else 'generated'))

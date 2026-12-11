@@ -42,26 +42,18 @@ TaskStatePatchToolSupport.directTool(NAME,
         new GuardedToolCallback.Limits(MAX_INPUT_CHARS, MAX_OUTPUT_CHARS));
 ~~~
 
-2. **流式执行后原子提交待审批状态**（见 [LegalCaseTaskFlow.java](https://github.com/fire8862005/agent-platform/blob/main/samples/legal-agent/src/main/java/quick/start/boot/agentplatform/sample/legal/LegalCaseTaskFlow.java#L67-L75)）：使用 `TaskRunStreamSupport.resumeInput(...)`，暂存 `Complete`，待 `TaskRunStore` 持久化复核请求成功后再向客户端交付 `Complete` 与 `InteractionRequested`。
+2. **流式执行后原子提交待审批状态**（见 [LegalCaseTaskFlow.java](https://github.com/fire8862005/agent-platform/blob/main/samples/legal-agent/src/main/java/quick/start/boot/agentplatform/sample/legal/LegalCaseTaskFlow.java)）：`analyzeMaterials(...)` 使用统一的 `resumeInput(...)` 接入 `LegalCaseAgent.streamExecution(...)`，暂存 `Complete`，待同步工具排空且复核请求持久化成功后，再交付 `Complete` 与 `InteractionRequested`。中断时保留运行供可信入口核对，审批后的显式完成步骤仍由领域流程控制。
 
 ### 范式 B：证据提案补丁 + 断连工具排空 + 幂等外部操作（见 `samples/booking-agent` 与 `agent-platform-app`）
 
 1. **需原文证据与澄清的字段提案**（见 [BookingPatchTool.java](https://github.com/fire8862005/agent-platform/blob/main/samples/booking-agent/src/main/java/quick/start/boot/agentplatform/sample/booking/BookingPatchTool.java#L32-L41)）：调用 `TaskStatePatchToolSupport.proposalTool(...)`，结合 `TaskStatePatchProposalValidator` 验证每个字段都有用户原话证据。
-2. **断连后仍安全排空在途工具并写回状态**（见 [BookingAssistantService.java](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingAssistantService.java#L103-L126)）：
+2. **断连后仍安全排空在途工具并写回状态**（见 [BookingAssistantService.java](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingAssistantService.java)）：与 Legal 共用 `TaskRunStreamSupport.resumeInput`。服务读取本轮业务状态版本并生成 Agent 执行，纯 `BookingRunFlow.parkForInput(...)` 返回下一步状态和事件批次；框架统一处理成功、错误与取消时的排空和提交，无需业务手写后台订阅或缓存收尾结果。
 
 ~~~java
-var active = runs.submitInput(owner, interactionId);
-long observedTaskVersion = taskState.load(owner).version();
-var execution = agent.streamExecution(owner, conversationId, message);
-var park = execution.toolsDrained()
-    .then(Mono.fromCallable(() -> parkForInput(owner, active, observedTaskVersion))
-        .subscribeOn(Schedulers.boundedElastic()))
-    .cache();
-return execution.events()
-    .doOnNext(event -> executionId.set(event.executionId()))
-    .doOnError(error -> recoverAfterDelivery(park))
-    .concatWith(park.map(pending -> new AgentStreamEvent.InteractionRequested(...)))
-    .doOnCancel(() -> recoverAfterDelivery(park));
+// 公共入口形状；各回调只提供业务数据或创建本次执行。
+streams.resumeInput(key, interactionId, nextState, eventType, eventPayload,
+        claimed -> TaskRunStreamSupport.ManagedExecution.from(agentExecution.get()),
+        completionDecision, terminationPolicy);
 ~~~
 
 3. **客户端重连事件游标回放**（见 [BookingAssistantController.java](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingAssistantController.java#L65-L72)）：通过 `TaskRunSseSupport.parseCursor(lastEventId, after)` 与 `TaskRunSseSupport.adapt(...)` 按游标回放持久化业务事件。
@@ -73,12 +65,40 @@ return execution.events()
 - `TaskStateAdvisor` 在每轮模型调用前读取最新版本号写入 `TaskStateSlot`，工具更新时通过 CAS 拦截过期覆盖。
 - 客户端重连必须遵循：**先查快照 → 按游标拉 `/events` → 用新 `interactionId` 提交**。
 
-## 4. 当前代码能力边界与不足
+## 4. 框架与业务的职责
 
-- **不保证跨两个 Store 的原子事务**：`JdbcTaskStateStore` 与 `JdbcTaskRunStore` 各自做单表/单运行 CAS，框架不提供跨两套 Store 或跨外部系统的分布式事务。
-- **无跨进程崩溃自动恢复**：`toolsDrained()` 仅限当前 JVM 内同步工具退出；若进程在 `RUNNING` 期间崩溃，重启后不会自动续跑模型，业务需自行决定开放输入、标记失败或人工核对。
-- **两套流式恢复写法未统一**：`TaskRunStreamSupport` 仅覆盖 Legal 这类单次事件写回场景；像 Booking 这样同时产生两条领域事件且需断连排空的场景，仍需业务直接编排 `streamExecution` + `toolsDrained()`。
-- **不提供通用两阶段审批工作流引擎**：审批状态机、驳回逻辑与补偿动作仍由应用在 `BookingRunFlow` / `LegalCaseTaskFlow` 中手工编写。
+| 能力 | 框架负责 | 业务负责 |
+| --- | --- | --- |
+| 状态与事件 | 一次 CAS、同事务写入有序事件批次、整批幂等、连续游标 | 领域状态 DTO、事件含义与安全载荷 |
+| 流式执行 | 订阅时认领、协议校验、工具排空、持久化后交付终态、取消清理 | 创建 Agent 执行、成功/中断的纯状态决定 |
+| 运行租约 | 流式认领与自动续租、到期查询、token 与版本校验、拒绝旧执行者写回 | 装配实例 ID 与租约时长、可信恢复入口及处置选择 |
+| 审批与外部操作 | 待处理交互校验、版本约束、operationKey 与回执协议 | 审批权限、通过/驳回语义、补偿和下游客户端 |
+
+Booking 的 `TASK_STATE_UPDATED` 和 `INPUT_REQUESTED` 现在随同一次等待状态迁移原子提交，两条事件共享一个结果版本。Legal 和 Booking 共用受管流式收尾，统一接收执行事件与工具排空信号。框架不需要知道机票、案件或审批结论。
+
+### 运行租约与中断处置
+
+~~~java
+var store = new JdbcTaskRunStore<>(jdbc, objectMapper, RunState.class);
+var streams = new TaskRunStreamSupport<>(store, instanceId, Duration.ofSeconds(30));
+// 后续 stream / resumeInput 自动认领与续租。
+// 可信管理入口核对后，选择停放而不是自动续跑模型：
+streams.recoverExpired(key, observed -> new TaskRunStreamSupport.Update<>(
+        TaskRunStatus.WAITING_FOR_INPUT, observed.state(),
+        TaskRunInteraction.input(newInteractionId, "请核对上次处理结果后继续。"),
+        List.of(new TaskRunEventData(recoveryEventId, "RUN_INTERRUPTED", "manual-review"))));
+~~~
+
+`expiredRuns(tenant, subject, limit)` 用于发现指定主体下过期运行；扫描结果只是候选，恢复仍需 CAS 检查。`recoverExpired` 不启动模型，且不允许直接认定完成；活跃租约、旧 token、并发恢复失败都拒绝写入。业务不用维护每条流的续租定时器；是否做全局扫描、何时通知管理人员由应用运维入口组织。
+
+仍然保留的边界：
+
+- `JdbcTaskRunStore` 的运行行与事件批次在同一事务；`JdbcTaskStateStore` 和它之间没有通用跨 Store 原子事务，更没有跨外部系统的分布式事务。
+- `toolsDrained()` 只等待当前 JVM 内已进入的同步工具；租约不能撤销远端副作用。进程崩溃后不会自动续跑模型，下游结果未知时先查回执。
+- 租约只约束 TaskRun 提交；独立 TaskStateStore 与外部写接口仍需自己的 CAS、幂等和权限。
+- 框架不提供通用审批工作流引擎；审批阶段、驳回和补偿是业务的领域规则，复用通用并发与提交原语即可。
+
+数据库直接使用 `task-state-schema.sql` 初始化当前结构，包含租约列与索引。本地 Booking 流式执行使用租约，初始化不重开已有运行；可信应用核对后显式调用 `recoverInterrupted`。更详细的协议与限制见[任务状态模块](/docs/architecture/modules/task-state/#统一流式收尾与运行租约)。
 
 ## 5. 本地验收与参考源码
 

@@ -63,12 +63,13 @@ import java.util.Map;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.context.annotation.Bean;
 import quick.start.boot.agentplatform.mcp.client.McpAgentTools;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
+import quick.start.boot.agentplatform.springai.AgentClient;
+import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 
 @Bean
-AgentDefinition orders(ChatClient.Builder builder, McpAgentTools mcp) {
-    return AgentDefinition.builder("orders", builder.build())
+AgentClient orders(AgentClientFactory factory, ChatClient.Builder builder, McpAgentTools mcp) {
+    return factory.builder("orders", builder)
         .toolResolver(mcp::resolve)
         .build();
 }

@@ -42,9 +42,9 @@ agent:
 
 ## 2. 端到端接线（依据仓库真实 API）
 
-### 步骤 1：注册 `AgentDefinition`
+### 步骤 1：通过 `AgentClientFactory.builder(...)` 注册 `AgentClient`
 
-固定单定义时自动装配 `AgentClient`；多定义时由 `AgentRuntime` 按 `agentId` 路由（如需同时保留默认 `AgentClient` 注入，在其中一个定义上加 `@Primary`）：
+固定单助手直接注入 `AgentClient`；多助手时每个 `AgentClient` Bean 自动汇总到 `AgentRegistry`，由 `AgentRuntime` 按 `agentId` 路由（如需同时保留默认 `AgentClient` 注入，在其中一个 Bean 上加 `@Primary`）：
 
 ~~~java
 import org.springframework.ai.chat.client.ChatClient;
@@ -52,27 +52,26 @@ import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
+import quick.start.boot.agentplatform.springai.AgentClient;
+import quick.start.boot.agentplatform.springai.AgentClientFactory;
 
 @Configuration
 public class BasicAgentConfiguration {
 
     @Bean
     @Primary
-    AgentDefinition helpFast(ChatClient.Builder builder) {
-        return AgentDefinition.builder("help-fast", builder.clone()
+    AgentClient helpFast(AgentClientFactory factory, ChatClient.Builder builder) {
+        return factory.builder("help-fast", builder.clone()
                 .defaultSystem("你是帮助助手")
-                .defaultOptions(OllamaChatOptions.builder().model("qwen3:1.7b"))
-                .build())
+                .defaultOptions(OllamaChatOptions.builder().model("qwen3:1.7b")))
             .build();
     }
 
     @Bean
-    AgentDefinition helpDetailed(ChatClient.Builder builder) {
-        return AgentDefinition.builder("help-detailed", builder.clone()
+    AgentClient helpDetailed(AgentClientFactory factory, ChatClient.Builder builder) {
+        return factory.builder("help-detailed", builder.clone()
                 .defaultSystem("你是帮助助手")
-                .defaultOptions(OllamaChatOptions.builder().model("qwen3:4b"))
-                .build())
+                .defaultOptions(OllamaChatOptions.builder().model("qwen3:4b")))
             .build();
     }
 

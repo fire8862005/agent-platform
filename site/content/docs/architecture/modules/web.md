@@ -10,6 +10,67 @@ weight: 70
 ![HTTP 与 SSE 交付架构](/images/architecture/web-dark.svg)
 {.architecture-dark}
 
+<!-- ARCHITECTURE_LOGIC_START -->
+
+## 逻辑流程与调用时序
+
+HTTP Controller 选择已有执行 Publisher，Web 模块负责公开投影与传输。认证、业务成功条件和可恢复任务的授权由应用提供。
+
+### 逻辑流程：分支与校验点
+
+~~~mermaid
+flowchart TD
+  C[应用创建执行 Publisher] --> S[HTTP 订阅适配流]
+  S --> U[订阅上游]
+  U --> E{信号类型}
+  E -->|执行事件| M[mapper 投影公开字段]
+  E -->|异常| F[安全错误映射]
+  E -->|正常结束| T[结束交付并停止心跳]
+  M --> O[SSE 发送]
+  F --> O
+  H[独立心跳计时器] --> O
+  O -->|客户端断开| X[取消订阅并清理]
+  X --> T
+~~~
+
+### 调用时序：组件怎样交接
+
+心跳发生在执行器外，不刷新模型空闲超时。SseSupport 只订阅、映射、心跳与传播取消；不做会话读取、CAS 或提交前 Complete 暂存。重复订阅冷 Publisher 可能再次执行 Agent，不等同于按游标补发持久任务事件。
+
+~~~mermaid
+sequenceDiagram
+  autonumber
+  participant B as 浏览器
+  participant C as Controller
+  participant S as AgentSseSupport
+  participant E as 上游执行 Publisher
+  B->>C: 请求事件流
+  C->>S: adapt(source, mapper)
+  C-->>B: 返回 SSE Publisher
+  B->>S: 建立订阅
+  S->>E: 订阅上游
+  loop 执行期间
+    E-->>S: Start / Delta / Complete（若上游发出）
+    Note over E: Complete 是否已在执行器内通过历史提交与终结清理，由上游 Client 装配决定
+    S-->>B: mapper 投影后的事件
+    opt 心跳已启用
+      S-->>B: keep-alive 注释
+    end
+  end
+  alt 上游异常
+    E-->>S: onError
+    S-->>B: 安全错误事件
+  else 客户端断开
+    B-->>S: 取消订阅
+    S->>E: 传播取消
+  end
+  Note over S,E: SseSupport 不负责持久化；结束时停止心跳
+~~~
+
+成功 Complete 的业务含义由上游定义。挂载 ConversationSupport.history(...) 后由执行器先完成提交再交付终态；多调用编排可通过 ConversationSupport.execute 显式提交；MDS 的结果事件是应用自己的协议。
+
+<!-- ARCHITECTURE_LOGIC_END -->
+
 ## 主流程
 
 1. **接收已有执行结果**：上游执行由应用明确创建，入口为 `AgentStreamEvent`。

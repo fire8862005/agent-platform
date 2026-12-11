@@ -10,14 +10,14 @@ weight: 20
 
 ## 1. 模块与依赖
 
-接入一个业务场景时，从 `AgentDefinition` 和所选模型开始。交付协议、上下文来源、业务状态与外部连接按场景挂接。框架提供执行、隔离、预算、并发和观测机制，应用负责数据含义、权限及业务决策。按业务场景查选型决策树、依赖组合和端到端接入代码，请查看[场景快速上手总目录](/docs/reference/scenario-matrix/)；最小上手入口见[快速开始](/docs/start/quickstart/)。
+接入一个业务场景时，从 `AgentClientFactory.builder(id, chatClientBuilder)` 构建 `AgentClient` 和所选模型开始。交付协议、上下文来源、业务状态与外部连接按场景挂接。框架提供执行、隔离、预算、并发和观测机制，应用负责数据含义、权限及业务决策。按业务场景查选型决策树、依赖组合和端到端接入代码，请查看[场景快速上手总目录](/docs/reference/scenario-matrix/)；最小上手入口见[快速开始](/docs/start/quickstart/)。
 
 
 | 模块 | 职责 | 不负责 |
 | --- | --- | --- |
 | `agent-platform-core` | 执行关联、事件、证据模型、请求内轨迹、有界循环、结构化摘要和查询结果、受控查询目录与参数/领域约束校验；不依赖 Spring AI | Spring 容器、HTTP、领域权限 |
 | `agent-platform-identity` | 可信 OIDC 身份解析；按 Servlet 会话隔离和撤销下游业务会话租约 | 登录配置、角色/资源授权、领域账号映射 |
-| `agent-platform-spring-ai` | `AgentDefinition`、Client/Runtime、准备与治理、同步工具装饰、记忆与检索接入 | 登录、业务授权、交易状态 |
+| `agent-platform-spring-ai` | `AgentClientFactory`、Client/Runtime、准备与治理、同步工具装饰、上下文预算与检索接入 | 登录、业务授权、交易状态 |
 | `agent-platform-conversation` | 可选的文本会话存储、近期轮次投影、版本提交和文本流终态交付 | 会话鉴权、保留策略、跨会话记忆、业务状态 |
 | `agent-platform-knowledge-pgvector` | 可选的 PG 知识快照暂存、探针验证、版本 CAS 发布与租户/主体过滤；提供唯一 DDL 渲染入口 | 文档解析、身份认证、审批、回答引用投影与其他向量后端 |
 | `agent-platform-web` | 公开答复投影、SSE、心跳、错误和事件游标适配 | 路由或认证、持久任务调度 |
@@ -26,7 +26,7 @@ weight: 20
 | `agent-platform-mcp-adapter` | 独立业务 MCP 服务入口、认证与凭据委托边界 | Agent 执行或业务 API 自身授权 |
 | `agent-platform-app`、`samples/*` | 应用装配、HTTP 协议与领域策略示例 | 不被核心反向依赖 |
 
-身份接入和查询结果 envelope 的复用边界见[公共身份与查询结果模块](/docs/concepts/identity/)。普通 Agent 只需要 Spring AI 扩展层和模型 starter。多个定义通过 `AgentRuntime` 按 ID 路由；固定定义用 `AgentClient`。`AgentRoutePolicy` 可在顶层注册表查找前根据应用分类选择目标定义，默认策略保持请求 `agentId` 不变；子 Agent 调用遵循委派工具指定的目标，不重复套用顶层路由。有唯一或 `@Primary` 定义时自动提供绑定的 Client；没有定义且存在唯一或主 `ChatClient` 时可装配 `default` 定义。手工装配可用 `AgentClientFactory`，不必复制执行器。
+身份接入和查询结果 envelope 的复用边界见[公共身份与查询结果模块](/docs/concepts/identity/)。普通 Agent 只需要 Spring AI 扩展层和模型 starter。多个助手由 `AgentRegistry` 直接持有完整 `AgentClient`，通过 `AgentRuntime` 按 ID 路由；固定助手直接注入或持有 `AgentClient`。`AgentRoutePolicy` 可在顶层注册表查找前根据应用分类选择目标 ID，默认策略保持请求 `agentId` 不变；子 Agent 调用遵循委派工具指定的目标，不重复套用顶层路由。没有应用 `AgentClient` / `AgentRegistry` 且存在单候选 `ChatClient` 时自动装配 `default` `AgentClient`；存在业务 `AgentClient` 或 `AgentRegistry` 时不再追加 `default`，但默认原生 `ChatClient` 仍独立装配。手工装配统一使用 `AgentClientFactory.builder(id, chatClientBuilder)`，不必复制执行器。
 
 ## 2. 请求、身份和信任边界
 
@@ -34,7 +34,7 @@ weight: 20
 
 `AgentRoutePolicy` 是执行前的应用路由扩展点，可根据可信结构化上下文或模型分类结果选择已注册的目标 Agent。涉及自然语言含义时由模型理解，策略不通过问题关键词复判能力、对象或范围；无法确定时应返回澄清或拒绝。路由策略返回目标 ID 不构成授权，也不代表模型已获得目标工具权限；目标定义的 resolver、工具回调和下游业务接口仍各自执行授权。该路由不会在执行后因为证据不足而自动重试，`StrictEvidencePolicy` 仍按原策略阻断无证据的业务回答。
 
-`AgentDefinition` 是可共享配置：稳定 ID、原生 `ChatClient`、工具 resolver、证据策略和局部执行策略。`AgentRequest` 是本次请求：消息、会话关联、可信工具上下文、可选准备和请求级限制。执行器每次调用或订阅建立独立 `AgentRequestContext`、证据轨迹和计数。`streamExecution` 例外是**一个句柄对应一次订阅**，不是可重复启动的流。
+`AgentClient` 封装不可变运行时配置：稳定 ID、隔离构建的原生 `ChatClient`、工具 resolver、证据策略、局部执行策略、可选受管上下文流水线与可选自动历史扩展。`AgentRequest` 是本次请求：消息、会话关联、可信工具上下文、可选准备和请求级限制。执行器每次调用或订阅建立独立 `AgentRequestContext`、证据轨迹和计数。`streamExecution` 例外是**一个句柄对应一次订阅**，不是可重复启动的流。
 
 | 信息 | 用途 | 不能替代 |
 | --- | --- | --- |
@@ -99,13 +99,13 @@ sequenceDiagram
 ### 执行与扩展契约
 
 1. 绑定目标后依次调用 `onStart`、`prepare`、`onPrepared`。准备器使用原始消息与可信执行信息，可解析连接、补充上下文。装配时先应用原生 `configure`，再叠加准备结果，最后由 tool resolver 决定有效工具；返回空集合即不暴露工具，不能通过原生配置追加未选工具。托管图片附到最终用户消息。准备结果只覆盖显式设置的字段，其中模型选项整体替换，不逐字段合并。
-2. 上下文组装先建立必要区段，再做 Token 预算；应用可提供可裁剪内容或 reducer，仍超预算时拒绝该次模型调用。`AgentContextSupport` 将组装和预算检查放入原生工具循环，使首轮和工具回填后的请求都走同一边界。`ContextBudgetAdvisor` 面向每次调用；不是跨整个执行的计费配额。带图请求需模型适配的估算器；文本估算器不冒充多模态估算器。
+2. 上下文组装先建立必要区段，再做 Token 预算；应用可提供可裁剪内容或 reducer，仍超预算时拒绝该次模型调用。通过 `factory.builder(...).context(budget, sources...)` 一次声明即可把受管工具循环、上下文装配和预算检查接入同一 `ChatClient`，使首轮和工具回填后的请求都走同一边界，并在构建期与请求期校验 Advisor 职责唯一性。`ContextBudgetAdvisor` 面向每次调用；不是跨整个执行的计费配额。带图请求需模型适配的估算器；文本估算器不冒充多模态估算器。
 3. 平台装饰工具，检查活跃状态与调用预算并记录状态。`ToolResultPolicy` 默认只把正常返回视为工具成功；应用可解释特定业务结果。工具异常不是可重试的格式拒绝，也不会自动回滚已发生的写入。
 4. 文本入口应用证据策略；原生与结构化入口保留 Spring AI 响应/转换语义，不应用文本证据策略或文本长度限制。`entity` 一次转换，框架标记可识别格式错误但不自动重试。Provider 用量可能未知或累计，不能把重复快照相加或当作计费账本。
 
 `AgentExecutionLifecycle` 工厂按执行创建；启动、结果、完成、失败/取消及清理各有回调，业务 I/O 自行限时。准备资源通过 `AgentPreparationContext.register` 移交关闭所有权，迟到登记会关闭，不把线程中断当作真实网络 I/O 已停止。执行期限覆盖准备、模型与工具；流还受空闲期限限制，注册表查询使用独立期限。定义与请求的执行策略只收紧上限。
 
-**业务钩子与流式落库策略。** 业务按阶段接入六类钩子：`AgentRequest.prepare` / `AgentPreparationContext`（执行前准备与资源托管）、`AgentExecutionLifecycle<T>`（`onStart` / `onPrepared` / `onResult` / `onComplete` / `onError` / `onCancel` / `close` 串行回调）、Spring AI `Advisor`（工具循环内每轮模型调用前）、`GuardedToolCallback`（单工具前后）、`ExecutionEventSink`（旁路过程事件，失败不影响主结果）以及 `TaskRunStreamSupport` / `streamExecution().toolsDrained()`（流式任务落库与断连工具排空）。强一致写入应放在结果交付前的 `onResult`，或用 `TaskRunStreamSupport`、`ConversationSupport` 暂存终态后提交；`onComplete` 不承担撤回已交付结果的保证。Booking 在工具排空后保存待输入状态，再发送交互事件。增量可能先于最终提交交付，生命周期回调运行在 `Schedulers.boundedElastic()`，模型调用须放在数据库事务外。`ExecutionEventSink` 在发布线程同步收到通知，慢审计和通知需由应用快速入队后异步处理；框架没有自动异步投递。完整顺序、实例及边界见[执行生命周期与业务钩子指南](/docs/concepts/execution-hooks/)。
+**业务钩子与流式落库策略。** 业务按阶段接入六类钩子：`AgentRequest.prepare` / `AgentPreparationContext`（执行前准备与资源托管）、`AgentExecutionLifecycle<T>`（`onStart` / `onPrepared` / `onResult` / `onComplete` / `onError` / `onCancel` / `close` 串行回调）、Spring AI `Advisor`（工具循环内每轮模型调用前）、`GuardedToolCallback`（单工具前后）、`ExecutionEventSink`（旁路过程事件，失败不影响主结果）以及 `TaskRunStreamSupport` / `streamExecution().toolsDrained()`（流式任务落库与断连工具排空）。受管文本入口由 Executor 持有候选 `Complete`：增量 `Delta` 可以先交付且无法撤回，最终 `Complete` 须等正常终结阶段依次完成工具排空、`prepareCompletion`、可选自动历史提交、`onComplete` / `close` 与资源完成后再交付；因历史先提交，若随后 `onComplete` / `close` 失败，调用方不会收到成功 `Complete`，但本轮历史可能已保存，需按 `find` 对账。普通自动历史推荐在构建期通过 `ConversationSupport.history(...)` 接入，多调用或非文本编排继续使用 `ConversationSupport.execute` / `request`；任务运行状态与事件批次的外层提交仍由 `TaskRunStreamSupport` 负责（例如 Booking 在工具排空后保存待输入状态再发送交互事件）；原生响应流（`chatResponseStream`）继续逐片交付，不缓冲为文本 `Complete`。生命周期回调运行在 `Schedulers.boundedElastic()`，模型调用须放在数据库事务外。`ExecutionEventSink` 在发布线程同步收到通知，慢审计和通知需由应用快速入队后异步处理；框架没有自动异步投递。完整顺序、实例及边界见[执行生命周期与业务钩子指南](/docs/concepts/execution-hooks/)。
 
 可信工具上下文按静态配置、请求工厂、准备结果依次覆盖，框架保留键不可由应用覆盖。记忆 ID 的优先级是准备结果、请求、原生配置；执行关联中的 `conversationId` 不会隐式成为记忆 ID。准备和生命周期回调拿到的对象应限制在当次执行使用，不存到共享 Agent 定义中。
 
@@ -152,7 +152,7 @@ sequenceDiagram
 
 **Legal 的正常流。** `TaskRunStreamSupport` 在订阅时认领运行或消费输入，转发增量但暂存 `Complete`。只有业务决策的状态与事件提交成功，才交付 `Complete` 和可选 `InteractionRequested`。上游失败、版本冲突、存储失败不会发送成功终态；助手不决定异常之后该恢复到哪个状态。
 
-**Booking 的恢复。** `AgentClient` 与 `AgentRuntime` 的 `streamExecution(request)` 提供独立的 `toolsDrained()`。只在已关闭受管同步工具入口、且已进入的回调全部退出后完成；普通 `answerStream` 无需改写。Booking 在正常、异常、取消后共享一次写回，在独立订阅上调度 JDBC，保留任务更新和输入请求两条事件；不为统一写法迁移到 `TaskRunStreamSupport`。错误通知无需等待写回，恢复依据是已持久化的快照和事件。
+**Booking 的恢复。** `AgentClient` 与 `AgentRuntime` 的 `streamExecution(request)` 提供独立的 `toolsDrained()`，只在受管同步工具入口关闭且已进入的回调全部退出后完成。Booking 与 Legal 都由 `TaskRunStreamSupport` 管理运行租约、工具排空和收尾。Booking 的业务决定将任务更新与输入请求两条事件原子提交；错误和取消也先排空工具，再执行中断策略，恢复依据是已持久化的快照和事件。
 
 **信号范围。** 工具退出不等于后台任务、远端已接收的异步请求、模型或资源清理已停止；回调永久阻塞时不会提前放行。框架不承诺交易回滚、进程重启续跑或自动核对 `RUNNING`。业务明确选择开放输入、失败或人工核对；跨进程需要独立的执行隔离与恢复设计。
 
@@ -188,13 +188,15 @@ MDS 助手展示业务应用侧查询审计与 Micrometer/Prometheus 指标接�
 
 ## 7. 业务 Agent 开发与上线检查
 
-先确认 Agent 要交付的业务结果、回答所需的权威来源、可以执行的动作，以及何时向用户澄清或交给人工。单轮只读场景可从一个 `AgentDefinition` 起步。遇到追问再接会话窗口，需要依据文档作答再接 RAG，涉及跨轮审批或外部写入再接任务状态。依赖与代码示例见[场景快速上手总目录](/docs/reference/scenario-matrix/)。
+先确认 Agent 要交付的业务结果、回答所需的权威来源、可以执行的动作，以及何时向用户澄清或交给人工。单轮只读场景可从一个 `AgentClient` 起步。遇到追问再接会话窗口或 `ConversationSupport.history(...)`，需要依据文档作答再接 RAG，涉及跨轮审批或外部写入再接任务状态。依赖与代码示例见[场景快速上手总目录](/docs/reference/scenario-matrix/)。
 
 ### 上下文、知识与记忆
 
+下表用于架构选型。短期记忆与完整历史的区别、单次输入预算计算、可省略段、完整轮次裁剪，以及应用实现摘要/长期记忆时的边界，统一见[上下文管理、记忆与预算](/docs/concepts/context-management/)。
+
 | 关注点 | 业务设计决策 | 当前平台与接入参考 |
 | --- | --- | --- |
-| 上下文组装 | 明确每次模型调用需要哪些指令、当前问题、历史片段、检索证据和任务状态。只投影完成本轮所需的字段，可信身份和凭据由服务端持有。 | `AgentRequest.prepare` 和 `AgentContextSupport` 提供准备与组装入口。[执行生命周期与业务钩子](/docs/concepts/execution-hooks/) |
+| 上下文组装 | 明确每次模型调用需要哪些指令、当前问题、历史片段、检索证据和任务状态。只投影完成本轮所需的字段，可信身份和凭据由服务端持有。 | `AgentRequest.prepare` 和 `AgentClientFactory.Builder.context(...)` 提供准备与组装入口。[执行生命周期与业务钩子](/docs/concepts/execution-hooks/) |
 | Token 预算与裁剪 | 按模型窗口给输出和安全余量留空间。先省略低优先级区段，再按完整轮次裁剪旧历史，保留当前问题、必要规则和工具调用与响应的配对。仍装不下时提示缩小范围或补充明确条件。 | 接入 `ContextBudgetAdvisor` 后，每次模型调用前检查预算，包括工具回填后的调用。可选 `RecentTurnsContextOverflowReducer` 裁剪模型输入中的旧轮次，持久化历史由应用管理。[裁剪示例](/docs/scenarios/04-conversations-and-history/#超预算时确定性裁剪旧轮次) |
 | 短期记忆与聊天历史 | 短期记忆用于当前会话的指代和追问。完整历史面向用户查阅，单独决定完整轮次的提交、并发冲突、保留期与删除策略。 | `AgentConversations` 将应用提供的 `ChatMemory` 按命名空间、租户、主体和会话隔离。Context RAG 演示持久化有限窗口与版本提交，MDS 演示保留期内的完整历史与独立的追问窗口。[多轮记忆与历史](/docs/scenarios/04-conversations-and-history/) |
 | 长期记忆与会话摘要 | 只有跨会话确实需要复用的偏好或经过校验的事实才值得持久化。定义写入条件、来源、有效期、冲突、更正与删除。长会话需要摘要时，保留来源和未决事项，并在读取时按需加载。 | 通用长期记忆及自动摘要由应用实现。可参考普通会话历史的存储和归属校验，单独设计跨会话数据的授权和生命周期。[会话存储参考](/docs/scenarios/04-conversations-and-history/) |
@@ -219,7 +221,7 @@ MDS 助手展示业务应用侧查询审计与 Micrometer/Prometheus 指标接�
 | 能力 | 平台职责与实现状态 | 应用保留的决策 |
 | --- | --- | --- |
 | 会话历史与轮次提交 | `ConversationHistoryStore` 已提供历史分页、近期完整轮次读取、按代次和版本原子提交、轮次查询与会话删除。可显式接入 `JdbcConversationHistoryStore`。 | 负责身份与会话鉴权、迁移、保留期。选择可存储的用户输入和答复投影。 |
-| 短期窗口与上下文裁剪 | `ConversationSupport` 已支持从同一份历史生成近期窗口、提交同步结果，并在文本流提交后交付 `Complete`。最终模型输入仍可接入现有预算和裁剪 Advisor。 | 决定从历史中读取多少轮、如何投影、哪些结果写入。单纯需要临时记忆时也可使用 `AgentConversations`。 |
+| 短期窗口与上下文裁剪 | `ConversationSupport.history(...)` 可在构建期挂载自动文本历史，在执行器终结阶段完成提交后再交付 `Complete`；多调用或非文本编排继续使用 `ConversationSupport.execute(...)`。最终模型输入仍可接入现有预算和裁剪 Advisor。 | 决定从历史中读取多少轮、如何投影、哪些结果写入。单纯需要临时记忆时也可使用 `AgentConversations`。 |
 | 会话摘要 | 可复用的契约是记录摘要覆盖的会话代次和轮次范围、拼接有效摘要之后的近期原文，以及源轮次删除或更正后的失效处理。当前由应用按需实现。 | 决定何时生成、允许处理哪些内容、如何校验及何时回读原文。 |
 | 长期记忆 | 可复用的边界是按主体与用途限定读写范围，管理来源、有效期、更正和删除。当前应用按自身的数据模型管理持久偏好。 | 定义允许跨会话使用的事实、写入确认方式，以及当前请求可以使用哪些条目。 |
 

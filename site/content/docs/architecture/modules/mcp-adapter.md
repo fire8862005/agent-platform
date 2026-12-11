@@ -10,6 +10,55 @@ weight: 90
 ![MCP 服务适配架构](/images/architecture/mcp-adapter-dark.svg)
 {.architecture-dark}
 
+<!-- ARCHITECTURE_LOGIC_START -->
+
+## 逻辑流程与调用时序
+
+服务端适配边界先认证 MCP 请求，再绑定请求内委托。业务工具固定 API 与参数，在真正调用时解析业务凭据，凭据不进入模型 Schema。
+
+### 逻辑流程：分支与校验点
+
+~~~mermaid
+flowchart TD
+  R[MCP 入站请求] --> A{认证与资源匹配通过？}
+  A -->|否| E[拒绝请求]
+  A -->|是| D[绑定请求内 BusinessDelegation]
+  D --> T[固定业务工具接收参数]
+  T --> C[延迟解析 BusinessCredentials]
+  C --> B[可信凭据 broker]
+  B --> H[对固定 API 应用凭据]
+  H --> Q{业务 ACL 与接口调用成功？}
+  Q -->|否| F[受控错误]
+  Q -->|是| O[公开字段投影后返回]
+~~~
+
+### 调用时序：组件怎样交接
+
+下面展示生产 broker 接线。本机 local 模式用短期委托文件替代 broker，仅适合 loopback 联调；两种模式都不能让模型指定任意目标或请求头。
+
+~~~mermaid
+sequenceDiagram
+  autonumber
+  participant C as MCP 客户端
+  participant A as Adapter 认证边界
+  participant T as 固定业务工具
+  participant B as 凭据 broker
+  participant S as 业务 API
+  C->>A: MCP Bearer 与 tools/call
+  A->>A: 校验主体、resource 与入站请求
+  A->>T: 参数 + ToolContext 请求内委托
+  T->>B: 按可信主体请求业务凭据
+  B-->>T: 当前用户凭据与有效期
+  T->>S: 固定 API + 受限参数 + 凭据
+  S->>S: 接口权限与数据 ACL
+  S-->>T: 业务数据或拒绝
+  T-->>C: 公开投影或安全错误
+~~~
+
+MCP token 认证的是适配入口，业务凭据用于下游 API，两者用途不同。入站认证成功不代表工具可绕过下游数据权限。
+
+<!-- ARCHITECTURE_LOGIC_END -->
+
 ## 主流程
 
 1. **认证入站 MCP 请求**：校验资源与受信任请求主体，入口为 `McpRequestAuthenticator`。

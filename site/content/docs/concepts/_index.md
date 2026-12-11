@@ -1,17 +1,19 @@
 ---
 title: 重点讲解
-description: 围绕边界与失败路径理解系统中的关键机制。
+description: 用具体业务问题讲清框架能做什么、怎样工作，以及需要应用接入的部分。
 weight: 40
 ---
 
-![模型、业务与框架的职责边界](/images/boundaries.svg)
+助手怎样查业务系统？能记住多少内容？资料更新后何时生效？断线了还会不会重复执行？这里从这些问题讲起，再带你找到实现入口。
 
-这些机制分别解决不同的问题。先明确决策归属，再挑接入点。
+**想先全面了解能力，读[框架能力地图](/docs/reference/enterprise-agent-playbook/)。** 下面六篇分别展开关键机制，每篇先看例子和处理流程，最后再看 API 与接入方式。
 
-- [能力契约与确定性执行](/docs/concepts/capability-contracts/) — 模型理解意图，代码验证提案，服务端授权执行。
-- [身份与结果投影](/docs/concepts/identity/) — 可信主体、下游凭据与公开响应各自的边界。
-- [会话与历史](/docs/concepts/conversations/) — 记忆窗口、完整轮次与并发提交。
-- [执行钩子](/docs/concepts/execution-hooks/) — 扩展生命周期时保留治理与证据。
-- [RAG 运行与发布](/docs/concepts/rag-operations/) — 在线检索、离线发布与超时降级。
-- [知识发布与检索模块](/docs/architecture/modules/knowledge-pgvector/) — 独立架构图、暂存、探针、CAS 与权限过滤。
+- [模型怎样安全地调用业务](/docs/concepts/capability-contracts/) — 从“查设备 EQP-001”到受控查询，缺参时为什么要先问清楚。
+- [谁能查，哪些能返回](/docs/concepts/identity/) — 同一句话，不同账号应看到什么；内部字段怎样变成公开结果。
+- [怎样接着聊，也能查到旧记录](/docs/concepts/conversations/) — 近期追问、完整历史、并发发问和断线后的结果确认。
+- [模型这次能看到什么](/docs/concepts/context-management/) — 记忆、知识、任务事实各放哪里，内容太长时怎样取舍。
+- [什么时候检查、保存和记录](/docs/concepts/execution-hooks/) — 哪些步骤必须影响成功，日志怎样旁路记录，任务怎样收尾。
+- [怎样依据资料回答，更新怎样生效](/docs/concepts/rag-operations/) — 检索、引用、权限、知识发布与回滚的完整过程。
 {.cards}
+
+开发时需要完整代码，可继续查[上下文配置](/docs/reference/context-configuration/)、[执行扩展 API](/docs/reference/execution-hook-api/)和[模块参考](/docs/architecture/)。

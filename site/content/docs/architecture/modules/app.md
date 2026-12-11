@@ -10,6 +10,69 @@ weight: 100
 ![示例应用装配架构](/images/architecture/app-dark.svg)
 {.architecture-dark}
 
+<!-- ARCHITECTURE_LOGIC_START -->
+
+## 逻辑流程与调用时序
+
+Bean 装配发生在启动阶段，Controller 接收请求发生在运行阶段。模型、Prompt、工具、上下文与策略通过 AgentClientFactory.builder(...) 一次性构建为 AgentClient；每轮请求由应用提供消息和可信上下文，可直接调用固定 AgentClient，也可选择 AgentRuntime 路由。
+
+### 逻辑流程：分支与校验点
+
+~~~mermaid
+flowchart TD
+  subgraph BOOT[启动装配]
+    C[配置与 ChatClient.Builder] --> A[AgentClientFactory.builder 构建 AgentClient]
+    A --> R[自动注册为 AgentRegistry 供可选 AgentRuntime 使用]
+  end
+  subgraph RUN[运行请求]
+    H[Controller 接收消息并认证授权] --> Q[应用按需准备上下文/历史参数]
+    Q --> I[构造 AgentRequest]
+    I --> X{调用方式}
+    X -->|固定助手| E[AgentClient]
+    X -->|按 ID 路由| Y[AgentRuntime]
+    Y --> E
+    E --> P[公开 DTO 或 SSE mapper]
+    P --> O[交付调用方]
+  end
+  A --> E
+  R --> Y
+~~~
+
+### 调用时序：组件怎样交接
+
+图示最小聊天入口。检索、会话、任务和 MCP 在相应业务需要时显式挂接，Demo 本身不为所有入口提供生产登录与权限配置。
+
+~~~mermaid
+sequenceDiagram
+  autonumber
+  participant B as 调用方
+  participant C as Controller / 应用
+  participant R as 可选 AgentRuntime
+  participant P as RoutePolicy / Registry
+  participant A as AgentClient
+  participant X as ChatClient / 执行器
+  participant W as 应用 Web 投影
+  B->>C: 请求与消息
+  C->>C: 认证授权、校验并构造 AgentRequest
+  alt 直接调用固定助手
+    C->>A: answer / answerStream
+  else 按 ID 使用 Runtime
+    C->>R: 请求与 agentId
+    R->>P: 可选顶层路由与注册表查找
+    P-->>R: 已注册 AgentClient
+    R->>A: 直接调用对应 Client
+  end
+  A->>X: 执行已装配的模型、工具、上下文与可选自动历史
+  X-->>A: 响应或流
+  A-->>C: Answer / AgentStreamEvent
+  C->>W: 应用选择公开投影与交付协议
+  W-->>B: JSON 或 SSE
+~~~
+
+app 展示装配方式，独立样例保留自己的领域流程。共享模块不反向依赖 Controller，也不会自动接管业务登录、审批或交易规则。
+
+<!-- ARCHITECTURE_LOGIC_END -->
+
 ## 主流程
 
 1. **接收应用请求**：确定请求入口和公开协议，入口为 `AgentChatController`。

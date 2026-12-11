@@ -6,6 +6,9 @@ weight: 50
 
 - [术语速查](/docs/reference/glossary/) — 对齐执行、会话、任务与证据的含义。
 - [场景选型全表](/docs/reference/scenario-matrix/) — 依赖、类名、实现入口及支持度。
+- [企业级 Agent 能力地图](/docs/reference/enterprise-agent-playbook/) — 从业务问题了解当前能力、使用流程和接入责任。
+- [上下文配置与排查](/docs/reference/context-configuration/) — 内容来源、预算与历史裁剪的完整配置。
+- [执行扩展 API 与接线](/docs/reference/execution-hook-api/) — 生命周期、准备、过程事件与流式提交代码。
 - [数据库管理](/docs/reference/database/) — PostgreSQL 配置、schema 与本地初始化。
 - [结构化提案设计](/docs/reference/proposal-design/) — MDS 业务查询的协议和确定性边界。
 - [MDS 能力接入](/docs/reference/mds-capabilities/) — 当前能力、对象标识与固定组合扩展。

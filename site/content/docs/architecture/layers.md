@@ -17,7 +17,7 @@ weight: 10
 
 ## 从需求反推依赖
 
-只做固定 Agent 问答，从 `AgentDefinition` 与 `AgentClient` 开始；需要按定义选择执行者时使用 `AgentRuntime`。页面的交付协议不会改变执行定义的职责。
+只做固定 Agent 问答，从 `AgentClientFactory.builder(...)` 构建 `AgentClient` 开始；需要按 ID 路由多个助手时，把它们注册为 `AgentClient` Bean 或加入 `AgentRegistry`，再使用 `AgentRuntime`。页面的交付协议不会改变执行边界的职责。
 
 - [单轮与结构化](/docs/scenarios/01-basic-structured-multimodal/) — 最小依赖组合。
 - [多轮与历史](/docs/scenarios/04-conversations-and-history/) — 普通记忆与完整历史的区别。

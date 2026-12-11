@@ -81,7 +81,8 @@ ToolCallback guarded = new GuardedToolCallback(
 ~~~java
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.tool.ToolCallbackProvider;
-import quick.start.boot.agentplatform.springai.AgentDefinition;
+import quick.start.boot.agentplatform.springai.AgentClient;
+import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import quick.start.boot.agentplatform.springai.AgentToolGroupRegistry;
 import quick.start.boot.agentplatform.springai.AgentToolGroupResolver;
 
@@ -91,8 +92,8 @@ var registry = AgentToolGroupRegistry.builder()
     .providerGroup("remote", remoteCustomerTools)
     .build();
 
-// 2. 绑定到 AgentDefinition：根据服务端注入的 toolContext["toolGroup"] 选择工具组
-var definition = AgentDefinition.builder("customer-helper", chatClientBuilder.build())
+// 2. 通过 AgentClientFactory.builder 构建 AgentClient：根据服务端注入的 toolContext["toolGroup"] 选择工具组
+AgentClient customerHelper = factory.builder("customer-helper", chatClientBuilder)
     .toolResolver(AgentToolGroupResolver.byContext(registry, "toolGroup"))
     .build();
 ~~~
@@ -113,7 +114,7 @@ var answer = runtime.answer(request);
 
 - `toolGroup` 只负责缩小模型可见工具集合，**不能替代**工具方法内部和下游业务接口的真实鉴权。
 - 平台会自动为 `toolResolver` 选出的工具包装 `EvidenceToolCallback`，校验活跃状态、`maxToolCalls` 预算并记录 `ToolEvidence`。
-- 若工具通过返回特定文本/JSON 而非抛异常表示业务失败，应用可注册一个线程安全的 `ToolResultPolicy` Bean，由 `AgentAutoConfiguration` 注入共享 `AgentRequestExecutor`；手工装配时通过执行器构造参数传入。它作用于该执行器承接的工具，`AgentDefinition.Builder` 没有此配置项；按工具解释协议可在策略中使用 `tool.getToolDefinition().name()` 分派。默认策略只表示回调正常返回，抛出的工具异常始终记为失败。
+- 若工具通过返回特定文本/JSON 而非抛异常表示业务失败，应用可注册一个线程安全的 `ToolResultPolicy` Bean，由 `AgentAutoConfiguration` 注入共享 `AgentRequestExecutor`；手工装配时通过执行器构造参数传入。它作用于该执行器承接的工具，`AgentClientFactory.Builder` 没有此配置项；按工具解释协议可在策略中使用 `tool.getToolDefinition().name()` 分派。默认策略只表示回调正常返回，抛出的工具异常始终记为失败。
 
 ## 4. 当前代码能力边界与不足
 

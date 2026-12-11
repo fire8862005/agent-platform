@@ -1,6 +1,6 @@
 ---
 title: "执行与治理"
-description: "把 Agent 定义、请求准备、模型调用、受管工具和生命周期组织在同一执行边界内。"
+description: "把 AgentClient 构建、请求准备、模型调用、受管工具和生命周期组织在同一执行边界内。"
 weight: 30
 ---
 
@@ -10,15 +10,81 @@ weight: 30
 ![执行与治理架构](/images/architecture/spring-ai-dark.svg)
 {.architecture-dark}
 
+<!-- ARCHITECTURE_LOGIC_START -->
+
+## 逻辑流程与调用时序
+
+业务通过 AgentClientFactory.builder(id, chatClientBuilder) 构建完整 AgentClient；多助手场景由 AgentRuntime 先按 ID 路由已注册的 AgentClient，随后共享执行治理。准备、工具治理、可选上下文流水线与自动历史都在同一执行边界内完成。
+
+### 逻辑流程：分支与校验点
+
+~~~mermaid
+flowchart TD
+  R[AgentRequest] --> D{助手选择方式}
+  D -->|固定 AgentClient| C[使用已构建的 AgentClient]
+  D -->|AgentRuntime| RT[按 ID 执行可选顶层路由与注册表查找]
+  RT --> C
+  C --> S[建立执行上下文与期限]
+  S --> P[onStart、可选历史 open、prepare、onPrepared]
+  P --> A[configure、准备替换与历史前置]
+  A --> T[校验 Advisor 组合并由 resolver 选择最终工具]
+  T --> M[ChatClient 与已配置 Advisor 链]
+  M --> O{调用入口}
+  O -->|answer / answerStream| X[文本长度、EvidencePolicy 与受控终结提交]
+  O -->|entity| E[结构化转换]
+  O -->|chatResponse| N[保留原生响应]
+  X --> F[终态观测、资源回收与交付]
+  E --> F
+  N --> F
+  M -->|异常、超时或取消| F
+~~~
+
+### 调用时序：组件怎样交接
+
+下面展示通过 factory.builder(...).context(budget, sources...) 显式装配上下文预算的工具路径；普通请求不会自动启用 RAG、动态上下文、预算 Advisor 或自动历史，业务工具仍负责实际授权。
+
+~~~mermaid
+sequenceDiagram
+  autonumber
+  participant A as 应用
+  participant E as AgentRequestExecutor
+  participant G as 已配置 Advisor 链
+  participant M as ChatModel
+  participant T as 受管工具回调
+  A->>E: AgentRequest（固定 Client；Runtime 路由已在可选前序完成）
+  E->>E: 生命周期开始、可选历史 open、准备与工具选择
+  E->>G: 新请求与可信工具上下文
+  Note over G: 按构建期接线运行 Advisors；RAG / context / 预算均为可选
+  G->>G: 组装本轮已配置上下文并检查已配置预算
+  G->>M: Prompt 与最终工具定义
+  loop 模型要求工具且执行限制允许
+    M-->>G: 工具名与参数
+    G->>T: 受管调用
+    Note over T: 具体业务授权由工具实现负责
+    T-->>G: 业务结果与工具证据
+    G->>G: 如已配置预算，在下次模型调用前检查
+    G->>M: 工具结果
+  end
+  M-->>G: 最终响应
+  G-->>E: 响应与轨迹
+  E-->>A: 策略评估、可选历史提交与清理后交付
+~~~
+
+失败走失败终态，不生成成功 Complete。上下文预算、工具调用上限和总执行期限分别约束输入大小、调用数量与执行时间。
+
+<!-- ARCHITECTURE_LOGIC_END -->
+
+上下文相关的详细接线见[上下文管理、记忆与预算](/docs/concepts/context-management/)：说明 `AgentClientFactory.Builder.context(...)` 如何组合来源、受管工具循环与最终检查，`ContextBudgetAdvisor` 如何处理超限，以及短期记忆、完整历史、摘要和长期记忆各自的边界。
+
 ## 主流程
 
-1. **选择执行定义**：固定定义调用，或顶层策略路由，入口为 `AgentClient / AgentRuntime`。
-2. **准备并约束请求**：装配上下文、预算与受管工具，入口为 `AgentRequestExecutor`。
-3. **模型与结果交付**：托管调用、转换和生命周期回调，入口为 `ChatClient`。
+1. **构建或路由助手**：通过 `AgentClientFactory.builder(id, chatClientBuilder)` 构建完整 `AgentClient`，或经 `AgentRuntime` 按 ID 路由已注册的 `AgentClient`。
+2. **准备并约束请求**：装配上下文、预算、可选自动历史与受管工具，入口为 `AgentRequestExecutor`。
+3. **模型与结果交付**：托管调用、转换与受控终结提交，入口为 `ChatClient`。
 
 ## 应用需要提供
 
-- 模型 ChatClient、AgentDefinition 和 AgentRequest。
+- `ChatClient.Builder`、`AgentClientFactory` 和 `AgentRequest`。
 - 工具解析、准备逻辑、治理策略和生命周期扩展。
 
 ## 能力边界
@@ -46,49 +112,47 @@ Maven 坐标：`org.dw:quick-start-boot-spring-ai`。
 
 | 类或接口 | 用途 |
 | --- | --- |
-| [AgentClient](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentClient.java) | 选择执行定义 |
-| [AgentRuntime](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentRuntime.java) | 选择执行定义 |
-| [AgentRequestExecutor](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentRequestExecutor.java) | 准备并约束请求 |
-| [AgentDefinition](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentDefinition.java) | 定义与准备 |
+| [AgentClient](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentClient.java) | 固定助手执行入口 |
+| [AgentRuntime](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentRuntime.java) | 多助手路由与受限子委派 |
+| [AgentRequestExecutor](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentRequestExecutor.java) | 准备、受管工具与终结提交 |
+| [AgentClientFactory](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentClientFactory.java) | 统一 Builder 组合与校验 |
 | [AgentExecutionScope](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentExecutionScope.java) | 执行范围与委派 |
 | [ContextBudget](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/context/ContextBudget.java) | 上下文与 RAG |
 
 ## 接入与配置
 
-首次接入见 [API 快速上手](/docs/start/quickstart/)。聊天 API 接收 `AgentRequest`，共享配置由 `AgentDefinition` 声明。
+首次接入见 [API 快速上手](/docs/start/quickstart/)。聊天 API 接收 `AgentRequest`，共享配置统一通过 `AgentClientFactory.builder(id, chatClientBuilder)` 构建为不可变 `AgentClient`。
 
 ### 组件与装配
 
 | 组件 | 职责 |
 | --- | --- |
-| AgentDefinition | ID、ChatClient、工具 resolver 与文本 EvidencePolicy |
-| AgentRequest | 消息、关联元数据、工具上下文与原生配置 |
-| AgentExecutionPolicy | 定义与请求可收紧的执行/空闲期限及子树调用上限 |
+| AgentClientFactory | `builder(id, chatClientBuilder)`，克隆隔离并组合工具、上下文、证据策略、执行策略与自动历史 |
+| AgentClient | 不可变助手执行入口，持有 `id()`、隔离构建的 `ChatClient` 与共享执行器 |
+| AgentRequest | 消息、关联元数据、`turnId`、工具上下文与原生配置 |
+| AgentExecutionPolicy | 助手与请求可收紧的执行/空闲期限及子树调用上限 |
 | AgentRequestPreparer / AgentPreparationInput | 可选的同步准备策略及本次只读输入 |
 | AgentPreparationResult / AgentPreparationContext | 显式配置结果、剩余期限、活动门禁与资源取消登记 |
-| AgentClientFactory | `create(definition)`，复用已注入的执行器 |
-| AgentClient | 绑定一个定义的文本及原生聊天入口 |
-| AgentRegistry / AgentRuntime | 定义查询、按 ID 路由与受限子委派 |
-| AgentRequestExecutor | 任意业务类型的通用执行边界 |
+| AgentRegistry / AgentRuntime | `AgentClient` 注册表查询、按 ID 路由与受限子委派 |
+| AgentRequestExecutor | 任意业务类型的通用执行边界与文本受控终结提交 |
 | AgentRequestContext | 本次执行、工具治理、来源与证据快照 |
 | AgentExecutionLifecycle | 必须影响成功与否的业务提交与清理 |
 | ExecutionEventSink | 尽力交付的观察通知 |
 | `rag.*`（可选 `spring-ai-rag`） | 多路混合检索与 RRF 融合、查询改写/重排等待超时与降级、同义词扩展、引用溯源与核验、结构化/父子分块 |
 
-自动配置通过 AutoConfiguration.imports 发现，无须扫描平台包。提供同类型 Bean 时相应默认配置退让。ObjectMapper 存在时可装配默认执行器，无须 ChatClient/ChatModel；已有执行器时可装配 factory。无观测注册表时用 NOOP。模型 starter 和 Web starter 由应用选择。默认执行器接收 `tools.jackson.databind.ObjectMapper`，直接复用 Boot 4 的 Jackson 3 Bean；JDBC 任务状态与 MCP 适配也采用相同版本。
+自动配置通过 AutoConfiguration.imports 发现，无须扫描平台包，并按无环阶段顺序装配：先装配基础设施与 `AgentClientFactory`，再在无现成 `ChatClient` 且存在单候选 `ChatClient.Builder` 时用隔离副本创建默认原生 `ChatClient`（不受应用是否提供 `AgentClient` 或 `AgentRegistry` 影响）。ObjectMapper 存在时可装配默认执行器，无须 ChatClient/ChatModel；已有执行器时可装配 factory。无观测注册表时用 NOOP。模型 starter 和 Web starter 由应用选择。默认执行器接收 `tools.jackson.databind.ObjectMapper`，直接复用 Boot 4 的 Jackson 3 Bean；JDBC 任务状态与 MCP 适配也采用相同版本。
 
-默认 `InMemoryAgentRegistry` 汇总 AgentDefinition Bean，重复 ID 启动失败，并以 `MutableAgentRegistry` Bean 暴露运行时 `register`、`replace` 和 `remove`。`AgentRuntime` 只依赖查询接口 `AgentRegistry`。应用提供自定义 `AgentRegistry` Bean 时，默认实现自动退让；自定义目录需自行负责定义发现和更新，普通 `AgentRegistry` 不承诺可变操作。没有定义且有单一候选 ChatClient 时创建 ID 为 default 的定义，使用容器 resolver 和 EvidencePolicy。单一候选指唯一或有 @Primary。有单一候选定义时创建默认 AgentClient；多个定义没有主候选时使用 Runtime 或显式 factory.create(definition)。
+仅当应用没有声明任何 `AgentClient` 或 `AgentRegistry`、且存在单候选 `ChatClient` 时，平台才通过 `factory.builder("default", client.mutate())` 创建 ID 为 `default` 的默认 `AgentClient`（传入容器 `AgentToolResolver` 与 `EvidencePolicy`）。随后默认 `InMemoryAgentRegistry` 从 `ObjectProvider<AgentClient>` 汇总全部 `AgentClient` Bean（重复 ID 启动失败），并以 `MutableAgentRegistry` 暴露运行时 `register`、`replace` 和 `remove`。`AgentRuntime` 只依赖 `AgentRegistry`、`AgentProperties` 和 `AgentRoutePolicy`，路由后直接调用已注册的完整 `AgentClient` 并校验 `client.id()` 与目标一致。
 
-默认 resolver 返回空集合，不扫描容器 ToolCallbackProvider。定义 builder 的 tools/provider 与 toolResolver 后设置者替换前者；省略工具为空，省略策略使用新的通用 EvidencePolicy，不隐式继承容器策略。默认 Client 仅在 agent.system-prompt 非空时设置 system；业务声明 Client 后该属性不再自动应用。
+默认 resolver 返回空集合，不扫描容器 ToolCallbackProvider。`factory.builder(...)` 内部调用 `nativeBuilder.clone()` 隔离底层 Builder，支持 `.tools(...)` / `.toolResolver(...)`、`.evidencePolicy(...)`、`.executionPolicy(...)`、`.context(budget, sources...)`、`.advisors(...)` 与 `.apply(...)`；省略工具为空，省略策略使用新的通用 `EvidencePolicy`，不隐式继承容器策略。`agent.system-prompt` 仅用于平台创建默认原生 `ChatClient`；业务声明自己的 `ChatClient` 或使用 `factory.builder(...)` 时不会自动覆盖 system prompt。
 
 ### 聊天入口
 
 ```java
-var definition = AgentDefinition.builder("order", client)
+var agent = factory.builder("order", chatClientBuilder)
     .tools(orderTools)
     .evidencePolicy(new StrictEvidencePolicy())
     .build();
-var agent = factory.create(definition);
 
 var request = AgentRequest.builder(message)
     .conversationId(conversationId)
@@ -182,7 +246,7 @@ RAG 来源可由业务 Advisor 显式调用 `record(RetrievalSource)`，也可�
 
 选择日志仅覆盖 selectTools；直接 wrap 不产生选择日志。聊天入口的工具集合受 ManagedToolsAdvisor 管理；通用执行器只记录显式装饰的回调。模型及工具观测继续使用 Spring AI 原生机制；存储、脱敏、审计重试由业务和部署设施提供。
 
-手动装配使用 new AgentClientFactory(executor, properties).create(definition)，Client 构造器不再公开。AgentProperties 六字段依次为 maxMessageLength、maxOutputLength、systemPrompt、executionTimeout、streamIdleTimeout、registryLookupTimeout；没有兼容版长参数入口。
+手动装配使用 `new AgentClientFactory(executor, properties).builder(id, chatClientBuilder)...build()`，Client 构造器不再公开。AgentProperties 六字段依次为 maxMessageLength、maxOutputLength、systemPrompt、executionTimeout、streamIdleTimeout、registryLookupTimeout；没有兼容版长参数入口。
 
 
 ## 继续阅读
