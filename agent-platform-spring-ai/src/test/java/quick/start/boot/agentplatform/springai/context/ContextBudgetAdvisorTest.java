@@ -15,9 +15,13 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.ChatOptions;
+import org.springframework.ai.content.Media;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
+import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.util.MimeTypeUtils;
 import reactor.core.publisher.Flux;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -178,13 +182,13 @@ class ContextBudgetAdvisorTest {
         var promptOptions = options.build();
         var client = ChatClient.builder(model)
             .defaultOptions(options)
-            .defaultAdvisors(ContextBudgetAdvisor.withOverflowReducer(new ContextBudget(60, 10, 10),
-                    prompt -> prompt.getInstructions().stream().mapToLong(message -> message.getText().length()).sum(),
-                    overflow -> {
-                        reducerCalls.incrementAndGet();
-                        var messages = overflow.messages();
-                        return List.of(messages.get(messages.size() - 1));
-                    }))
+            .defaultAdvisors(new ContextBudgetAdvisor(new ContextBudget(60, 10, 10),
+                    prompt -> prompt.getInstructions().stream().mapToLong(message -> message.getText().length()).sum())
+                .withOverflowReducer(overflow -> {
+                    reducerCalls.incrementAndGet();
+                    var messages = overflow.messages();
+                    return List.of(messages.get(messages.size() - 1));
+                }))
             .build();
 
         assertThat(invoke(client, streaming)).isEqualTo("done");
@@ -208,9 +212,9 @@ class ContextBudgetAdvisorTest {
         var model = new RecordingModel();
         var client = ChatClient.builder(model)
             .defaultOptions(ToolCallingChatOptions.builder().maxTokens(10))
-            .defaultAdvisors(ContextBudgetAdvisor.withOverflowReducer(new ContextBudget(60, 10, 10),
-                    prompt -> prompt.getInstructions().stream().mapToLong(message -> message.getText().length()).sum(),
-                    new RecentTurnsContextOverflowReducer(1)))
+            .defaultAdvisors(new ContextBudgetAdvisor(new ContextBudget(60, 10, 10),
+                    prompt -> prompt.getInstructions().stream().mapToLong(message -> message.getText().length()).sum())
+                .withOverflowReducer(new RecentTurnsContextOverflowReducer(1)))
             .build();
         var currentRequest = new UserMessage("current request");
         var prompt = new Prompt(List.of(new UserMessage("old request ".repeat(10)),
@@ -232,9 +236,9 @@ class ContextBudgetAdvisorTest {
         var promptOptions = options.build();
         var client = ChatClient.builder(model)
             .defaultOptions(options)
-            .defaultAdvisors(ContextBudgetAdvisor.withOverflowReducer(new ContextBudget(60, 10, 10),
-                    prompt -> prompt.getInstructions().stream().mapToLong(message -> message.getText().length()).sum(),
-                    ignored -> List.of()))
+            .defaultAdvisors(new ContextBudgetAdvisor(new ContextBudget(60, 10, 10),
+                    prompt -> prompt.getInstructions().stream().mapToLong(message -> message.getText().length()).sum())
+                .withOverflowReducer(ignored -> List.of()))
             .build();
 
         assertThatThrownBy(
@@ -255,15 +259,15 @@ class ContextBudgetAdvisorTest {
             .defaultAdvisors(
                     new ContextAssemblyAdvisor(List.of(ContextSectionSource.of("required", () -> "keep"),
                             ContextSectionSource.of("optional", () -> "discard ".repeat(20)).omittableUnderBudget(1))),
-                    ContextBudgetAdvisor.withOverflowReducer(new ContextBudget(60, 10, 10),
+                    new ContextBudgetAdvisor(new ContextBudget(60, 10, 10),
                             prompt -> prompt.getInstructions()
                                 .stream()
                                 .mapToLong(message -> message.getText().length())
-                                .sum(),
-                            overflow -> {
-                                reducerCalls.incrementAndGet();
-                                return overflow.messages();
-                            }))
+                                .sum())
+                        .withOverflowReducer(overflow -> {
+                            reducerCalls.incrementAndGet();
+                            return overflow.messages();
+                        }))
             .build();
 
         assertThat(client.prompt().user("question").call().content()).isEqualTo("done");
@@ -279,12 +283,12 @@ class ContextBudgetAdvisorTest {
         var decisions = new ArrayList<ContextBudgetDecision>();
         var client = ChatClient.builder(model)
             .defaultOptions(ToolCallingChatOptions.builder().maxTokens(10))
-            .defaultAdvisors(ContextBudgetAdvisor.withOverflowReducer(new ContextBudget(60, 10, 10),
-                    prompt -> prompt.getInstructions().stream().mapToLong(message -> message.getText().length()).sum(),
-                    overflow -> {
-                        reducerCalls.incrementAndGet();
-                        return overflow.messages();
-                    })
+            .defaultAdvisors(new ContextBudgetAdvisor(new ContextBudget(60, 10, 10),
+                    prompt -> prompt.getInstructions().stream().mapToLong(message -> message.getText().length()).sum())
+                .withOverflowReducer(overflow -> {
+                    reducerCalls.incrementAndGet();
+                    return overflow.messages();
+                })
                 .withDecisionObserver(decisions::add))
             .build();
 
@@ -294,6 +298,112 @@ class ContextBudgetAdvisorTest {
         assertThat(reducerCalls).hasValue(1);
         assertThat(model.prompts).isEmpty();
         assertThat(decisions).singleElement().satisfies(decision -> assertThat(decision.accepted()).isFalse());
+    }
+
+    @Test
+    void textTokensMatchesTextPromptTokenEstimatorRejectsOverflowAndMediaAndChainsModifiers() {
+        var model = new RecordingModel();
+        var decisionsFromFactory = new ArrayList<ContextBudgetDecision>();
+        var decisionsFromManual = new ArrayList<ContextBudgetDecision>();
+        var budget = new ContextBudget(128, 32, 32);
+
+        var viaThreeArgs = ContextBudgetAdvisor.textTokens(128, 32, 32).withDecisionObserver(decisionsFromFactory::add);
+        var viaManual = new ContextBudgetAdvisor(budget, new TextPromptTokenEstimator(new JTokkitTokenCountEstimator()),
+                decisionsFromManual::add);
+
+        var options = ToolCallingChatOptions.builder().maxTokens(32);
+        ChatClient.builder(model)
+            .defaultOptions(options)
+            .defaultAdvisors(viaThreeArgs)
+            .build()
+            .prompt()
+            .user("Estimate this standard refund policy question accurately.")
+            .call()
+            .content();
+        ChatClient.builder(model)
+            .defaultOptions(options)
+            .defaultAdvisors(viaManual)
+            .build()
+            .prompt()
+            .user("Estimate this standard refund policy question accurately.")
+            .call()
+            .content();
+        assertThat(decisionsFromFactory).containsExactlyElementsOf(decisionsFromManual);
+
+        // Exceeding input limit -> zero model calls
+        var overflowModel = new RecordingModel();
+        var tinyBudget = ContextBudgetAdvisor.textTokens(new ContextBudget(40, 10, 20));
+        var tinyClient = ChatClient.builder(overflowModel)
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(10))
+            .defaultAdvisors(tinyBudget)
+            .build();
+        assertThatThrownBy(() -> tinyClient.prompt().user("token ".repeat(40)).call().content())
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("context budget exceeded");
+        assertThat(overflowModel.prompts).isEmpty();
+
+        // Media rejected by text-only estimator
+        var mediaMessage = UserMessage.builder()
+            .text("describe image")
+            .media(Media.builder()
+                .mimeType(MimeTypeUtils.IMAGE_PNG)
+                .data(new ByteArrayResource(new byte[] { 1 }))
+                .build())
+            .build();
+        assertThatThrownBy(() -> tinyClient.prompt().messages(mediaMessage).call().content())
+            .isInstanceOf(IllegalArgumentException.class);
+        assertThat(overflowModel.prompts).isEmpty();
+
+        // Chaining withOverflowReducer and withDecisionObserver in both orders preserves
+        // the other
+        var obsA = new ArrayList<ContextBudgetDecision>();
+        var obsB = new ArrayList<ContextBudgetDecision>();
+        var reducerACalls = new AtomicInteger();
+        var reducerBCalls = new AtomicInteger();
+        ContextOverflowReducer reducerA = overflow -> {
+            reducerACalls.incrementAndGet();
+            var msgs = overflow.messages();
+            return List.of(msgs.get(msgs.size() - 1));
+        };
+        ContextOverflowReducer reducerB = overflow -> {
+            reducerBCalls.incrementAndGet();
+            var msgs = overflow.messages();
+            return List.of(msgs.get(msgs.size() - 1));
+        };
+        var chain1 = ContextBudgetAdvisor.textTokens(60, 10, 10)
+            .withDecisionObserver(obsA::add)
+            .withOverflowReducer(reducerA);
+        var chain2 = ContextBudgetAdvisor.textTokens(60, 10, 10)
+            .withOverflowReducer(reducerA)
+            .withOverflowReducer(reducerB)
+            .withDecisionObserver(obsA::add)
+            .withDecisionObserver(obsB::add);
+        var current = new UserMessage("hi");
+        var bigPrompt = new Prompt(List.of(new UserMessage("history ".repeat(40)), current),
+                ToolCallingChatOptions.builder().maxTokens(10).build());
+        ChatClient.builder(new RecordingModel())
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(10))
+            .defaultAdvisors(chain1)
+            .build()
+            .prompt(bigPrompt)
+            .call()
+            .content();
+        ChatClient.builder(new RecordingModel())
+            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(10))
+            .defaultAdvisors(chain2)
+            .build()
+            .prompt(bigPrompt)
+            .call()
+            .content();
+        assertThat(reducerACalls).hasValue(1);
+        assertThat(reducerBCalls).hasValue(1);
+        assertThat(obsA).hasSize(1);
+        assertThat(obsB).hasSize(1);
+
+        assertThatThrownBy(() -> ContextBudgetAdvisor.textTokens(60, 10, 10).withOverflowReducer(null))
+            .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> ContextBudgetAdvisor.textTokens(60, 10, 10).withDecisionObserver(null))
+            .isInstanceOf(NullPointerException.class);
     }
 
     private ChatClient client(RecordingModel model, List<ContextSectionSource> sources,

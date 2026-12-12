@@ -19,6 +19,7 @@ import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import reactor.core.publisher.Flux;
 
 /** 显式启用的最终输入检查；放在记忆、RAG 和原生工具循环之后。 */
@@ -54,11 +55,20 @@ public final class ContextBudgetAdvisor implements CallAdvisor, StreamAdvisor {
         this.overflowReducer = Objects.requireNonNull(overflowReducer, "overflowReducer");
     }
 
-    /** 创建显式启用超限缩减器的预算 Advisor；每次预算检查最多调用一次，且仅在可省略段处理后仍超限时调用。 */
-    public static ContextBudgetAdvisor withOverflowReducer(ContextBudget budget, ToLongFunction<Prompt> estimator,
-            ContextOverflowReducer overflowReducer) {
-        return new ContextBudgetAdvisor(budget, estimator, ignored -> {
-        }, Optional.of(Objects.requireNonNull(overflowReducer, "overflowReducer")));
+    /** 创建标准文本预算 Advisor，使用默认 JTokkit 文本估算器；不替模型设置 maxTokens。 */
+    public static ContextBudgetAdvisor textTokens(int windowTokens, int reservedOutputTokens, int safetyMarginTokens) {
+        return textTokens(new ContextBudget(windowTokens, reservedOutputTokens, safetyMarginTokens));
+    }
+
+    /** 基于已有 ContextBudget 创建标准文本预算 Advisor，使用默认 JTokkit 文本估算器。 */
+    public static ContextBudgetAdvisor textTokens(ContextBudget budget) {
+        return new ContextBudgetAdvisor(budget, new TextPromptTokenEstimator(new JTokkitTokenCountEstimator()));
+    }
+
+    /** 返回一个启用超限缩减器的 Advisor 副本，保留原有决策观察器；每次预算检查最多调用一次。 */
+    public ContextBudgetAdvisor withOverflowReducer(ContextOverflowReducer reducer) {
+        return new ContextBudgetAdvisor(budget, estimator, decisionObserver,
+                Optional.of(Objects.requireNonNull(reducer, "overflowReducer")));
     }
 
     /**
