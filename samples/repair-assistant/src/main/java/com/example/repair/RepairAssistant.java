@@ -58,21 +58,19 @@ public final class RepairAssistant {
                 "visit":{"type":"string","format":"date-time"}},"additionalProperties":false}
                 """, Amendment.class, JSON, tasks.statePatches(State.class, Repair::amend),
                 new GuardedToolCallback.Limits(2048, 2048));
-        var submit = SubmitRepair.create(repair, tasks);
-        var recent = ContextSectionSource.fromContext("recent", ctx -> Optional.of((String) ctx.get("recent")));
+        var submit = TaskOperationTool.create("submit_repair", "提交人工确认过的报修单", tasks, repair::submit, Repair::view,
+                4096);
         client = factory.builder("repair", model)
             .system("按当前任务协助报修，历史仅供参考。修改调用 amend_repair，人工确认后才能提交。只回复：请提供故障描述、请提供地点、请提供预约时间、请核对报修信息。")
             .options(ToolCallingChatOptions.builder().maxTokens(512))
-            .context(ContextBudgetAdvisor.textTokens(8192, 512, 256), tasks.stateSource(), recent)
+            .context(ContextBudgetAdvisor.textTokens(8192, 512, 256), tasks.stateSource())
+            .apply(ConversationSupport.scoped(history, "repair", 4).history(answer -> Optional.of(guidance(answer))))
             .toolResolver(request -> List.of(amend, submit))
             .build();
     }
 
     static Key key(TaskKey owner, String chat) {
-        if (chat == null || chat.isBlank())
-            throw new IllegalArgumentException("chat required");
-        return new Key("repair", owner.tenant(), owner.subject(),
-                owner.taskId().length() + ":" + owner.taskId() + chat);
+        return new Key("repair", owner.tenant(), owner.subject(), TaskAgentSupport.historyId(owner, chat));
     }
 
     public void open(TaskKey owner, String chat, String device) {
@@ -96,22 +94,14 @@ public final class RepairAssistant {
 
     public Reply chat(TaskKey owner, String chat, UUID turn, String text) {
         repair.current(owner);
-        var key = key(owner, chat);
-        return conversations.execute(key, turn, text, snapshot -> {
-            var request = request(owner, key, turn, text, snapshot);
-            return reply(owner, client.answer(request));
-        }, result -> Optional.of(result.guidance()));
-    }
-
-    private AgentRequest request(TaskKey owner, Key key, UUID turn, String text,
-            ConversationHistoryStore.Snapshot snapshot) {
-        if (history.find(key, snapshot.version().generation(), Objects.requireNonNull(turn)).isPresent())
-            throw new ConversationHistoryStore.Conflict();
-        var messages = snapshot.turns()
-            .stream()
-            .map(t -> Map.of("user", t.question(), "assistant", t.answer()))
-            .toList();
-        return tasks.request(owner, key.conversationId(), text, Map.of("recent", JSON.writeValueAsString(messages)));
+        try {
+            return reply(owner, client.answer(tasks.persistentRequest(owner, chat, turn, text)));
+        }
+        catch (AgentExecutionException failure) {
+            if (failure.getCause() instanceof ConversationHistoryStore.Conflict conflict)
+                throw conflict;
+            throw failure;
+        }
     }
 
     private static String guidance(AgentClient.Answer answer) {
@@ -130,16 +120,9 @@ public final class RepairAssistant {
     public Flux<ServerSentEvent<Object>> stream(TaskKey owner, String chat, UUID turn, String text) {
         var events = Flux.defer(() -> {
             repair.current(owner);
-            var key = key(owner, chat);
-            var snapshot = history.recent(key, 4);
-            return client.answerStream(request(owner, key, turn, text, snapshot))
+            return client.answerStream(tasks.persistentRequest(owner, chat, turn, text))
                 .filter(event -> !(event instanceof AgentStreamEvent.Delta))
-                .publishOn(Schedulers.boundedElastic())
-                .doOnNext(event -> {
-                    if (event instanceof AgentStreamEvent.Complete done) {
-                        history.append(key, snapshot.version(), turn, text, guidance(done.result()));
-                    }
-                });
+                .publishOn(Schedulers.boundedElastic());
         }).subscribeOn(Schedulers.boundedElastic());
         return sse.adapt(events, new AgentSseEventMapper<Object>() {
             private final DefaultAgentSseEventMapper defaults = new DefaultAgentSseEventMapper();

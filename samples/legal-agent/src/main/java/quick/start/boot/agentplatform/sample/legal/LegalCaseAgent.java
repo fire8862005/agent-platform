@@ -8,7 +8,6 @@ import reactor.core.publisher.Flux;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
-import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.model.ChatModel;
@@ -82,7 +81,7 @@ public final class LegalCaseAgent {
     }
 
     public LegalCaseAgent(Dependencies dependencies, ChatModel model, ChatMemory memory) {
-        taskAgent = TaskAgentSupport.of(dependencies.store(), LegalCaseAgent::project);
+        taskAgent = TaskAgentSupport.withMemory(dependencies.store(), LegalCaseAgent::project, "legal-case", memory);
         casePatches = taskAgent.statePatches(CaseContext.class, LegalCaseAgent::reviewObjective);
         var augmenter = new RetrievalEvidenceQueryAugmenter(
                 ContextualQueryAugmenter.builder().allowEmptyContext(false).build(), dependencies.sourceMapper());
@@ -100,7 +99,8 @@ public final class LegalCaseAgent {
             .builder(AGENT_ID, Objects.requireNonNull(model, "model"))
             .system("你是法律信息助手。区分案件材料与法规资料；引用不足时说明不确定，不把检索结果当作法律意见。")
             .options(ToolCallingChatOptions.builder().maxTokens(OUTPUT_TOKENS))
-            .advisors(MessageChatMemoryAdvisor.builder(Objects.requireNonNull(memory, "memory")).build(), retrieval)
+            .apply(taskAgent.memory())
+            .advisors(retrieval)
             .context(budget, taskAgent.stateSource())
             .toolResolver(ignored -> List.of(patchTool))
             .build();

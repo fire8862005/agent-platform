@@ -1,6 +1,7 @@
 package quick.start.boot.agentplatform.state;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
@@ -29,6 +30,37 @@ class TaskAgentSupportRequestTest {
     private static final TaskKey FIRST = new TaskKey("tenant", "subject", "first-task");
 
     private static final TaskKey SECOND = new TaskKey("tenant", "subject", "second-task");
+
+    @Test
+    void managedMemoryAndPersistentHistoryAreDistinctAndTaskScoped() {
+        var support = TaskAgentSupport.withMemory(store(), TaskSnapshot::state, "repair",
+                org.springframework.ai.chat.memory.MessageWindowChatMemory.builder().build());
+        var first = support.request(FIRST, "chat", "q");
+        assertThat(first.memoryConversationId()).hasSize(36)
+            .isNotEqualTo(support.request(SECOND, "chat", "q").memoryConversationId())
+            .isNotEqualTo(support.request(FIRST, "q").memoryConversationId());
+        var turn = java.util.UUID.randomUUID();
+        assertThatThrownBy(() -> support.persistentRequest(FIRST, "chat", turn, "q"))
+            .isInstanceOf(IllegalStateException.class);
+        var tasks = TaskAgentSupport.of(store(), TaskSnapshot::state);
+        assertThatThrownBy(tasks::memory).isInstanceOf(IllegalStateException.class);
+        var request = tasks.persistentRequest(FIRST, "chat", turn, "q");
+        assertThat(request.turnId()).isEqualTo(turn);
+        assertThat(request.metadata().conversationId()).isEqualTo(TaskAgentSupport.historyId(FIRST, "chat"));
+        assertThatThrownBy(() -> tasks.persistentRequest(FIRST, " ", turn, "q"))
+            .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void operationRejectsArgumentsTrailingTokensAndUntrustedCallsBeforeSideEffects() {
+        var tasks = TaskAgentSupport.of(store(), TaskSnapshot::state);
+        var tool = TaskOperationTool.create("submit", "submit", tasks, (owner, version) -> {
+            throw new AssertionError("unexpected submit");
+        }, TaskSnapshot::state, 100);
+        for (var input : List.of("{}", "{} {}", "{\"version\":1}", "[]", "null", "{")) {
+            assertThatThrownBy(() -> tool.call(input)).isInstanceOf(IllegalArgumentException.class);
+        }
+    }
 
     @Test
     void sharedSupportBuildsOwnerScopedRequestsAndMemoryNamespaces() {

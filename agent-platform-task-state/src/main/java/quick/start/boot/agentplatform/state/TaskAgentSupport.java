@@ -2,8 +2,13 @@ package quick.start.boot.agentplatform.state;
 
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.model.ToolContext;
+import quick.start.boot.agentplatform.springai.AgentClientFactory;
+import quick.start.boot.agentplatform.springai.AgentConversations;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestContext;
 import quick.start.boot.agentplatform.springai.context.ContextSectionSource;
@@ -23,13 +28,50 @@ public final class TaskAgentSupport<S> {
 
     private final Object identity = new Object();
 
+    private final AgentConversations conversations;
+
     public TaskAgentSupport(TaskStateStore<S> store, Function<TaskSnapshot<S>, String> projection) {
+        this(store, projection, null);
+    }
+
+    private TaskAgentSupport(TaskStateStore<S> store, Function<TaskSnapshot<S>, String> projection,
+            AgentConversations conversations) {
+        this.conversations = conversations;
         this.store = Objects.requireNonNull(store, "store");
         this.projection = Objects.requireNonNull(projection, "projection");
     }
 
     public static <S> TaskAgentSupport<S> of(TaskStateStore<S> store, Function<TaskSnapshot<S>, String> projection) {
         return new TaskAgentSupport<>(store, projection);
+    }
+
+    public static <S> TaskAgentSupport<S> withMemory(TaskStateStore<S> store,
+            Function<TaskSnapshot<S>, String> projection, String namespace, ChatMemory memory) {
+        return new TaskAgentSupport<>(store, projection, new AgentConversations(namespace, memory));
+    }
+
+    public Consumer<AgentClientFactory.Builder> memory() {
+        if (conversations == null)
+            throw new IllegalStateException("create task support withMemory first");
+        return conversations.memory();
+    }
+
+    /** 可信租户和主体由会话键单独保存；同一聊天下的不同任务不共享历史。 */
+    public static String historyId(TaskKey owner, String conversationId) {
+        if (conversationId == null || conversationId.isBlank())
+            throw new IllegalArgumentException("conversationId required");
+        return component(owner.taskId()) + conversationId;
+    }
+
+    public AgentRequest persistentRequest(TaskKey owner, String conversationId, UUID turnId, String message) {
+        if (conversations != null)
+            throw new IllegalStateException("task memory cannot be combined with automatic history");
+        var builder = AgentRequest.builder(message)
+            .tenantId(owner.tenant())
+            .subjectId(owner.subject())
+            .conversationId(historyId(owner, conversationId))
+            .turnId(Objects.requireNonNull(turnId, "turnId"));
+        return bind(builder, owner, message);
     }
 
     /** 提供每轮读取任务状态并刷新可信槽的上下文来源，不安装预算或重复配置。 */
@@ -66,14 +108,24 @@ public final class TaskAgentSupport<S> {
                 || context.containsKey(AgentRequestContext.ADVISOR_CONTEXT_KEY))
             throw new IllegalArgumentException("additional context contains a reserved key");
 
+        if (conversations != null) {
+            String id = conversationId == null ? "D" + component(owner.taskId())
+                    : "C" + historyId(owner, conversationId);
+            var key = new AgentConversations.Key(owner.tenant(), owner.subject(), id);
+            return bind(conversations.requestBuilder(key, message).toolContext(context), owner, message);
+        }
         var request = AgentRequest.builder(message)
             .tenantId(owner.tenant())
             .subjectId(owner.subject())
             .toolContext(context)
-            .toolContextFactory(() -> taskContext(owner, message, new TaskStateSlot()))
             .memoryConversationId(memoryConversationId(owner, conversationId));
         if (conversationId != null)
             request.conversationId(conversationId);
+        return bind(request, owner, message);
+    }
+
+    private AgentRequest bind(AgentRequest.Builder request, TaskKey owner, String message) {
+        request.toolContextFactory(() -> taskContext(owner, message, new TaskStateSlot()));
         request.configure(prompt -> prompt.advisors(spec -> spec.param(ADVISOR_OWNER_KEY, owner)));
         return request.build();
     }

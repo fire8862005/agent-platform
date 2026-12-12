@@ -1,7 +1,6 @@
 package quick.start.boot.agentplatform.sample.booking;
 
 import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
@@ -61,7 +60,7 @@ public final class BookingAgent {
 
     public BookingAgent(Dependencies dependencies, ChatModel model, ChatMemory memory,
             AgentClientFactory clientFactory) {
-        taskAgent = TaskAgentSupport.of(dependencies.store(), BookingAgent::project);
+        taskAgent = TaskAgentSupport.withMemory(dependencies.store(), BookingAgent::project, AGENT_ID, memory);
         var budget = ContextBudgetAdvisor.textTokens(8192, MAX_OUTPUT_TOKENS, 512);
         var callback = BookingTool.create(dependencies.service(), taskAgent);
         var patchCallback = BookingPatchTool.create(dependencies.service(), taskAgent);
@@ -75,7 +74,7 @@ public final class BookingAgent {
                     + "日期 value 必须逐字摘录用户本轮说的日期表达，不得自行推断、计算或改写；是否支持非 ISO 格式由业务注册的 date 字段 normalizer 决定。单一日期表达按原文提交，由工具校验；日期存在多种解释时提交 AMBIGUOUS。"
                     + "不确定或存在多个解释时提交 AMBIGUOUS，等待用户确认。")
             .options(ToolCallingChatOptions.builder().maxTokens(MAX_OUTPUT_TOKENS))
-            .advisors(MessageChatMemoryAdvisor.builder(Objects.requireNonNull(memory, "memory")).build())
+            .apply(taskAgent.memory())
             .context(budget, taskAgent.stateSource())
             .toolResolver(request -> List.of(callback, patchCallback))
             .build();
