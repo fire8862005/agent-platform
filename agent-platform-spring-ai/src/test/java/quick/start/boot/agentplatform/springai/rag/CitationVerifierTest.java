@@ -17,6 +17,20 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 class CitationVerifierTest {
 
     @Test
+    void structuredBodyCannotBorrowCitationsFromOtherJsonFields() {
+        var raw = new Answer("{\"comment\":\"[1]\",\"answer\":\"text\"}",
+                AnswerEvidenceStatus.RETRIEVAL_SOURCE_AVAILABLE, null,
+                List.of(cited("first", 1, EvidenceRecord.Status.SUCCEEDED)), "run");
+        assertThat(CitationVerifier.project(raw, "text", RetrievalSource::sourceId).verification().isGrounded())
+            .isFalse();
+        assertThat(CitationVerifier.project(raw, "text[1]", RetrievalSource::sourceId).sources())
+            .containsExactly("first");
+        assertThat(CitationVerifier.project(raw, "text[2]", RetrievalSource::sourceId)
+            .verification()
+            .hasInvalidCitations()).isTrue();
+    }
+
+    @Test
     void validatesInRangeCitationsAndExtractsReferencedSourcesInOrder() {
         var result = CitationVerifier.verify("调休需提前 2 个工作日申请[2]，年假需提前 3 个工作日[1][2]。", 2);
 

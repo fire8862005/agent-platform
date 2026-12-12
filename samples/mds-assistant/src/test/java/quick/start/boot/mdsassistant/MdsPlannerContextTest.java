@@ -36,7 +36,7 @@ class MdsPlannerContextTest {
                         {"intent":"CAPABILITY_DISCOVERY","capability":"assistant.capabilities","arguments":{},"scope":"NONE","page":null,"reason":null}
                         """)))));
         String question = "助手能查询哪些能力";
-        var history = new JdbcMdsConversationStore.Turn("先前查询", "test ".repeat(130) + "历史回答", Instant.EPOCH);
+        var history = new MdsTurn("先前查询", "test ".repeat(130) + "历史回答", Instant.EPOCH);
 
         var reply = business(model, 8192).run(question, () -> "", List.of(history), null, capability -> {
         });
@@ -54,7 +54,7 @@ class MdsPlannerContextTest {
     @Test
     void stopsBeforeCallingTheModelWhenTheAssembledInputExceedsTheBudget() {
         var model = mock(ChatModel.class);
-        var history = new JdbcMdsConversationStore.Turn("先前查询", "a ".repeat(2000), Instant.EPOCH);
+        var history = new MdsTurn("先前查询", "a ".repeat(2000), Instant.EPOCH);
         var business = business(model, 2048);
 
         assertThatThrownBy(() -> business.run("助手能查询哪些能力", () -> "", List.of(history), null, capability -> {

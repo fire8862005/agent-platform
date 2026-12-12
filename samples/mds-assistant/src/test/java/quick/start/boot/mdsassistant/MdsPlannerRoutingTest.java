@@ -18,7 +18,7 @@ class MdsPlannerRoutingTest {
         var queries = mock(MdsQueries.class);
         var calls = new AtomicInteger();
         var metadata = MdsCapabilityCatalog.assemble(queries).metadata();
-        var history = List.of(new JdbcMdsConversationStore.Turn("设备 EQ1", "历史", Instant.EPOCH));
+        var history = List.of(new MdsTurn("设备 EQ1", "历史", Instant.EPOCH));
         var business = new MdsBusinessQuery(queries, (catalog, message, turns) -> {
             for (var capability : metadata.descriptions())
                 assertThat(catalog).contains(capability.id());

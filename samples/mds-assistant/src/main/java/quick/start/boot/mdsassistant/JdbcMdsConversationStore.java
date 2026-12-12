@@ -29,7 +29,7 @@ final class JdbcMdsConversationStore {
             WHERE owner_id = ? AND conversation_id = ?
             """;
 
-    private static final RowMapper<Turn> TURN_MAPPER = (rs, row) -> new Turn(rs.getString(1), rs.getString(2),
+    private static final RowMapper<MdsTurn> TURN_MAPPER = (rs, row) -> new MdsTurn(rs.getString(1), rs.getString(2),
             rs.getTimestamp(3).toInstant());
 
     private final JdbcTemplate jdbc;
@@ -111,7 +111,7 @@ final class JdbcMdsConversationStore {
         });
     }
 
-    List<Turn> history(Owner owner, String conversationId) {
+    List<MdsTurn> history(Owner owner, String conversationId) {
         return find(owner, conversationId).turns();
     }
 
@@ -215,10 +215,7 @@ final class JdbcMdsConversationStore {
         }
     }
 
-    record Turn(String question, String answer, Instant occurredAt) {
-    }
-
-    record Snapshot(String generation, long revision, List<Turn> turns) {
+    record Snapshot(String generation, long revision, List<MdsTurn> turns) {
         Snapshot {
             turns = List.copyOf(turns);
         }

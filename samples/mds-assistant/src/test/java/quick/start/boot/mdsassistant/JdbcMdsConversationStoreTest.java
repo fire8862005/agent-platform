@@ -34,8 +34,8 @@ class JdbcMdsConversationStoreTest {
         var restarted = open("persisted");
 
         var turns = restarted.open(alice, conversationId).turns();
-        assertThat(turns).extracting(JdbcMdsConversationStore.Turn::question).containsExactly("question");
-        assertThat(turns).extracting(JdbcMdsConversationStore.Turn::answer).containsExactly("answer");
+        assertThat(turns).extracting(MdsTurn::question).containsExactly("question");
+        assertThat(turns).extracting(MdsTurn::answer).containsExactly("answer");
         assertThat(turns.getFirst().occurredAt()).isNotNull();
         assertThat(restarted.history(new JdbcMdsConversationStore.Owner("issuer", "bob"), conversationId)).isEmpty();
         assertThat(restarted.history(new JdbcMdsConversationStore.Owner("other-issuer", "alice"), conversationId))
@@ -55,9 +55,8 @@ class JdbcMdsConversationStoreTest {
 
         var snapshot = store.open(alice, conversationId);
         assertThat(snapshot.revision()).isEqualTo(12);
-        assertThat(snapshot.turns()).extracting(JdbcMdsConversationStore.Turn::question)
-            .containsExactlyElementsOf(questions.subList(2, 12));
-        assertThat(store.history(alice, conversationId)).extracting(JdbcMdsConversationStore.Turn::question)
+        assertThat(snapshot.turns()).extracting(MdsTurn::question).containsExactlyElementsOf(questions.subList(2, 12));
+        assertThat(store.history(alice, conversationId)).extracting(MdsTurn::question)
             .containsExactlyElementsOf(questions);
     }
 
@@ -81,8 +80,7 @@ class JdbcMdsConversationStoreTest {
             assertThatThrownBy(() -> result.get(5, TimeUnit.SECONDS))
                 .hasCauseInstanceOf(java.util.ConcurrentModificationException.class);
         }
-        assertThat(fast.history(alice, conversationId)).extracting(JdbcMdsConversationStore.Turn::question)
-            .containsExactly("fast");
+        assertThat(fast.history(alice, conversationId)).extracting(MdsTurn::question).containsExactly("fast");
     }
 
     @Test

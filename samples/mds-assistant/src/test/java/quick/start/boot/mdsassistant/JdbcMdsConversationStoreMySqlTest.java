@@ -31,7 +31,7 @@ class JdbcMdsConversationStoreMySqlTest {
 
             var restarted = new JdbcMdsConversationStore(dataSource, Duration.ofDays(90), Clock.systemUTC());
 
-            assertThat(restarted.history(owner, conversationId)).extracting(JdbcMdsConversationStore.Turn::question)
+            assertThat(restarted.history(owner, conversationId)).extracting(MdsTurn::question)
                 .containsExactly("question");
             assertThat(restarted.history(otherOwner, conversationId)).isEmpty();
             assertThatThrownBy(() -> restarted.append(owner, conversationId, stale.generation(), stale.revision(),

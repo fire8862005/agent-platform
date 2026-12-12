@@ -32,8 +32,7 @@ class MdsPostgresStorageTest {
         }
         try (var source = configuration.mdsConversationDataSource(url(), user(), password(), schema())) {
             var reopened = new JdbcMdsConversationStore(source, Duration.ofDays(1), Clock.systemUTC());
-            assertThat(reopened.history(owner, id)).extracting(JdbcMdsConversationStore.Turn::answer)
-                .containsExactly("回答");
+            assertThat(reopened.history(owner, id)).extracting(MdsTurn::answer).containsExactly("回答");
             assertThat(reopened.history(new JdbcMdsConversationStore.Owner("issuer", "bob"), id)).isEmpty();
         }
     }

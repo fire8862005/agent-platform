@@ -14,6 +14,7 @@ import org.springframework.ai.rag.postretrieval.document.DocumentPostProcessor;
 import org.springframework.ai.rag.preretrieval.query.transformation.QueryTransformer;
 import org.springframework.ai.rag.retrieval.search.DocumentRetriever;
 import quick.start.boot.agentplatform.core.ExecutionMetadata;
+import quick.start.boot.agentplatform.core.EvidenceRecord;
 import quick.start.boot.agentplatform.core.RetrievalSource;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import quick.start.boot.agentplatform.springai.AgentRequestContext;
@@ -23,6 +24,30 @@ import reactor.core.scheduler.Schedulers;
 public final class AgentRag {
 
     private AgentRag() {
+    }
+
+    /** 记录已返回的文档；未单独计时的检索以零表示，元数据只取应用显式指定的字段。 */
+    public static RetrievalSource source(String knowledgeBase, String sourceId, Document doc,
+            Map<String, Object> metadata) {
+        return new RetrievalSource(knowledgeBase, sourceId, sourceId, doc.getId(), knowledgeBase, doc.getScore(),
+                metadata, EvidenceRecord.Status.SUCCEEDED, java.time.Instant.now(), 0L);
+    }
+
+    /** 放在重排和过滤之后，最终没有可用文档时终止本轮，不调用问答模型。 */
+    public static DocumentPostProcessor requireDocuments() {
+        return (query, documents) -> {
+            if (documents == null || documents.isEmpty())
+                throw new NoDocuments();
+            return documents;
+        };
+    }
+
+    public static boolean isNoDocuments(Throwable failure) {
+        return org.springframework.core.NestedExceptionUtils.getMostSpecificCause(failure) instanceof NoDocuments;
+    }
+
+    private static final class NoDocuments extends RuntimeException {
+
     }
 
     @FunctionalInterface

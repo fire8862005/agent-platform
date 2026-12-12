@@ -165,8 +165,7 @@ final class MdsWeb {
     ResponseEntity<ConversationHistory> conversation(@AuthenticationPrincipal OidcUser user,
             @org.springframework.web.bind.annotation.PathVariable String conversationId) {
         JdbcMdsConversationStore.validateId(conversationId);
-        var turns = conversations == null ? List.<JdbcMdsConversationStore.Turn>of()
-                : conversations.history(owner(user), conversationId);
+        var turns = conversations == null ? List.<MdsTurn>of() : conversations.history(owner(user), conversationId);
         return ResponseEntity.ok()
             .cacheControl(CacheControl.noStore())
             .body(new ConversationHistory(conversationId, turns));
@@ -348,7 +347,7 @@ final class MdsWeb {
     record ConversationCreated(String id) {
     }
 
-    record ConversationHistory(String id, List<JdbcMdsConversationStore.Turn> turns) {
+    record ConversationHistory(String id, List<MdsTurn> turns) {
         ConversationHistory {
             turns = List.copyOf(turns);
         }

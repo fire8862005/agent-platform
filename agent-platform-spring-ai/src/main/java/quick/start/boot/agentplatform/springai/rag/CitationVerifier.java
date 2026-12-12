@@ -85,10 +85,15 @@ public final class CitationVerifier {
 
     /** 按增强器分配的编号核验回答，只投影实际引用的成功来源；公开字段由应用选择。 */
     public static <T> Projection<T> project(Answer answer, Function<RetrievalSource, T> publicSource) {
+        return project(answer, answer.answer(), publicSource);
+    }
+
+    /** 仅验证业务解码后的正文，编号和可见来源始终取自原始执行证据。 */
+    public static <T> Projection<T> project(Answer answer, String body, Function<RetrievalSource, T> publicSource) {
         Objects.requireNonNull(answer, "answer");
         Objects.requireNonNull(publicSource, "publicSource");
         Map<Integer, RetrievalSource> sources = indexedSources(answer);
-        Result result = verify(answer.answer(), sources::containsKey);
+        Result result = verify(body, sources::containsKey);
         List<T> selected = result.validIndices().stream().map(index -> publicSource.apply(sources.get(index))).toList();
         return new Projection<>(result, selected);
     }

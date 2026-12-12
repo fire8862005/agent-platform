@@ -51,7 +51,7 @@ class MdsQueryAuthorizationTest {
 
     @Test
     void missingTargetNeverBecomesGlobalAndCodeNeverCompletesItFromHistory() {
-        var turns = List.of(new JdbcMdsConversationStore.Turn("设备 EQ1 的主数据", "历史回答", Instant.EPOCH));
+        var turns = List.of(new MdsTurn("设备 EQ1 的主数据", "历史回答", Instant.EPOCH));
         for (String capability : List.of("flow.latest", "equipment.master")) {
             var business = new MdsBusinessQuery(queries,
                     (catalog, message, history) -> ProposalFixtures.targeted(capability, Map.of()));

@@ -26,7 +26,7 @@ class MdsPlannerFixtureExportTest {
         var model = mock(ChatModel.class);
         when(model.call(any(Prompt.class))).thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(
                 "{\"intent\":\"CAPABILITY_DISCOVERY\",\"capability\":\"assistant.capabilities\",\"arguments\":{},\"scope\":\"NONE\",\"page\":null,\"reason\":null}")))));
-        var history = new JdbcMdsConversationStore.Turn("__HISTORY_QUESTION__", "__HISTORY_ANSWER__", Instant.EPOCH);
+        var history = new MdsTurn("__HISTORY_QUESTION__", "__HISTORY_ANSWER__", Instant.EPOCH);
         MdsPlannerContextTest.business(model, 8192)
             .run("__EVAL_QUESTION__", () -> "", List.of(history), null, capability -> {
             });

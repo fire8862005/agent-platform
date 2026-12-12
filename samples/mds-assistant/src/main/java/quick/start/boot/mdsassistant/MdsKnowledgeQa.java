@@ -1,11 +1,9 @@
 package quick.start.boot.mdsassistant;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.CompletionException;
 import java.util.stream.Stream;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
@@ -16,11 +14,9 @@ import org.springframework.ai.document.Document;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.ai.rag.postretrieval.document.DocumentPostProcessor;
-import quick.start.boot.agentplatform.core.EvidenceRecord;
 import quick.start.boot.agentplatform.core.RetrievalSource;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentExecutionException;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AnswerEvidenceStatus;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
@@ -66,12 +62,7 @@ final class MdsKnowledgeQa {
             postProcessors.add(optionalPostProcessor);
         }
         // 末端空证据检查必须位于降级包装器之外，确保空召回与重排全过滤均在调用模型前短路。
-        postProcessors.add((query, documents) -> {
-            if (documents == null || documents.isEmpty()) {
-                throw new NoKnowledgeEvidenceException();
-            }
-            return documents;
-        });
+        postProcessors.add(AgentRag.requireDocuments());
         var rag = AgentRag.cited((caller, text) -> {
             var reader = new MdsKnowledgeRetriever.Reader(caller.tenantId(), caller.subjectId());
             var hits = retriever.retrieve(reader, text);
@@ -105,7 +96,7 @@ final class MdsKnowledgeQa {
         return ToolCallingChatOptions.builder().maxTokens(OUTPUT_RESERVE_TOKENS);
     }
 
-    Outcome ask(MdsKnowledgeRetriever.Reader reader, String question, List<JdbcMdsConversationStore.Turn> history) {
+    Outcome ask(MdsKnowledgeRetriever.Reader reader, String question, List<MdsTurn> history) {
         Objects.requireNonNull(reader, "reader");
         if (question == null || question.isBlank()) {
             throw new IllegalArgumentException("question must not be blank");
@@ -123,7 +114,7 @@ final class MdsKnowledgeQa {
             answer = client.answer(request);
         }
         catch (RuntimeException error) {
-            if (isNoKnowledgeEvidence(error)) {
+            if (AgentRag.isNoDocuments(error)) {
                 return new Outcome.Refused(NO_EVIDENCE_CODE, NO_EVIDENCE_MESSAGE);
             }
             throw error;
@@ -132,13 +123,11 @@ final class MdsKnowledgeQa {
         if (response.status() == MdsKnowledgeAnswerProtocol.Status.NO_EVIDENCE) {
             return new Outcome.Refused(NO_EVIDENCE_CODE, NO_EVIDENCE_MESSAGE);
         }
-        answer = new AgentClient.Answer(response.answer(), answer.evidenceStatus(), answer.notice(), answer.evidence(),
-                answer.executionId());
-        var projection = CitationVerifier.project(answer, MdsKnowledgeQa::toPublicReference);
+        var projection = CitationVerifier.project(answer, response.answer(), MdsKnowledgeQa::toPublicReference);
         if (answer.evidenceStatus() == AnswerEvidenceStatus.BLOCKED || !projection.verification().isGrounded()) {
             throw new InvalidCitationException("knowledge answer has missing or invalid citations");
         }
-        return new Outcome.Grounded(answer.answer(), projection.sources());
+        return new Outcome.Grounded(response.answer(), projection.sources());
     }
 
     private static RetrievalSource toEvidenceSource(Document doc) {
@@ -146,8 +135,7 @@ final class MdsKnowledgeQa {
         String headingPath = metadataString(doc, "headingPath", metadataString(doc, "heading_path", ""));
         String snippet = abbreviate(doc.getText());
         Map<String, Object> publicMetadata = Map.of("headingPath", headingPath, "snippet", snippet);
-        return new RetrievalSource(SOURCE_NAME, sourceId, sourceId, doc.getId(), SOURCE_NAME, doc.getScore(),
-                publicMetadata, EvidenceRecord.Status.SUCCEEDED, Instant.now(), 0L);
+        return AgentRag.source(SOURCE_NAME, sourceId, doc, publicMetadata);
     }
 
     private static MdsKnowledgeRetriever.Reference toPublicReference(RetrievalSource source) {
@@ -155,23 +143,6 @@ final class MdsKnowledgeQa {
         String headingPath = String.valueOf(source.metadata().getOrDefault("headingPath", ""));
         String snippet = String.valueOf(source.metadata().getOrDefault("snippet", ""));
         return new MdsKnowledgeRetriever.Reference(index, source.sourceId(), headingPath, snippet);
-    }
-
-    private static boolean isNoKnowledgeEvidence(Throwable error) {
-        Throwable cursor = error;
-        int depth = 0;
-        while (cursor != null && depth++ < 8) {
-            if (cursor instanceof NoKnowledgeEvidenceException) {
-                return true;
-            }
-            if (cursor instanceof AgentExecutionException || cursor instanceof CompletionException) {
-                cursor = cursor.getCause();
-            }
-            else {
-                cursor = cursor.getCause();
-            }
-        }
-        return false;
     }
 
     private static String metadataString(Document doc, String key, String fallback) {
@@ -215,10 +186,6 @@ final class MdsKnowledgeQa {
         InvalidCitationException(String message) {
             super(message);
         }
-
-    }
-
-    private static final class NoKnowledgeEvidenceException extends RuntimeException {
 
     }
 

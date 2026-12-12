@@ -53,7 +53,7 @@ class MdsConversationWebTest {
 
         var history = store.history(
                 new JdbcMdsConversationStore.Owner("https://maxkey.example/issuer", "subject-alice"), CONVERSATION_ID);
-        assertThat(history).extracting(JdbcMdsConversationStore.Turn::question).containsExactly("查询最新版流程", "那它的部署状态呢？");
+        assertThat(history).extracting(MdsTurn::question).containsExactly("查询最新版流程", "那它的部署状态呢？");
         assertThat(store.history(new JdbcMdsConversationStore.Owner("https://maxkey.example/issuer", "subject-bob"),
                 CONVERSATION_ID))
             .isEmpty();

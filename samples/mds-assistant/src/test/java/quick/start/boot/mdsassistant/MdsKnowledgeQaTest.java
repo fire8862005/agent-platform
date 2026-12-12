@@ -146,7 +146,7 @@ class MdsKnowledgeQaTest {
                     List.of(new Generation(new AssistantMessage(MdsKnowledgeQaTest.grounded("返回 EQP-ERR-01 [1]。")))));
         };
         var qa = MdsKnowledgeQa.create(testFactory(), model, (reader, q) -> List.of(doc), null, 8192);
-        var history = List.of(new JdbcMdsConversationStore.Turn("上一轮关于机台的问题", "上一轮回答", Instant.now()));
+        var history = List.of(new MdsTurn("上一轮关于机台的问题", "上一轮回答", Instant.now()));
 
         var outcome = qa.ask(ALICE, "它的错误码是什么？", history);
 

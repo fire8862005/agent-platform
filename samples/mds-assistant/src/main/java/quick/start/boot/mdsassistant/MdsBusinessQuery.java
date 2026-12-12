@@ -67,13 +67,13 @@ final class MdsBusinessQuery {
             .toList();
     }
 
-    Reply run(String message, Supplier<String> credential, List<JdbcMdsConversationStore.Turn> history,
-            MdsKnowledgeRetriever.Reader reader, Consumer<String> authorize) {
+    Reply run(String message, Supplier<String> credential, List<MdsTurn> history, MdsKnowledgeRetriever.Reader reader,
+            Consumer<String> authorize) {
         return runWithCandidates(message, credential, history, reader, authorize, rendered);
     }
 
-    Reply run(String message, Supplier<String> credential, List<JdbcMdsConversationStore.Turn> history,
-            MdsKnowledgeRetriever.Reader reader, Consumer<String> authorize, List<String> grantedCapabilities) {
+    Reply run(String message, Supplier<String> credential, List<MdsTurn> history, MdsKnowledgeRetriever.Reader reader,
+            Consumer<String> authorize, List<String> grantedCapabilities) {
         var granted = Set.copyOf(Objects.requireNonNull(grantedCapabilities, "grantedCapabilities"));
         var descriptions = metadata.descriptions()
             .stream()
@@ -83,9 +83,8 @@ final class MdsBusinessQuery {
         return runWithCandidates(message, credential, history, reader, authorize, candidates);
     }
 
-    private Reply runWithCandidates(String message, Supplier<String> credential,
-            List<JdbcMdsConversationStore.Turn> history, MdsKnowledgeRetriever.Reader reader,
-            Consumer<String> authorize, RenderedCandidates candidates) {
+    private Reply runWithCandidates(String message, Supplier<String> credential, List<MdsTurn> history,
+            MdsKnowledgeRetriever.Reader reader, Consumer<String> authorize, RenderedCandidates candidates) {
         Objects.requireNonNull(credential, "credential");
         Objects.requireNonNull(authorize, "authorize");
         String catalog = candidates.promptText() + CAPABILITIES_PROMPT
@@ -213,8 +212,7 @@ final class MdsBusinessQuery {
                 proposal == null ? null : proposal.capability());
     }
 
-    private Reply executeKnowledgeQa(String message, List<JdbcMdsConversationStore.Turn> history,
-            MdsKnowledgeRetriever.Reader reader) {
+    private Reply executeKnowledgeQa(String message, List<MdsTurn> history, MdsKnowledgeRetriever.Reader reader) {
         if (reader == null) {
             throw new IllegalStateException("authenticated reader is required for knowledge QA");
         }
@@ -307,7 +305,7 @@ final class MdsBusinessQuery {
     @FunctionalInterface
     interface HistoryPlanner {
 
-        Proposal propose(String catalog, String message, List<JdbcMdsConversationStore.Turn> history);
+        Proposal propose(String catalog, String message, List<MdsTurn> history);
 
     }
 

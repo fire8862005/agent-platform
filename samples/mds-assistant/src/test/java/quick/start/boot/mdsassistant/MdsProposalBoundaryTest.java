@@ -29,7 +29,7 @@ class MdsProposalBoundaryTest {
 
     @Test
     void historyResolutionBelongsToThePlannerAndIsNeverCompletedByCode() {
-        var history = List.of(new JdbcMdsConversationStore.Turn("历史数据由模型解释", "EQ1", Instant.EPOCH));
+        var history = List.of(new MdsTurn("历史数据由模型解释", "EQ1", Instant.EPOCH));
         when(queries.equipment("user", "EQ1"))
             .thenReturn(new AgentQueryResult<>(0, List.of(), "MDS", "equipment.master", "table"));
         var business = new MdsBusinessQuery(queries, (catalog, message, turns) -> {
