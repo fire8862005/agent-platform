@@ -9,6 +9,7 @@ import quick.start.boot.agentplatform.core.*;
 import quick.start.boot.agentplatform.springai.*;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
 import quick.start.boot.agentplatform.springai.rag.*;
+import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 import com.example.repair.RepairAssistant.Guidance;
@@ -21,6 +22,7 @@ final class RepairKnowledge {
     private static final Guidance NONE = new Guidance("NO_EVIDENCE", "", List.of());
 
     private static final JsonMapper JSON = JsonMapper.builder()
+        .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
         .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
         .build();
 
@@ -49,6 +51,8 @@ final class RepairKnowledge {
             throw failure;
         }
         var body = JSON.readValue(raw.answer(), Body.class);
+        if (body == null)
+            throw new IllegalArgumentException("缺少规范回答");
         if ("NO_EVIDENCE".equals(body.status()) && "".equals(body.answer()))
             return NONE;
         if (!"GROUNDED".equals(body.status()) || raw.evidenceStatus() == AnswerEvidenceStatus.BLOCKED)

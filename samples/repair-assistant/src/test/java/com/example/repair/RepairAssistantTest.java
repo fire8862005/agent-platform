@@ -165,6 +165,61 @@ class RepairAssistantTest {
     }
 
     @Test
+    void incompleteOrPastVisitCannotBeApproved() {
+        var app = assistant();
+        app.open(owner, "chat", "pc");
+        var initial = app.progress(owner);
+        assertThatThrownBy(() -> app.confirm(owner, initial.version())).hasMessageContaining("请补齐");
+        tool("amend_repair", """
+                {"issue":"黑屏","location":"A1","visit":"2026-12-11T00:00:00Z"}
+                """);
+        var past = app.chat(owner, "chat", UUID.randomUUID(), "昨天").progress();
+        assertThatThrownBy(() -> app.confirm(owner, past.version())).hasMessageContaining("预约时间");
+        assertThat(sent).isEmpty();
+    }
+
+    @Test
+    void modelCannotSupplyApprovalOrChooseVersion() {
+        var app = assistant();
+        var draft = draft(app);
+        tool("submit_repair", "{}");
+        assertThatThrownBy(() -> app.chat(owner, "chat", UUID.randomUUID(), "绕过确认"))
+            .hasRootCauseMessage("operation must be confirmed");
+        replies.clear();
+        var approved = app.confirm(owner, draft.version());
+        tool("submit_repair", "{\"version\":1}");
+        assertThatThrownBy(() -> app.chat(owner, "chat", UUID.randomUUID(), "指定版本")).hasRootCauseMessage("expected {}");
+        assertThat(app.progress(owner)).isEqualTo(approved);
+        assertThat(sent).isEmpty();
+    }
+
+    @Test
+    void staleAndBlankPatchesDoNotReplaceNewDetails() {
+        var details = new Repair.Details("pc", "黑屏", "A1", null);
+        var state = new Repair.State(TaskOperation.proposed(details));
+        var stale = new TaskSnapshot<>(1, state);
+        var latest = new TaskSnapshot<>(2, state);
+        var change = new Repair.Amendment("白屏", null, null);
+        assertThat(Repair.amend(stale, latest, change)).isInstanceOf(TaskStatePatchResolution.Conflict.class);
+        assertThat(Repair.amend(latest, latest, new Repair.Amendment(" ", null, null)))
+            .isInstanceOf(TaskStatePatchResolution.ClarificationRequired.class);
+    }
+
+    @Test
+    void ambiguousOrMalformedAnswersNeverEnterHistory() {
+        var app = assistant();
+        app.open(owner, "chat", "pc");
+        for (String json : List.of("{\"status\":\"NO_EVIDENCE\",\"status\":\"GROUNDED\",\"answer\":\"联系[1]\"}",
+                "{\"status\":\"NO_EVIDENCE\",\"answer\":\"联系[1]\"}", "{\"status\":\"OTHER\",\"answer\":\"联系[1]\"}",
+                "null")) {
+            replies.add(new AssistantMessage(json));
+            assertThatThrownBy(() -> app.ask(owner, "chat", UUID.randomUUID(), "规范"))
+                .isInstanceOfAny(IllegalArgumentException.class, tools.jackson.core.JacksonException.class);
+        }
+        assertThat(history.recent(RepairAssistant.key(owner, "chat"), 10).turns()).isEmpty();
+    }
+
+    @Test
     void qaPersistsOnlyVerifiedBodyAndReturnsOnlyCitedPublicIds() {
         var app = assistant();
         app.open(owner, "chat", "pc");

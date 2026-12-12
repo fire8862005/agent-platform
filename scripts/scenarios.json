@@ -115,6 +115,7 @@
       "samples/legal-agent/src/test/java/quick/start/boot/agentplatform/sample/legal/LegalCaseTaskFlowTest.java",
       "samples/booking-agent/src/test/java/quick/start/boot/agentplatform/sample/booking/BookingRunFlowTest.java",
       "samples/booking-agent/src/test/java/quick/start/boot/agentplatform/sample/booking/BookingRecoveryTest.java",
+      "samples/repair-assistant/src/test/java/com/example/repair/RepairAssistantTest.java",
       "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingAssistantServiceTest.java",
       "agent-platform-app/src/test/java/quick/start/boot/agentplatform/demo/BookingAssistantControllerTest.java",
       "agent-platform-task-state/src/test/java/quick/start/boot/agentplatform/state/TaskStatePatchProposalValidatorTest.java",
