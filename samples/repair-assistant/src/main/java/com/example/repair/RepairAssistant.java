@@ -10,7 +10,6 @@ import quick.start.boot.agentplatform.springai.context.*;
 import quick.start.boot.agentplatform.springai.tool.GuardedToolCallback;
 import quick.start.boot.agentplatform.web.*;
 import quick.start.boot.agentplatform.web.config.AgentSseProperties;
-import quick.start.boot.agentplatform.web.defaultprotocol.DefaultAgentSseEventMapper;
 import reactor.core.publisher.Flux;
 import reactor.core.scheduler.Schedulers;
 import tools.jackson.databind.ObjectMapper;
@@ -124,21 +123,7 @@ public final class RepairAssistant {
                 .filter(event -> !(event instanceof AgentStreamEvent.Delta))
                 .publishOn(Schedulers.boundedElastic());
         }).subscribeOn(Schedulers.boundedElastic());
-        return sse.adapt(events, new AgentSseEventMapper<Object>() {
-            private final DefaultAgentSseEventMapper defaults = new DefaultAgentSseEventMapper();
-
-            public ServerSentEvent<Object> map(AgentStreamEvent event) {
-                var mapped = defaults.map(event);
-                Object data = event instanceof AgentStreamEvent.Complete done ? reply(owner, done.result())
-                        : mapped.data();
-                return ServerSentEvent.builder(data).event(mapped.event()).build();
-            }
-
-            public ServerSentEvent<Object> mapError(Throwable error, String executionId) {
-                var mapped = defaults.mapError(error, executionId);
-                return ServerSentEvent.<Object>builder(mapped.data()).event(mapped.event()).build();
-            }
-        });
+        return sse.adaptAnswer(events, answer -> reply(owner, answer));
     }
 
     public Guidance ask(TaskKey owner, String chat, UUID turn, String text) {

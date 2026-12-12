@@ -11,22 +11,17 @@ import quick.start.boot.agentplatform.conversation.ConversationHistoryStore.Key;
 import quick.start.boot.agentplatform.conversation.ConversationSupport;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentStreamEvent;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
 import quick.start.boot.agentplatform.springai.rag.AgentRag;
 import quick.start.boot.agentplatform.springai.rag.CitationVerifier;
-import quick.start.boot.agentplatform.web.AgentSseEventMapper;
 import quick.start.boot.agentplatform.web.AgentSseSupport;
 import quick.start.boot.agentplatform.web.config.AgentSseProperties;
-import quick.start.boot.agentplatform.web.defaultprotocol.DefaultAgentSseEventMapper;
 import reactor.core.publisher.Flux;
 
 /** 单路授权检索、持久多轮与 SSE 的最小组合；调用方先完成身份和会话归属校验。 */
 public final class PersistentSupportConversation {
 
     static final String NAMESPACE = "customer-support";
-
-    private static final PublicEvents PUBLIC_EVENTS = new PublicEvents();
 
     private final ConversationSupport.Scoped conversations;
 
@@ -64,7 +59,8 @@ public final class PersistentSupportConversation {
     }
 
     public Flux<ServerSentEvent<Object>> answerStream(Key key, UUID turnId, String question) {
-        return sse.adapt(policy.answerStream(conversations.request(key, turnId, question)), PUBLIC_EVENTS);
+        return sse.adaptAnswer(policy.answerStream(conversations.request(key, turnId, question)),
+                PersistentSupportConversation::publicReply);
     }
 
     /** 公开层无状态脱敏投影：仅基于已认可回答按首次引用顺序选择来源字段，不重新做策略校验。 */
@@ -74,26 +70,6 @@ public final class PersistentSupportConversation {
             .map(source -> new CustomerSupportAgent.Source(source.sourceId(), (String) source.metadata().get("title")))
             .toList();
         return new CustomerSupportAgent.Reply(answer.answer(), sources);
-    }
-
-    private static final class PublicEvents implements AgentSseEventMapper<Object> {
-
-        private final DefaultAgentSseEventMapper defaults = new DefaultAgentSseEventMapper();
-
-        @Override
-        public ServerSentEvent<Object> map(AgentStreamEvent event) {
-            var mapped = defaults.map(event);
-            Object data = event instanceof AgentStreamEvent.Complete complete ? publicReply(complete.result())
-                    : mapped.data();
-            return ServerSentEvent.builder(data).event(mapped.event()).build();
-        }
-
-        @Override
-        public ServerSentEvent<Object> mapError(Throwable error, String executionId) {
-            var mapped = defaults.mapError(error, executionId);
-            return ServerSentEvent.<Object>builder(mapped.data()).event(mapped.event()).build();
-        }
-
     }
 
 }

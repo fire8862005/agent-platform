@@ -25,6 +25,20 @@ class AgentSseSupportTest {
     private final AgentSseSupport sse = new AgentSseSupport(new AgentSseProperties(Duration.ofSeconds(1)));
 
     @Test
+    void projectsOnlyTheCompleteResultAndSanitizesProjectionErrors() {
+        var start = new AgentStreamEvent.Start("run");
+        var complete = new AgentStreamEvent.Complete(answer("run"));
+        var events = sse.adaptAnswer(Flux.just(start, complete), AgentClient.Answer::answer).collectList().block();
+        assertThat(events).extracting(ServerSentEvent::event).containsExactly("start", "complete");
+        assertThat(events.getLast().data()).isEqualTo("最终回答");
+        var error = sse.adaptAnswer(Flux.just(complete), value -> {
+            throw new IllegalStateException("secret");
+        }).blockLast();
+        assertThat(error.event()).isEqualTo("error");
+        assertThat(error.data().toString()).contains("run").doesNotContain("secret");
+    }
+
+    @Test
     void mapsExplicitEventTypesInOrderWithExactlyOneLazyUpstreamSubscription() {
         var subscriptions = new AtomicInteger();
         var answer = answer("execution-a");

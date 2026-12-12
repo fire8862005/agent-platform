@@ -1,6 +1,7 @@
 package quick.start.boot.agentplatform.web;
 
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
+import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.web.defaultprotocol.AgentSsePayload;
 import quick.start.boot.agentplatform.web.defaultprotocol.DefaultAgentSseEventMapper;
 import quick.start.boot.agentplatform.web.config.AgentSseProperties;
@@ -26,6 +27,25 @@ public final class AgentSseSupport {
 
     public Flux<ServerSentEvent<AgentSsePayload>> adapt(Flux<? extends AgentStreamEvent> source) {
         return adapt(source, defaults);
+    }
+
+    /** 只替换成功终态的数据。Delta 沿用默认协议，私有或未核验的增量须由调用方预先过滤。 */
+    public Flux<ServerSentEvent<Object>> adaptAnswer(Flux<? extends AgentStreamEvent> source,
+            Function<AgentClient.Answer, ?> projection) {
+        Objects.requireNonNull(projection, "projection");
+        return adapt(source, new AgentSseEventMapper<Object>() {
+            public ServerSentEvent<Object> map(AgentStreamEvent event) {
+                var mapped = defaults.map(event);
+                Object data = event instanceof AgentStreamEvent.Complete complete
+                        ? Objects.requireNonNull(projection.apply(complete.result()), "public reply") : mapped.data();
+                return ServerSentEvent.builder(data).event(mapped.event()).build();
+            }
+
+            public ServerSentEvent<Object> mapError(Throwable error, String executionId) {
+                var mapped = defaults.mapError(error, executionId);
+                return ServerSentEvent.<Object>builder(mapped.data()).event(mapped.event()).build();
+            }
+        });
     }
 
     public <T> Flux<ServerSentEvent<T>> adapt(Flux<? extends AgentStreamEvent> source, AgentSseEventMapper<T> mapper) {

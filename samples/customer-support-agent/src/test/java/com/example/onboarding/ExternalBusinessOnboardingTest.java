@@ -187,7 +187,8 @@ class ExternalBusinessOnboardingTest {
         }
         assertThat(businessClasses).extracting(p -> p.getFileName().toString())
             .contains("MinimalQaService.class", "PersistentRagSupportService.class",
-                    "PersistentRagSupportService$PublicEvents.class");
+                    "PersistentRagSupportService$Reply.class")
+            .doesNotContain("PersistentRagSupportService$PublicEvents.class");
 
         List<String> bytecodeViolations = new ArrayList<>();
         for (Path classFile : businessClasses) {

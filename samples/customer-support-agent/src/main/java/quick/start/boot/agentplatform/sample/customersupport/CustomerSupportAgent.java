@@ -1,6 +1,5 @@
 package quick.start.boot.agentplatform.sample.customersupport;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletionException;
@@ -109,8 +108,7 @@ public final class CustomerSupportAgent {
     }
 
     static RetrievalSource source(Document hit) {
-        return new RetrievalSource("support-knowledge", hit.getId(), null, null, null, null,
-                Map.of("title", title(hit)), EvidenceRecord.Status.SUCCEEDED, Instant.now(), 0);
+        return AgentRag.source("support-knowledge", hit.getId(), hit, Map.of("title", title(hit)));
     }
 
     private static Reply publicReply(AgentClient.Answer answer) {

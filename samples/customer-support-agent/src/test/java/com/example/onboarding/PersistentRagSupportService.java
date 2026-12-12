@@ -1,7 +1,6 @@
 package com.example.onboarding;
 
 import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -12,19 +11,15 @@ import org.springframework.http.codec.ServerSentEvent;
 import quick.start.boot.agentplatform.conversation.ConversationHistoryStore;
 import quick.start.boot.agentplatform.conversation.ConversationHistoryStore.Key;
 import quick.start.boot.agentplatform.conversation.ConversationSupport;
-import quick.start.boot.agentplatform.core.EvidenceRecord;
 import quick.start.boot.agentplatform.core.ExecutionMetadata;
 import quick.start.boot.agentplatform.core.RetrievalSource;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentStreamEvent;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
 import quick.start.boot.agentplatform.springai.rag.AgentRag;
 import quick.start.boot.agentplatform.springai.rag.CitationVerifier;
-import quick.start.boot.agentplatform.web.AgentSseEventMapper;
 import quick.start.boot.agentplatform.web.AgentSseSupport;
 import quick.start.boot.agentplatform.web.config.AgentSseProperties;
-import quick.start.boot.agentplatform.web.defaultprotocol.DefaultAgentSseEventMapper;
 import reactor.core.publisher.Flux;
 
 /** G4 外部业务包持久 RAG 客服样例：仅按公开指南组合单构建链、文本预算、强制引用与持久作用域。 */
@@ -39,8 +34,6 @@ final class PersistentRagSupportService {
     private final AgentClient support;
 
     private final AgentSseSupport sse = new AgentSseSupport(new AgentSseProperties(Duration.ZERO));
-
-    private final PublicEvents events = new PublicEvents();
 
     @FunctionalInterface
     interface PolicyLookup {
@@ -73,13 +66,13 @@ final class PersistentRagSupportService {
     }
 
     Flux<ServerSentEvent<Object>> answerStream(Key key, UUID turnId, String question) {
-        return sse.adapt(support.answerStream(conversations.request(key, turnId, question)), events);
+        return sse.adaptAnswer(support.answerStream(conversations.request(key, turnId, question)),
+                PersistentRagSupportService::toReply);
     }
 
     private static RetrievalSource toSource(Document doc) {
-        return new RetrievalSource("external-kb", doc.getId(), doc.getId(), doc.getId(), "external-kb", doc.getScore(),
-                Map.of("title", String.valueOf(doc.getMetadata().getOrDefault("title", doc.getId()))),
-                EvidenceRecord.Status.SUCCEEDED, Instant.EPOCH, 0L);
+        return AgentRag.source("external-kb", doc.getId(), doc,
+                Map.of("title", String.valueOf(doc.getMetadata().getOrDefault("title", doc.getId()))));
     }
 
     private static Reply toReply(AgentClient.Answer answer) {
@@ -94,26 +87,6 @@ final class PersistentRagSupportService {
     }
 
     record Source(String id, String title) {
-    }
-
-    private static final class PublicEvents implements AgentSseEventMapper<Object> {
-
-        private final DefaultAgentSseEventMapper defaults = new DefaultAgentSseEventMapper();
-
-        @Override
-        public ServerSentEvent<Object> map(AgentStreamEvent event) {
-            var mapped = defaults.map(event);
-            Object data = event instanceof AgentStreamEvent.Complete complete ? toReply(complete.result())
-                    : mapped.data();
-            return ServerSentEvent.builder(data).event(mapped.event()).build();
-        }
-
-        @Override
-        public ServerSentEvent<Object> mapError(Throwable error, String executionId) {
-            var mapped = defaults.mapError(error, executionId);
-            return ServerSentEvent.<Object>builder(mapped.data()).event(mapped.event()).build();
-        }
-
     }
 
 }
