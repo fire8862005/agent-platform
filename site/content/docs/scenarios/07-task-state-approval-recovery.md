@@ -25,15 +25,22 @@ weight: 70
 
 ### 范式 A：标准流转与类型化补丁（见 `samples/legal-agent`）
 
-1. **装配状态投影与 `directTool`**（见 [LegalCaseAgent.java](https://github.com/fire8862005/agent-platform/blob/main/samples/legal-agent/src/main/java/quick/start/boot/agentplatform/sample/legal/LegalCaseAgent.java#L88-L113) 与 [LegalCasePatchTool.java](https://github.com/fire8862005/agent-platform/blob/main/samples/legal-agent/src/main/java/quick/start/boot/agentplatform/sample/legal/LegalCasePatchTool.java#L32-L37)）：
+1. **装配状态投影与 `directTool`**（见 [LegalCaseAgent.java](https://github.com/fire8862005/agent-platform/blob/main/samples/legal-agent/src/main/java/quick/start/boot/agentplatform/sample/legal/LegalCaseAgent.java#L84-L107) 与 [LegalCasePatchTool.java](https://github.com/fire8862005/agent-platform/blob/main/samples/legal-agent/src/main/java/quick/start/boot/agentplatform/sample/legal/LegalCasePatchTool.java#L32-L37)）：
 
 ~~~java
 // LegalCaseAgent 构造函数中的真实接线：
 taskAgent = TaskAgentSupport.of(dependencies.store(), LegalCaseAgent::project);
 casePatches = taskAgent.statePatches(CaseContext.class, LegalCaseAgent::reviewObjective);
-taskAgent.configure(client, new ContextBudgetAdvisor(new ContextBudget(8192, OUTPUT_TOKENS, 512),
-        new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())));
+var budget = ContextBudgetAdvisor.textTokens(8192, OUTPUT_TOKENS, 512);
 var patchTool = LegalCasePatchTool.create(casePatches);
+this.client = new AgentClientFactory(executor, properties)
+    .builder(AGENT_ID, Objects.requireNonNull(model, "model"))
+    .system("你是法律信息助手。区分案件材料与法规资料；引用不足时说明不确定，不把检索结果当作法律意见。")
+    .options(ToolCallingChatOptions.builder().maxTokens(OUTPUT_TOKENS))
+    .advisors(MessageChatMemoryAdvisor.builder(Objects.requireNonNull(memory, "memory")).build(), retrieval)
+    .context(budget, taskAgent.stateSource())
+    .toolResolver(ignored -> List.of(patchTool))
+    .build();
 
 // LegalCasePatchTool.create 内部调用 TaskStatePatchToolSupport.directTool(...)：
 TaskStatePatchToolSupport.directTool(NAME,

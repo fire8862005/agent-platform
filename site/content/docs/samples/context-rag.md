@@ -27,7 +27,7 @@ java -jar samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0
 java -jar samples/context-rag/target/quick-start-boot-agent-context-rag-sample-0.2.0-SNAPSHOT.jar --sample.mode=memory "--sample.question=我正在学习什么？"
 ~~~
 
-两次命令从仓库根执行，使用相同连接与会话，历史保存在 `quick_ai_local.context_memory`。[PersistentConversation](https://github.com/fire8862005/agent-platform/blob/main/samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PersistentConversation.java) 读取最近轮次、调用模型，确认回答完整后，再把一对问答原子提交。
+两次命令从仓库根执行，使用相同连接与会话，历史保存在 `quick_ai_local.context_memory`。[PersistentConversation](https://github.com/fire8862005/agent-platform/blob/main/samples/context-rag/src/main/java/quick/start/boot/agentplatform/sample/context/PersistentConversation.java) 是**原生 Spring AI `ChatClient` 手工版本控制对照示例**（不依赖 `agent-platform-conversation`），读取最近轮次、调用模型，确认回答完整后，再把一对问答原子提交。常规业务应用无需手写这套逻辑，应优先按[多轮与历史场景](/docs/scenarios/04-conversations-and-history/)选用 `ConversationSupport.scoped(...)`（严格持久历史）或 `AgentConversations`（轻量上下文记忆）。
 
 模型调用放在数据库事务外，避免生成期间长期占用事务。提交用 revision 做乐观并发控制：两个请求可以同时生成，但只有符合当前版本的一方提交；另一方明确返回冲突，不自动重试工具。
 

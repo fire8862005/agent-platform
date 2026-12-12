@@ -1,6 +1,6 @@
 ---
 title: "会话与历史"
-description: "以完整文本轮次管理会话历史，通过构建期 history 挂载或顶层 execute 提供版本提交能力。"
+description: "以完整文本轮次管理会话历史，通过 ConversationSupport.scoped(...) 统一构建期自动历史与请求构造，或用顶层 execute 编排多调用。"
 weight: 40
 ---
 
@@ -14,7 +14,7 @@ weight: 40
 
 ## 逻辑流程与调用时序
 
-近期窗口是完整历史的投影，不删除窗口外轮次。普通文本助手在构建期通过 apply(ConversationSupport.history(...)) 挂载自动历史；跨多次模型调用或非 Answer 编排保留显式 ConversationSupport.execute(...)。
+近期窗口是完整历史的投影，不删除窗口外轮次。普通文本助手先定义 ConversationSupport.scoped(...)，构建期通过 apply(scoped.history()) 挂载自动历史；跨多次模型调用或非 Answer 编排保留显式 ConversationSupport.execute(...)。
 
 ### 逻辑流程：分支与校验点
 
@@ -41,7 +41,7 @@ Executor 内部暂存候选 Complete，不缓存所有 Delta；只有受管工�
 sequenceDiagram
   autonumber
   participant A as 应用 / SSE
-  participant C as AgentClient（已 apply ConversationSupport.history）
+  participant C as AgentClient（已 apply scoped.history）
   participant X as AgentRequestExecutor
   participant H as HistoryStore
   participant M as ChatClient / 模型
@@ -70,7 +70,7 @@ sequenceDiagram
 ## 主流程
 
 1. **读取近期轮次**：按会话加载快照与预期版本，入口为 `ConversationHistoryStore`。
-2. **构建期挂载或顶层编排**：普通文本助手用 `factory.builder(...).apply(ConversationSupport.history(store, namespace, recentTurns))` 在执行器内自动读历史与提交；多调用或非文本编排用 `ConversationSupport.execute(...)`。
+2. **构建期挂载或顶层编排**：普通文本助手先用 `var support = ConversationSupport.scoped(store, namespace, recentTurns)` 定义共享会话范围，构建期通过 `.apply(support.history())` 在执行器内自动读历史与提交，请求期用 `support.request(key, turnId, message)` 或 `support.requestBuilder(...)` 构造带归属信息的请求；多调用或非文本编排用 `ConversationSupport.execute(...)`。
 3. **成功提交完整轮次**：按预期版本追加，拒绝并发覆盖，入口为 `JdbcConversationHistoryStore`。
 
 ## 应用需要提供
@@ -96,7 +96,7 @@ Maven 坐标：`org.dw:quick-start-boot-agent-conversation`。
 | 类或接口 | 用途 |
 | --- | --- |
 | [ConversationHistoryStore](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-conversation/src/main/java/quick/start/boot/agentplatform/conversation/ConversationHistoryStore.java) | 完整轮次历史与版本契约 |
-| [ConversationSupport](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-conversation/src/main/java/quick/start/boot/agentplatform/conversation/ConversationSupport.java) | `history(...)` 构建期自动历史与 `execute(...)` 顶层多调用编排 |
+| [ConversationSupport](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-conversation/src/main/java/quick/start/boot/agentplatform/conversation/ConversationSupport.java) | `scoped(...)` 统一构建期自动历史与请求构造，以及 `execute(...)` 顶层多调用编排 |
 | [JdbcConversationHistoryStore](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-conversation/src/main/java/quick/start/boot/agentplatform/conversation/JdbcConversationHistoryStore.java) | 基于 JDBC 的 CAS 版本追加与分页查询 |
 
 ## 继续阅读

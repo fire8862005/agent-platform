@@ -18,29 +18,23 @@ weight: 32
 
 ~~~java
 import java.util.Optional;
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
-import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.context.ContextBudget;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
 import quick.start.boot.agentplatform.springai.context.ContextSectionSource;
 import quick.start.boot.agentplatform.springai.context.RecentTurnsContextOverflowReducer;
-import quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimator;
 
 @Configuration
 public class ContextConfiguration {
 
     @Bean
     AgentClient groundedAgent(AgentClientFactory factory, ChatModel model) {
-        var budget = ContextBudgetAdvisor.withOverflowReducer(
-                new ContextBudget(8192, 1024, 512),
-                new TextPromptTokenEstimator(new JTokkitTokenCountEstimator()),
-                new RecentTurnsContextOverflowReducer(6));
+        var budget = ContextBudgetAdvisor.textTokens(8192, 1024, 512)
+            .withOverflowReducer(new RecentTurnsContextOverflowReducer(6));
 
         var rules = ContextSectionSource.of("required-rules",
                 () -> "只依据已核实的资料或工具结果回答；无依据时说明限制。");
@@ -48,10 +42,8 @@ public class ContextConfiguration {
                 () -> Optional.of("可在答案末尾附上后续操作建议。"))
             .omittableUnderBudget(10);
 
-        return factory.builder("grounded",
-                ChatClient.builder(model)
-                    .defaultOptions(ToolCallingChatOptions.builder()
-                        .maxTokens(1024)))
+        return factory.builder("grounded", model)
+            .options(ToolCallingChatOptions.builder().maxTokens(1024))
             .context(budget, rules, hint)
             .build();
     }
@@ -74,8 +66,8 @@ var supplement = ContextSectionSource.fromContext(
 
 | 需求 | 接线方式 |
 | --- | --- |
-| 只需轻量多轮追问 | `AgentConversations` 包装应用提供的 `ChatMemory`，使用其 `request(...)` 构造请求；不要再重复挂相同记忆 Advisor |
-| 需要持久历史、分页和版本提交 | 在 `factory.builder(...)` 上通过 `.apply(ConversationSupport.history(store, namespace, recentTurns))` 挂载自动历史；不再给同一路径重复注入 `ChatMemory`（构建期与请求期都会拒绝冲突） |
+| 只需轻量多轮追问 | `AgentConversations` 包装应用提供的 `ChatMemory`，构建期通过 `.apply(conversations.memory())` 挂载，每轮使用同一对象的 `request(...)` 构造请求；不可再叠加其他 `MemoryAdvisor` |
+| 需要持久历史、分页和版本提交 | 先创建 `var scoped = ConversationSupport.scoped(store, namespace, recentTurns)`，构建期通过 `.apply(scoped.history())` 挂载自动历史，每轮用 `scoped.request(key, turnId, question)` 发起调用；不再给同一路径重复注入 `ChatMemory`（构建期与请求期都会拒绝冲突） |
 
 `MessageWindowChatMemory.maxMessages(20)` 按消息配置窗口；`ConversationSupport(..., 6)` 按已提交轮次读取；`RecentTurnsContextOverflowReducer(6)` 按含当前轮的用户轮次裁剪。三个数字的含义不同。详细接线见[多轮与历史](/docs/scenarios/04-conversations-and-history/)和[会话与历史](/docs/concepts/conversations/)。
 

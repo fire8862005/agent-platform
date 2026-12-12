@@ -26,7 +26,7 @@ flowchart TD
   M --> A[返回解释和本轮来源]
 ~~~
 
-这就是本例的 **RAG（检索增强生成）**：先取资料，再根据资料生成。负责把资料加入调用链的是 Spring AI 的 `RetrievalAugmentationAdvisor`，可以把它理解成模型调用前的一层处理。
+这就是本例的 **RAG（检索增强生成）**：先取资料，再根据资料生成。业务侧通过 `AgentRag.augmented(...)`（轻量客服）或 `AgentRag.grounded(...)`（持久客服）一行挂载授权检索与来源记录，框架底层继续复用 Spring AI 的 `RetrievalAugmentationAdvisor`。
 
 这里有一个有意固定的顺序：每次解释退款政策都先检索，查不到就返回“没有找到当前权限范围内的退款政策”，不调用模型。这比在提示词里写“回答之前记得查政策”更明确，因为顺序由代码保证。
 
@@ -92,7 +92,7 @@ var help = support.troubleshoot(key, "路由器的电源灯不亮。");
 > [!DETAILS] 接入持久会话时再看：断连、并发与失败
 > 客户端为一次发问保存稳定的 `turnId`；断连后先按会话代次和该 ID 查询已提交结果。版本冲突由应用决定是否重新生成，不自动重试模型或外部工具。
 >
-> 无可见资料、预算超限、引用无效或存储冲突时，返回安全 `error`，不交付成功 `complete`。`CitedQueryAugmenter` 编号来源，`CitationVerifier.project` 核验并选择公开来源；来源仅公开 id/title，历史只保存选定的问答文本。
+> 无可见资料、预算超限、引用无效或存储冲突时，返回安全 `error`，不交付成功 `complete`。持久客服通过 `AgentRag.grounded(...)` 在构建期绑定编号增强与 `CitationVerifier.groundedEvidencePolicy()`，最终由 `CitationVerifier.referencedSources(answer)` 按首次引用顺序脱敏投影公开来源（仅公开 id/title），历史只保存选定的问答文本。
 >
 > 应用负责会话目录、历史授权、保留期限、删除与数据库迁移。资料权限收紧不会自动清除过去已经保存的回答；内存历史也不会隐式迁移到 JDBC。
 >

@@ -43,7 +43,7 @@ weight: 30
 
 ## 边生成边显示，什么时候才算完成
 
-SSE 是服务端持续向页面发送事件的方式。`delta` 是生成中的文字片段；在通过 `ConversationSupport.history(...)` 挂载自动历史的受管流中，成功的 `Complete` 要等上游正常结束、同步工具排空、最终结果检查和历史持久化全部在执行器内完成后才交付。**看到了文字，不等于这一轮已经保存成功。**
+SSE 是服务端持续向页面发送事件的方式。`delta` 是生成中的文字片段；在通过 `ConversationSupport.scoped(...)` 挂载自动历史的受管流中，成功的 `Complete` 要等上游正常结束、同步工具排空、最终结果检查和历史持久化全部在执行器内完成后才交付。**看到了文字，不等于这一轮已经保存成功。**
 
 默认先发的片段也可能还没完成最终引用核验。如果业务要求用户只能看到核验后的正文，应先缓冲，再展示全文。已经发出的片段无法撤回。
 
@@ -53,11 +53,12 @@ SSE 是服务端持续向页面发送事件的方式。`delta` 是生成中的�
 
 ## 开发者从哪里接入
 
-下面是已认证服务层的最小用法：在构建 `AgentClient` 时挂载 `ConversationSupport.history(...)`，普通文本同步与流式问答都会在同一执行器边界内自动读取近期历史并在提交后交付终态：
+下面是已认证服务层的最小用法：先创建 `ConversationSupport.scoped(...)` 作用域，在构建 `AgentClient` 时挂载 `conversations.history()`，每轮通过 `conversations.request(key, turnId, question)` 发起同步或流式问答，自动读取近期历史并在提交后交付终态：
 
 ~~~java
+var conversations = ConversationSupport.scoped(history, "support", 6);
 var agent = factory.builder("support", chatClientBuilder)
-    .apply(ConversationSupport.history(history, "support", 6))
+    .apply(conversations.history())
     .build();
 
 var key = new ConversationHistoryStore.Key(
@@ -65,16 +66,11 @@ var key = new ConversationHistoryStore.Key(
 history.create(key); // 创建会话时调用
 
 // 每次发问使用稳定的 turnId
-var request = AgentRequest.builder(question)
-    .tenantId(tenantId)
-    .subjectId(subjectId)
-    .conversationId(conversationId)
-    .turnId(turnId)
-    .build();
+var request = conversations.request(key, turnId, question);
 var answer = agent.answer(request);
 // 流式：agent.answerStream(request) 或 agent.streamExecution(request)
 ~~~
 
 会话键中的租户和主体来自可信服务端身份；知道一个会话 ID 不代表有权读取它。JDBC 存储需要应用提供数据源、驱动和建表迁移。默认保存用户文本和选定答复，工具内部轨迹、审批进度与业务回执各自存储。
 
-需要跨多次模型调用保存一轮或处理非 `Answer` 编排时，使用顶层 `new ConversationSupport(history, recentTurns).execute(...)`；此时内部 `AgentClient` 不再重复挂载 `ConversationSupport.history(...)`。完整 Bean、分页与裁剪接线见[多轮与历史场景](/docs/scenarios/04-conversations-and-history/)，可运行组合见[持久客服样例](/docs/samples/customer-support-agent/#持久多轮--rag--sse)。输入太长怎么处理，继续看[上下文与预算](/docs/concepts/context-management/)。
+需要跨多次模型调用保存一轮或处理非 `Answer` 编排时，使用顶层 `new ConversationSupport(history, recentTurns).execute(...)`；此时内部 `AgentClient` 不再重复挂载自动历史。完整 Bean、分页与裁剪接线见[多轮与历史场景](/docs/scenarios/04-conversations-and-history/)，可运行组合见[持久客服样例](/docs/samples/customer-support-agent/#持久多轮--rag--sse)。输入太长怎么处理，继续看[上下文与预算](/docs/concepts/context-management/)。

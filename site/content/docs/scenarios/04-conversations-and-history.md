@@ -20,13 +20,16 @@ weight: 40
 
 ## 2. 路线 A：使用 `AgentConversations` 快速接入轻量记忆
 
-`AgentConversations` 内部通过 `StructuredDigests.sha256Bytes(namespace, tenant, subject, conversationId)` 派生 36 字符内的隔离键 `ac1_*`，并自动配置 `MessageChatMemoryAdvisor`：
+`AgentConversations` 内部通过 `StructuredDigests.sha256Bytes(namespace, tenant, subject, conversationId)` 派生 36 字符内的隔离键 `ac1_*`。构建 `AgentClient` 时调用 `.apply(conversations.memory())` 挂载唯一 `MessageChatMemoryAdvisor`，每轮用同一对象的 `request(...)` 或 `requestBuilder(...)` 发起调用；框架会校验 Client 与请求绑定同一实例并防止动态篡改会话键：
 
 ~~~java
 import java.util.Map;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import quick.start.boot.agentplatform.springai.AgentClient;
+import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import quick.start.boot.agentplatform.springai.AgentConversations;
 
 @Configuration
@@ -38,25 +41,34 @@ public class SupportConversationConfiguration {
         return new AgentConversations("support", memory);
     }
 
+    @Bean
+    AgentClient supportAgent(AgentClientFactory factory, ChatClient.Builder builder,
+            AgentConversations conversations) {
+        return factory.builder("support", builder)
+            .system("你是客服助手")
+            .apply(conversations.memory())
+            .build();
+    }
+
 }
 
 // 服务端认证并确认主体对 conversationId 的访问权限后构造 Key：
 var key = new AgentConversations.Key(tenantId, subjectId, conversationId);
 var request = supportConversations.request(key, message, Map.of("toolGroup", "readonly"));
-var answer = agentClient.answer(request);
+var answer = supportAgent.answer(request);
 
 // 调试或“重新开始”前先确认会话归属，再读取或清空当前会话
 var recentMessages = supportConversations.history(key);
 supportConversations.clear(key);
 ~~~
 
-> 注意：不要在 `ChatClient` 上重复安装 `MessageChatMemoryAdvisor`。
+> 注意：多个助手需要共享同一轻量记忆时，显式 `.apply(同一个 conversations.memory())`；不可再叠加其他 `MemoryAdvisor`，也不能在 `configure`/`prepare` 中覆写 `ChatMemory.CONVERSATION_ID`。原生 `MessageChatMemoryAdvisor` 在模型调用前就会写入用户消息，若模型失败可能留下半轮记录；需要“仅认可完整问答才落库”请改用路线 B。
 
 ## 3. 路线 B：可选持久会话模块与版本提交
 
-需要完整问答提交和单会话历史分页时，优先评估 `agent-platform-conversation`：`ConversationHistoryStore` 定义历史和版本契约，`JdbcConversationHistoryStore` 提供 JDBC 实现，普通文本助手通过 `factory.builder(...).apply(ConversationSupport.history(store, namespace, recentTurns))` 在构建期挂载自动历史，由执行器在受管终结阶段完成提交后再交付 `Complete`。同步模型调用在数据库事务外执行；多调用或非 `Answer` 编排继续使用 `new ConversationSupport(history, recentTurns).execute(...)`。完整 Bean 和服务层接线见[持久会话开发指南](/docs/concepts/conversations/)。
+需要完整问答提交和单会话历史分页时，优先评估 `agent-platform-conversation`：`ConversationHistoryStore` 定义历史和版本契约，`JdbcConversationHistoryStore` 提供 JDBC 实现。先创建作用域 `var conversations = ConversationSupport.scoped(store, namespace, recentTurns)`，构建期通过 `.apply(conversations.history())` 挂载自动历史，每轮通过 `conversations.request(key, turnId, question)`（或 `requestBuilder`）构造标准四字段请求；由执行器在受管终结阶段完成提交后再交付 `Complete`。同步模型调用在数据库事务外执行；多调用或非 `Answer` 编排继续使用 `new ConversationSupport(history, recentTurns).execute(...)`。完整 Bean 和服务层接线见[持久会话开发指南](/docs/concepts/conversations/)。
 
-例如 `ConversationSupport.history(history, "support", 10)` 最多加载 10 个已提交轮次。最终 Prompt 还要计入当前问题、检索和工具消息；是否再裁剪由预算配置决定。加载窗口、输入裁剪和历史保留是三个独立决策。
+例如 `ConversationSupport.scoped(history, "support", 10)` 最多加载 10 个已提交轮次。最终 Prompt 还要计入当前问题、检索和工具消息；是否再裁剪由预算配置决定。加载窗口、输入裁剪和历史保留是三个独立决策。同一逻辑会话可路由到不同模型、不同窗口的 `AgentClient`，只需各自用相同存储和 `namespace` 创建 `Scoped` 并由可信路由表限定候选目标。
 
 ### 路线 C：应用专用会话库
 
@@ -87,22 +99,15 @@ supportConversations.clear(key);
 对话记忆继续由 `ChatMemory` 保存；可另外为最终模型输入配置预算 Advisor，超限时丢弃较早的完整用户轮次。下面保留最近 6 轮（包含当前轮）：
 
 ~~~java
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
-import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
-import quick.start.boot.agentplatform.springai.context.ContextBudget;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
 import quick.start.boot.agentplatform.springai.context.RecentTurnsContextOverflowReducer;
-import quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimator;
 
-var budget = ContextBudgetAdvisor.withOverflowReducer(
-        new ContextBudget(8192, 512, 512),
-        new TextPromptTokenEstimator(new JTokkitTokenCountEstimator()),
-        new RecentTurnsContextOverflowReducer(6));
+var budget = ContextBudgetAdvisor.textTokens(8192, 512, 512)
+    .withOverflowReducer(new RecentTurnsContextOverflowReducer(6));
 
-var agent = factory.builder("chat",
-        ChatClient.builder(model)
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(512)))
+var agent = factory.builder("chat", model)
+    .options(ToolCallingChatOptions.builder().maxTokens(512))
     .context(budget)
     .build();
 ~~~

@@ -212,7 +212,7 @@ Legal 成功后请求人工复核，中断时保留 `RUNNING` 供可信入口核
 
 ### 增量交付与回调线程
 
-1. **最终提交不要求先缓冲全部增量**：`answerStream` 可先向客户端转发 `Delta`（已发出的增量无法撤回），同时由 Executor 持有候选 `Complete`，在正常终结阶段依次完成工具排空、`prepareCompletion`、可选自动历史提交、`AgentExecutionLifecycle.onComplete()` / `close()`、资源完成与成功观测后再交付 `Complete`（同步 `answer` 也等同一终结阶段完成后返回）。普通文本自动历史推荐在构建期通过 `ConversationSupport.history(...)` 接入，高级多调用或非文本编排继续使用 `ConversationSupport.execute` / `request`；因为自动历史先于 `onComplete` / `close` 提交，提交成功后若 `onComplete` 或 `close` 失败，调用方不会收到成功 `Complete`，但本轮历史可能已保存，需按 `find` 对账。`TaskRunStreamSupport` 继续负责任务运行状态与事件批次的外层提交；原生响应流（`chatResponseStream`）逐片触发 `onResult` 并交付，不等同于文本 `Complete`。提交耗时取决于数据库、连接池、锁等待和业务回调，应配置执行期限并实测。
+1. **最终提交不要求先缓冲全部增量**：`answerStream` 可先向客户端转发 `Delta`（已发出的增量无法撤回），同时由 Executor 持有候选 `Complete`，在正常终结阶段依次完成工具排空、`prepareCompletion`、可选自动历史提交、`AgentExecutionLifecycle.onComplete()` / `close()`、资源完成与成功观测后再交付 `Complete`（同步 `answer` 也等同一终结阶段完成后返回）。普通文本自动历史推荐通过 `ConversationSupport.scoped(...).history()` 在构建期挂载，高级多调用或非文本编排继续使用 `ConversationSupport.execute` / `request`；因为自动历史先于 `onComplete` / `close` 提交，提交成功后若 `onComplete` 或 `close` 失败，调用方不会收到成功 `Complete`，但本轮历史可能已保存，需按 `find` 对账。`TaskRunStreamSupport` 继续负责任务运行状态与事件批次的外层提交；原生响应流（`chatResponseStream`）逐片触发 `onResult` 并交付，不等同于文本 `Complete`。提交耗时取决于数据库、连接池、锁等待和业务回调，应配置执行期限并实测。
 2. **阻塞回调的调度位置**：
    - [ManagedExecutionPipeline.java](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/ManagedExecutionPipeline.java) 与 [AgentRequestExecutor.java](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-spring-ai/src/main/java/quick/start/boot/agentplatform/springai/AgentRequestExecutor.java) 通过 `publishOn(Schedulers.boundedElastic())` / `subscribeOn(Schedulers.boundedElastic())` 将 `AgentExecutionLifecycle` 的全部回调切换到弹性阻塞线程池执行，并由同一绝对 `executionTimeout` 边界覆盖启动、结果、资源释放与完成阶段；
    - [BookingAssistantService.java](https://github.com/fire8862005/agent-platform/blob/main/agent-platform-app/src/main/java/quick/start/boot/agentplatform/demo/BookingAssistantService.java#L110-L112) 的落库同样显式运行在 `Schedulers.boundedElastic()`。
@@ -223,7 +223,7 @@ Legal 成功后请求人工复核，中断时保留 `RUNNING` 供可信入口核
 
 | 业务数据类别 | 推荐策略 | 对应接入方式 | 原因 |
 | --- | --- | --- | --- |
-| **会话与任务状态**（历史、审批/待输入 `interactionId`、任务进度） | **短事务提交后再交付成功终态** | 构建期 `ConversationSupport.history(...)`（自动文本历史）、`ConversationSupport.execute`（高级多调用或非文本编排）、`TaskRunStreamSupport`（任务状态与事件外层提交）；仅需拦截回答时可用 `onResult` | 受管文本执行会在工具排空、准备资源释放与历史提交后再交付 `Complete`（历史已提交后若 `onComplete`/`close` 失败需按 `find` 对账）；任务组件继续在工具退出后提交运行状态与事件批次，避免前端看到未提交的版本或输入标识 |
+| **会话与任务状态**（历史、审批/待输入 `interactionId`、任务进度） | **短事务提交后再交付成功终态** | 构建期 `ConversationSupport.scoped(...).history()`（自动文本历史）、`ConversationSupport.execute`（高级多调用或非文本编排）、`TaskRunStreamSupport`（任务状态与事件外层提交）；仅需拦截回答时可用 `onResult` | 受管文本执行会在工具排空、准备资源释放与历史提交后再交付 `Complete`（历史已提交后若 `onComplete`/`close` 失败需按 `find` 对账）；任务组件继续在工具退出后提交运行状态与事件批次，避免前端看到未提交的版本或输入标识 |
 | **最终一致旁路数据**（审计日志、统计埋点、异步消息通知、慢外部回调） | **回调快速入队，后台消费落库** | `ExecutionEventSink`，或在 `AgentExecutionLifecycle.onComplete()` 中仅执行异步投递；队列及投递策略由应用提供 | Sink 是同步通知且吞掉通知异常；生命周期回调抛异常仍会影响执行，不提供通知持久性或恰好一次保证 |
 
 ---

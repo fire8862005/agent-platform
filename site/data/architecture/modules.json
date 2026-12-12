@@ -179,7 +179,7 @@
     "title": "会话与历史",
     "en": "CONVERSATION HISTORY",
     "color": "blue",
-    "role": "以完整文本轮次管理会话历史，通过构建期 history 挂载或顶层 execute 提供版本提交能力。",
+    "role": "以完整文本轮次管理会话历史，通过 ConversationSupport.scoped(...) 挂载自动历史或用顶层 execute 编排多调用。",
     "lane": "读历史 → 执行 → 提交",
     "flow": [
       [
@@ -190,7 +190,7 @@
       [
         "挂载自动历史或编排",
         "ConversationSupport",
-        "history(...) 挂载执行器，execute(...) 支持多调用"
+        "scoped(...) 统一自动历史与请求构造，execute(...) 支持多调用"
       ],
       [
         "成功提交完整轮次",
@@ -206,7 +206,7 @@
       ],
       [
         "执行器内提交",
-        "ConversationSupport.history",
+        "ConversationSupport.scoped",
         "工具排空并提交后再交付 Complete"
       ],
       [

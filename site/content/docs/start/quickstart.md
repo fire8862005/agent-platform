@@ -59,11 +59,13 @@ mvn -B -ntp -pl agent-platform-app -am '-Dtest=SupportConversationHttpExampleTes
 ~~~java
 @Bean
 AgentClient helpAgent(AgentClientFactory factory, ChatClient.Builder builder) {
-    return factory.builder("help", builder.clone().defaultSystem("你是帮助助手")).build();
+    return factory.builder("help", builder)
+        .system("你是帮助助手")
+        .build();
 }
 ~~~
 
-这段示例的平台类型位于 `quick.start.boot.agentplatform.springai`，`ChatClient` 来自 `org.springframework.ai.chat.client`。应用服务直接注入 `AgentClient`（多助手时指定限定符、标注 `@Primary` 或使用 `AgentRuntime`）并发起调用。
+工厂会自动克隆传入的 `ChatClient.Builder`，业务无需手动调用 `builder.clone()`；只有 `ChatModel` 时也可直接调用 `factory.builder("help", chatModel)`。这段示例的平台类型位于 `quick.start.boot.agentplatform.springai`，`ChatClient` 来自 `org.springframework.ai.chat.client`。应用服务直接注入 `AgentClient`（多助手时指定限定符、标注 `@Primary` 或使用 `AgentRuntime`）并发起调用。
 
 ~~~java
 var request = AgentRequest.of("请介绍你能提供什么帮助");
@@ -124,14 +126,18 @@ import org.springframework.ai.ollama.api.OllamaChatOptions;
 ~~~java
 @Bean
 AgentClient helpFast(AgentClientFactory factory, ChatClient.Builder builder) {
-    return factory.builder("help-fast", builder.clone().defaultSystem("你是帮助助手")
-        .defaultOptions(OllamaChatOptions.builder().model("qwen3:1.7b"))).build();
+    return factory.builder("help-fast", builder)
+        .system("你是帮助助手")
+        .options(OllamaChatOptions.builder().model("qwen3:1.7b"))
+        .build();
 }
 
 @Bean
 AgentClient helpDetailed(AgentClientFactory factory, ChatClient.Builder builder) {
-    return factory.builder("help-detailed", builder.clone().defaultSystem("你是帮助助手")
-        .defaultOptions(OllamaChatOptions.builder().model("qwen3:4b"))).build();
+    return factory.builder("help-detailed", builder)
+        .system("你是帮助助手")
+        .options(OllamaChatOptions.builder().model("qwen3:4b"))
+        .build();
 }
 ~~~
 
@@ -140,7 +146,7 @@ String agentId = useDetailedModel ? "help-detailed" : "help-fast";
 var answer = runtime.answer(AgentRequest.builder(message).agentId(agentId).build());
 ~~~
 
-多个助手可以各自注入指定的厂商 `ChatModel`，用 `ChatClient.builder(chatModel)` 交给 `AgentClientFactory.builder(id, builder)` 构建。上面的 `spring.ai.model.chat` 选择一个自动配置的聊天模型，同时接入多个厂商时由应用显式装配其他模型实例并用限定符绑定。超时或失败由调用方处理，如需降级，由应用决定允许重试或切换的场景。
+多个助手可以各自注入指定的厂商 `ChatModel`，直接交给 `factory.builder(id, chatModel)` 构建；如需更多原生 `ChatClient.Builder` 能力（如自定义模板渲染器），可通过 `.nativeBuilder(...)` 访问隔离副本。上面的 `spring.ai.model.chat` 选择一个自动配置的聊天模型，同时接入多个厂商时由应用显式装配其他模型实例并用限定符绑定。超时或失败由调用方处理，如需降级，由应用决定允许重试或切换的场景。
 
 换模型后，用真实输入复验所用的流式响应、结构化输出、工具调用和视觉能力，并按目标模型校准上下文窗口与 Token 估算。MDS 样例通过 `MDS_OLLAMA_MODEL` 切换 Ollama 模型，同时核对 `MDS_PLANNER_CONTEXT_WINDOW`。RAG 的 embedding 模型独立配置，更换 embedding 时需按新模型重新生成索引向量。
 
@@ -158,13 +164,22 @@ return sse.adapt(agent.answerStream(request));
 
 标准错误映射由应用显式注册 `AgentHttpExceptionHandler` 子类或自行实现。自定义 SSE mapper 也应白名单投影；默认响应不要直接返回工具参数、工具结果或内部 evidence。
 
-普通登录会话可以先用 Spring AI 的 `MessageWindowChatMemory`。在配置类中注册一个共享实例，窗口大小按业务需要设置。需要跨进程续聊时，为它配置持久化的 `ChatMemoryRepository`。
+普通登录会话可以先用 Spring AI 的 `MessageWindowChatMemory`。在配置类中注册一个共享 `AgentConversations` 实例，构建 `AgentClient` 时通过 `.apply(conversations.memory())` 挂载记忆，每轮调用复用同一个对象的 `request(...)`。需要跨进程续聊时，为 `ChatMemory` 配置持久化的 `ChatMemoryRepository`。
 
 ~~~java
 @Bean
 AgentConversations supportConversations() {
     var memory = MessageWindowChatMemory.builder().maxMessages(20).build();
     return new AgentConversations("support", memory);
+}
+
+@Bean
+AgentClient supportAgent(AgentClientFactory factory, ChatClient.Builder builder,
+        AgentConversations conversations) {
+    return factory.builder("support", builder)
+        .system("你是客服助手")
+        .apply(conversations.memory())
+        .build();
 }
 ~~~
 
@@ -173,10 +188,10 @@ AgentConversations supportConversations() {
 ~~~java
 var key = new AgentConversations.Key(tenantId, subjectId, conversationId);
 var request = conversations.request(key, message, trustedToolContext);
-return AgentPublicAnswer.from(agent.answer(request));
+return AgentPublicAnswer.from(supportAgent.answer(request));
 ~~~
 
-不需要按权限选工具时省略 `trustedToolContext`。该上下文由应用计算，不取客户端自报字段。不要重复安装记忆 Advisor；记忆的存储、保留、删除与完整消息历史由应用决定。
+不需要按权限选工具时省略 `trustedToolContext`。该上下文由应用计算，不取客户端自报字段。构建期已通过 `conversations.memory()` 挂载唯一记忆 Advisor，不可再叠加其他 `MemoryAdvisor` 或手动覆写 `ChatMemory.CONVERSATION_ID`；记忆的存储、保留、删除与完整消息历史由应用决定。
 
 ## 4. 有业务状态时再接任务模块
 
@@ -212,7 +227,7 @@ return streams.resumeInput(key, interactionId, nextState, eventType, eventPayloa
 | HTTP 与 SSE 安全交付 | [场景 02](/docs/scenarios/02-http-sse-delivery/) | 引入 Web 模块，使用 `AgentPublicAnswer` 和 `AgentSseSupport`，配置 `AgentHttpExceptionHandler` 或自定义白名单 mapper。 |
 | 本地工具或已有 HTTP 服务 | [场景 03](/docs/scenarios/03-local-and-http-tools/) | 用 `@Tool` + `ToolCallbacks.from` 封装本地/REST 工具，用 `AgentToolGroupRegistry` 和 `GuardedToolCallback` 限制工具与输出边界。 |
 | 普通多轮记忆与持久化聊天历史 | [场景 04](/docs/scenarios/04-conversations-and-history/) | 轻量记忆用 `AgentConversations` 和 `ChatMemory`。持久化文本历史与轮次提交用 [ConversationSupport](/docs/concepts/conversations/)。 |
-| RAG 知识问答与可控知识发布 | [场景 05](/docs/scenarios/05-rag-knowledge-qa/) | 应用预检索（`RetrievalEvidenceQueryAugmenter`）或按需检索工具，配合 `ContextBudgetAdvisor` 与 pgvector 版本发布。 |
+| RAG 知识问答与可控知识发布 | [场景 05](/docs/scenarios/05-rag-knowledge-qa/) | 用 `AgentRag.grounded/cited/augmented` 组合授权检索与编号引用，配合 `ContextBudgetAdvisor.textTokens(...)` 与 pgvector 版本发布。 |
 | 实时业务只读查询与组合查询 | [场景 06](/docs/scenarios/06-readonly-business-query/) | `OidcBusinessSessions` + `BusinessQueryCatalog` + `BusinessQueryPlanExecutor` 白名单调度，返回 `AgentQueryResult`。 |
 | 领域状态、审批和断连恢复 | [场景 07](/docs/scenarios/07-task-state-approval-recovery/) | `TaskAgentSupport` + `directTool`/`proposalTool` + `TaskRunStore` + `TaskOperationExecutor`，按需选 Legal 或 Booking 恢复模式。 |
 | 多 Agent 委派与有界并行编排 | [场景 08](/docs/scenarios/08-multi-agent-delegation/) | 通过 `AgentDelegationTool` 声明白名单，用 `callAgent`/`callAgents` 与 `AgentExecutionScope`/`BoundedExecutionLoop` 控制预算。 |

@@ -78,7 +78,7 @@ sequenceDiagram
 
 ## 主流程
 
-1. **构建或路由助手**：通过 `AgentClientFactory.builder(id, chatClientBuilder)` 构建完整 `AgentClient`，或经 `AgentRuntime` 按 ID 路由已注册的 `AgentClient`。
+1. **构建或路由助手**：通过 `AgentClientFactory.builder(id, chatClientBuilder)` 或 `builder(id, chatModel)` 构建完整 `AgentClient`，或经 `AgentRuntime` 按 ID 路由已注册的 `AgentClient`。
 2. **准备并约束请求**：装配上下文、预算、可选自动历史与受管工具，入口为 `AgentRequestExecutor`。
 3. **模型与结果交付**：托管调用、转换与受控终结提交，入口为 `ChatClient`。
 
@@ -121,13 +121,13 @@ Maven 坐标：`org.dw:quick-start-boot-spring-ai`。
 
 ## 接入与配置
 
-首次接入见 [API 快速上手](/docs/start/quickstart/)。聊天 API 接收 `AgentRequest`，共享配置统一通过 `AgentClientFactory.builder(id, chatClientBuilder)` 构建为不可变 `AgentClient`。
+首次接入见 [API 快速上手](/docs/start/quickstart/)。聊天 API 接收 `AgentRequest`，共享配置统一通过 `AgentClientFactory.builder(id, chatClientBuilder)` 或 `builder(id, chatModel)` 构建为不可变 `AgentClient`。
 
 ### 组件与装配
 
 | 组件 | 职责 |
 | --- | --- |
-| AgentClientFactory | `builder(id, chatClientBuilder)`，克隆隔离并组合工具、上下文、证据策略、执行策略与自动历史 |
+| AgentClientFactory | `builder(id, chatClientBuilder / chatModel)`，克隆隔离并提供 `system`、`options`、`nativeBuilder` 及工具、上下文、证据策略、执行策略、RAG 与会话装配 |
 | AgentClient | 不可变助手执行入口，持有 `id()`、隔离构建的 `ChatClient` 与共享执行器 |
 | AgentRequest | 消息、关联元数据、`turnId`、工具上下文与原生配置 |
 | AgentExecutionPolicy | 助手与请求可收紧的执行/空闲期限及子树调用上限 |
@@ -138,13 +138,13 @@ Maven 坐标：`org.dw:quick-start-boot-spring-ai`。
 | AgentRequestContext | 本次执行、工具治理、来源与证据快照 |
 | AgentExecutionLifecycle | 必须影响成功与否的业务提交与清理 |
 | ExecutionEventSink | 尽力交付的观察通知 |
-| `rag.*`（可选 `spring-ai-rag`） | 多路混合检索与 RRF 融合、查询改写/重排等待超时与降级、同义词扩展、引用溯源与核验、结构化/父子分块 |
+| `rag.*`（可选 `spring-ai-rag`） | `AgentRag` 一行式授权引用 RAG 入口，以及多路混合检索、RRF 融合、查询改写/重排超时降级、同义词扩展、引用溯源与核验、结构化/父子分块 |
 
 自动配置通过 AutoConfiguration.imports 发现，无须扫描平台包，并按无环阶段顺序装配：先装配基础设施与 `AgentClientFactory`，再在无现成 `ChatClient` 且存在单候选 `ChatClient.Builder` 时用隔离副本创建默认原生 `ChatClient`（不受应用是否提供 `AgentClient` 或 `AgentRegistry` 影响）。ObjectMapper 存在时可装配默认执行器，无须 ChatClient/ChatModel；已有执行器时可装配 factory。无观测注册表时用 NOOP。模型 starter 和 Web starter 由应用选择。默认执行器接收 `tools.jackson.databind.ObjectMapper`，直接复用 Boot 4 的 Jackson 3 Bean；JDBC 任务状态与 MCP 适配也采用相同版本。
 
 仅当应用没有声明任何 `AgentClient` 或 `AgentRegistry`、且存在单候选 `ChatClient` 时，平台才通过 `factory.builder("default", client.mutate())` 创建 ID 为 `default` 的默认 `AgentClient`（传入容器 `AgentToolResolver` 与 `EvidencePolicy`）。随后默认 `InMemoryAgentRegistry` 从 `ObjectProvider<AgentClient>` 汇总全部 `AgentClient` Bean（重复 ID 启动失败），并以 `MutableAgentRegistry` 暴露运行时 `register`、`replace` 和 `remove`。`AgentRuntime` 只依赖 `AgentRegistry`、`AgentProperties` 和 `AgentRoutePolicy`，路由后直接调用已注册的完整 `AgentClient` 并校验 `client.id()` 与目标一致。
 
-默认 resolver 返回空集合，不扫描容器 ToolCallbackProvider。`factory.builder(...)` 内部调用 `nativeBuilder.clone()` 隔离底层 Builder，支持 `.tools(...)` / `.toolResolver(...)`、`.evidencePolicy(...)`、`.executionPolicy(...)`、`.context(budget, sources...)`、`.advisors(...)` 与 `.apply(...)`；省略工具为空，省略策略使用新的通用 `EvidencePolicy`，不隐式继承容器策略。`agent.system-prompt` 仅用于平台创建默认原生 `ChatClient`；业务声明自己的 `ChatClient` 或使用 `factory.builder(...)` 时不会自动覆盖 system prompt。
+默认 resolver 返回空集合，不扫描容器 ToolCallbackProvider。`factory.builder(...)` 内部调用 `nativeBuilder.clone()`（或从 `ChatModel` 创建独立 `ChatClient.builder(model)`）隔离底层 Builder，公开高频入口提供 `.system(...)`、`.options(...)`、`.nativeBuilder(...)`，以及 `.tools(...)` / `.toolResolver(...)`、`.evidencePolicy(...)`、`.executionPolicy(...)`、`.context(budget, sources...)`、`.advisors(...)` 与 `.apply(...)`；同一 Builder 为单次使用对象，`evidencePolicy(...)` 不可重复覆盖。省略工具为空，省略策略使用新的通用 `EvidencePolicy`，不隐式继承容器策略。`agent.system-prompt` 仅用于平台创建默认原生 `ChatClient`；业务声明自己的 `ChatClient` 或使用 `factory.builder(...)` 时不会自动覆盖 system prompt。
 
 ### 聊天入口
 
@@ -223,7 +223,7 @@ OrderSummary result = agent.entity(request, OrderSummary.class,
 
 默认 EvidencePolicy 放行正文，按成功来源分类为 NO_SOURCE、TOOL_RESULT_AVAILABLE、RETRIEVAL_SOURCE_AVAILABLE 或 MULTIPLE_SOURCE_TYPES。严格策略需要在定义中显式绑定 StrictEvidencePolicy，无成功来源时返回 BLOCKED，并过滤无证据流式正文。evaluate 与 allowStream 可分别扩展；最终策略无法撤回已交付片段。
 
-RAG 来源可由业务 Advisor 显式调用 `record(RetrievalSource)`，也可用可选的 `RetrievalEvidenceQueryAugmenter` 或 `rag` 包内置的 `CitedQueryAugmenter`（自动注入 `[1]..[N]` 编号、空上下文拒答并写入带 `citationIndex` 的来源证据）适配 Spring AI `QueryAugmenter`。当应用引入 `spring-ai-rag` 后，还直接复用 `rag` 包提供的 `HybridDocumentRetriever`、`RrfDocumentJoiner`、`ResilientDocumentPostProcessor`、`ResilientQueryTransformer`、`SynonymQueryTransformer`、`CitationVerifier` 与 `StructuredChunker`，装配方式见 [RAG 知识问答指南](/docs/scenarios/05-rag-knowledge-qa/#%E5%85%88%E9%80%89%E6%9C%80%E5%B0%8F%E8%B7%AF%E5%BE%84)。`CitationVerifier.project(answer, mapper)` 按实际引用顺序核验已编号的成功来源，并由应用 mapper 选择公开字段；避免应用重复筛选、排序和计数。最小接线与持久多轮 + SSE 组合见上述指南。平台不替应用绑定底层检索引擎或执行资料 ACL 过滤，来源存在也不等于事实正确。
+RAG 来源可由业务 Advisor 显式调用 `record(RetrievalSource)`，也可在引入 `spring-ai-rag` 后直接通过 `.apply(AgentRag.cited(retriever, sourceMapper).requireGrounded())`（或 `AgentRag.grounded(...)`）一行完成受管检索、编号增强与强引用核验；需要组合低层积木时可继续直接使用 `RetrievalEvidenceQueryAugmenter`、`CitedQueryAugmenter`、`HybridDocumentRetriever`、`RrfDocumentJoiner`、`ResilientDocumentPostProcessor`、`ResilientQueryTransformer`、`SynonymQueryTransformer`、`CitationVerifier` 与 `StructuredChunker`，装配方式见 [RAG 知识问答指南](/docs/scenarios/05-rag-knowledge-qa/)。`CitationVerifier.project(answer, mapper)` 按实际引用顺序核验已编号的成功来源，并由应用 mapper 选择公开字段；避免应用重复筛选、排序和计数。平台不替应用绑定底层检索引擎或执行资料 ACL 过滤，来源存在也不等于事实正确。
 
 执行失败抛 AgentExecutionException，带 executionId、原始 cause 和已有证据快照；不伪装成正常 Answer。工具失败只记录通用失败证据，内部 cause 不应直接公开。输入与注册表错误发生在执行前，不伪造执行 ID。Spring AI 的工具异常恢复由原生处理器及 spring.ai.tools.throw-exception-on-error 控制；被恢复的工具失败不强制整个调用失败。
 

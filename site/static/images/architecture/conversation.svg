@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="865" viewBox="0 0 1200 865" role="img" aria-labelledby="title desc">
-<title id="title">会话与历史架构</title><desc id="desc">以完整文本轮次管理会话历史，通过构建期 history 挂载或顶层 execute 提供版本提交能力。只保存普通文本会话；审批、外部操作回执和跨进程流程恢复使用独立机制。</desc>
+<title id="title">会话与历史架构</title><desc id="desc">以完整文本轮次管理会话历史，通过 ConversationSupport.scoped(...) 挂载自动历史或用顶层 execute 编排多调用。只保存普通文本会话；审批、外部操作回执和跨进程流程恢复使用独立机制。</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#16786a"/></marker></defs>
 <rect width="1200" height="865" rx="24" fill="#f4f8f7"/>
 <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
@@ -19,8 +19,9 @@
 <text x="450" y="261" font-size="15" font-weight="700" fill="#376ab2">02</text>
 <text x="450" y="298" font-size="25" font-weight="600" fill="#183c37">挂载自动历史或编排</text>
 <text x="450" y="331" font-size="19" font-weight="500" fill="#376ab2">ConversationSupport</text>
-<text x="450" y="368" font-size="19" font-weight="400" fill="#607d77">history(...) 挂载执行器，exec</text>
-<text x="450" y="396" font-size="19" font-weight="400" fill="#607d77">ute(...) 支持多调用</text>
+<text x="450" y="368" font-size="19" font-weight="400" fill="#607d77">scoped(...) 统一自动历史与请</text>
+<text x="450" y="396" font-size="19" font-weight="400" fill="#607d77">求构造，execute(...) 支持多调</text>
+<text x="450" y="424" font-size="19" font-weight="400" fill="#607d77">用</text>
 <polyline points="777,324 797,324" fill="none" stroke="#16786a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <rect x="804" y="233" width="346" height="185" rx="16" fill="#ffffff" stroke="#d6e4df" stroke-width="1.5"/>
 <text x="827" y="261" font-size="15" font-weight="700" fill="#376ab2">03</text>
@@ -35,7 +36,7 @@
 <text x="73" y="621" font-size="19" font-weight="400" fill="#607d77">文本消息与完整轮次契约</text>
 <rect x="427" y="504" width="346" height="183" rx="16" fill="#ffffff" stroke="#d6e4df" stroke-width="1.5"/>
 <text x="450" y="547" font-size="24" font-weight="600" fill="#183c37">执行器内提交</text>
-<text x="450" y="580" font-size="18" font-weight="400" fill="#376ab2">ConversationSupport.history</text>
+<text x="450" y="580" font-size="18" font-weight="400" fill="#376ab2">ConversationSupport.scoped</text>
 <text x="450" y="621" font-size="19" font-weight="400" fill="#607d77">工具排空并提交后再交付 Complet</text>
 <text x="450" y="649" font-size="19" font-weight="400" fill="#607d77">e</text>
 <rect x="804" y="504" width="346" height="183" rx="16" fill="#ffffff" stroke="#d6e4df" stroke-width="1.5"/>

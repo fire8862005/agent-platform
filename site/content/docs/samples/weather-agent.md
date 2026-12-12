@@ -112,8 +112,8 @@ import quick.start.boot.agentplatform.springai.AgentClientFactory;
 class WeatherConfiguration {
     @Bean
     AgentClient weatherAgent(AgentClientFactory factory, ChatClient.Builder builder, WeatherService weather) {
-        return factory.builder("weather",
-                builder.clone().defaultSystem("你是天气查询助手。先确认城市和日期；只依据工具结果说明天气，缺少数据时明确说明。"))
+        return factory.builder("weather", builder)
+            .system("你是天气查询助手。先确认城市和日期；只依据工具结果说明天气，缺少数据时明确说明。")
             .tools(ToolCallbackProvider.from(new WeatherTool(weather)))
             .build();
     }

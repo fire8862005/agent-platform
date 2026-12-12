@@ -19,7 +19,7 @@ weight: 40
 | 每次模型调用前加入资料或检查输入容量 | Advisor，即模型调用链上的处理步骤 | 可以阻止继续调用模型 |
 | 检查单个工具的权限、参数和公开字段 | `GuardedToolCallback` | 可以阻止工具或拒绝结果 |
 | 检查最终回答、执行短事务 | `AgentExecutionLifecycle` | 回调异常会影响本次执行 |
-| 保证历史或任务提交后才发成功终态 | `ConversationSupport.history(...)` / `TaskRunStreamSupport` | 历史或任务提交失败不交付成功终态 |
+| 保证历史或任务提交后才发成功终态 | `ConversationSupport.scoped(...).history()` / `TaskRunStreamSupport` | 历史或任务提交失败不交付成功终态 |
 | 记录过程、用量和工具耗时 | `ExecutionEventSink` | 通知异常不改变主结果 |
 
 ## 普通回答怎样加检查
@@ -33,7 +33,7 @@ var stream = agent.answerStream(request, DemoAnswerLifecycle::new);
 
 同步回答的 `onResult` 在结果交付前执行。`answerStream` 的 `onResult` 只针对最终聚合回答触发一次，不会对每个文字片段触发。需要原生逐片结果时，使用 `chatResponseStream` 的生命周期入口。
 
-在受管文本流（`answerStream`）中，增量 `Delta` 可以先交付给调用方且无法撤回，但最终 `Complete` 会由 Executor 暂存，直到正常终结阶段依次完成受管工具排空、准备资源释放（`prepareCompletion`）、可选自动历史提交、`onComplete` / `close`、终止通知收尾与成功观测后才交付。普通自动历史推荐在构建期通过 `ConversationSupport.history(...)` 挂载；多调用或非文本高级编排继续使用 `ConversationSupport.execute` / `request`。因为自动历史先于 `onComplete` / `close` 提交，若历史提交成功后 `onComplete` 或 `close` 抛出异常，调用方不会收到成功 `Complete`，但本轮历史可能已保存，需按轮次标识（`find`）对账。流式任务运行状态与事件批次仍由外层 `TaskRunStreamSupport` 提交；原生响应流（`chatResponseStream`）继续逐片交付，不按文本 `Complete` 暂存整条流。
+在受管文本流（`answerStream`）中，增量 `Delta` 可以先交付给调用方且无法撤回，但最终 `Complete` 会由 Executor 暂存，直到正常终结阶段依次完成受管工具排空、准备资源释放（`prepareCompletion`）、可选自动历史提交、`onComplete` / `close`、终止通知收尾与成功观测后才交付。普通自动历史推荐先通过 `var support = ConversationSupport.scoped(store, namespace, recentTurns)` 在构建期挂载 `support.history()`；多调用或非文本高级编排继续使用 `ConversationSupport.execute` / `request`。因为自动历史先于 `onComplete` / `close` 提交，若历史提交成功后 `onComplete` 或 `close` 抛出异常，调用方不会收到成功 `Complete`，但本轮历史可能已保存，需按轮次标识（`find`）对账。流式任务运行状态与事件批次仍由外层 `TaskRunStreamSupport` 提交；原生响应流（`chatResponseStream`）继续逐片交付，不按文本 `Complete` 暂存整条流。
 
 ## 长任务怎样在断线后正确收尾
 

@@ -61,17 +61,17 @@ public class BasicAgentConfiguration {
     @Bean
     @Primary
     AgentClient helpFast(AgentClientFactory factory, ChatClient.Builder builder) {
-        return factory.builder("help-fast", builder.clone()
-                .defaultSystem("你是帮助助手")
-                .defaultOptions(OllamaChatOptions.builder().model("qwen3:1.7b")))
+        return factory.builder("help-fast", builder)
+            .system("你是帮助助手")
+            .options(OllamaChatOptions.builder().model("qwen3:1.7b"))
             .build();
     }
 
     @Bean
     AgentClient helpDetailed(AgentClientFactory factory, ChatClient.Builder builder) {
-        return factory.builder("help-detailed", builder.clone()
-                .defaultSystem("你是帮助助手")
-                .defaultOptions(OllamaChatOptions.builder().model("qwen3:4b")))
+        return factory.builder("help-detailed", builder)
+            .system("你是帮助助手")
+            .options(OllamaChatOptions.builder().model("qwen3:4b"))
             .build();
     }
 

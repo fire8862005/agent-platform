@@ -105,7 +105,7 @@ sequenceDiagram
 
 `AgentExecutionLifecycle` 工厂按执行创建；启动、结果、完成、失败/取消及清理各有回调，业务 I/O 自行限时。准备资源通过 `AgentPreparationContext.register` 移交关闭所有权，迟到登记会关闭，不把线程中断当作真实网络 I/O 已停止。执行期限覆盖准备、模型与工具；流还受空闲期限限制，注册表查询使用独立期限。定义与请求的执行策略只收紧上限。
 
-**业务钩子与流式落库策略。** 业务按阶段接入六类钩子：`AgentRequest.prepare` / `AgentPreparationContext`（执行前准备与资源托管）、`AgentExecutionLifecycle<T>`（`onStart` / `onPrepared` / `onResult` / `onComplete` / `onError` / `onCancel` / `close` 串行回调）、Spring AI `Advisor`（工具循环内每轮模型调用前）、`GuardedToolCallback`（单工具前后）、`ExecutionEventSink`（旁路过程事件，失败不影响主结果）以及 `TaskRunStreamSupport` / `streamExecution().toolsDrained()`（流式任务落库与断连工具排空）。受管文本入口由 Executor 持有候选 `Complete`：增量 `Delta` 可以先交付且无法撤回，最终 `Complete` 须等正常终结阶段依次完成工具排空、`prepareCompletion`、可选自动历史提交、`onComplete` / `close` 与资源完成后再交付；因历史先提交，若随后 `onComplete` / `close` 失败，调用方不会收到成功 `Complete`，但本轮历史可能已保存，需按 `find` 对账。普通自动历史推荐在构建期通过 `ConversationSupport.history(...)` 接入，多调用或非文本编排继续使用 `ConversationSupport.execute` / `request`；任务运行状态与事件批次的外层提交仍由 `TaskRunStreamSupport` 负责（例如 Booking 在工具排空后保存待输入状态再发送交互事件）；原生响应流（`chatResponseStream`）继续逐片交付，不缓冲为文本 `Complete`。生命周期回调运行在 `Schedulers.boundedElastic()`，模型调用须放在数据库事务外。`ExecutionEventSink` 在发布线程同步收到通知，慢审计和通知需由应用快速入队后异步处理；框架没有自动异步投递。完整顺序、实例及边界见[执行生命周期与业务钩子指南](/docs/concepts/execution-hooks/)。
+**业务钩子与流式落库策略。** 业务按阶段接入六类钩子：`AgentRequest.prepare` / `AgentPreparationContext`（执行前准备与资源托管）、`AgentExecutionLifecycle<T>`（`onStart` / `onPrepared` / `onResult` / `onComplete` / `onError` / `onCancel` / `close` 串行回调）、Spring AI `Advisor`（工具循环内每轮模型调用前）、`GuardedToolCallback`（单工具前后）、`ExecutionEventSink`（旁路过程事件，失败不影响主结果）以及 `TaskRunStreamSupport` / `streamExecution().toolsDrained()`（流式任务落库与断连工具排空）。受管文本入口由 Executor 持有候选 `Complete`：增量 `Delta` 可以先交付且无法撤回，最终 `Complete` 须等正常终结阶段依次完成工具排空、`prepareCompletion`、可选自动历史提交、`onComplete` / `close` 与资源完成后再交付；因历史先提交，若随后 `onComplete` / `close` 失败，调用方不会收到成功 `Complete`，但本轮历史可能已保存，需按 `find` 对账。普通自动历史推荐先通过 `var support = ConversationSupport.scoped(store, namespace, recentTurns)` 在构建期挂载 `support.history()` 并按 `support.request(...)` 构造请求，多调用或非文本编排继续使用 `ConversationSupport.execute` / `request`；任务运行状态与事件批次的外层提交仍由 `TaskRunStreamSupport` 负责（例如 Booking 在工具排空后保存待输入状态再发送交互事件）；原生响应流（`chatResponseStream`）继续逐片交付，不缓冲为文本 `Complete`。生命周期回调运行在 `Schedulers.boundedElastic()`，模型调用须放在数据库事务外。`ExecutionEventSink` 在发布线程同步收到通知，慢审计和通知需由应用快速入队后异步处理；框架没有自动异步投递。完整顺序、实例及边界见[执行生命周期与业务钩子指南](/docs/concepts/execution-hooks/)。
 
 可信工具上下文按静态配置、请求工厂、准备结果依次覆盖，框架保留键不可由应用覆盖。记忆 ID 的优先级是准备结果、请求、原生配置；执行关联中的 `conversationId` 不会隐式成为记忆 ID。准备和生命周期回调拿到的对象应限制在当次执行使用，不存到共享 Agent 定义中。
 
@@ -188,7 +188,7 @@ MDS 助手展示业务应用侧查询审计与 Micrometer/Prometheus 指标接�
 
 ## 7. 业务 Agent 开发与上线检查
 
-先确认 Agent 要交付的业务结果、回答所需的权威来源、可以执行的动作，以及何时向用户澄清或交给人工。单轮只读场景可从一个 `AgentClient` 起步。遇到追问再接会话窗口或 `ConversationSupport.history(...)`，需要依据文档作答再接 RAG，涉及跨轮审批或外部写入再接任务状态。依赖与代码示例见[场景快速上手总目录](/docs/reference/scenario-matrix/)。
+先确认 Agent 要交付的业务结果、回答所需的权威来源、可以执行的动作，以及何时向用户澄清或交给人工。单轮只读场景可从一个 `AgentClient` 起步。遇到追问再接 `AgentConversations.memory()` 或 `ConversationSupport.scoped(...)`，需要依据文档作答再接 `AgentRag`，涉及跨轮审批或外部写入再接任务状态。依赖与代码示例见[场景快速上手总目录](/docs/reference/scenario-matrix/)。
 
 ### 上下文、知识与记忆
 
@@ -221,7 +221,7 @@ MDS 助手展示业务应用侧查询审计与 Micrometer/Prometheus 指标接�
 | 能力 | 平台职责与实现状态 | 应用保留的决策 |
 | --- | --- | --- |
 | 会话历史与轮次提交 | `ConversationHistoryStore` 已提供历史分页、近期完整轮次读取、按代次和版本原子提交、轮次查询与会话删除。可显式接入 `JdbcConversationHistoryStore`。 | 负责身份与会话鉴权、迁移、保留期。选择可存储的用户输入和答复投影。 |
-| 短期窗口与上下文裁剪 | `ConversationSupport.history(...)` 可在构建期挂载自动文本历史，在执行器终结阶段完成提交后再交付 `Complete`；多调用或非文本编排继续使用 `ConversationSupport.execute(...)`。最终模型输入仍可接入现有预算和裁剪 Advisor。 | 决定从历史中读取多少轮、如何投影、哪些结果写入。单纯需要临时记忆时也可使用 `AgentConversations`。 |
+| 短期窗口与上下文裁剪 | `ConversationSupport.scoped(...)` 提供构建期 `history()` 自动文本历史与成对请求构造，在执行器终结阶段完成提交后再交付 `Complete`；多调用或非文本编排继续使用 `ConversationSupport.execute(...)`。最终模型输入仍可接入 `ContextBudgetAdvisor.textTokens(...)` 等预算和裁剪 Advisor。 | 决定从历史中读取多少轮、如何投影、哪些结果写入。单纯需要临时记忆时也可使用 `AgentConversations.memory()`。 |
 | 会话摘要 | 可复用的契约是记录摘要覆盖的会话代次和轮次范围、拼接有效摘要之后的近期原文，以及源轮次删除或更正后的失效处理。当前由应用按需实现。 | 决定何时生成、允许处理哪些内容、如何校验及何时回读原文。 |
 | 长期记忆 | 可复用的边界是按主体与用途限定读写范围，管理来源、有效期、更正和删除。当前应用按自身的数据模型管理持久偏好。 | 定义允许跨会话使用的事实、写入确认方式，以及当前请求可以使用哪些条目。 |
 

@@ -35,10 +35,10 @@
       "after": "失败走失败终态，不生成成功 Complete。上下文预算、工具调用上限和总执行期限分别约束输入大小、调用数量与执行时间。"
     },
     "conversation": {
-      "intro": "近期窗口是完整历史的投影，不删除窗口外轮次。普通文本助手在构建期通过 apply(ConversationSupport.history(...)) 挂载自动历史；跨多次模型调用或非 Answer 编排保留显式 ConversationSupport.execute(...)。",
+      "intro": "近期窗口是完整历史的投影，不删除窗口外轮次。普通文本助手先定义 ConversationSupport.scoped(...)，构建期通过 apply(scoped.history()) 挂载自动历史；跨多次模型调用或非 Answer 编排保留显式 ConversationSupport.execute(...)。",
       "flow": "flowchart TD\n  K[带 tenant/subject/conversation/turnId 的 AgentRequest] --> R[Executor 内打开历史 Session]\n  R --> P[近期问答前置到 Prompt]\n  P --> M[事务外执行模型与工具]\n  M --> D[Start / Delta 可先交付]\n  D --> C{候选 Complete 生成且工具已排空？}\n  C -->|否| E[失败或取消，不提交]\n  C -->|是| T{答复非空且未被阻断？}\n  T -->|否| O[完成清理并交付对应终态]\n  T -->|是| A[按观察版本 CAS 追加问答]\n  A -->|CAS 冲突| F[记录失败，不发成功 Complete]\n  A -->|提交成功| O",
       "seqIntro": "Executor 内部暂存候选 Complete，不缓存所有 Delta；只有受管工具排空、准备资源释放且历史提交成功后，才记录成功 Outcome 并交付 Complete。",
-      "sequence": "sequenceDiagram\n  autonumber\n  participant A as 应用 / SSE\n  participant C as AgentClient（已 apply ConversationSupport.history）\n  participant X as AgentRequestExecutor\n  participant H as HistoryStore\n  participant M as ChatClient / 模型\n  A->>C: answerStream(request)\n  C->>X: 静态字段校验后启动受管执行\n  X->>H: recent(key, 窗口大小)\n  H-->>X: 历史与观察版本\n  X->>M: 历史消息前置 + 当前请求\n  M-->>X: Start / Delta\n  X-->>A: 转发非终态事件\n  M-->>X: 最终文本与候选 Complete\n  Note over X: 持有候选 Complete，排空工具并释放准备资源\n  alt 答复可保存且 CAS 成功\n    X->>H: append(版本, turnId, 完整问答)\n    H-->>X: 提交成功\n    X-->>A: 记录终态并交付 Complete\n  else 提交冲突、超时或上游失败\n    X-->>A: 失败终态，不发成功 Complete\n  end",
+      "sequence": "sequenceDiagram\n  autonumber\n  participant A as 应用 / SSE\n  participant C as AgentClient（已 apply scoped.history）\n  participant X as AgentRequestExecutor\n  participant H as HistoryStore\n  participant M as ChatClient / 模型\n  A->>C: answerStream(request)\n  C->>X: 静态字段校验后启动受管执行\n  X->>H: recent(key, 窗口大小)\n  H-->>X: 历史与观察版本\n  X->>M: 历史消息前置 + 当前请求\n  M-->>X: Start / Delta\n  X-->>A: 转发非终态事件\n  M-->>X: 最终文本与候选 Complete\n  Note over X: 持有候选 Complete，排空工具并释放准备资源\n  alt 答复可保存且 CAS 成功\n    X->>H: append(版本, turnId, 完整问答)\n    H-->>X: 提交成功\n    X-->>A: 记录终态并交付 Complete\n  else 提交冲突、超时或上游失败\n    X-->>A: 失败终态，不发成功 Complete\n  end",
       "after": "答复为 BLOCKED、空白或被投影为不保存时，不执行 append。稳定 turnId 不是幂等重试许可：断线后先用 find(key, generation, turnId) 核对是否已提交；直接重复提交会触发 Conflict。多调用/非 Answer 场景使用 ConversationSupport.execute(...)。"
     },
     "task-state": {
@@ -60,7 +60,7 @@
       "flow": "flowchart TD\n  C[应用创建执行 Publisher] --> S[HTTP 订阅适配流]\n  S --> U[订阅上游]\n  U --> E{信号类型}\n  E -->|执行事件| M[mapper 投影公开字段]\n  E -->|异常| F[安全错误映射]\n  E -->|正常结束| T[结束交付并停止心跳]\n  M --> O[SSE 发送]\n  F --> O\n  H[独立心跳计时器] --> O\n  O -->|客户端断开| X[取消订阅并清理]\n  X --> T",
       "seqIntro": "心跳发生在执行器外，不刷新模型空闲超时。SseSupport 只订阅、映射、心跳与传播取消；不做会话读取、CAS 或提交前 Complete 暂存。重复订阅冷 Publisher 可能再次执行 Agent，不等同于按游标补发持久任务事件。",
       "sequence": "sequenceDiagram\n  autonumber\n  participant B as 浏览器\n  participant C as Controller\n  participant S as AgentSseSupport\n  participant E as 上游执行 Publisher\n  B->>C: 请求事件流\n  C->>S: adapt(source, mapper)\n  C-->>B: 返回 SSE Publisher\n  B->>S: 建立订阅\n  S->>E: 订阅上游\n  loop 执行期间\n    E-->>S: Start / Delta / Complete（若上游发出）\n    Note over E: Complete 是否已在执行器内通过历史提交与终结清理，由上游 Client 装配决定\n    S-->>B: mapper 投影后的事件\n    opt 心跳已启用\n      S-->>B: keep-alive 注释\n    end\n  end\n  alt 上游异常\n    E-->>S: onError\n    S-->>B: 安全错误事件\n  else 客户端断开\n    B-->>S: 取消订阅\n    S->>E: 传播取消\n  end\n  Note over S,E: SseSupport 不负责持久化；结束时停止心跳",
-      "after": "成功 Complete 的业务含义由上游定义。挂载 ConversationSupport.history(...) 后由执行器先完成提交再交付终态；多调用编排可通过 ConversationSupport.execute 显式提交；MDS 的结果事件是应用自己的协议。"
+      "after": "成功 Complete 的业务含义由上游定义。挂载 ConversationSupport.scoped(...).history() 后由执行器先完成提交再交付终态；多调用编排可通过 ConversationSupport.execute 显式提交；MDS 的结果事件是应用自己的协议。"
     },
     "mcp-client": {
       "intro": "MCP 连接在每次执行的 prepare 阶段创建。连接名与目标由可信应用选择，凭据来自当前用户；发现工具后执行白名单筛选，结束时回收本轮资源。",

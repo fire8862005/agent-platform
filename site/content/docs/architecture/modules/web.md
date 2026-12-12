@@ -67,7 +67,7 @@ sequenceDiagram
   Note over S,E: SseSupport 不负责持久化；结束时停止心跳
 ~~~
 
-成功 Complete 的业务含义由上游定义。挂载 ConversationSupport.history(...) 后由执行器先完成提交再交付终态；多调用编排可通过 ConversationSupport.execute 显式提交；MDS 的结果事件是应用自己的协议。
+成功 Complete 的业务含义由上游定义。挂载 ConversationSupport.scoped(...).history() 后由执行器先完成提交再交付终态；多调用编排可通过 ConversationSupport.execute 显式提交；MDS 的结果事件是应用自己的协议。
 
 <!-- ARCHITECTURE_LOGIC_END -->
 

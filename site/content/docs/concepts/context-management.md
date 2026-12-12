@@ -91,7 +91,7 @@ var hint = ContextSectionSource.optional(
 
 裁剪器需要显式配置，默认预算检查不会启用它。若本来只有六轮，或当前轮的工具结果就特别大，保留六轮仍可能放不下；一次裁剪后还是超限就拒绝。它不会自动总结被删的内容，也不会修改记忆库。
 
-三个常见数字的单位不同：`ChatMemory` 的窗口可按消息配置，`ConversationSupport.history(history, namespace, 6)`（或 `new ConversationSupport(history, 6)`）读取六个已提交轮次，裁剪器的六轮包含当前轮。读取窗口控制先取多少，裁剪器处理超限后的取舍。
+三个常见数字的单位不同：`ChatMemory` 的窗口可按消息配置，`ConversationSupport.scoped(history, namespace, 6)`（或 `new ConversationSupport(history, 6)`）读取六个已提交轮次，裁剪器的六轮包含当前轮。读取窗口控制先取多少，裁剪器处理超限后的取舍。
 
 ## 什么时候才需要摘要或长期记忆
 
