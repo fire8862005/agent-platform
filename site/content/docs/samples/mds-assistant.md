@@ -197,7 +197,7 @@ flowchart TB
 }
 ~~~
 
-MDS 允许模型返回 `NO_EVIDENCE` 和空答案，因此不用 `AgentRag.grounded(...)` 对整段 JSON 强制核验引用。样例先解码 `status`，只对 `GROUNDED` 的 `answer` 调用 `CitationVerifier.project`，确认至少有一条有效引用且没有非法编号后才公开结果。
+MDS 允许模型返回 `NO_EVIDENCE` 和空答案，因此不用 `AgentRag.grounded(...)` 对整段 JSON 强制核验引用。样例把 `AgentRag.requireDocuments()` 放在过滤之后；有资料时先解码 `status`，只对 `GROUNDED` 的 `answer` 调用 `CitationVerifier.project(raw, decodedBody, mapper)`，确认至少有一条有效引用且没有非法编号后才公开结果。核验复用原始证据，不需要重建 `Answer`。历史轮次用独立的 `MdsTurn` 表达，会话过期、批量删除和业务查询编排仍由 MDS 管理。
 
 页面拿到的参考信息包括 `citationIndex`、`sourceId`、`headingPath` 和 `snippet`；摘要片段最多 180 字符。内部路径和租户元数据不会直接作为引用表格公开。引用使读者可以回到依据，但编号有效并不证明每个结论都被原文支持，也不证明设计文档仍符合当前业务实现；这些仍需用问题集和人工审阅检查。
 

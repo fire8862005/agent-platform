@@ -92,7 +92,7 @@ Web 接入样例位于 demo-app，使用 `/api/booking/stream`、任务快照和
 >
 > 字段通过 `TaskStatePatchProposalValidator.FieldDefinition` 和字段 map 显式注册，并提供 patchFactory；不使用全局 ServiceLoader 或 Spring 自动发现。normalizer map 可同时覆盖 date、destination 等已注册字段，未知字段名会拒绝。解析规则属于业务，默认 Clock 使用 UTC，生产应传业务时区。
 >
-> `BookingAgent` 通过 `clientFactory.builder(AGENT_ID, model)` 构建助手，显式安装 `MessageChatMemoryAdvisor`，再用 `.context(budget, taskAgent.stateSource())` 接入预算和任务状态。`BookingAgentFactory` 共享助手定义，每轮由 `taskAgent.request(owner, conversationId, message)` 绑定任务归属。
+> `BookingAgent` 用 `TaskAgentSupport.withMemory(dependencies.store(), BookingAgent::project, AGENT_ID, memory)` 绑定轻量记忆。构建助手时 `.apply(taskAgent.memory())` 安装记忆，`.context(budget, taskAgent.stateSource())` 接入预算和任务状态。`BookingAgentFactory` 共享助手定义，每轮由 `taskAgent.request(owner, conversationId, message)` 绑定任务归属。
 >
 > `TaskOperationExecutor` 负责确认、版本期限、CAS、操作键和恢复；业务通过 `TaskOperationAdapter.of`、`OperationGateway.of` 接入 DTO 和客户端。
 >

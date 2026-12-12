@@ -82,6 +82,8 @@ public class AgentChatController {
 }
 ~~~
 
+只想换 `complete` 的业务 DTO 时，使用 `sse.adaptAnswer(events, this::publicReply)`，其余事件仍走默认协议。它不审核或隐藏 `delta`；像[设备报修](/docs/samples/repair-assistant/)这样不能提前展示原文的场景，要在传入前过滤增量。
+
 默认协议由 `DefaultAgentSseEventMapper` 提供，事件名和提示常量集中在 `AgentSseEventNames` / `AgentSseMessages`：
 - `AgentStreamEvent.Start` → `start`
 - `AgentStreamEvent.Delta` → `delta`（携带 `AgentContentFormat`，默认 `PLAIN_TEXT`）

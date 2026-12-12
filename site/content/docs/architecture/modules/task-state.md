@@ -188,7 +188,14 @@ var request = tasks.request(owner, conversationId, message);
 
 该模块不提供业务状态机、自动槽位抽取、长期偏好记忆、分布式任务调度或跨系统事务。状态恢复不等于工具副作用恢复，具体接入见订票样例。
 
+### 任务对话的两种接法
+
+- 轻量上下文：`TaskAgentSupport.withMemory(store, projection, namespace, memory)` 配合 `.apply(tasks.memory())` 和 `tasks.request(owner, chat, text)`。记忆按应用命名空间、租户、主体、任务和聊天隔离，原生记忆可能留下半轮消息。
+- 仅提交审核后的完整问答：以 `TaskAgentSupport.of(store, projection)` 创建支持对象，用 `TaskAgentSupport.historyId(owner, chat)` 作为 `ConversationHistoryStore.Key` 的会话字段，租户和主体仍单独传入。安装 `.apply(ConversationSupport.scoped(history, namespace, recentTurns).history(...))` 后用 `tasks.persistentRequest(owner, chat, turnId, text)` 发起请求。两种模式互斥，详见[设备报修](/docs/samples/repair-assistant/)。
+
 ### 有副作用任务操作协议
+
+下游提交不需要模型提供参数时，用 `TaskOperationTool.create(name, description, tasks, service::submit, this::publicView, maxOutputChars)`。模型只能传 `{}`，框架从可信工具上下文取 `TaskKey` 和模型所见版本。业务服务仍须复核权限、确认与版本；投影函数只返回允许模型看到的字段。人工确认不注册为工具。
 
 `TaskAgentSupport` 本身不绑定 owner，可与共享 Agent 配置一起复用；请求显式传入已认证的 `TaskKey`，每次调用/订阅都创建独立 `TaskStateSlot`，且默认记忆 ID 已纳入 owner 命名空间。构建 `AgentClient` 时，通过 `factory.builder(id, clientBuilder).context(budget, tasks.stateSource(), extraSources...)` 将任务状态来源与其他业务来源统一交给受管工具循环与预算 Advisor，避免重复安装。`support.request(owner, message)` 或 `support.request(owner, conversationId, message)` 生成请求，工具从可信 `ToolContext` 通过 `support.owner(toolContext)`、`support.observedSnapshot(toolContext, State.class)` 和 `support.observedUserMessage(toolContext)` 读取本轮数据。它不会替应用做身份认证、记忆配置或工具授权。
 

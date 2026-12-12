@@ -45,11 +45,13 @@ var sources = CitationVerifier.referencedSources(answer).stream()
 | 实际需求 | 再加入的能力 |
 | --- | --- |
 | 单轮、强制有效引用的知识问答 | `AgentRag.grounded(retrieve, sourceMapper)` + `CitationVerifier.referencedSources(answer)` |
-| 需先解码结构化输出或自定义拒答策略 | `AgentRag.cited(retrieve, sourceMapper)` + `CitationVerifier.project(answer, mapper)` |
+| 需先解码结构化输出或自定义拒答策略 | `AgentRag.cited(retrieve, sourceMapper)` + `CitationVerifier.project(raw, decodedBody, mapper)` |
 | 跨请求追问、历史分页 | `ConversationSupport.scoped(...)` + JDBC 存储；同一路径不再重复注入 `ChatMemory` |
 | 增量展示与终态交付 | `AgentSseSupport`；最终核验和持久化成功后才交付 `complete` |
 | 领域缩写、重排过滤与自定义提示模板 | 在 `AgentRag.cited/grounded` 上链式调用 `.withQueryTransformers(...)`、`.withPostProcessors(...)`、`.withAugmenter(...)` |
 | 多路并发检索、自定义调度等高级场景 | 下文“按需增强”，直接使用 Spring AI 原生 `RetrievalAugmentationAdvisor` 与平台治理组件 |
+
+结构化问答可参考[设备报修](/docs/samples/repair-assistant/)。`AgentRag.source(knowledgeBase, sourceId, doc, metadata)` 只带入显式提供的元数据。把 `AgentRag.requireDocuments()` 放在过滤、重排之后，空结果会在模型前中止；只将 `AgentRag.isNoDocuments(failure)` 识别的异常转成无依据，不能吞掉授权失败或超时。应用校验状态并解码正文后，用 `project(raw, decodedBody, mapper)` 对照本轮原始证据核验正文，不能用 JSON 的其他字段充当引用。
 
 ## 1. Maven 依赖
 

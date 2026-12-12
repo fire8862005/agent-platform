@@ -29,7 +29,7 @@ weight: 70
 
 ~~~java
 // LegalCaseAgent 构造函数中的真实接线：
-taskAgent = TaskAgentSupport.of(dependencies.store(), LegalCaseAgent::project);
+taskAgent = TaskAgentSupport.withMemory(dependencies.store(), LegalCaseAgent::project, "legal-case", memory);
 casePatches = taskAgent.statePatches(CaseContext.class, LegalCaseAgent::reviewObjective);
 var budget = ContextBudgetAdvisor.textTokens(8192, OUTPUT_TOKENS, 512);
 var patchTool = LegalCasePatchTool.create(casePatches);
@@ -37,7 +37,8 @@ this.client = new AgentClientFactory(executor, properties)
     .builder(AGENT_ID, Objects.requireNonNull(model, "model"))
     .system("你是法律信息助手。区分案件材料与法规资料；引用不足时说明不确定，不把检索结果当作法律意见。")
     .options(ToolCallingChatOptions.builder().maxTokens(OUTPUT_TOKENS))
-    .advisors(MessageChatMemoryAdvisor.builder(Objects.requireNonNull(memory, "memory")).build(), retrieval)
+    .apply(taskAgent.memory())
+    .advisors(retrieval)
     .context(budget, taskAgent.stateSource())
     .toolResolver(ignored -> List.of(patchTool))
     .build();

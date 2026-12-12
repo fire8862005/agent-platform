@@ -87,7 +87,7 @@ var help = support.troubleshoot(key, "路由器的电源灯不亮。");
 
 [PersistentSupportDemo](https://github.com/fire8862005/agent-platform/blob/main/samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportDemo.java) 会创建新会话，打印同步 JSON、`start/delta/complete` 事件，以及重建后的 `persistedTurns: 2`。它使用预设模型、保留已有数据，只打印 SSE 帧，不启动 HTTP 服务。
 
-这里的 `delta` 是生成中的片段；成功 `complete` 要等引用核验和历史提交完成，其结果是同样的 `Reply(answer, retrievedSources)`。如果要求所有文字都经过预审才展示，应用需要先缓冲，因为最终核验无法撤回已经发出的片段。
+`sse.adaptAnswer(events, PersistentSupportConversation::publicReply)` 只替换成功 `complete` 的内容。它要等引用核验和历史提交完成，返回与同步接口相同的 `Reply(answer, retrievedSources)`。`delta` 仍是生成中的片段；要求所有文字都经过预审才展示时，应用需要先缓冲或过滤增量，因为最终核验无法撤回已经发出的片段。
 
 > [!DETAILS] 接入持久会话时再看：断连、并发与失败
 > 客户端为一次发问保存稳定的 `turnId`；断连后先按会话代次和该 ID 查询已提交结果。版本冲突由应用决定是否重新生成，不自动重试模型或外部工具。

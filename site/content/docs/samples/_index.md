@@ -52,6 +52,10 @@ no_list: true
 
   约束、报价、人工确认与回执恢复；使用本地航空模拟器。
 
+- [设备报修：把规范问答和工单提交分开](/docs/samples/repair-assistant/)
+
+  用同一设备任务追问规范、修改预约、确认提交，超时只查回执。可离线运行。
+
 - [Context RAG：让历史和知识持续可用](/docs/samples/context-rag/)
 
   按命令行实验观察持久会话、知识发布与子 Agent 交接。
