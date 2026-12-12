@@ -144,12 +144,14 @@ class SupportConversationHttpExampleTest {
             .group("public", lookup)
             .group("staff", lookup, internalLookup)
             .build();
-        var agent = factory.builder("support", ChatClient.builder(model))
+        var conversations = new AgentConversations("support", memory);
+        var agent = factory.builder("support", model)
             .toolResolver(AgentToolGroupResolver.byContext(groups, TOOL_GROUP))
+            .apply(conversations.memory())
             .build();
         return MockMvcBuilders
-            .standaloneSetup(new Endpoint(agent, new AgentConversations("support", memory),
-                    new AgentSseSupport(new AgentSseProperties(Duration.ZERO))))
+            .standaloneSetup(
+                    new Endpoint(agent, conversations, new AgentSseSupport(new AgentSseProperties(Duration.ZERO))))
             .setControllerAdvice(new ApiExceptionHandler())
             .build();
     }

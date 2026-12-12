@@ -13,6 +13,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.DefaultChatClient.DefaultChatClientRequestSpec;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.ToolCallingAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -472,6 +473,135 @@ class AdvisorOrderingGovernanceTest {
                 return result;
             }
         };
+    }
+
+    /**
+     * R3: 构建期 .context(...) 安装的受管 Tool、Loop、Assembly、Budget 实例在请求期不得被移除或同类型替换，同时保留普通原生
+     * Advisor 扩展。
+     */
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void managedContextAdvisorsCannotBeRemovedOrReplacedAtRequestTimeWhileNativeAdvisorRemainsAllowed(
+            boolean streaming) {
+        var strict = new ContextBudgetAdvisor(new ContextBudget(32, 10, 0), p -> p.getContents().length());
+        var wide = new ContextBudgetAdvisor(new ContextBudget(1024, 10, 0), p -> p.getContents().length());
+        var modelCalls = new AtomicInteger();
+        var model = recordingModel(modelCalls, new CopyOnWriteArrayList<>());
+        var client = factory().builder("managed-immutable", model)
+            .options(ToolCallingChatOptions.builder().maxTokens(10))
+            .context(strict, ContextSectionSource.of("state", () -> "s"))
+            .build();
+
+        // 1) 替换 Budget
+        var swapBudget = AgentRequest.builder("x".repeat(100)).configure(spec -> {
+            var advisors = ((DefaultChatClientRequestSpec) spec).getAdvisors();
+            advisors.removeIf(ContextBudgetAdvisor.class::isInstance);
+            advisors.add(wide);
+        }).build();
+        assertThatThrownBy(() -> execute(client, swapBudget, streaming)).isInstanceOf(AgentExecutionException.class)
+            .hasRootCauseInstanceOf(IllegalArgumentException.class)
+            .hasRootCauseMessage("managed context advisors must not be replaced");
+
+        // 2) 替换整条 managedPipeline
+        var swapPipeline = AgentRequest.builder("x".repeat(100)).configure(spec -> {
+            var advisors = ((DefaultChatClientRequestSpec) spec).getAdvisors();
+            advisors.clear();
+            advisors.addAll(ContextAssemblyAdvisor.managedPipeline(wide, List.of()));
+        }).build();
+        assertThatThrownBy(() -> execute(client, swapPipeline, streaming)).isInstanceOf(AgentExecutionException.class)
+            .hasRootCauseInstanceOf(IllegalArgumentException.class)
+            .hasRootCauseMessage("managed context advisors must not be replaced");
+
+        // 3) 仅替换 ContextAssemblyAdvisor
+        var swapAssembly = AgentRequest.builder("hi").configure(spec -> {
+            var advisors = ((DefaultChatClientRequestSpec) spec).getAdvisors();
+            advisors.removeIf(ContextAssemblyAdvisor.class::isInstance);
+            advisors.add(new ContextAssemblyAdvisor(List.of()));
+        }).build();
+        assertThatThrownBy(() -> execute(client, swapAssembly, streaming)).isInstanceOf(AgentExecutionException.class)
+            .hasRootCauseInstanceOf(IllegalArgumentException.class)
+            .hasRootCauseMessage("managed context advisors must not be replaced");
+
+        // 4) 仅替换 ToolCallingAdvisor
+        var swapTool = AgentRequest.builder("hi").configure(spec -> {
+            var advisors = ((DefaultChatClientRequestSpec) spec).getAdvisors();
+            advisors.removeIf(org.springframework.ai.chat.client.advisor.api.ToolAdvisor.class::isInstance);
+            advisors.add(ToolCallingAdvisor.builder().build());
+        }).build();
+        assertThatThrownBy(() -> execute(client, swapTool, streaming)).isInstanceOf(AgentExecutionException.class)
+            .hasRootCauseInstanceOf(IllegalArgumentException.class)
+            .hasRootCauseMessage("managed context advisors must not be replaced");
+
+        // 5) 仅替换 ManagedToolLoopAdvisor（从新 pipeline 借用同类型实例）
+        var foreignLoop = ContextAssemblyAdvisor.managedPipeline(wide, List.of())
+            .stream()
+            .filter(ContextAssemblyAdvisor::isManagedToolLoop)
+            .findFirst()
+            .orElseThrow();
+        var swapLoop = AgentRequest.builder("hi").configure(spec -> {
+            var advisors = ((DefaultChatClientRequestSpec) spec).getAdvisors();
+            advisors.removeIf(ContextAssemblyAdvisor::isManagedToolLoop);
+            advisors.add(foreignLoop);
+        }).build();
+        assertThatThrownBy(() -> execute(client, swapLoop, streaming)).isInstanceOf(AgentExecutionException.class)
+            .hasRootCauseInstanceOf(IllegalArgumentException.class)
+            .hasRootCauseMessage("managed context advisors must not be replaced");
+
+        // 6) 独立构建期 ContextBudgetAdvisor（未走 .context）同样不可被请求期移除或替换
+        var standaloneClient = factory().builder("standalone-budget", model)
+            .options(ToolCallingChatOptions.builder().maxTokens(10))
+            .advisors(strict)
+            .build();
+        assertThatThrownBy(() -> execute(standaloneClient, swapBudget, streaming))
+            .isInstanceOf(AgentExecutionException.class)
+            .hasRootCauseInstanceOf(IllegalArgumentException.class)
+            .hasRootCauseMessage("ContextBudgetAdvisor must not be replaced");
+        var removeBudget = AgentRequest.builder("x".repeat(100))
+            .configure(spec -> ((DefaultChatClientRequestSpec) spec).getAdvisors()
+                .removeIf(ContextBudgetAdvisor.class::isInstance))
+            .build();
+        assertThatThrownBy(() -> execute(standaloneClient, removeBudget, streaming))
+            .isInstanceOf(AgentExecutionException.class)
+            .hasRootCauseInstanceOf(IllegalArgumentException.class)
+            .hasRootCauseMessage("ContextBudgetAdvisor must not be removed");
+
+        assertThat(modelCalls).hasValue(0);
+
+        // 7) 合法普通原生 Advisor 扩展仍可在请求期共存并执行
+        var nativeHookRan = new AtomicInteger();
+        var passthrough = new org.springframework.ai.chat.client.advisor.api.BaseAdvisor() {
+            @Override
+            public String getName() {
+                return "native-ext";
+            }
+
+            @Override
+            public int getOrder() {
+                return 0;
+            }
+
+            @Override
+            public org.springframework.ai.chat.client.ChatClientRequest before(
+                    org.springframework.ai.chat.client.ChatClientRequest req,
+                    org.springframework.ai.chat.client.advisor.api.AdvisorChain chain) {
+                nativeHookRan.incrementAndGet();
+                return req;
+            }
+
+            @Override
+            public org.springframework.ai.chat.client.ChatClientResponse after(
+                    org.springframework.ai.chat.client.ChatClientResponse resp,
+                    org.springframework.ai.chat.client.advisor.api.AdvisorChain chain) {
+                return resp;
+            }
+        };
+        var okClient = factory().builder("managed-ok-ext", model)
+            .options(ToolCallingChatOptions.builder().maxTokens(10))
+            .context(wide, ContextSectionSource.of("state", () -> "s"))
+            .build();
+        var okReq = AgentRequest.builder("hi").configure(spec -> spec.advisors(passthrough)).build();
+        assertThat(execute(okClient, okReq, streaming).answer()).isEqualTo("ok");
+        assertThat(nativeHookRan).hasValue(1);
     }
 
     private static ChatModel toolThenAnswerModel(AtomicInteger calls, List<String> prompts, String toolName,

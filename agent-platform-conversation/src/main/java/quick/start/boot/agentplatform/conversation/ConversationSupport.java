@@ -34,23 +34,14 @@ public final class ConversationSupport {
         this.recentTurns = recentTurns;
     }
 
-    /** 为 AgentClientFactory.Builder 安装受管文本自动历史，默认仅保存非空且未 BLOCKED 的回答。 */
-    public static Consumer<AgentClientFactory.Builder> history(ConversationHistoryStore store, String namespace,
-            int recentTurns) {
-        return history(store, namespace, recentTurns, ConversationSupport::answerText);
-    }
-
-    /** 为 AgentClientFactory.Builder 安装受管文本自动历史，并自定义保存文本投影；自定义投影不能绕过 BLOCKED/空回答保护。 */
-    public static Consumer<AgentClientFactory.Builder> history(ConversationHistoryStore store, String namespace,
-            int recentTurns, Function<Answer, Optional<String>> projection) {
+    /** 创建绑定到指定存储、命名空间与历史窗口的不可变持久会话作用域；统一负责构建期挂载与每轮标准请求构造。 */
+    public static Scoped scoped(ConversationHistoryStore store, String namespace, int recentTurns) {
         Objects.requireNonNull(store, "store");
         validateNamespace(namespace);
         if (recentTurns < 1) {
             throw new IllegalArgumentException("recentTurns must be positive");
         }
-        Objects.requireNonNull(projection, "projection");
-        var extension = new StoreAnswerHistory(store, namespace, recentTurns, projection);
-        return builder -> Objects.requireNonNull(builder, "builder").answerHistory(extension);
+        return new Scoped(store, namespace, recentTurns);
     }
 
     /** 自定义问答接线和持久化投影（用于结构化、原生响应或跨多模型顶层编排）。返回空投影时跳过写入。调用方需在数据库事务外执行。 */
@@ -101,6 +92,53 @@ public final class ConversationSupport {
         if (question == null || question.isBlank()) {
             throw new IllegalArgumentException("question must not be blank");
         }
+    }
+
+    /** 不可变的持久文本历史作用域；集中持有 store、namespace 与窗口，不锁定特定 Client 实例。 */
+    public static final class Scoped {
+
+        private final ConversationHistoryStore store;
+
+        private final String namespace;
+
+        private final int recentTurns;
+
+        private Scoped(ConversationHistoryStore store, String namespace, int recentTurns) {
+            this.store = store;
+            this.namespace = namespace;
+            this.recentTurns = recentTurns;
+        }
+
+        /** 为 AgentClientFactory.Builder 安装受管文本自动历史，默认仅保存非空且未 BLOCKED 的回答。 */
+        public Consumer<AgentClientFactory.Builder> history() {
+            return history(ConversationSupport::answerText);
+        }
+
+        /** 为 AgentClientFactory.Builder 安装受管文本自动历史，并自定义保存文本投影；自定义投影不能绕过 BLOCKED/空回答保护。 */
+        public Consumer<AgentClientFactory.Builder> history(Function<Answer, Optional<String>> projection) {
+            Objects.requireNonNull(projection, "projection");
+            var extension = new StoreAnswerHistory(store, namespace, recentTurns, projection);
+            return builder -> Objects.requireNonNull(builder, "builder").answerHistory(extension);
+        }
+
+        /** 构造标准四字段持久会话请求；检查 key.namespace() 与当前作用域一致。 */
+        public AgentRequest request(Key key, UUID turnId, String question) {
+            return requestBuilder(key, turnId, question).build();
+        }
+
+        /** 构造标准四字段持久会话请求构造器；允许补充 agentId、prepare、configure 等。 */
+        public AgentRequest.Builder requestBuilder(Key key, UUID turnId, String question) {
+            validateInput(key, turnId, question);
+            if (!namespace.equals(key.namespace())) {
+                throw new IllegalArgumentException("unexpected conversation namespace: " + key.namespace());
+            }
+            return AgentRequest.builder(question)
+                .tenantId(key.tenant())
+                .subjectId(key.subject())
+                .conversationId(key.conversationId())
+                .turnId(turnId);
+        }
+
     }
 
     private static final class StoreAnswerHistory implements AgentAnswerHistory {

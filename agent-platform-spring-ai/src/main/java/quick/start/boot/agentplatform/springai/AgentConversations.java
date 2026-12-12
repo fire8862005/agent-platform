@@ -2,17 +2,19 @@ package quick.start.boot.agentplatform.springai;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Consumer;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.Message;
+import quick.start.boot.agentplatform.core.ExecutionMetadata;
 import quick.start.boot.agentplatform.core.StructuredDigests;
 
 /**
- * 将应用提供的聊天记忆绑定到普通 Agent 请求。
+ * 将应用提供的聊天记忆绑定到受管 AgentClient 与普通 Agent 请求。
  */
 public final class AgentConversations {
 
@@ -28,25 +30,35 @@ public final class AgentConversations {
         this.advisor = MessageChatMemoryAdvisor.builder(this.memory).build();
     }
 
-    /**
-     * 创建普通会话请求；调用方必须先确认当前主体有权访问该会话键。
-     */
-    public AgentRequest request(Key key, String message) {
-        return request(key, message, Map.of());
+    /** 构建期挂载当前对象的唯一轻量记忆 Advisor；多个 Client 可显式共享同一对象。 */
+    public Consumer<AgentClientFactory.Builder> memory() {
+        return builder -> Objects.requireNonNull(builder, "builder").managedMemory(advisor, namespace);
     }
 
-    /**
-     * 添加由应用解析的可信工具上下文；不得直接复制客户端提交的字段。
-     */
-    public AgentRequest request(Key key, String message, Map<String, Object> trustedToolContext) {
+    /** 创建绑定到当前记忆对象的请求构造器，允许补充 agentId、工具上下文、prepare 或普通 configure。 */
+    public AgentRequest.Builder requestBuilder(Key key, String message) {
         Objects.requireNonNull(key, "key");
         return AgentRequest.builder(message)
             .conversationId(key.conversationId())
             .tenantId(key.tenant())
             .subjectId(key.subject())
             .memoryConversationId(storageId(key))
+            .requiredMemoryAdvisor(advisor);
+    }
+
+    /**
+     * 创建普通会话请求；调用方必须先确认当前主体有权访问该会话键。
+     */
+    public AgentRequest request(Key key, String message) {
+        return requestBuilder(key, message).build();
+    }
+
+    /**
+     * 添加由应用解析的可信工具上下文；不得直接复制客户端提交的字段。
+     */
+    public AgentRequest request(Key key, String message, Map<String, Object> trustedToolContext) {
+        return requestBuilder(key, message)
             .toolContext(Objects.requireNonNull(trustedToolContext, "trustedToolContext"))
-            .configure(spec -> spec.advisors(advisor))
             .build();
     }
 
@@ -64,8 +76,18 @@ public final class AgentConversations {
         memory.clear(storageId(Objects.requireNonNull(key, "key")));
     }
 
+    static String deriveStorageId(String namespace, ExecutionMetadata metadata) {
+        Objects.requireNonNull(metadata, "metadata");
+        return storageId(namespace, component(metadata.tenantId(), "tenant"),
+                component(metadata.subjectId(), "subject"), component(metadata.conversationId(), "ID"));
+    }
+
     private String storageId(Key key) {
-        byte[] digest = StructuredDigests.sha256Bytes(namespace, key.tenant(), key.subject(), key.conversationId());
+        return storageId(namespace, key.tenant(), key.subject(), key.conversationId());
+    }
+
+    private static String storageId(String namespace, String tenant, String subject, String conversationId) {
+        byte[] digest = StructuredDigests.sha256Bytes(namespace, tenant, subject, conversationId);
         // 192 位摘要加版本前缀不会超过原生 JDBC 表中 36 字符的键长度限制。
         return "ac1_" + Base64.getUrlEncoder().withoutPadding().encodeToString(Arrays.copyOf(digest, 24));
     }

@@ -10,6 +10,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.api.Advisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.content.Media;
 
@@ -40,6 +41,8 @@ public final class AgentRequest {
 
     private final UUID turnId;
 
+    private final Advisor requiredMemoryAdvisor;
+
     private AgentRequest(Builder builder) {
         metadata = new ExecutionMetadata(builder.agentId, builder.conversationId, builder.subjectId, builder.tenantId);
         message = builder.message;
@@ -53,6 +56,7 @@ public final class AgentRequest {
         contentFormat = builder.contentFormat;
         images = builder.images;
         turnId = builder.turnId;
+        requiredMemoryAdvisor = builder.requiredMemoryAdvisor;
     }
 
     public static AgentRequest of(String message) {
@@ -113,6 +117,10 @@ public final class AgentRequest {
         return turnId;
     }
 
+    Advisor requiredMemoryAdvisor() {
+        return requiredMemoryAdvisor;
+    }
+
     public Map<String, Object> toolContext() {
         return toolContext;
     }
@@ -143,6 +151,9 @@ public final class AgentRequest {
     }
 
     AgentRequest childMetadata(ExecutionMetadata owner) {
+        if (requiredMemoryAdvisor != null) {
+            throw new IllegalArgumentException("managed memory request cannot be used for child invocation");
+        }
         var builder = copy().metadata(
                 new ExecutionMetadata(metadata.agentId(), owner.conversationId(), owner.subjectId(), owner.tenantId()));
         // 子调用不默认继承顶层 turnId，避免意外代写父会话轮次。
@@ -160,6 +171,7 @@ public final class AgentRequest {
         builder.contentFormat = contentFormat;
         builder.images = images;
         builder.turnId = turnId;
+        builder.requiredMemoryAdvisor = requiredMemoryAdvisor;
         return builder;
     }
 
@@ -176,6 +188,10 @@ public final class AgentRequest {
 
     AgentToolRequest toolRequest() {
         return new AgentToolRequest(message, toolContext);
+    }
+
+    void applyConfigure(ChatClient.ChatClientRequestSpec prompt) {
+        configure.accept(prompt);
     }
 
     /** 将本次记忆参数和原生配置应用到请求；执行、工具挂载和治理仍由 Agent 入口管理。 */
@@ -211,6 +227,8 @@ public final class AgentRequest {
         private List<RequestImage> images = List.of();
 
         private UUID turnId;
+
+        private Advisor requiredMemoryAdvisor;
 
         private Map<String, Object> toolContext = Map.of();
 
@@ -301,6 +319,11 @@ public final class AgentRequest {
         /** 设置本轮持久会话提交标识；新业务轮次应使用新 UUID。 */
         public Builder turnId(UUID value) {
             turnId = Objects.requireNonNull(value, "turnId");
+            return this;
+        }
+
+        Builder requiredMemoryAdvisor(Advisor value) {
+            requiredMemoryAdvisor = Objects.requireNonNull(value, "requiredMemoryAdvisor");
             return this;
         }
 

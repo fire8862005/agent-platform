@@ -8,12 +8,9 @@ import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.messages.ToolResponseMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import quick.start.boot.agentplatform.springai.AgentConversations;
 import quick.start.boot.agentplatform.springai.AgentExecutionException;
-import quick.start.boot.agentplatform.springai.context.ContextBudget;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
-import quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimator;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -117,8 +114,7 @@ class CustomerSupportAgentTest {
     }
 
     private static ContextBudgetAdvisor budget(int window) {
-        return new ContextBudgetAdvisor(new ContextBudget(window, 128, 0),
-                new TextPromptTokenEstimator(new JTokkitTokenCountEstimator()));
+        return ContextBudgetAdvisor.textTokens(window, 128, 0);
     }
 
     private static String toolReply(Prompt prompt) {

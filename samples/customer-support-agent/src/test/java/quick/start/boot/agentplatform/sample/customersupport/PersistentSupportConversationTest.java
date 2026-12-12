@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
@@ -22,10 +21,12 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import quick.start.boot.agentplatform.conversation.ConversationHistoryStore.Key;
+import quick.start.boot.agentplatform.conversation.ConversationSupport;
 import quick.start.boot.agentplatform.conversation.JdbcConversationHistoryStore;
-import quick.start.boot.agentplatform.springai.context.ContextBudget;
+import quick.start.boot.agentplatform.springai.AgentRuntime;
+import quick.start.boot.agentplatform.springai.InMemoryAgentRegistry;
+import quick.start.boot.agentplatform.springai.config.AgentProperties;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
-import quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimator;
 import reactor.core.publisher.Flux;
 import reactor.test.StepVerifier;
 
@@ -213,7 +214,8 @@ class PersistentSupportConversationTest {
             .verify(Duration.ofSeconds(5));
         assertThat(history.recent(ALICE, 1).version()).isEqualTo(initial);
 
-        // Even an Advisor setting answerOverride cannot bypass verifiedCitationPolicy
+        // Even an Advisor setting answerOverride cannot bypass
+        // CitationVerifier.groundedEvidencePolicy()
         var overrideAdvisor = new org.springframework.ai.chat.client.advisor.api.CallAdvisor() {
             @Override
             public String getName() {
@@ -248,6 +250,22 @@ class PersistentSupportConversationTest {
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> valid.client().answer(overrideReq))
             .hasRootCauseMessage("answer has missing or invalid citations");
         assertThat(history.recent(ALICE, 1).version()).isEqualTo(initial);
+
+        // Runtime + Scoped.request also enforces the same build-time citation policy and
+        // auto-history
+        var registry = new InMemoryAgentRegistry();
+        registry.register(valid.client());
+        var props = new AgentProperties(2000, 32000, "", Duration.ofSeconds(10), Duration.ofSeconds(5),
+                Duration.ofSeconds(5));
+        var runtime = new AgentRuntime(registry, props);
+        var scoped = ConversationSupport.scoped(history, PersistentSupportConversation.NAMESPACE, 2);
+        var runtimeReq = scoped.requestBuilder(ALICE, UUID.randomUUID(), "Refund?")
+            .agentId(valid.client().id())
+            .build();
+        var runtimeAnswer = runtime.answer(runtimeReq);
+        assertThat(PersistentSupportConversation.publicReply(runtimeAnswer).retrievedSources())
+            .containsExactly(new CustomerSupportAgent.Source("refund-shop", "Shop refund policy"));
+        assertThat(history.recent(ALICE, 2).turns()).hasSize(1);
     }
 
     private PersistentSupportConversation support(Function<Prompt, Flux<ChatResponse>> replies, int window) {
@@ -262,8 +280,7 @@ class PersistentSupportConversationTest {
                 return replies.apply(prompt);
             }
         };
-        var budget = new ContextBudgetAdvisor(new ContextBudget(window, 128, 0),
-                new TextPromptTokenEstimator(new JTokkitTokenCountEstimator()));
+        var budget = ContextBudgetAdvisor.textTokens(window, 128, 0);
         return new PersistentSupportConversation(CustomerSupportDemo.factory(), model, history, SupportKnowledge.demo(),
                 budget);
     }

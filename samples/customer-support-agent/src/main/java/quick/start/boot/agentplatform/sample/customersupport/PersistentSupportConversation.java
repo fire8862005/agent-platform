@@ -3,25 +3,18 @@ package quick.start.boot.agentplatform.sample.customersupport;
 import java.time.Duration;
 import java.util.Objects;
 import java.util.UUID;
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
-import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
 import org.springframework.http.codec.ServerSentEvent;
 import quick.start.boot.agentplatform.conversation.ConversationHistoryStore;
 import quick.start.boot.agentplatform.conversation.ConversationHistoryStore.Key;
 import quick.start.boot.agentplatform.conversation.ConversationSupport;
-import quick.start.boot.agentplatform.core.EvidenceTrace;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
-import quick.start.boot.agentplatform.springai.AgentRequest;
-import quick.start.boot.agentplatform.springai.AgentRequestContext;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
-import quick.start.boot.agentplatform.springai.AnswerEvidenceStatus;
-import quick.start.boot.agentplatform.springai.EvidencePolicy;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
+import quick.start.boot.agentplatform.springai.rag.AgentRag;
 import quick.start.boot.agentplatform.springai.rag.CitationVerifier;
-import quick.start.boot.agentplatform.springai.rag.CitedQueryAugmenter;
 import quick.start.boot.agentplatform.web.AgentSseEventMapper;
 import quick.start.boot.agentplatform.web.AgentSseSupport;
 import quick.start.boot.agentplatform.web.config.AgentSseProperties;
@@ -35,6 +28,8 @@ public final class PersistentSupportConversation {
 
     private static final PublicEvents PUBLIC_EVENTS = new PublicEvents();
 
+    private final ConversationSupport.Scoped conversations;
+
     private final AgentClient policy;
 
     // 离线样例关闭心跳；业务应用可使用按配置装配的 AgentSseSupport。
@@ -42,28 +37,21 @@ public final class PersistentSupportConversation {
 
     public PersistentSupportConversation(AgentClientFactory factory, ChatModel model, ConversationHistoryStore history,
             SupportKnowledge knowledge, ContextBudgetAdvisor budget) {
-        var rag = RetrievalAugmentationAdvisor.builder().documentRetriever(query -> {
-            var caller = AgentRequestContext.fromContext(query.context()).executionContext().metadata();
-            var documents = knowledge.refundPolicies(caller);
-            if (documents.isEmpty()) {
-                throw new IllegalStateException("no visible refund policy");
-            }
-            return documents;
-        })
-            .queryAugmenter(CitedQueryAugmenter.builder().sourceMapper(CustomerSupportAgent::source).build())
-            // 单路本地检索沿用 Agent 执行线程，避免离线入口创建无人关闭的 Advisor 线程池。
-            .taskExecutor(Runnable::run)
-            .scheduler(reactor.core.scheduler.Schedulers.immediate())
-            .build();
-        var nativeBuilder = ChatClient.builder(Objects.requireNonNull(model, "model"))
-            .defaultSystem("Explain the retrieved refund policy with source numbers. Never issue refunds.")
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(CustomerSupportAgent.OUTPUT_TOKENS));
+        Objects.requireNonNull(knowledge, "knowledge");
+        conversations = ConversationSupport.scoped(history, NAMESPACE, 2);
         policy = Objects.requireNonNull(factory, "factory")
-            .builder("support-persistent-policy", nativeBuilder)
+            .builder("support-persistent-policy", Objects.requireNonNull(model, "model"))
+            .system("Explain the retrieved refund policy with source numbers. Never issue refunds.")
+            .options(ToolCallingChatOptions.builder().maxTokens(CustomerSupportAgent.OUTPUT_TOKENS))
             .context(budget)
-            .advisors(rag)
-            .evidencePolicy(verifiedCitationPolicy())
-            .apply(ConversationSupport.history(history, NAMESPACE, 2))
+            .apply(AgentRag.grounded((caller, query) -> {
+                var documents = knowledge.refundPolicies(caller);
+                if (documents.isEmpty()) {
+                    throw new IllegalStateException("no visible refund policy");
+                }
+                return documents;
+            }, CustomerSupportAgent::source))
+            .apply(conversations.history())
             .build();
     }
 
@@ -72,48 +60,11 @@ public final class PersistentSupportConversation {
     }
 
     public CustomerSupportAgent.Reply answer(Key key, UUID turnId, String question) {
-        return publicReply(policy.answer(request(key, turnId, question)));
+        return publicReply(policy.answer(conversations.request(key, turnId, question)));
     }
 
     public Flux<ServerSentEvent<Object>> answerStream(Key key, UUID turnId, String question) {
-        return sse.adapt(policy.answerStream(request(key, turnId, question)), PUBLIC_EVENTS);
-    }
-
-    private static AgentRequest request(Key key, UUID turnId, String question) {
-        Objects.requireNonNull(key, "key");
-        if (!NAMESPACE.equals(key.namespace())) {
-            throw new IllegalArgumentException("unexpected conversation namespace: " + key.namespace());
-        }
-        return AgentRequest.builder(question)
-            .tenantId(key.tenant())
-            .subjectId(key.subject())
-            .conversationId(key.conversationId())
-            .turnId(turnId)
-            .build();
-    }
-
-    /** 构建期固定的引用校验策略；覆盖常规回答与 Advisor override 候选，校验失败直接抛异常阻断历史提交与成功终态。 */
-    static EvidencePolicy verifiedCitationPolicy() {
-        return new EvidencePolicy() {
-            @Override
-            public AgentClient.Answer evaluate(String answer, EvidenceTrace trace, String executionId) {
-                return verifyGrounded(super.evaluate(answer, trace, executionId));
-            }
-
-            @Override
-            public AgentClient.Answer evaluateOverride(AgentClient.Answer override, EvidenceTrace trace,
-                    String executionId) {
-                return verifyGrounded(Objects.requireNonNull(override, "override"));
-            }
-
-            private AgentClient.Answer verifyGrounded(AgentClient.Answer candidate) {
-                if (candidate.evidenceStatus() == AnswerEvidenceStatus.BLOCKED
-                        || !CitationVerifier.verify(candidate).isGrounded()) {
-                    throw new IllegalStateException("answer has missing or invalid citations");
-                }
-                return candidate;
-            }
-        };
+        return sse.adapt(policy.answerStream(conversations.request(key, turnId, question)), PUBLIC_EVENTS);
     }
 
     /** 公开层无状态脱敏投影：仅基于已认可回答按首次引用顺序选择来源字段，不重新做策略校验。 */

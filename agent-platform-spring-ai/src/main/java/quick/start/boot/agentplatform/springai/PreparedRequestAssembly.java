@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.DefaultChatClient;
@@ -34,26 +35,75 @@ final class PreparedRequestAssembly {
         }
         context.putAll(result.toolContext());
         var prompt = config.client().prompt().user(request.message());
-        request.configure(prompt);
+        request.applyConfigure(prompt);
         apply(prompt, result, config);
         request.appendImages(prompt);
+        String managedMemoryId = applyMemoryConversationId(prompt, config, request, result);
+        prependHistory(prompt, historyMessages);
+        validateFinalSpec(prompt, config, managedMemoryId);
+        execution.ensureActive();
+        context.put(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution);
+        var callbacks = execution.selectTools(new AgentToolRequest(request.message(), context));
+        execution.ensureActive();
+        var managedTools = new ManagedToolsAdvisor(callbacks, context, advisors -> validateChain(advisors, config));
+        return prompt.toolContext(context)
+            .advisors(spec -> spec.param(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution).advisors(managedTools));
+    }
+
+    /** Spring AI 可能在 call()/stream() 内部才自动注册 ToolAdvisor；在实际链首复核同一组合规则。 */
+    private static void validateChain(List<Advisor> advisors, AgentClientConfig config) {
+        AdvisorCompositionValidator.validateRequest(advisors, config.managedContext(), config.buildBudgetAdvisor(),
+                config.answerHistory() != null, config.citedRagAdvisor(), config.managedMemoryAdvisor());
+    }
+
+    private static String applyMemoryConversationId(ChatClient.ChatClientRequestSpec prompt, AgentClientConfig config,
+            AgentRequest request, AgentPreparationResult result) {
+        boolean managedMemory = config.managedMemoryAdvisor() != null;
+        boolean autoHistory = config.answerHistory() != null;
+        if (managedMemory || autoHistory) {
+            if (result.memoryConversationId() != null) {
+                throw new IllegalArgumentException(
+                        "prepare must not set memoryConversationId for managed conversations or automatic history");
+            }
+            if (!(prompt instanceof DefaultChatClient.DefaultChatClientRequestSpec nativeSpec)) {
+                throw new IllegalArgumentException(
+                        "unsupported ChatClient request implementation: " + prompt.getClass().getName());
+            }
+            if (nativeSpec.getAdvisorParams().containsKey(ChatMemory.CONVERSATION_ID)) {
+                throw new IllegalArgumentException(
+                        "configure must not set ChatMemory.CONVERSATION_ID for managed conversations or automatic history");
+            }
+            if (managedMemory) {
+                String derivedId = AgentConversations.deriveStorageId(config.managedMemoryNamespace(),
+                        request.metadata());
+                prompt.advisors(spec -> spec.param(ChatMemory.CONVERSATION_ID, derivedId));
+                return derivedId;
+            }
+            return null;
+        }
         String memory = result.memoryConversationId() != null ? result.memoryConversationId()
                 : request.memoryConversationId();
         if (memory != null) {
             prompt.advisors(spec -> spec.param(ChatMemory.CONVERSATION_ID, memory));
         }
-        prependHistory(prompt, historyMessages);
-        if (prompt instanceof DefaultChatClient.DefaultChatClientRequestSpec nativeSpec) {
-            AdvisorCompositionValidator.validate(nativeSpec.getAdvisors(), config.managedContext(),
-                    config.answerHistory() != null);
+        return null;
+    }
+
+    private static void validateFinalSpec(ChatClient.ChatClientRequestSpec prompt, AgentClientConfig config,
+            String expectedManagedMemoryId) {
+        if (!(prompt instanceof DefaultChatClient.DefaultChatClientRequestSpec nativeSpec)) {
+            return;
         }
-        execution.ensureActive();
-        context.put(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution);
-        var callbacks = execution.selectTools(new AgentToolRequest(request.message(), context));
-        execution.ensureActive();
-        return prompt.toolContext(context)
-            .advisors(spec -> spec.param(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution)
-                .advisors(new ManagedToolsAdvisor(callbacks, context)));
+        AdvisorCompositionValidator.validateRequest(nativeSpec.getAdvisors(), config.managedContext(),
+                config.buildBudgetAdvisor(), config.answerHistory() != null, config.citedRagAdvisor(),
+                config.managedMemoryAdvisor());
+        if (config.managedMemoryAdvisor() != null && !Objects.equals(expectedManagedMemoryId,
+                nativeSpec.getAdvisorParams().get(ChatMemory.CONVERSATION_ID))) {
+            throw new IllegalArgumentException("managed memory conversation id was modified");
+        }
+        if (config.answerHistory() != null && nativeSpec.getAdvisorParams().containsKey(ChatMemory.CONVERSATION_ID)) {
+            throw new IllegalArgumentException("ChatMemory.CONVERSATION_ID is not allowed with automatic history");
+        }
     }
 
     private static void prependHistory(ChatClient.ChatClientRequestSpec prompt, List<Message> historyMessages) {
@@ -137,7 +187,8 @@ final class PreparedRequestAssembly {
         // 先校验内置职责唯一性，再对普通自定义 Advisor 按实例去重。
         var all = new java.util.ArrayList<>(prompt.getAdvisors());
         all.addAll(result.advisors());
-        AdvisorCompositionValidator.validate(all, config.managedContext(), config.answerHistory() != null);
+        AdvisorCompositionValidator.validateRequest(all, config.managedContext(), config.buildBudgetAdvisor(),
+                config.answerHistory() != null, config.citedRagAdvisor(), config.managedMemoryAdvisor());
         Set<Advisor> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         prompt.getAdvisors().clear();
         for (var advisor : all) {

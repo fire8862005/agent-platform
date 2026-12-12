@@ -12,8 +12,11 @@ import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import quick.start.boot.agentplatform.core.EvidenceRecord;
+import quick.start.boot.agentplatform.core.EvidenceTrace;
 import quick.start.boot.agentplatform.core.RetrievalSource;
 import quick.start.boot.agentplatform.springai.AgentClient.Answer;
+import quick.start.boot.agentplatform.springai.AnswerEvidenceStatus;
+import quick.start.boot.agentplatform.springai.EvidencePolicy;
 
 /**
  * 回答中的引用编号（如 {@code [1]}、{@code [2]}）核验工具。
@@ -23,6 +26,10 @@ import quick.start.boot.agentplatform.springai.AgentClient.Answer;
 public final class CitationVerifier {
 
     private static final Pattern CITATION_PATTERN = Pattern.compile("\\[(\\d+)]");
+
+    private static final String MISSING_OR_INVALID_CITATIONS = "answer has missing or invalid citations";
+
+    private static final EvidencePolicy GROUNDED_POLICY = new GroundedEvidencePolicy();
 
     private CitationVerifier() {
     }
@@ -71,6 +78,11 @@ public final class CitationVerifier {
         return result.validIndices().stream().map(sources::get).toList();
     }
 
+    /** 返回要求有效引用的严格证据策略；普通回答与覆盖回答均基于本轮真实证据重建并核验。 */
+    public static EvidencePolicy groundedEvidencePolicy() {
+        return GROUNDED_POLICY;
+    }
+
     /** 按增强器分配的编号核验回答，只投影实际引用的成功来源；公开字段由应用选择。 */
     public static <T> Projection<T> project(Answer answer, Function<RetrievalSource, T> publicSource) {
         Objects.requireNonNull(answer, "answer");
@@ -93,6 +105,40 @@ public final class CitationVerifier {
             }
         }
         return sources;
+    }
+
+    private static final class GroundedEvidencePolicy extends EvidencePolicy {
+
+        @Override
+        public Answer evaluate(String answer, EvidenceTrace trace, String executionId) {
+            return verifyGrounded(super.evaluate(answer, trace, executionId));
+        }
+
+        @Override
+        public Answer evaluateOverride(Answer override, EvidenceTrace trace, String executionId) {
+            Objects.requireNonNull(override, "override");
+            if (override.evidenceStatus() == AnswerEvidenceStatus.BLOCKED) {
+                throw new IllegalStateException(MISSING_OR_INVALID_CITATIONS);
+            }
+            return verifyGrounded(super.evaluate(override.answer(), trace, executionId));
+        }
+
+        private static Answer verifyGrounded(Answer candidate) {
+            if (candidate.evidenceStatus() == AnswerEvidenceStatus.BLOCKED || !verifyOrWrap(candidate).isGrounded()) {
+                throw new IllegalStateException(MISSING_OR_INVALID_CITATIONS);
+            }
+            return candidate;
+        }
+
+        private static Result verifyOrWrap(Answer candidate) {
+            try {
+                return CitationVerifier.verify(candidate);
+            }
+            catch (IllegalArgumentException duplicateError) {
+                throw new IllegalStateException(MISSING_OR_INVALID_CITATIONS, duplicateError);
+            }
+        }
+
     }
 
     public record Projection<T>(Result verification, List<T> sources) {

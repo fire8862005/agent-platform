@@ -83,7 +83,8 @@ class ContextDebugLoggingTest {
         var request = client.prompt().user("private-question");
         if (contextInOptions)
             request.advisors(new ManagedToolsAdvisor(new ToolCallback[0],
-                    Map.of(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution)));
+                    Map.of(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution), advisors -> {
+                    }));
         else
             request.advisors(spec -> spec.param(AgentRequestContext.ADVISOR_CONTEXT_KEY, execution));
 

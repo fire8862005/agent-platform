@@ -15,6 +15,7 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tool.ToolCallback;
@@ -29,6 +30,7 @@ import tools.jackson.databind.ObjectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -232,7 +234,7 @@ class AgentCompositionBuilderTest {
         var client = org.mockito.Mockito.mock(ChatClient.class);
         org.mockito.Mockito.when(client.prompt()).thenReturn(spec);
         var config = new AgentClientConfig("custom", client, ignored -> List.of(), new EvidencePolicy(),
-                AgentExecutionPolicy.INHERIT, false, null);
+                AgentExecutionPolicy.INHERIT, null, null, null, null, null, null);
         var context = new AgentRequestContext("custom", ignored -> List.of(), new ObjectMapper());
 
         assertThat(PreparedRequestAssembly.assemble(config,
@@ -255,6 +257,126 @@ class AgentCompositionBuilderTest {
             assertThatIllegalArgumentException().isThrownBy(() -> PreparedRequestAssembly.assemble(config,
                     AgentRequest.builder("q").prepare((i, c) -> prepared).build(), context));
         }
+    }
+
+    @Test
+    void modelOverloadAndSingleChainSystemOptionsNativeBuilderIsolateInputs() {
+        var prompts = new java.util.ArrayList<Prompt>();
+        ChatModel model = prompt -> {
+            prompts.add(prompt);
+            return new ChatResponse(List.of(new Generation(new AssistantMessage("ok"))));
+        };
+        var sharedOptions = ToolCallingChatOptions.builder().maxTokens(128).temperature(0.2);
+        var client = factory().builder("model-chain", model)
+            .system("first-system")
+            .system("final-system")
+            .options(sharedOptions)
+            .nativeBuilder(nativeCopy -> nativeCopy.defaultUser("default-user"))
+            .build();
+        // Mutating the caller's options builder after .options(...) must not affect the
+        // built client.
+        sharedOptions.maxTokens(999).temperature(0.9);
+
+        assertThat(client.answer(AgentRequest.of("hello")).answer()).isEqualTo("ok");
+        assertThat(prompts).singleElement().satisfies(prompt -> {
+            assertThat(prompt.getContents()).contains("final-system").doesNotContain("first-system");
+            assertThat(prompt.getOptions().getMaxTokens()).isEqualTo(128);
+            assertThat(prompt.getOptions().getTemperature()).isEqualTo(0.2);
+        });
+
+        // Both overloads validate null/blank inputs with typed nulls.
+        var factory = factory();
+        assertThatIllegalArgumentException().isThrownBy(() -> factory.builder(" ", model));
+        assertThatNullPointerException().isThrownBy(() -> factory.builder("id", (ChatModel) null));
+        assertThatNullPointerException().isThrownBy(() -> factory.builder("id", (ChatClient.Builder) null));
+        assertThatIllegalArgumentException().isThrownBy(() -> factory.builder("id", model).system("  "));
+        assertThatIllegalArgumentException().isThrownBy(() -> factory.builder("id", model).system(null));
+        assertThatNullPointerException().isThrownBy(() -> factory.builder("id", model).options(null));
+        assertThatNullPointerException().isThrownBy(() -> factory.builder("id", model).nativeBuilder(null));
+
+        var nullCloneOptions = mock(ChatOptions.Builder.class);
+        when(nullCloneOptions.clone()).thenReturn(null);
+        assertThatNullPointerException().isThrownBy(() -> factory.builder("id", model).options(nullCloneOptions));
+
+        @SuppressWarnings("unchecked")
+        ChatOptions.Builder sameCloneOptions = mock(ChatOptions.Builder.class);
+        when(sameCloneOptions.clone()).thenReturn(sameCloneOptions);
+        assertThatIllegalArgumentException().isThrownBy(() -> factory.builder("id", model).options(sameCloneOptions));
+    }
+
+    @Test
+    void rejectsDuplicateEvidencePolicyInBothOrdersAndDefaultsWhenOmitted() {
+        var factory = factory();
+        var model = echoModel("ok");
+        var p1 = new EvidencePolicy();
+        var p2 = new EvidencePolicy();
+
+        assertThatIllegalStateException()
+            .isThrownBy(() -> factory.builder("dup-ep-1", model).evidencePolicy(p1).apply(b -> b.evidencePolicy(p2)))
+            .withMessage("evidence policy already configured");
+        assertThatIllegalStateException()
+            .isThrownBy(() -> factory.builder("dup-ep-2", model).apply(b -> b.evidencePolicy(p1)).evidencePolicy(p2))
+            .withMessage("evidence policy already configured");
+        assertThat(factory.builder("default-ep", model).build().answer(AgentRequest.of("hi")).answer()).isEqualTo("ok");
+    }
+
+    @Test
+    void rejectsReuseAndCallbacksAfterFirstBuildWhetherSuccessOrFailureAndWithOrWithoutContext() {
+        var factory = factory();
+        var model = echoModel("ok");
+        var budget = ContextBudgetAdvisor.textTokens(4096, 128, 128);
+
+        // 1. After successful build without context
+        var builtPlain = factory.builder("plain", model).system("sys");
+        assertThat(builtPlain.build()).isNotNull();
+        assertBuilderLocked(builtPlain, budget);
+
+        // 2. After successful build with context
+        var builtContext = factory.builder("ctx", model)
+            .options(ToolCallingChatOptions.builder().maxTokens(128))
+            .context(budget);
+        assertThat(builtContext.build()).isNotNull();
+        assertBuilderLocked(builtContext, budget);
+
+        // 3. After failed build (unsupported ChatClient)
+        var customClient = mock(ChatClient.class);
+        var customSpec = mock(ChatClient.ChatClientRequestSpec.class);
+        when(customClient.prompt()).thenReturn(customSpec);
+        var isolatedBuilder = mock(ChatClient.Builder.class);
+        var clone = mock(ChatClient.Builder.class);
+        when(isolatedBuilder.clone()).thenReturn(clone);
+        when(clone.build()).thenReturn(customClient);
+        var failedBuilder = factory.builder("failed", isolatedBuilder);
+        assertThatIllegalArgumentException().isThrownBy(failedBuilder::build);
+        assertBuilderLocked(failedBuilder, budget);
+    }
+
+    private static void assertBuilderLocked(AgentClientFactory.Builder builder, ContextBudgetAdvisor budget) {
+        var applyCalls = new AtomicInteger();
+        var nativeCalls = new AtomicInteger();
+        assertThatIllegalStateException().isThrownBy(builder::build).withMessage("builder already built");
+        assertThatIllegalStateException().isThrownBy(() -> builder.system("next")).withMessage("builder already built");
+        assertThatIllegalStateException()
+            .isThrownBy(() -> builder.options(ToolCallingChatOptions.builder().maxTokens(64)))
+            .withMessage("builder already built");
+        assertThatIllegalStateException().isThrownBy(() -> builder.nativeBuilder(b -> nativeCalls.incrementAndGet()))
+            .withMessage("builder already built");
+        assertThatIllegalStateException().isThrownBy(() -> builder.apply(b -> applyCalls.incrementAndGet()))
+            .withMessage("builder already built");
+        assertThatIllegalStateException().isThrownBy(() -> builder.tools()).withMessage("builder already built");
+        assertThatIllegalStateException().isThrownBy(() -> builder.toolResolver(r -> List.of()))
+            .withMessage("builder already built");
+        assertThatIllegalStateException().isThrownBy(() -> builder.evidencePolicy(new EvidencePolicy()))
+            .withMessage("builder already built");
+        assertThatIllegalStateException().isThrownBy(() -> builder.executionPolicy(AgentExecutionPolicy.INHERIT))
+            .withMessage("builder already built");
+        assertThatIllegalStateException().isThrownBy(() -> builder.context(budget))
+            .withMessage("builder already built");
+        assertThatIllegalStateException().isThrownBy(() -> builder.advisors()).withMessage("builder already built");
+        assertThatIllegalStateException().isThrownBy(() -> builder.answerHistory(null))
+            .withMessage("builder already built");
+        assertThat(applyCalls).hasValue(0);
+        assertThat(nativeCalls).hasValue(0);
     }
 
     record Payload(String value) {

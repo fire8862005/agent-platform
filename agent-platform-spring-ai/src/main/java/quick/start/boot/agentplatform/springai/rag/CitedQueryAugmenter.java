@@ -51,6 +51,23 @@ public final class CitedQueryAugmenter implements QueryAugmenter {
         return new Builder();
     }
 
+    boolean hasSourceMapper() {
+        return sourceMapper != null;
+    }
+
+    CitedQueryAugmenter withSourceMapper(Function<Document, RetrievalSource> mapper) {
+        Objects.requireNonNull(mapper, "sourceMapper");
+        if (this.sourceMapper != null) {
+            throw new IllegalArgumentException("CitedQueryAugmenter template must not configure sourceMapper");
+        }
+        return builder().instruction(instruction)
+            .emptyContextInstruction(emptyContextInstruction)
+            .allowEmptyContext(allowEmptyContext)
+            .documentFormatter(documentFormatter)
+            .sourceMapper(mapper)
+            .build();
+    }
+
     @Override
     public Query augment(Query query, List<Document> documents) {
         Objects.requireNonNull(query, "query");

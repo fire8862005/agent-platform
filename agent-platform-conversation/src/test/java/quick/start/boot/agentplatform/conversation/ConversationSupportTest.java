@@ -44,9 +44,13 @@ import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import quick.start.boot.agentplatform.springai.AgentExecutionException;
 import quick.start.boot.agentplatform.springai.AgentExecutionLimits;
 import quick.start.boot.agentplatform.springai.AgentExecutionMetrics;
+import quick.start.boot.agentplatform.springai.AgentRegistry;
 import quick.start.boot.agentplatform.springai.AgentRequest;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
+import quick.start.boot.agentplatform.springai.AgentRoutePolicy;
+import quick.start.boot.agentplatform.springai.AgentRuntime;
 import quick.start.boot.agentplatform.springai.AgentStreamEvent;
+import quick.start.boot.agentplatform.springai.InMemoryAgentRegistry;
 import quick.start.boot.agentplatform.springai.AnswerEvidenceStatus;
 import quick.start.boot.agentplatform.springai.EvidencePolicy;
 import quick.start.boot.agentplatform.springai.StrictEvidencePolicy;
@@ -125,7 +129,7 @@ class ConversationSupportTest {
         var version = store.create(KEY);
         var first = UUID.randomUUID();
         var client = factory().builder("support", ChatClient.builder(staticModel("济南")))
-            .apply(ConversationSupport.history(store, KEY.namespace(), 1))
+            .apply(ConversationSupport.scoped(store, KEY.namespace(), 1).history())
             .build();
         assertThat(client.answer(request(KEY, first, "山东的省会是哪里？")).answer()).isEqualTo("济南");
 
@@ -138,7 +142,7 @@ class ConversationSupportTest {
         assertThat(observed.turns()).extracting(Turn::answer).containsExactly("趵突泉");
 
         var thirdClient = factory().builder("support", ChatClient.builder(staticModel("大明湖")))
-            .apply(ConversationSupport.history(store, KEY.namespace(), 1))
+            .apply(ConversationSupport.scoped(store, KEY.namespace(), 1).history())
             .build();
         thirdClient.answer(request(KEY, UUID.randomUUID(), "再推荐一个"));
 
@@ -170,7 +174,7 @@ class ConversationSupportTest {
 
         // 无论内容相同或不同，同一 generation 重复 turnId 一律 Conflict
         var client = factory().builder("dup", ChatClient.builder(staticModel("answer")))
-            .apply(ConversationSupport.history(store, KEY.namespace(), 2))
+            .apply(ConversationSupport.scoped(store, KEY.namespace(), 2).history())
             .build();
         assertThatThrownBy(() -> client.answer(request(KEY, first, "question")))
             .isInstanceOf(AgentExecutionException.class)
@@ -203,14 +207,14 @@ class ConversationSupportTest {
         var version = store.create(KEY);
         var blockedClient = factory().builder("strict", ChatClient.builder(staticModel("unverified")))
             .evidencePolicy(new StrictEvidencePolicy())
-            .apply(ConversationSupport.history(store, KEY.namespace(), 1, answer -> Optional.of("forced")))
+            .apply(ConversationSupport.scoped(store, KEY.namespace(), 1).history(answer -> Optional.of("forced")))
             .build();
         var blocked = blockedClient.answer(request(KEY, UUID.randomUUID(), "q"));
         assertThat(blocked.evidenceStatus()).isEqualTo(AnswerEvidenceStatus.BLOCKED);
 
         var failingClient = factory().builder("fail", ChatClient.builder(prompt -> {
             throw new IllegalStateException("model failed");
-        })).apply(ConversationSupport.history(store, KEY.namespace(), 1)).build();
+        })).apply(ConversationSupport.scoped(store, KEY.namespace(), 1).history()).build();
         assertThatThrownBy(() -> failingClient.answer(request(KEY, UUID.randomUUID(), "q")))
             .isInstanceOf(AgentExecutionException.class)
             .hasRootCauseMessage("model failed");
@@ -230,7 +234,7 @@ class ConversationSupportTest {
             return new ChatResponse(List.of(new Generation(new AssistantMessage("follow-up answer"))));
         };
         var client = factory().builder("support", ChatClient.builder(model))
-            .apply(ConversationSupport.history(store, KEY.namespace(), 1))
+            .apply(ConversationSupport.scoped(store, KEY.namespace(), 1).history())
             .build();
 
         assertThat(client.answer(request(KEY, UUID.randomUUID(), "follow-up")).answer()).isEqualTo("follow-up answer");
@@ -255,7 +259,7 @@ class ConversationSupportTest {
             }
         };
         var failingClient = factory().builder("stream-fail", ChatClient.builder(failingModel))
-            .apply(ConversationSupport.history(store, KEY.namespace(), 1))
+            .apply(ConversationSupport.scoped(store, KEY.namespace(), 1).history())
             .build();
         StepVerifier.create(failingClient.answerStream(request(KEY, UUID.randomUUID(), "q")))
             .expectNextMatches(AgentStreamEvent.Start.class::isInstance)
@@ -276,7 +280,7 @@ class ConversationSupportTest {
             }
         };
         var stalledClient = factory().builder("stream-cancel", ChatClient.builder(stalledModel))
-            .apply(ConversationSupport.history(store, KEY.namespace(), 1))
+            .apply(ConversationSupport.scoped(store, KEY.namespace(), 1).history())
             .build();
         StepVerifier.create(stalledClient.answerStream(request(KEY, UUID.randomUUID(), "q")))
             .expectNextMatches(AgentStreamEvent.Start.class::isInstance)
@@ -286,7 +290,8 @@ class ConversationSupportTest {
         assertThat(store.recent(KEY, 1).turns()).isEmpty();
 
         var projectedClient = factory().builder("stream-ok", ChatClient.builder(staticModel("a")))
-            .apply(ConversationSupport.history(store, KEY.namespace(), 1, result -> Optional.of("projected answer")))
+            .apply(ConversationSupport.scoped(store, KEY.namespace(), 1)
+                .history(result -> Optional.of("projected answer")))
             .build();
         var stream = projectedClient.answerStream(request(KEY, id, "q"));
         StepVerifier.create(stream)
@@ -328,7 +333,7 @@ class ConversationSupportTest {
             }
         };
         var client = factory().builder("conflict", ChatClient.builder(model))
-            .apply(ConversationSupport.history(store, KEY.namespace(), 1))
+            .apply(ConversationSupport.scoped(store, KEY.namespace(), 1).history())
             .build();
 
         assertThatIllegalArgumentException().isThrownBy(() -> client.answerStream(AgentRequest.of("q")));
@@ -373,7 +378,7 @@ class ConversationSupportTest {
             }
         };
         var shared = factory().builder("shared-support", ChatClient.builder(echoModel))
-            .apply(ConversationSupport.history(store, "support", 2))
+            .apply(ConversationSupport.scoped(store, "support", 2).history())
             .build();
 
         try (var pool = Executors.newFixedThreadPool(3)) {
@@ -408,7 +413,7 @@ class ConversationSupportTest {
 
         var client = factory(Duration.ofSeconds(5), m -> outcomes.add(m.outcome()))
             .builder("cancel-projection", ChatClient.builder(staticModel("projected-answer")))
-            .apply(ConversationSupport.history(countingStore, KEY.namespace(), 1, answer -> {
+            .apply(ConversationSupport.scoped(countingStore, KEY.namespace(), 1).history(answer -> {
                 enteredProjection.countDown();
                 try {
                     awaitUninterruptibly(releaseProjection);
@@ -456,7 +461,7 @@ class ConversationSupportTest {
 
         var client = factory(Duration.ofMillis(180), m -> outcomes.add(m.outcome()))
             .builder("timeout-projection", ChatClient.builder(staticModel("projected-answer")))
-            .apply(ConversationSupport.history(countingStore, KEY.namespace(), 1, answer -> {
+            .apply(ConversationSupport.scoped(countingStore, KEY.namespace(), 1).history(answer -> {
                 enteredProjection.countDown();
                 try {
                     awaitUninterruptibly(releaseProjection);
@@ -521,7 +526,7 @@ class ConversationSupportTest {
         boundedStore.create(KEY);
         var client = factory(Duration.ofSeconds(3), AgentExecutionMetrics.NOOP)
             .builder("jdbc-timeout", ChatClient.builder(staticModel("bounded-answer")))
-            .apply(ConversationSupport.history(boundedStore, KEY.namespace(), 1))
+            .apply(ConversationSupport.scoped(boundedStore, KEY.namespace(), 1).history())
             .build();
         assertThat(client.answer(request(KEY, UUID.randomUUID(), "q")).answer()).isEqualTo("bounded-answer");
         assertThat(recordedTimeouts).isNotEmpty().allSatisfy(seconds -> assertThat(seconds).isBetween(1, 3));
@@ -568,6 +573,165 @@ class ConversationSupportTest {
                 return delegate.delete(key, generation);
             }
         };
+    }
+
+    @Test
+    void scopedRejectsWrongNamespaceAndSupportsUncachedDynamicRegistryRebuildAcrossBlockingAndStreaming() {
+        var scopedA = ConversationSupport.scoped(store, KEY.namespace(), 2);
+        var scopedB = ConversationSupport.scoped(store, KEY.namespace(), 2);
+        var wrongKey = new Key("other-ns", KEY.tenant(), KEY.subject(), KEY.conversationId());
+
+        assertThatThrownBy(() -> scopedA.requestBuilder(wrongKey, UUID.randomUUID(), "q"))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("namespace");
+        assertThatThrownBy(() -> scopedA.request(KEY, UUID.randomUUID(), " "))
+            .isInstanceOf(IllegalArgumentException.class);
+
+        store.create(KEY);
+        var findCount = new AtomicInteger();
+        var seenHistories = new CopyOnWriteArrayList<List<String>>();
+        AgentRegistry uncachedRegistry = new AgentRegistry() {
+            @Override
+            public Optional<AgentClient> find(String id) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<AgentClient> find(String id, quick.start.boot.agentplatform.springai.AgentToolRequest req) {
+                if (!"dynamic-support".equals(id)) {
+                    return Optional.empty();
+                }
+                int lookup = findCount.incrementAndGet();
+                var freshScope = ConversationSupport.scoped(store, KEY.namespace(), 2);
+                ChatModel model = new ChatModel() {
+                    @Override
+                    public ChatResponse call(Prompt prompt) {
+                        seenHistories.add(prompt.getInstructions().stream().map(Message::getText).toList());
+                        return new ChatResponse(List.of(new Generation(new AssistantMessage("reply-" + lookup))));
+                    }
+
+                    @Override
+                    public Flux<ChatResponse> stream(Prompt prompt) {
+                        return Flux.defer(() -> Flux.just(call(prompt)));
+                    }
+                };
+                return Optional.of(factory().builder(id, model).apply(freshScope.history()).build());
+            }
+        };
+        var runtime = new AgentRuntime(uncachedRegistry, properties());
+
+        // Turn 1 (blocking): standard 4-field request (not built by freshScope)
+        var turn1 = AgentRequest.builder("first question")
+            .agentId("dynamic-support")
+            .tenantId(KEY.tenant())
+            .subjectId(KEY.subject())
+            .conversationId(KEY.conversationId())
+            .turnId(UUID.randomUUID())
+            .build();
+        assertThat(runtime.answer(turn1).answer()).isEqualTo("reply-1");
+
+        // Turn 2 (streaming): request built by a DIFFERENT Scoped instance
+        var turn2 = scopedB.requestBuilder(KEY, UUID.randomUUID(), "second question")
+            .agentId("dynamic-support")
+            .build();
+        var complete = runtime.answerStream(turn2)
+            .ofType(AgentStreamEvent.Complete.class)
+            .blockLast(Duration.ofSeconds(5));
+        assertThat(complete).isNotNull();
+        assertThat(complete.result().answer()).isEqualTo("reply-2");
+
+        assertThat(findCount).hasValue(2);
+        assertThat(seenHistories.get(0)).containsExactly("first question");
+        assertThat(seenHistories.get(1)).containsExactly("first question", "reply-1", "second question");
+        assertThat(store.recent(KEY, 5).turns()).extracting(Turn::answer).containsExactly("reply-1", "reply-2");
+    }
+
+    @Test
+    void routesSameLogicalConversationAcrossDistinctModelsAndWindowsAndRejectsUntrustedTargets() {
+        var initial = store.create(KEY);
+        store.append(KEY, initial, UUID.randomUUID(), "q1", "a1");
+        store.append(KEY, store.recent(KEY, 5).version(), UUID.randomUUID(), "q2", "a2");
+        store.append(KEY, store.recent(KEY, 5).version(), UUID.randomUUID(), "q3", "a3");
+
+        var scopeShort = ConversationSupport.scoped(store, KEY.namespace(), 1);
+        var scopeLong = ConversationSupport.scoped(store, KEY.namespace(), 3);
+        var seenShort = new CopyOnWriteArrayList<List<String>>();
+        var seenLong = new CopyOnWriteArrayList<List<String>>();
+
+        AgentClient shortClient = factory().builder("short-assistant", new ChatModel() {
+            @Override
+            public ChatResponse call(Prompt prompt) {
+                seenShort.add(prompt.getInstructions().stream().map(Message::getText).toList());
+                return new ChatResponse(List.of(new Generation(new AssistantMessage("short-reply"))));
+            }
+
+            @Override
+            public Flux<ChatResponse> stream(Prompt prompt) {
+                return Flux.defer(() -> Flux.just(call(prompt)));
+            }
+        }).apply(scopeShort.history()).build();
+
+        AgentClient longClient = factory().builder("long-assistant", new ChatModel() {
+            @Override
+            public ChatResponse call(Prompt prompt) {
+                seenLong.add(prompt.getInstructions().stream().map(Message::getText).toList());
+                return new ChatResponse(List.of(new Generation(new AssistantMessage("long-reply"))));
+            }
+
+            @Override
+            public Flux<ChatResponse> stream(Prompt prompt) {
+                return Flux.defer(() -> Flux.just(call(prompt)));
+            }
+        }).apply(scopeLong.history()).build();
+
+        var registry = new InMemoryAgentRegistry();
+        registry.register(shortClient);
+        registry.register(longClient);
+        registry.register(factory().builder("no-history", staticModel("plain")).build());
+
+        AgentRoutePolicy routePolicy = req -> {
+            String target = req.message().startsWith("[long]") ? "long-assistant"
+                    : req.message().startsWith("[bad]") ? "no-history" : "short-assistant";
+            if (!"short-assistant".equals(target) && !"long-assistant".equals(target)) {
+                throw new IllegalArgumentException("route target lacks required conversation history: " + target);
+            }
+            return target;
+        };
+        var runtime = new AgentRuntime(registry, properties(), routePolicy);
+
+        // Blocking routed to short-assistant (window=1 -> sees q3/a3 + q4)
+        var req4 = scopeShort.requestBuilder(KEY, UUID.randomUUID(), "q4").agentId("entry").build();
+        assertThat(runtime.answer(req4).answer()).isEqualTo("short-reply");
+        assertThat(seenShort.getFirst()).containsExactly("q3", "a3", "q4");
+        assertThat(store.recent(KEY, 10).version().revision()).isEqualTo(4);
+
+        // Streaming routed to long-assistant (window=3 -> sees q2/a2, q3/a3,
+        // q4/short-reply + [long] q5)
+        var turn5 = UUID.randomUUID();
+        var req5 = scopeShort.requestBuilder(KEY, turn5, "[long] q5").agentId("entry").build();
+        var stream5 = runtime.answerStream(req5);
+        var complete5 = stream5.ofType(AgentStreamEvent.Complete.class).blockLast(Duration.ofSeconds(5));
+        assertThat(complete5).isNotNull();
+        assertThat(complete5.result().answer()).isEqualTo("long-reply");
+        assertThat(seenLong.getFirst()).containsExactly("q2", "a2", "q3", "a3", "q4", "short-reply", "[long] q5");
+        assertThat(store.recent(KEY, 10).version().revision()).isEqualTo(5);
+
+        // Re-subscribing to the same cold stream takes a fresh snapshot and rejects
+        // duplicate turnId with Conflict
+        assertThatThrownBy(() -> stream5.collectList().block(Duration.ofSeconds(5)))
+            .isInstanceOf(AgentExecutionException.class)
+            .hasCauseInstanceOf(Conflict.class);
+        assertThat(store.recent(KEY, 10).version().revision()).isEqualTo(5);
+
+        // Application route policy rejects untrusted / non-history target
+        var badReq = scopeShort.requestBuilder(KEY, UUID.randomUUID(), "[bad] bypass").agentId("entry").build();
+        assertThatThrownBy(() -> runtime.answer(badReq)).isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("lacks required conversation history");
+    }
+
+    private static AgentProperties properties() {
+        var timeout = Duration.ofSeconds(5);
+        return new AgentProperties(2000, 32000, "", timeout, timeout, timeout);
     }
 
     private static void awaitUninterruptibly(CountDownLatch latch) {

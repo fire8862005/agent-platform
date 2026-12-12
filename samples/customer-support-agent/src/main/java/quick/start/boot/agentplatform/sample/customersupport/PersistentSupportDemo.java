@@ -6,15 +6,12 @@ import java.util.UUID;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import quick.start.boot.agentplatform.conversation.ConversationHistoryStore.Key;
 import quick.start.boot.agentplatform.conversation.JdbcConversationHistoryStore;
-import quick.start.boot.agentplatform.springai.context.ContextBudget;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
-import quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimator;
 import reactor.core.publisher.Flux;
 import tools.jackson.databind.ObjectMapper;
 
@@ -37,8 +34,7 @@ public final class PersistentSupportDemo {
     static void execute(javax.sql.DataSource dataSource) {
         new ResourceDatabasePopulator(new ClassPathResource("agent-conversation-schema.sql")).execute(dataSource);
         var history = new JdbcConversationHistoryStore(dataSource);
-        var budget = new ContextBudgetAdvisor(new ContextBudget(8192, 128, 0),
-                new TextPromptTokenEstimator(new JTokkitTokenCountEstimator()));
+        var budget = ContextBudgetAdvisor.textTokens(8192, 128, 0);
         var support = new PersistentSupportConversation(CustomerSupportDemo.factory(), model(), history,
                 SupportKnowledge.demo(), budget);
         var key = new Key("customer-support", "shop", "alice", UUID.randomUUID().toString());

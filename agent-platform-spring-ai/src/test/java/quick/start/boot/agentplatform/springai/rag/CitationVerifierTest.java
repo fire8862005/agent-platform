@@ -6,11 +6,13 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import quick.start.boot.agentplatform.core.EvidenceRecord;
+import quick.start.boot.agentplatform.core.EvidenceTrace;
 import quick.start.boot.agentplatform.core.RetrievalSource;
 import quick.start.boot.agentplatform.springai.AgentClient.Answer;
 import quick.start.boot.agentplatform.springai.AnswerEvidenceStatus;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 class CitationVerifierTest {
 
@@ -139,6 +141,57 @@ class CitationVerifierTest {
 
         assertThat(CitationVerifier.referencedSources(answer)).extracting(RetrievalSource::sourceId)
             .containsExactly("third", "first");
+    }
+
+    @Test
+    void groundedEvidencePolicyRebuildsFromRealTraceRejectsBlockedAndWrapsDuplicateCitationIndex() {
+        var policy = CitationVerifier.groundedEvidencePolicy();
+        var trace = new EvidenceTrace();
+        trace.add(cited("real-1", 1, EvidenceRecord.Status.SUCCEEDED));
+
+        // Normal grounded answer succeeds
+        var ok = policy.evaluate("Grounded [1][1].", trace, "exec-real");
+        assertThat(ok.executionId()).isEqualTo("exec-real");
+        assertThat(CitationVerifier.referencedSources(ok)).extracting(RetrievalSource::sourceId)
+            .containsExactly("real-1");
+
+        // Missing or invalid citations fail with fixed message
+        assertThatIllegalStateException().isThrownBy(() -> policy.evaluate("No citations", trace, "exec-real"))
+            .withMessage("answer has missing or invalid citations");
+        assertThatIllegalStateException().isThrownBy(() -> policy.evaluate("Out of range [2]", trace, "exec-real"))
+            .withMessage("answer has missing or invalid citations");
+
+        // Override BLOCKED is rejected even when trace has valid source
+        var blockedOverride = new Answer("Grounded [1]", AnswerEvidenceStatus.BLOCKED, "blocked", trace.snapshot(),
+                "exec-other");
+        assertThatIllegalStateException().isThrownBy(() -> policy.evaluateOverride(blockedOverride, trace, "exec-real"))
+            .withMessage("answer has missing or invalid citations");
+
+        // Override with forged source cannot self-certify; rebuilt using real trace and
+        // real executionId
+        var forged = cited("forged-1", 1, EvidenceRecord.Status.SUCCEEDED);
+        var override = new Answer("Answer [1]", AnswerEvidenceStatus.RETRIEVAL_SOURCE_AVAILABLE, "forged-notice",
+                List.of(forged), "exec-forged");
+        var rebuilt = policy.evaluateOverride(override, trace, "exec-real");
+        assertThat(rebuilt.executionId()).isEqualTo("exec-real");
+        assertThat(CitationVerifier.referencedSources(rebuilt)).extracting(RetrievalSource::sourceId)
+            .containsExactly("real-1");
+
+        // Override against empty trace fails
+        assertThatIllegalStateException()
+            .isThrownBy(() -> policy.evaluateOverride(override, new EvidenceTrace(), "exec-real"))
+            .withMessage("answer has missing or invalid citations");
+
+        // Duplicate citationIndex: verify() still throws IllegalArgumentException; policy
+        // wraps in IllegalStateException
+        var dupTrace = new EvidenceTrace();
+        dupTrace.add(cited("a", 1, EvidenceRecord.Status.SUCCEEDED));
+        dupTrace.add(cited("b", 1, EvidenceRecord.Status.SUCCEEDED));
+        assertThatIllegalStateException().isThrownBy(() -> policy.evaluate("Dup [1]", dupTrace, "exec-dup"))
+            .withMessage("answer has missing or invalid citations")
+            .withCauseInstanceOf(IllegalArgumentException.class)
+            .havingCause()
+            .withMessage("duplicate citationIndex: 1");
     }
 
     private static RetrievalSource cited(String id, int index, EvidenceRecord.Status status) {

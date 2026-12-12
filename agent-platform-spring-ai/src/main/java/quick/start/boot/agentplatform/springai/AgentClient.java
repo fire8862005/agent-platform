@@ -220,6 +220,28 @@ public final class AgentClient {
         }
         validateMessage(request.message(), properties.maxMessageLength());
         request.bind(config.id());
+        validateManagedMemory(request);
+    }
+
+    private void validateManagedMemory(AgentRequest request) {
+        var clientMemory = config.managedMemoryAdvisor();
+        var requestMemory = request.requiredMemoryAdvisor();
+        if (clientMemory == null && requestMemory == null) {
+            return;
+        }
+        if (clientMemory == null) {
+            throw new IllegalArgumentException("client does not have the required AgentConversations memory installed");
+        }
+        if (requestMemory == null) {
+            throw new IllegalArgumentException("request must be created by the bound AgentConversations");
+        }
+        if (clientMemory != requestMemory) {
+            throw new IllegalArgumentException("request belongs to a different AgentConversations instance");
+        }
+        String expectedId = AgentConversations.deriveStorageId(config.managedMemoryNamespace(), request.metadata());
+        if (!expectedId.equals(request.memoryConversationId())) {
+            throw new IllegalArgumentException("managed memory conversation id mismatch");
+        }
     }
 
     private ChatClient.ChatClientRequestSpec prompt(AgentRequest request, AgentRequestContext execution) {

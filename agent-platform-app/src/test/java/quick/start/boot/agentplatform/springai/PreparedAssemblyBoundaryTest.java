@@ -40,7 +40,7 @@ class PreparedAssemblyBoundaryTest {
         }
         var result = builder.build();
         var config = new AgentClientConfig("custom", client, ignored -> List.of(), new EvidencePolicy(),
-                AgentExecutionPolicy.INHERIT, false, null);
+                AgentExecutionPolicy.INHERIT, null, null, null, null, null, null);
         var request = AgentRequest.builder("question").prepare((input, context) -> result).build();
         var execution = new AgentRequestContext("custom", ignored -> List.of(), new ObjectMapper());
         if (slot == 0) {
@@ -64,7 +64,7 @@ class PreparedAssemblyBoundaryTest {
             return response;
         });
         var config = new AgentClientConfig("native", ChatClient.builder(model).build(), ignored -> List.of(),
-                new EvidencePolicy(), AgentExecutionPolicy.INHERIT, false, null);
+                new EvidencePolicy(), AgentExecutionPolicy.INHERIT, null, null, null, null, null, null);
         var result = replaceSystem
                 ? AgentPreparationResult.builder().system(new SystemMessage("prepared {literal}")).build()
                 : AgentPreparationResult.builder().user(new UserMessage("prepared {literal}")).build();

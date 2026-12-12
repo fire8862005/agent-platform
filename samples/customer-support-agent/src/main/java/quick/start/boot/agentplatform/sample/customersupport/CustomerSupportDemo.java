@@ -13,15 +13,12 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
-import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import org.springframework.ai.tool.ToolCallback;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import quick.start.boot.agentplatform.springai.AgentConversations;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import quick.start.boot.agentplatform.springai.context.ContextBudget;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
-import quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimator;
 import reactor.core.scheduler.Schedulers;
 import tools.jackson.databind.ObjectMapper;
 
@@ -44,8 +41,7 @@ public final class CustomerSupportDemo {
     }
 
     private static void run() {
-        var budget = new ContextBudgetAdvisor(new ContextBudget(4096, CustomerSupportAgent.OUTPUT_TOKENS, 256),
-                new TextPromptTokenEstimator(new JTokkitTokenCountEstimator()));
+        var budget = ContextBudgetAdvisor.textTokens(4096, CustomerSupportAgent.OUTPUT_TOKENS, 256);
         var support = create(CustomerSupportDemo::respond, MessageWindowChatMemory.builder().maxMessages(8).build(),
                 SupportKnowledge.demo(), budget);
         var caller = new AgentConversations.Key("shop", "bob", "demo-conversation");
