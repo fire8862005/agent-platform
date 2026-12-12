@@ -14,7 +14,7 @@ weight: 30
 
 ## 逻辑流程与调用时序
 
-业务通过 AgentClientFactory.builder(id, chatClientBuilder) 构建完整 AgentClient；多助手场景由 AgentRuntime 先按 ID 路由已注册的 AgentClient，随后共享执行治理。准备、工具治理、可选上下文流水线与自动历史都在同一执行边界内完成。
+业务把 ChatModel 或 ChatClient.Builder 交给 AgentClientFactory.builder(...) 构建 AgentClient。多助手场景由 AgentRuntime 按 ID 选择已注册的 AgentClient。请求准备、工具治理、可选的上下文处理与自动历史都在同一执行边界内完成。
 
 ### 逻辑流程：分支与校验点
 

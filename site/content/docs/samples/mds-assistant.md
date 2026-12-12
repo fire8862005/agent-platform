@@ -182,7 +182,7 @@ flowchart TB
 
 检索默认 `top-k=5`、`similarity-threshold=0.35`，后处理默认 `min-score=0.35`、`max-documents=5`。前两项控制向量检索候选，后两项再次约束交给模型的证据。5 是数量上限，不保证每次有 5 段结果；0.35 是相似度门槛，不是“答案有 35% 把握”，更不证明内容与问题充分相关。
 
-检索得到片段后，`CitedQueryAugmenter` 把资料组织成带编号的参考内容，回答器在包含这些资料的最终输入上检查上下文预算，再生成答案。不要把所有原文和检索结果同时追加进 Prompt；越多的内容可能意味着越高的噪声和超限风险。
+`MdsKnowledgeQa` 用 `AgentRag.cited(...).withPostProcessors(postProcessors)` 接入授权检索。后处理完成后，剩余片段按顺序编号；回答器对包含这些资料的最终输入检查上下文预算，再生成答案。
 
 历史会传给回答器，但当前样例没有配置专门把含糊追问改写成独立检索问题的 Query Transformer。“那它呢”适合验证会话指代，却不一定是好的检索问题。做文档联调时，先使用“Equipment 与 Machine Recipe 的关联规则”这类明确问法；需要支持省略式知识追问时，应专门验证改写与检索链路，不能只确认模型收到了历史。
 
@@ -197,7 +197,7 @@ flowchart TB
 }
 ~~~
 
-资料不足时应输出 `NO_EVIDENCE`。显式状态让 Java 不必靠“抱歉”“不知道”等措辞猜测这是否拒答。对 `GROUNDED` 结果，`CitationVerifier.project` 检查引用与本轮来源的对应关系，通过后才投影为公开结果。
+MDS 允许模型返回 `NO_EVIDENCE` 和空答案，因此不用 `AgentRag.grounded(...)` 对整段 JSON 强制核验引用。样例先解码 `status`，只对 `GROUNDED` 的 `answer` 调用 `CitationVerifier.project`，确认至少有一条有效引用且没有非法编号后才公开结果。
 
 页面拿到的参考信息包括 `citationIndex`、`sourceId`、`headingPath` 和 `snippet`；摘要片段最多 180 字符。内部路径和租户元数据不会直接作为引用表格公开。引用使读者可以回到依据，但编号有效并不证明每个结论都被原文支持，也不证明设计文档仍符合当前业务实现；这些仍需用问题集和人工审阅检查。
 

@@ -67,7 +67,7 @@ var followUp = support.refundPolicy(key, "如果已经签收十天呢？");
 var help = support.troubleshoot(key, "路由器的电源灯不亮。");
 ~~~
 
-两个入口共用 `AgentConversations` 和同一份只读知识库，切换入口仍可续聊。最近消息帮助模型理解“十天”指什么，本轮政策仍重新检索；会话不会把用户权限扩大。
+两个入口都用 `.apply(conversations.memory())` 接入同一个 `AgentConversations`，每轮用 `conversations.request(key, question)` 发问。切换入口仍可续聊，历史帮助模型理解“十天”指什么；本轮政策仍按当前身份重新检索。
 
 示例中的固定身份仅用于教学。正式接口应从服务端认证结果生成租户和主体，再核对会话归属。用户自己在请求里填入 `tenant` 或 `subject`，不构成授权。
 
@@ -77,7 +77,7 @@ var help = support.troubleshoot(key, "路由器的电源灯不亮。");
 
 内存窗口适合学习和短期运行。需要跨请求、跨进程保留已完成问答时，使用 [PersistentSupportConversation](https://github.com/fire8862005/agent-platform/blob/main/samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversation.java)。它读取持久历史的最近两轮，检索授权政策，编号来源，核验引用，最后把完整轮次提交到 `ConversationHistoryStore`。
 
-这条路径采用自己的历史读取方式，不再叠加 `AgentConversations` 或 `MessageChatMemoryAdvisor`。先在两种接线中选一条，避免相同历史重复进入上下文。
+持久客服用 `ConversationSupport.scoped(history, NAMESPACE, 2)` 指定历史范围，构建时通过 `.apply(conversations.history())` 接入自动读写，每轮用 `conversations.request(key, turnId, question)` 发问。不再叠加轻量记忆，避免同一段历史进入上下文两次。
 
 按[数据库指南](/docs/reference/database/)准备公共 PostgreSQL 和私有连接配置，完成上面的 reactor install 后运行：
 
@@ -92,7 +92,7 @@ var help = support.troubleshoot(key, "路由器的电源灯不亮。");
 > [!DETAILS] 接入持久会话时再看：断连、并发与失败
 > 客户端为一次发问保存稳定的 `turnId`；断连后先按会话代次和该 ID 查询已提交结果。版本冲突由应用决定是否重新生成，不自动重试模型或外部工具。
 >
-> 无可见资料、预算超限、引用无效或存储冲突时，返回安全 `error`，不交付成功 `complete`。持久客服通过 `AgentRag.grounded(...)` 在构建期绑定编号增强与 `CitationVerifier.groundedEvidencePolicy()`，最终由 `CitationVerifier.referencedSources(answer)` 按首次引用顺序脱敏投影公开来源（仅公开 id/title），历史只保存选定的问答文本。
+> 无可见资料、预算超限、引用无效或存储冲突时，返回安全 `error`，不交付成功 `complete`。`AgentRag.grounded(...)` 要求回答包含有效引用。`CitationVerifier.referencedSources(answer)` 按首次引用顺序选出来源，样例的 `publicReply` 只公开 `id` 和 `title`。历史只保存选定的问答文本。
 >
 > 应用负责会话目录、历史授权、保留期限、删除与数据库迁移。资料权限收紧不会自动清除过去已经保存的回答；内存历史也不会隐式迁移到 JDBC。
 >

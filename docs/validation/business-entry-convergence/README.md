@@ -4,7 +4,8 @@
 
 ## 1. 代码标识与环境基线（G0）
 
-- 实施起点 `HEAD`：`80b2087`（分支 `codex/upgrade-spring-boot-4-spring-ai-2`）
+- 基线 `80b2087`；分支 `codex/upgrade-spring-boot-4-spring-ai-2`。
+- 提交顺序：`44579cb` 文本预算、`69fedbd` 检索与会话、`04a0a02` 样例迁移、`4f638a5` 外部业务包验收、`d132dec` 站点与验收归档。
 - 工具版本：
   - JDK：Eclipse Adoptium Temurin `25.0.4.1`（`C:\Users\roggie\.jdks\temurin-25.0.4.1`）
   - Maven：`3.8.9`
@@ -52,13 +53,13 @@ public final class quick.start.boot.agentplatform.springai.AgentClientFactory$Bu
 
 | 门禁 | 说明 | 状态 | 证据摘要 |
 | --- | --- | --- | --- |
-| G0 | 基线与调用点固定 | PASS | `HEAD=80b2087`，全仓 19 模块 `2670` 用例全绿（21 条件跳过），已固定 `javap -public` 基线与删除/迁移清单 |
+| G0 | 基线与调用点固定 | PASS | `80b2087`，19 模块共 2670 项，0 失败、0 错误、21 项条件跳过；已固定 `javap -public` 基线与删除/迁移清单 |
 | G1 | D1 构建与 D2 预算 | PASS | `AgentCompositionBuilderTest`、`ContextBudgetAdvisorTest` 及 D1/D2 迁移样例全绿；`Builder` 仅增 `system` / `options` / `nativeBuilder` |
 | G2 | D3 RAG 与引用 | PASS（第五轮） | `AgentRagTest` 24/24，覆盖 SSE 首轮后阻塞、流式追问，原始记忆、模型输入和检索身份均保留。此前四轮的顺序、工具及上下文复验见第 3 节。 |
 | G3 | D4 会话与路由 | PASS | `AgentConversationsTest`（5/5）、`ConversationSupportTest`（含 2 项非缓存动态路由与跨模型窗口测试）、`PersistentSupportConversationTest`、`CustomerSupportAgentTest`、`SupportConversationHttpExampleTest` 全绿 |
 | G4 | 业务接入成本验收 | PASS（四轮修正复验通过） | 独立外部包 `com.example.onboarding` 全量源码改用 JDK Java Compiler Tree API（`JavacTask.parse()` + `TreeScanner`，覆盖跨行普通/静态/通配符导入与跨行全限定引用）+ JDK 25 `ClassFile` 字节码审计（含类/字段/方法/局部变量泛型 `SignatureAttribute`，按 `*Test.java` 精确排除测试类）：0 通配符导入、Spec 7.3 全部禁入符号 0 命中；`ExternalBusinessOnboardingTest` 4/4 通过（含 `AuditReview` 与 `ImportBoundary` 同款正反向验证）；`javap -public` 确认 `Builder` 仅增 `system`/`options`/`nativeBuilder` |
 | G5 | 完整回归与实库 / 无 RAG JVM | PASS（含真实 PG/MySQL 补验） | 全仓 19 模块在隔离 Docker PostgreSQL 17（pgvector 0.8.1）与 MySQL 8.4.3 环境下 `mvn -B -ntp verify` 退出码 `0`（`2718` tests run，0 失败/错误，`5` 项非数据库外部依赖跳过，16 项真实数据库集成测试全部实跑通过）；另补验 Phase 2 持久多轮会话与任务状态在真实 PG 17 全绿；`verify-scenarios.py` 9/9 通过（`unique_tests=792`）；独立无 RAG JVM 实测 `PASS` |
-| G6 | 结构复杂度、重复与变异 | PASS | Fresh JaCoCo 下全部新增/修改方法 `CRAP < 10.0`（`CRAP_EXIT=0`，四轮 `AgentRag` 最高 `8.0`）；`dryer --threshold 0.80` 退出码 `0`；`mutator` 四轮复测累计 0 存活（一轮 `189/189`、二轮 `133/133`、三轮 `41/41`、四轮 `AgentRag` `45/45 KILLED`，100.0%） |
+| G6 | 结构复杂度、重复与变异 | PASS | 前四轮新增或修改方法 `CRAP < 10.0`，变异结果见第 3 节。第五轮 `AgentRag` 和 `QueryTransformerInput` 的 CRAP 最高 6.0，`dryer --threshold 0.80` 无命中，独立重放 33/33 个变异均触发测试失败。 |
 | G7 | 文档构建与交付检查 | PASS | `render_architecture.py --check`（24 SVG + 11 图示页一致）、`check_docs.py`（0 错链/缺锚点/问题）、`hugo --source site --gc --minify`（146 页）、`check_site.py`（71 HTML / 285 图片引用 / 0 错链）、`encoding_guard.py`、`git diff --check` 全过；旧 API 残留 `git grep` 为 0 |
 
 ### 第五轮复核（2026-12-12）
@@ -216,7 +217,7 @@ public final class quick.start.boot.agentplatform.springai.AgentClientFactory$Bu
   - `hugo --source site --gc --minify` -> 退出码 `0`（`146` Pages、`59` Static files）
   - `python -X utf8 scripts/check_site.py` -> 退出码 `0`（`html_files=71`、`content_pages=60`、`image_references=285`、`missing_links=[]`、`missing_anchors=[]`、`llms_index=true`、`full_text=true`、`navigation_json=true`）
   - 旧 API 残留扫描（`ConversationSupport.history`、`verifiedCitationPolicy`、`withOverflowReducer(new ContextBudget`、`builder.clone().default`）：`agent-platform-*`、`samples/`、`site/` 全量 0 命中。
-  - `encoding_guard.py --check-question-runs` 与 `git diff --check`：全量通过。
+  - 提交前 `encoding_guard.py --check-question-runs` 检查 64 个文件，跳过的 2 个 SVG 由 `render_architecture.py --check` 校验；`git diff --check` 通过。
 
 ## 4. 实施中观察到的上游行为边界
 

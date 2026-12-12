@@ -12,9 +12,9 @@ weight: 50
 
 ## 先选最小路径
 
-普通知识问答从一条授权检索开始：用 `AgentRag.grounded(retrieve, sourceMapper)` 一行开启身份提取、来源编号与构建期强制引用核验，生成后用 `CitationVerifier.referencedSources(answer)` 投影公开来源。需要多轮与 SSE 时，再接 `ConversationSupport.scoped(...)` 和 `AgentSseSupport`。不必先安装向量库、查询改写器或重排器，也无需手写 `RetrievalAugmentationAdvisor` 调度或匿名 `EvidencePolicy`。
+要求答案带有效引用时，用 `AgentRag.grounded(retrieve, sourceMapper)` 接入授权检索、来源编号和引用策略。平台在回答生成后核验引用。`CitationVerifier.referencedSources(answer)` 选出实际引用的来源，由应用决定哪些字段可以公开。需要多轮与 SSE 时，再接 `ConversationSupport.scoped(...)` 和 `AgentSseSupport`。
 
-完整可运行接线见 [PersistentSupportConversation.java](https://github.com/fire8862005/agent-platform/blob/main/samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversation.java)，离线运行命令见[客服样例 README](/docs/samples/customer-support-agent/#持久多轮--rag--sse)。它复用标准文本预算，按可信租户和主体查资料，最终引用核验通过并提交历史后才发出成功 `complete`。
+完整接线见 [PersistentSupportConversation.java](https://github.com/fire8862005/agent-platform/blob/main/samples/customer-support-agent/src/main/java/quick/start/boot/agentplatform/sample/customersupport/PersistentSupportConversation.java)。[持久客服演示](/docs/samples/customer-support-agent/#持久多轮--rag--sse)使用预设模型，需要 PostgreSQL。只有引用核验通过且历史提交成功，才会发出 `complete`。
 
 ~~~java
 var conversations = ConversationSupport.scoped(history, "support", 2);
