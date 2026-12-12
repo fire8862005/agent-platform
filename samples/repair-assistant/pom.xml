@@ -1,0 +1,19 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.dw</groupId>
+    <artifactId>quick-start-boot-parent</artifactId>
+    <version>0.2.0-SNAPSHOT</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>quick-start-boot-repair-assistant</artifactId>
+  <dependencies>
+    <dependency><groupId>org.dw</groupId><artifactId>quick-start-boot-agent-task-state</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>org.dw</groupId><artifactId>quick-start-boot-agent-conversation</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>org.dw</groupId><artifactId>quick-start-boot-web</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-rag</artifactId></dependency>
+    <dependency><groupId>org.springframework</groupId><artifactId>spring-webflux</artifactId></dependency>
+    <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
+  </dependencies>
+</project>
