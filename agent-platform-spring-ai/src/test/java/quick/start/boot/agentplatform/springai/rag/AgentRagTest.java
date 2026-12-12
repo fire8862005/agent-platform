@@ -79,6 +79,19 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /** D3 / G2 行为测试：AgentRag 组合、不可变性、上下文保护、顺序、调度、工具多轮与严格引用边界。 */
 class AgentRagTest {
 
+    @Test
+    void onlyEmptyRetrievalIsClassifiedAsNoDocuments() {
+        var require = AgentRag.requireDocuments();
+        var query = Query.builder().text("manual").build();
+        var docs = List.of(new Document("public", "help", Map.of("private", "internal")));
+        assertThat(require.process(query, docs)).containsExactlyElementsOf(docs);
+        var source = AgentRag.source("manual", "public", docs.getFirst(), Map.of("title", "Guide"));
+        assertThat(source.metadata()).containsOnlyKeys("title");
+        assertThatThrownBy(() -> require.process(query, List.of()))
+            .satisfies(error -> assertThat(AgentRag.isNoDocuments(new IllegalStateException(error))).isTrue());
+        assertThat(AgentRag.isNoDocuments(new IllegalStateException(new SecurityException()))).isFalse();
+    }
+
     private static AgentProperties properties() {
         var timeout = Duration.ofSeconds(5);
         return new AgentProperties(2000, 32000, "", timeout, timeout, timeout);
