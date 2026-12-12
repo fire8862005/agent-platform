@@ -8,7 +8,6 @@ import reactor.core.publisher.Flux;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
@@ -17,7 +16,6 @@ import org.springframework.ai.document.Document;
 import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
 import org.springframework.ai.rag.generation.augmentation.ContextualQueryAugmenter;
 import org.springframework.ai.rag.retrieval.search.DocumentRetriever;
-import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.core.task.TaskExecutor;
 import quick.start.boot.agentplatform.core.RetrievalSource;
@@ -28,9 +26,7 @@ import quick.start.boot.agentplatform.springai.AgentStreamEvent;
 import quick.start.boot.agentplatform.springai.AgentStreamExecution;
 import quick.start.boot.agentplatform.springai.RetrievalEvidenceQueryAugmenter;
 import quick.start.boot.agentplatform.springai.config.AgentProperties;
-import quick.start.boot.agentplatform.springai.context.ContextBudget;
 import quick.start.boot.agentplatform.springai.context.ContextBudgetAdvisor;
-import quick.start.boot.agentplatform.springai.context.TextPromptTokenEstimator;
 import quick.start.boot.agentplatform.state.TaskAgentSupport;
 import quick.start.boot.agentplatform.state.TaskKey;
 import quick.start.boot.agentplatform.state.TaskSnapshot;
@@ -95,18 +91,16 @@ public final class LegalCaseAgent {
             .queryAugmenter(augmenter)
             .taskExecutor(dependencies.retrievalExecutor())
             .build();
-        var client = ChatClient.builder(Objects.requireNonNull(model, "model"))
-            .defaultSystem("你是法律信息助手。区分案件材料与法规资料；引用不足时说明不确定，不把检索结果当作法律意见。")
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(OUTPUT_TOKENS))
-            .defaultAdvisors(MessageChatMemoryAdvisor.builder(Objects.requireNonNull(memory, "memory")).build(),
-                    retrieval);
-        var budget = new ContextBudgetAdvisor(new ContextBudget(8192, OUTPUT_TOKENS, 512),
-                new TextPromptTokenEstimator(new JTokkitTokenCountEstimator()));
+        var budget = ContextBudgetAdvisor.textTokens(8192, OUTPUT_TOKENS, 512);
         var patchTool = LegalCasePatchTool.create(casePatches);
         var properties = new AgentProperties(2000, 32000, "", Duration.ofMinutes(1), Duration.ofSeconds(30),
                 Duration.ofSeconds(10));
         var executor = new AgentRequestExecutor(ignored -> List.of(), JSON, properties, ObservationRegistry.NOOP);
-        this.client = new AgentClientFactory(executor, properties).builder(AGENT_ID, client)
+        this.client = new AgentClientFactory(executor, properties)
+            .builder(AGENT_ID, Objects.requireNonNull(model, "model"))
+            .system("你是法律信息助手。区分案件材料与法规资料；引用不足时说明不确定，不把检索结果当作法律意见。")
+            .options(ToolCallingChatOptions.builder().maxTokens(OUTPUT_TOKENS))
+            .advisors(MessageChatMemoryAdvisor.builder(Objects.requireNonNull(memory, "memory")).build(), retrieval)
             .context(budget, taskAgent.stateSource())
             .toolResolver(ignored -> List.of(patchTool))
             .build();

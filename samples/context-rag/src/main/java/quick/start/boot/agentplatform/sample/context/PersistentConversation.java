@@ -13,7 +13,12 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** 同步文本会话示例：模型调用在事务外；仅成功的完整轮次进入持久化记忆。 */
+/**
+ * 原生 Spring AI {@link ChatClient} 手工版本控制持久会话对照示例：模型调用在事务外，仅成功的完整轮次进入持久化记忆。
+ * <p>
+ * 本类刻意不依赖 {@code agent-platform-conversation}，保留为底层机制对照；常规业务应优先使用
+ * {@code ConversationSupport.scoped(...)}（严格持久历史）或 {@code AgentConversations}（轻量上下文记忆）。
+ */
 public final class PersistentConversation {
 
     private static final int RETAINED_MESSAGES = 20;

@@ -33,9 +33,8 @@ public class DemoMcpConfiguration {
 
     @Bean
     McpExampleAgent mcpExampleAgent(ChatClient.Builder builder, AgentClientFactory factory, McpAgentTools mcp) {
-        return new McpExampleAgent(factory.builder("mcp", builder.clone().defaultSystem("使用允许的远程工具回答问题"))
-            .toolResolver(mcp::resolve)
-            .build());
+        return new McpExampleAgent(
+                factory.builder("mcp", builder).system("使用允许的远程工具回答问题").toolResolver(mcp::resolve).build());
     }
 
     public record McpExampleAgent(AgentClient client) {

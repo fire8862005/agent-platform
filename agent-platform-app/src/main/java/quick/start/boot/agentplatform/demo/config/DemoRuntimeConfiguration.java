@@ -20,20 +20,22 @@ public class DemoRuntimeConfiguration {
     @Bean
     AgentClient customerAgentClient(AgentClientFactory factory, ChatClient.Builder builder,
             @Qualifier("localCustomerTools") ToolCallbackProvider customerTools, EvidencePolicy policy) {
-        var customerBuilder = builder.clone().defaultSystem("你是客户查询助手，使用工具查询客户信息。");
-        return factory.builder("customer", customerBuilder).tools(customerTools).evidencePolicy(policy).build();
+        return factory.builder("customer", builder)
+            .system("你是客户查询助手，使用工具查询客户信息。")
+            .tools(customerTools)
+            .evidencePolicy(policy)
+            .build();
     }
 
     @Bean
     AgentClient assistantAgentClient(AgentClientFactory factory, ChatClient.Builder builder) {
-        var assistantBuilder = builder.clone().defaultSystem("你是通用问答助手，没有客户查询工具。");
-        return factory.builder("assistant", assistantBuilder).build();
+        return factory.builder("assistant", builder).system("你是通用问答助手，没有客户查询工具。").build();
     }
 
     @Bean
     AgentClient coordinatorAgentClient(AgentClientFactory factory, ChatClient.Builder builder, ObjectMapper json) {
-        var coordinatorBuilder = builder.clone().defaultSystem("客户信息问题必须委派客户助手查询，再根据子助手结果回答。");
-        return factory.builder("coordinator", coordinatorBuilder)
+        return factory.builder("coordinator", builder)
+            .system("客户信息问题必须委派客户助手查询，再根据子助手结果回答。")
             .tools(ToolCallbackProvider.from(new CustomerAgentDelegationTool(json)))
             .build();
     }

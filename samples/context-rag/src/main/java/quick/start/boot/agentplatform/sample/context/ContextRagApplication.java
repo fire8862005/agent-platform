@@ -10,7 +10,6 @@ import org.springframework.ai.chat.memory.repository.jdbc.JdbcChatMemoryReposito
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
-import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -67,8 +66,7 @@ public class ContextRagApplication {
         return ChatClient.builder(model)
             .defaultOptions(ToolCallingChatOptions.builder().maxTokens(OUTPUT_TOKENS))
             .defaultAdvisors(ToolCallingAdvisor.builder().build(),
-                    new ContextBudgetAdvisor(new ContextBudget(8192, OUTPUT_TOKENS, 1024),
-                            new TextPromptTokenEstimator(new JTokkitTokenCountEstimator())))
+                    ContextBudgetAdvisor.textTokens(8192, OUTPUT_TOKENS, 1024))
             .build();
     }
 

@@ -1,12 +1,10 @@
 package quick.start.boot.agentplatform.sample.booking;
 
 import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
-import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import quick.start.boot.agentplatform.springai.AgentClient;
 import quick.start.boot.agentplatform.springai.AgentClientFactory;
 import quick.start.boot.agentplatform.springai.AgentRequestExecutor;
@@ -64,22 +62,20 @@ public final class BookingAgent {
     public BookingAgent(Dependencies dependencies, ChatModel model, ChatMemory memory,
             AgentClientFactory clientFactory) {
         taskAgent = TaskAgentSupport.of(dependencies.store(), BookingAgent::project);
-        var chatClient = ChatClient.builder(model)
-            .defaultSystem("依据当前任务状态协助订票。只能提交已确认方案；UNCERTAIN 表示待核实，不能宣称已出票。"
+        var budget = ContextBudgetAdvisor.textTokens(8192, MAX_OUTPUT_TOKENS, 512);
+        var callback = BookingTool.create(dependencies.service(), taskAgent);
+        var patchCallback = BookingPatchTool.create(dependencies.service(), taskAgent);
+        this.client = Objects.requireNonNull(clientFactory, "clientFactory")
+            .builder(AGENT_ID, Objects.requireNonNull(model, "model"))
+            .system("依据当前任务状态协助订票。只能提交已确认方案；UNCERTAIN 表示待核实，不能宣称已出票。"
                     + "订票约束修改工具只有返回 applied 才代表变更成功；返回 clarification_required、conflict 或 rejected 时，必须按工具结果向用户澄清或说明，"
                     + "明确未完成的变更没有生效，不得推断缺失字段或声称已更新。请根据完整对话识别用户意图和字段；本轮涉及约束变更时调用 amend_booking_constraints，"
                     + "只提交 schema 中注册且用户本轮明确提到的字段，字段格式遵从 description，并使用 status、value、evidence 结构化表达；status 必须严格使用 PROVIDED、MISSING、AMBIGUOUS、UNCHANGED 之一。PROVIDED 必须有明确值，"
                     + "MISSING 表示用户要求修改但未给值，AMBIGUOUS 表示有多个可能解释，UNCHANGED 表示用户明确要求保留；每个 evidence 必须逐字摘自本轮用户消息，不能编造。"
                     + "日期 value 必须逐字摘录用户本轮说的日期表达，不得自行推断、计算或改写；是否支持非 ISO 格式由业务注册的 date 字段 normalizer 决定。单一日期表达按原文提交，由工具校验；日期存在多种解释时提交 AMBIGUOUS。"
                     + "不确定或存在多个解释时提交 AMBIGUOUS，等待用户确认。")
-            .defaultOptions(ToolCallingChatOptions.builder().maxTokens(MAX_OUTPUT_TOKENS))
-            .defaultAdvisors(MessageChatMemoryAdvisor.builder(Objects.requireNonNull(memory, "memory")).build());
-        var budget = new ContextBudgetAdvisor(new ContextBudget(8192, MAX_OUTPUT_TOKENS, 512),
-                new TextPromptTokenEstimator(new JTokkitTokenCountEstimator()));
-        var callback = BookingTool.create(dependencies.service(), taskAgent);
-        var patchCallback = BookingPatchTool.create(dependencies.service(), taskAgent);
-        this.client = Objects.requireNonNull(clientFactory, "clientFactory")
-            .builder(AGENT_ID, chatClient)
+            .options(ToolCallingChatOptions.builder().maxTokens(MAX_OUTPUT_TOKENS))
+            .advisors(MessageChatMemoryAdvisor.builder(Objects.requireNonNull(memory, "memory")).build())
             .context(budget, taskAgent.stateSource())
             .toolResolver(request -> List.of(callback, patchCallback))
             .build();
