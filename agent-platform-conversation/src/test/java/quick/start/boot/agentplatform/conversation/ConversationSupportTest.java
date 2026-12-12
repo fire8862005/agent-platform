@@ -125,6 +125,23 @@ class ConversationSupportTest {
     }
 
     @Test
+    void committedTurnOutsideWindowCannotInvokeModelOrWorkflowAgain() {
+        var id = UUID.randomUUID();
+        var first = store.create(KEY);
+        store.append(KEY, first, id, "one", "a");
+        store.append(KEY, store.recent(KEY, 1).version(), UUID.randomUUID(), "two", "b");
+        var scope = ConversationSupport.scoped(store, KEY.namespace(), 1);
+        ChatModel model = prompt -> {
+            throw new AssertionError("model replay");
+        };
+        var client = factory().builder("repair", model).apply(scope.history()).build();
+        assertThatThrownBy(() -> client.answer(scope.request(KEY, id, "again"))).hasCauseInstanceOf(Conflict.class);
+        assertThatThrownBy(() -> conversations.execute(KEY, id, "again", snapshot -> {
+            throw new AssertionError("workflow replay");
+        }, result -> Optional.of("ignored"))).isInstanceOf(Conflict.class);
+    }
+
+    @Test
     void projectsRecentTurnsWithoutDiscardingHistoryAndPagesAnObservedVersion() {
         var version = store.create(KEY);
         var first = UUID.randomUUID();
@@ -306,10 +323,9 @@ class ConversationSupportTest {
             .expectComplete()
             .verify(Duration.ofSeconds(5));
 
-        // 同一带 turnId 的流重复订阅：第二次提交一律 Conflict
+        // 重复订阅在模型调用前失败，不得再次交付 Delta。
         StepVerifier.create(stream)
-            .expectNextMatches(AgentStreamEvent.Start.class::isInstance)
-            .expectNextMatches(AgentStreamEvent.Delta.class::isInstance)
+            .thenConsumeWhile(AgentStreamEvent.Start.class::isInstance)
             .expectErrorSatisfies(err -> assertThat(err).hasCauseInstanceOf(Conflict.class))
             .verify(Duration.ofSeconds(5));
     }
@@ -531,9 +547,10 @@ class ConversationSupportTest {
         assertThat(client.answer(request(KEY, UUID.randomUUID(), "q")).answer()).isEqualTo("bounded-answer");
         assertThat(recordedTimeouts).isNotEmpty().allSatisfy(seconds -> assertThat(seconds).isBetween(1, 3));
 
-        var snapshot = boundedStore.recent(KEY, 1, Duration.ofMillis(250));
+        var snapshot = boundedStore.openTurn(KEY, UUID.randomUUID(), 1, Duration.ofMillis(250));
         assertThat(snapshot.turns()).hasSize(1);
-        assertThatThrownBy(() -> boundedStore.recent(KEY, 1, Duration.ZERO)).isInstanceOf(QueryTimeoutException.class);
+        assertThatThrownBy(() -> boundedStore.openTurn(KEY, UUID.randomUUID(), 1, Duration.ZERO))
+            .isInstanceOf(QueryTimeoutException.class);
         assertThatThrownBy(
                 () -> boundedStore.append(KEY, snapshot.version(), UUID.randomUUID(), "q", "a", Duration.ZERO))
             .isInstanceOf(QueryTimeoutException.class);

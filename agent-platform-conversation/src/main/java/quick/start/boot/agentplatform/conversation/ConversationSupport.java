@@ -50,10 +50,17 @@ public final class ConversationSupport {
         validateInput(key, turnId, question);
         Objects.requireNonNull(agent, "agent");
         Objects.requireNonNull(historyProjection, "historyProjection");
-        var snapshot = store.recent(key, recentTurns);
+        var snapshot = openTurn(store, key, turnId, recentTurns);
         R result = Objects.requireNonNull(agent.apply(snapshot), "agent result");
         persist(key, turnId, question, snapshot, historyProjection.apply(result));
         return result;
+    }
+
+    private static Snapshot openTurn(ConversationHistoryStore store, Key key, UUID turnId, int limit) {
+        var snapshot = store.recent(key, limit);
+        if (store.find(key, snapshot.version().generation(), turnId).isPresent())
+            throw new ConversationHistoryStore.Conflict();
+        return snapshot;
     }
 
     /** 从持久历史生成模型消息。业务可以继续为请求设置 Agent ID、预处理和其它选项。 */
@@ -173,7 +180,7 @@ public final class ConversationSupport {
             control.ensureActive();
             var key = keyOf(request);
             var turnId = Objects.requireNonNull(request.turnId(), "turnId");
-            var snapshot = loadRecent(key, control);
+            var snapshot = loadRecent(key, turnId, control);
             var messages = toMessages(snapshot);
             var originalQuestion = request.message();
             return new Session() {
@@ -202,12 +209,12 @@ public final class ConversationSupport {
             };
         }
 
-        private Snapshot loadRecent(Key key, AgentPreparationContext control) {
+        private Snapshot loadRecent(Key key, UUID turnId, AgentPreparationContext control) {
             control.ensureActive();
             if (store instanceof JdbcConversationHistoryStore jdbcStore) {
-                return jdbcStore.recent(key, recentTurns, control.remaining());
+                return jdbcStore.openTurn(key, turnId, recentTurns, control.remaining());
             }
-            return store.recent(key, recentTurns);
+            return openTurn(store, key, turnId, recentTurns);
         }
 
         private void appendTurn(Key key, ConversationHistoryStore.Version expected, UUID turnId, String question,

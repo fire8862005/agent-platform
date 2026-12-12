@@ -58,14 +58,14 @@ public final class JdbcConversationHistoryStore implements ConversationHistorySt
 
     @Override
     public Snapshot recent(Key key, int limit) {
-        return recentWith(key, limit, transactions);
+        return recentWith(key, null, limit, transactions);
     }
 
-    Snapshot recent(Key key, int limit, Duration timeout) {
-        return recentWith(key, limit, transactionTemplate(timeout));
+    Snapshot openTurn(Key key, UUID turnId, int limit, Duration timeout) {
+        return recentWith(key, turnId, limit, transactionTemplate(timeout));
     }
 
-    private Snapshot recentWith(Key key, int limit, TransactionTemplate tx) {
+    private Snapshot recentWith(Key key, UUID turnId, int limit, TransactionTemplate tx) {
         requirePositiveLimit(limit);
         var id = storageId(key);
         return Objects.requireNonNull(tx.execute(status -> {
@@ -75,6 +75,8 @@ public final class JdbcConversationHistoryStore implements ConversationHistorySt
                 .stream()
                 .findFirst()
                 .orElseThrow(NotFound::new);
+            if (turnId != null && find(key, version.generation(), turnId).isPresent())
+                throw new Conflict();
             return new Snapshot(version, turns(id, version.generation(), version.revision(), limit).reversed());
         }));
     }
